@@ -131,3 +131,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · — · **RUN START** · recovered SF-005 from r-20261121-202543-77cc → REVIEW
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **REVIEW PASS** · round 2: 8/8 AC met; round-1 low (とりだし trap) fixed and pinned; no regression
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **DONE** · commit 21a5689be6, gate full PASS, review PASS
+- 2026-11-21T21:30Z · r-20261121-213017-bdd1 · — · **RUN END** · SF-005 DONE (closed with the reviewed factory fix: checkpoint-only commits tolerated); tasks: none
