@@ -1,0 +1,22 @@
+{
+  "task": "PS-001",
+  "head": "aaed437cea045f150a43199d916294b04e3c817a",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "tests/shopping/zh-hi-labels.test.mjs uses exact raw zh/hi recipe strings (recipes 74, 118, 169, 5, 149, 56, 40, 44, 152, 141) plus corpus-wide zh/hi guards. Ran the new test against the BASE engine (scratch_phase2/review/sl-base.mjs from `git show cd46acde99:public/js/shopping-list.js`): `node --test scratch_phase2/review/base.test.mjs` -> 6/6 FAIL (e.g. '升鱼汤' !== '鱼汤', '上桌：温热的摩洛哥薄饼 khobz 用来蘸酱汁', 'परोसने के लिए 200 ग्राम हरी पत्तागोभी बारीक कटी')." },
+    { "ac": 2, "met": true, "evidence": "Fix lives in parseIngredient (_normUnit/UNIT_ALIASES, public/js/shopping-list.js ~1987, ~2005, ~2116) and label building (_stripCjkQty ~2248, _preStripLocalized ~2277, _postStripLocalized ~2323). `node tests/shopping-list-regressions.mjs` -> 'All shopping-list regressions green.'; new test 6/6 pass on HEAD; `npm test` -> 'all suites green'." },
+    { "ac": 3, "met": true, "evidence": "docs/autonomous/evidence/PS-001.md lines 20-26 show before/after: zh recipe 74 '升鱼汤 · 2' -> '鱼汤 · 1.5 L'; hi recipe 149/56/44 before/after. Reproduced zh-74 and hi-149/44 outcomes via the test assertions on BASE vs HEAD." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "scripts/generate-content.mjs", "line": 0, "description": "Plan pages' shopping lists use the same engine; per builder's own disclosure ~68 committed plan HTML pages + sitemap-lastmod.json now lag the engine until a follow-up regenerates them.", "reproduction": "Not reproduced (would write tracked files, forbidden in read-only review); claim taken from evidence lines 31-32." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PS-001.md", "line": 9, "description": "Evidence file is untracked and AC lines 9-11 still show ⏳ (not ✅) — bookkeeping, not code.", "reproduction": "`git status --short` -> `?? docs/autonomous/evidence/PS-001.md`; file read shows ⏳ on all three ACs." }
+  ],
+  "tests_run": [
+    { "command": "node tests/shopping-list-regressions.mjs", "exit": 0 },
+    { "command": "node --test tests/shopping/zh-hi-labels.test.mjs", "exit": 0 },
+    { "command": "node --test scratch_phase2/review/base.test.mjs (new test against BASE engine)", "exit": 1 },
+    { "command": "npm --prefix C:/meal-planner/weekly-meal-planner-factory test", "exit": 0 },
+    { "command": "node scratch_phase2/review/cmp.mjs (BASE vs HEAD over 701 recipes x 14 locales)", "exit": 0 }
+  ],
+  "notes": "Both changed files (public/js/shopping-list.js, tests/shopping/zh-hi-labels.test.mjs) are inside the scope globs; no test weakened, no recipe/API/secret change. Whole-corpus comparison confirmed the evidence: 6859 items before/after in every locale, no empty names, 50 recipes changed per locale from unit normalization (99 zh, 184 hi). `factory.mjs show` could not run from the subagent cwd, so the task block was read from IMPLEMENTATION_BACKLOG.md:517."
+}
