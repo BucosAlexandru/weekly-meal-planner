@@ -79,6 +79,7 @@ const PROBES = [
   ['ja', '野菜だし1.5L', null], ['ja', '昆布だし500ml', null], ['ja', 'しいたけだし300ml', null], ['ja', '干し椎茸だし200ml', null],
   ['ja', 'だし500ml', 'stock'], ['ja', '温かいだし 1リットル', 'stock'],
   ['ja', 'ただし、辛さはお好みで調整', null], ['ja', '鍋から取り出して休ませる', null], ['ja', '引き出しから型を出す', null], ['ja', '出だしは強火で', null],
+  ['ja', 'とりだし 500ml', 'stock'], // hiragana 鶏だし (chicken stock) must not be trapped as "take out" (review round 1)
   // tr "et bulyon" = meat bouillon (flesh); bare "bulyon" stays unspecified
   ['tr', '1 L et bulyonu', 'flesh'], ['tr', '2 adet et bulyon tableti', 'flesh'], ['tr', '1 tablet bulyon', 'stock'],
   // ro "supă de oase" = bone broth (flesh)

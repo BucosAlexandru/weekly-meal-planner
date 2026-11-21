@@ -386,7 +386,9 @@ extend(TRAPS, {
 // dashi forms are flesh, explicitly vegetable/kombu/shiitake dashi is clean
 // (traps), and a bare だし is an unspecified stock. Words that merely contain
 // the syllables are trapped: ただし ("however"), 取り出し/引き出し ("take
-// out"/"drawer"), 出だし ("the start").
+// out"/"drawer"), 出だし ("the start"). The hiragana とりだし is NOT trapped:
+// it is also 鶏だし (chicken stock) — a missed method-text match is safer than
+// a missed meat stock (SF-005 review round 1).
 // tr "et bulyon" (meat bouillon) and ro "supă de oase" (bone broth) are flesh.
 // en "dripping(s)" (beef/pork dripping as a fat; pan drippings of a roast) is
 // flesh; corpus check (2026-11-21) found one verb use, "the whey is dripping
@@ -399,7 +401,7 @@ extend(FLESH, {
 });
 extend(AMBIGUOUS, { ja: ['だし'] });
 extend(TRAPS, {
-  ja: ['しいたけだし', '椎茸だし', '干し椎茸だし', 'ただし', '取り出', '取りだ', 'とりだし', '引き出', 'ひきだし', '出だし'],
+  ja: ['しいたけだし', '椎茸だし', '干し椎茸だし', 'ただし', '取り出', '取りだ', '引き出', 'ひきだし', '出だし'],
   en: ['is dripping', 'are dripping', 'dripping freely', 'dripping wet', 'stop dripping', 'stops dripping', 'stopped dripping'],
 });
 extend(REWRITES, {});
