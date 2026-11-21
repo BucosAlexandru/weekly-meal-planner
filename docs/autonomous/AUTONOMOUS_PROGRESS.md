@@ -99,3 +99,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:42Z · r-20261121-193933-1b2f · AN-001 · **REVIEW** · submitted 66c55a35db
 - 2026-11-21T19:46Z · r-20261121-193933-1b2f · AN-001 · **REVIEW PASS** · 3/3 AC met; report byte-identical on regeneration; mutation caught; 1 low unverified note (optional-call syntax not parsed)
 - 2026-11-21T19:46Z · r-20261121-193933-1b2f · AN-001 · **DONE** · commit 66c55a35db, gate quick PASS, review PASS
+- 2026-11-21T19:46Z · r-20261121-193933-1b2f · — · **RUN END** · pilot 3/3: AN-001 DONE (gate quick PASS, review PASS); pilot batch-3 complete; tasks: AN-001

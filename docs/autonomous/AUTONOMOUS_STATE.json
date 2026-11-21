@@ -1800,8 +1800,8 @@
       "branch": "factory/v3",
       "head": "036452d163b9e195d383af0c0ca63fc542d16160",
       "startedAt": "2026-11-21T19:39:33.500Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-21T19:46:27.080Z",
+      "outcome": "pilot 3/3: AN-001 DONE (gate quick PASS, review PASS); pilot batch-3 complete",
       "tasks": [
         "AN-001"
       ],
