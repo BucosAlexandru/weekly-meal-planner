@@ -1743,8 +1743,8 @@
       "branch": "factory/v3",
       "head": "cd46acde99d05c4777db34a2e5b7012bc7eb9932",
       "startedAt": "2026-11-21T19:26:28.633Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-21T19:39:31.463Z",
+      "outcome": "pilot 2/3: PS-001 DONE (gate quick PASS, review PASS); follow-up needed: regenerate 68 plan pages (scope widening)",
       "tasks": [
         "PS-001"
       ],
