@@ -102,3 +102,9 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:46Z · r-20261121-193933-1b2f · — · **RUN END** · pilot 3/3: AN-001 DONE (gate quick PASS, review PASS); pilot batch-3 complete; tasks: AN-001
 - 2026-11-21T19:48Z · human · — · **BATCH STAGED** · batch-4: QA-003, TC-001, HH-001, GDPR-001, AC-001, FD-003, FD-004, AW-001, RD-001, DOC-001, QA-004
 - 2026-11-21T19:48Z · human · — · **BATCH ACTIVE** · batch-4: owner 2026-11-21 (chat): keep working on authorised READY tasks without idling; quick-gate tasks first — full-gate tasks wait for the plan-page regeneration approval
+- 2026-11-21T19:48Z · r-20261121-194823-f44a · — · **RUN START** · clean start
+- 2026-11-21T19:48Z · r-20261121-194823-f44a · QA-003 · **START** · attempt 1, base 16bf9ec21e
+- 2026-11-21T19:50Z · r-20261121-194823-f44a · QA-003 · **GATE PASS** · quick
+- 2026-11-21T19:50Z · r-20261121-194823-f44a · QA-003 · **REVIEW** · submitted 1ced315556
+- 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **REVIEW PASS** · 3/3 AC met; no defects; dedup of 6c/6d per owner note
+- 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **DONE** · commit 1ced315556, gate quick PASS, review PASS

@@ -1273,23 +1273,67 @@
       ]
     },
     "QA-003": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261121-194823-f44a",
+      "baseCommit": "16bf9ec21e65151a2db0e09004b4749c10dd5432",
+      "commit": "1ced315556278555168978f57212507eae36e780",
+      "lastGate": {
+        "result": "PASS",
+        "head": "1ced315556278555168978f57212507eae36e780",
+        "level": "quick",
+        "runId": "r-20261121-194823-f44a",
+        "at": "2026-11-21T19:50:57.115Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "1ced315556278555168978f57212507eae36e780",
+        "summary": "3/3 AC met; no defects; dedup of 6c/6d per owner note",
+        "at": "2026-11-21T19:53:04.479Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-21T19:48:25.798Z",
+      "completedAt": "2026-11-21T19:53:05.398Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T19:48:25.798Z",
+          "event": "start",
+          "runId": "r-20261121-194823-f44a",
+          "baseCommit": "16bf9ec21e65151a2db0e09004b4749c10dd5432"
+        },
+        {
+          "at": "2026-11-21T19:50:57.115Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "1ced315556278555168978f57212507eae36e780",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T19:50:57.701Z",
+          "event": "submit",
+          "head": "1ced315556278555168978f57212507eae36e780"
+        },
+        {
+          "at": "2026-11-21T19:53:04.479Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "1ced315556278555168978f57212507eae36e780",
+          "summary": "3/3 AC met; no defects; dedup of 6c/6d per owner note"
+        },
+        {
+          "at": "2026-11-21T19:53:05.398Z",
+          "event": "done",
+          "head": "1ced315556278555168978f57212507eae36e780",
+          "evidence": "docs/autonomous/evidence/QA-003.md"
         }
       ]
     },
@@ -1882,6 +1926,19 @@
       "outcome": "pilot 3/3: AN-001 DONE (gate quick PASS, review PASS); pilot batch-3 complete",
       "tasks": [
         "AN-001"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261121-194823-f44a",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "16bf9ec21e65151a2db0e09004b4749c10dd5432",
+      "startedAt": "2026-11-21T19:48:23.957Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "QA-003"
       ],
       "notes": []
     }
