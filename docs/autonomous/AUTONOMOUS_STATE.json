@@ -2000,8 +2000,8 @@
       "branch": "factory/v3",
       "head": "fe3cdb9f11df5d804c626e6c477b0a6553d64039",
       "startedAt": "2026-11-21T19:53:08.768Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-21T20:02:36.064Z",
+      "outcome": "TC-001 DONE (gate quick PASS, review PASS)",
       "tasks": [
         "TC-001"
       ],

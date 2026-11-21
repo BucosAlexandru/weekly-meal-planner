@@ -116,3 +116,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:58Z · r-20261121-195308-afd5 · TC-001 · **REVIEW** · submitted 0cb0348699
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **REVIEW PASS** · 6/6 AC met; report byte-identical; 2 low verified notes (wording of QUICK_IDS source; flag-kind whitelist in test)
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **DONE** · commit 0cb0348699, gate quick PASS, review PASS
+- 2026-11-21T20:02Z · r-20261121-195308-afd5 · — · **RUN END** · TC-001 DONE (gate quick PASS, review PASS); tasks: TC-001
