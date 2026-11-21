@@ -12,14 +12,22 @@
     "pushAllowed": false,
     "deployAllowed": false,
     "batch": {
-      "name": "batch-3",
+      "name": "batch-4",
       "tasks": [
-        "PDF-005",
-        "PS-001",
-        "AN-001"
+        "QA-003",
+        "TC-001",
+        "HH-001",
+        "GDPR-001",
+        "AC-001",
+        "FD-003",
+        "FD-004",
+        "AW-001",
+        "RD-001",
+        "DOC-001",
+        "QA-004"
       ],
-      "preparedAt": "2026-11-21T13:21:01.025Z",
-      "activatedAt": "2026-11-21T13:21:01.330Z"
+      "preparedAt": "2026-11-21T19:48:15.015Z",
+      "activatedAt": "2026-11-21T19:48:15.342Z"
     }
   },
   "tasks": {
@@ -787,23 +795,58 @@
       ]
     },
     "PL-001": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
       "repairs": 0,
       "interruptions": 0,
       "runId": null,
       "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "commit": "bbc067f429",
+      "lastGate": {
+        "result": "PASS",
+        "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+        "level": "quick",
+        "runId": "owner-standalone",
+        "at": "2026-11-21T19:47:50.207Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+        "summary": "OWNER ACCEPTANCE (no factory reviewer ran): delivered on main bbc067f (tests/meal-category.test.mjs 17/17, CI step 6c)",
+        "at": "2026-11-21T19:47:50.207Z"
+      },
       "blockedReason": null,
       "startedAt": null,
-      "completedAt": null,
+      "completedAt": "2026-11-21T19:47:50.207Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "level": "quick",
+          "failed": [],
+          "note": "standalone gate on factory/v3"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "summary": "OWNER ACCEPTANCE (no factory reviewer ran): delivered on main bbc067f (tests/meal-category.test.mjs 17/17, CI step 6c)"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "done",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "evidence": "docs/autonomous/OWNER_DECISIONS.md (2026-11-21)",
+          "note": "recorded by hand outside a run (AGENT_WORKFLOW §10)"
         }
       ]
     },
@@ -1400,18 +1443,30 @@
       ]
     },
     "PDF-001": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
       "repairs": 0,
       "interruptions": 0,
       "runId": null,
       "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "commit": "060a43f6d7",
+      "lastGate": {
+        "result": "PASS",
+        "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+        "level": "quick",
+        "runId": "owner-standalone",
+        "at": "2026-11-21T19:47:50.207Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+        "summary": "OWNER ACCEPTANCE (no factory reviewer ran): delivered on main via PR #40 060a43f (tests/pdf 22 pass + 1 TODO ar); AC3 remainder delivered by PDF-005",
+        "at": "2026-11-21T19:47:50.207Z"
+      },
       "blockedReason": null,
       "startedAt": null,
-      "completedAt": null,
+      "completedAt": "2026-11-21T19:47:50.207Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
@@ -1422,6 +1477,29 @@
           "at": "2026-10-14T14:41:09.255Z",
           "event": "unblocked",
           "note": "owner 2026-10-14: redefined as offline PDF harness (autonomy=auto, P1); poppler is installed, the old human-only decision is moot"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "level": "quick",
+          "failed": [],
+          "note": "standalone gate on factory/v3"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "summary": "OWNER ACCEPTANCE (no factory reviewer ran): delivered on main via PR #40 060a43f (tests/pdf 22 pass + 1 TODO ar); AC3 remainder delivered by PDF-005"
+        },
+        {
+          "at": "2026-11-21T19:47:50.207Z",
+          "event": "done",
+          "head": "f792e6cb7f264c8a04cbee8e9ecd4293dd499f47",
+          "evidence": "docs/autonomous/OWNER_DECISIONS.md (2026-11-21)",
+          "note": "recorded by hand outside a run (AGENT_WORKFLOW §10)"
         }
       ]
     },
