@@ -79,3 +79,9 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-10-23T16:49Z · r-20261016-143857-4e0f · — · **RUN END** · aborted: Claude CLI authentication revoked (401) in the first supervised run — no task started; supervisor now uses a dedicated factory token; tasks: none
 - 2026-11-21T13:21Z · human · — · **BATCH STAGED** · batch-3: PDF-005, PS-001, AN-001
 - 2026-11-21T13:21Z · human · — · **BATCH ACTIVE** · batch-3: owner approval 2026-11-21 (chat: Da, începe Faza 2): pilot batch-3, supervised, one task per run
+- 2026-11-21T19:07Z · r-20261121-190734-491f · — · **RUN START** · clean start
+- 2026-11-21T19:07Z · r-20261121-190734-491f · PDF-005 · **START** · attempt 1, base 85af870ffa
+- 2026-11-21T19:16Z · r-20261121-190734-491f · PDF-005 · **GATE PASS** · quick
+- 2026-11-21T19:16Z · r-20261121-190734-491f · PDF-005 · **REVIEW** · submitted 1c3b7297b2
+- 2026-11-21T19:22Z · r-20261121-190734-491f · PDF-005 · **REVIEW PASS** · 6/6 AC met; ratchet verified; 2 low findings (locked notice not audited; evidence placeholders, now filled)
+- 2026-11-21T19:22Z · r-20261121-190734-491f · PDF-005 · **DONE** · commit 1c3b7297b2, gate quick PASS, review PASS

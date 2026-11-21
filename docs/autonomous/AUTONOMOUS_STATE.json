@@ -1485,23 +1485,67 @@
       ]
     },
     "PDF-005": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261121-190734-491f",
+      "baseCommit": "85af870ffa58d6ca6cd3eaf1111e6fbdc8e1f397",
+      "commit": "1c3b7297b270770e22a6857fcd251314993558ea",
+      "lastGate": {
+        "result": "PASS",
+        "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+        "level": "quick",
+        "runId": "r-20261121-190734-491f",
+        "at": "2026-11-21T19:16:41.165Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+        "summary": "6/6 AC met; ratchet verified; 2 low findings (locked notice not audited; evidence placeholders, now filled)",
+        "at": "2026-11-21T19:22:03.118Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-21T19:07:44.508Z",
+      "completedAt": "2026-11-21T19:22:04.162Z",
       "history": [
         {
           "at": "2026-10-14T14:40:50.249Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T19:07:44.508Z",
+          "event": "start",
+          "runId": "r-20261121-190734-491f",
+          "baseCommit": "85af870ffa58d6ca6cd3eaf1111e6fbdc8e1f397"
+        },
+        {
+          "at": "2026-11-21T19:16:41.165Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T19:16:48.334Z",
+          "event": "submit",
+          "head": "1c3b7297b270770e22a6857fcd251314993558ea"
+        },
+        {
+          "at": "2026-11-21T19:22:03.118Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+          "summary": "6/6 AC met; ratchet verified; 2 low findings (locked notice not audited; evidence placeholders, now filled)"
+        },
+        {
+          "at": "2026-11-21T19:22:04.162Z",
+          "event": "done",
+          "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+          "evidence": "docs/autonomous/evidence/PDF-005.md"
         }
       ]
     },
@@ -1634,6 +1678,19 @@
       "endedAt": "2026-10-23T16:49:26.633Z",
       "outcome": "aborted: Claude CLI authentication revoked (401) in the first supervised run — no task started; supervisor now uses a dedicated factory token",
       "tasks": [],
+      "notes": []
+    },
+    {
+      "runId": "r-20261121-190734-491f",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "85af870ffa58d6ca6cd3eaf1111e6fbdc8e1f397",
+      "startedAt": "2026-11-21T19:07:35.373Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "PDF-005"
+      ],
       "notes": []
     }
   ]

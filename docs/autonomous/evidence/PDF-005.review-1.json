@@ -1,0 +1,26 @@
+{
+  "task": "PDF-005",
+  "head": "1c3b7297b270770e22a6857fcd251314993558ea",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "scripts/pdf/glyph-coverage.mjs audit() pushes all 701 main + 35 budget recipes (chunked by menusFor()) through buildPlanForMenu(), covering names, short + full ingredient lines and shoppingGroups from buildShoppingFromRawIngredients (fixture-plan.mjs:175), plus PDF_LABELS/i18n labels, and walks the real MealPlanDocument tree (collectTexts, incl. render-prop page counters). Minor gap: free-preview locked notice not exercised (low defect below)." },
+    { "ac": 2, "met": true, "evidence": "familyCovers() checks every face file via fontkit hasGlyphForCodePoint for the family read from each Text node's effective fontFamily; missing -> Helvetica fallback if Helvetica (pdfkit AFM) has it, else uncovered; uncovered list includes char + up to 3 sample strings (e.g. zh U+0219 'Borș')." },
+    { "ac": 3, "met": true, "evidence": "docs/autonomous/reports/PDF-005-glyph-coverage.md exists; tests/pdf/glyph-coverage.test.mjs ratchet fails on NEW and on FIXED-but-listed entries; baseline counts ar7/zh11/ja2/hi11/tr1/ko2 match the report; `node --test tests/pdf/glyph-coverage.test.mjs` -> 5/5 pass." },
+    { "ac": 4, "met": true, "evidence": "Diff touches only scripts/pdf/**, tests/pdf/**, docs/autonomous/reports/**; no api/, public/ or font changes. fixture-plan.mjs refactor is harness-only (buildFixturePlan delegates to buildPlanForMenu with identical objects); existing tests/pdf suite still green (27 pass, 0 fail, 1 pre-existing todo ar DAY_ABBREV)." },
+    { "ac": 5, "met": true, "evidence": "Report per-locale table states the family the locale's text nodes really use (derived from Font.register calls + the builder's styles: Roboto-<lc>, NotoSansArabic/Devanagari/SC/JP/KR) and Helvetica fallback counts/characters per locale (ar 73, hi 66, zh/ja/ko 1); test 'each locale uses its own assigned family' enforces it." },
+    { "ac": 6, "met": true, "evidence": "docs/autonomous/reports/PDF-001-baseline.md produced by scripts/pdf/write-baseline.mjs which calls renderAll from render-all.mjs; per-locale status, ms, pages, bytes, embedded + standard-14 fonts, inspection mode (builtin); ar recorded as 'blocked-by-guard (422 pdf_unavailable_for_language)'." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/pdf/fixture-plan.mjs", "line": 207, "description": "The audit always sets locked: null, so the free-preview locked notice that production sends for non-premium users (public/js/app.js:1620-1627, t('pdf.locked.title/sub/cta')) and MealPlanDocument prints (api/generate-pdf.js:872-876) is never checked; AC1 'PDF UI strings' coverage is therefore incomplete.", "reproduction": "scratch_phase2/review/locked.mjs: set plan.locked from i18n and checked only the extra Text nodes — no locale gains a character outside both fonts, but ar/hi gain extra Helvetica-fallback chars (e.g. ar '>' U+3E not in the report's ar fallback list). Ratchet result unaffected; only the AC5 fallback list is slightly incomplete." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PDF-005.md", "line": 9, "description": "All six AC lines in the evidence file are still ⏳ with no proof pointers or implementation notes; only the gate table was appended. `done` refuses until filled (per its own text).", "reproduction": "Read docs/autonomous/evidence/PDF-005.md lines 9-16." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs show PDF-005", "exit": 0 },
+    { "command": "node --test tests/pdf/glyph-coverage.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 },
+    { "command": "node --test tests/pdf/", "exit": 0 },
+    { "command": "node scratch_phase2/review/locked.mjs", "exit": 0 }
+  ],
+  "notes": "All ACs met; quick gate 7/7 PASS and npm test green. The report's claim that a rendered ja PDF prints 'cârnați' as 'cârnai' could not be confirmed here (no poppler, I did not render). Baseline lists zh/ja/ko embedded fonts as 'Noto*-Thin', likely the variable-font default instance name — worth a look in PDF-003, not a defect of this task."
+}
