@@ -62,6 +62,452 @@ Recipes whose effective `time` or `quick` tag changed in that commit: **441** (o
 | 174 | Tom Kha Gai | 20 → 70 | yes → no |
 | 176 | Pav Bhaji | 20 → 40 | yes → no |
 
+### Every recipe whose effective time or quick tag changed in 3c9b5de320 (441)
+
+| id | Recipe | time before → after | quick before → after | in QUICK_IDS |
+|---|---|---|---|---|
+| 24 | Hummus | 20 → 45 | yes → no | yes |
+| 25 | Tabbouleh | 20 → 45 | yes → no | yes |
+| 26 | Risotto | 45 → 40 | no → no |  |
+| 27 | Swedish Meatballs | 45 → 70 | no → no |  |
+| 29 | Empanadas | 45 → 70 | no → no |  |
+| 31 | French Onion Soup | 45 → 75 | no → no |  |
+| 32 | Goulash | 45 → 70 | no → no |  |
+| 33 | Koshari | 30 → 40 | no → no |  |
+| 35 | Baklava | 45 → 55 | no → no |  |
+| 36 | Chili con carne | 45 → 70 | no → no |  |
+| 37 | Sweet and Sour Chicken | 45 → 70 | no → no |  |
+| 38 | Pavlova | 45 → 55 | no → no |  |
+| 39 | Poutine | 30 → 40 | no → no |  |
+| 40 | Pierogi | 30 → 40 | no → no |  |
+| 41 | Nasi Goreng | 20 → 70 | yes → no | yes |
+| 42 | Fondue | 45 → 40 | no → no |  |
+| 43 | Masgouf | 45 → 40 | no → no |  |
+| 44 | Shakshuka | 20 → 40 | yes → no | yes |
+| 45 | Salmon Soup | 45 → 75 | no → no |  |
+| 47 | Bacalhau à Brás | 45 → 40 | no → no |  |
+| 48 | Adobo | 45 → 70 | no → no |  |
+| 49 | Jerk Chicken | 45 → 70 | no → no |  |
+| 50 | Doro Wat | 45 → 70 | no → no |  |
+| 51 | Kibbeh | 45 → 70 | no → no |  |
+| 52 | Stamppot | 30 → 40 | no → no |  |
+| 53 | Hangi | 45 → 70 | no → no |  |
+| 54 | Moules-frites | 45 → 40 | no → no |  |
+| 56 | Svíčková | 45 → 70 | no → no |  |
+| 58 | Ful Medames | 20 → 40 | yes → no | yes |
+| 60 | Buuz | 45 → 70 | no → no |  |
+| 61 | Biryani | 45 → 70 | no → no |  |
+| 62 | Brik | 20 → 45 | yes → no | yes |
+| 63 | Khachapuri | 45 → 40 | no → no |  |
+| 64 | Bobotie | 45 → 70 | no → no |  |
+| 65 | Ceviche | 20 → 40 | yes → no | yes |
+| 66 | Kimchi | 20 → 40 | yes → no | yes |
+| 68 | Satay | 45 → 70 | no → no |  |
+| 70 | Pupusa | 30 → 40 | no → no |  |
+| 72 | Amok | 45 → 40 | no → no |  |
+| 73 | Momo | 45 → 70 | no → no |  |
+| 74 | Encebollado | 45 → 75 | no → no |  |
+| 75 | Harira | 45 → 75 | no → no |  |
+| 76 | Lobio | 30 → 40 | no → no |  |
+| 77 | Chakhchoukha | 45 → 70 | no → no |  |
+| 80 | Stoofvlees | 45 → 70 | no → no |  |
+| 81 | Zeama | 45 → 75 | no → no |  |
+| 82 | Meat Pie | 45 → 70 | no → no |  |
+| 83 | Fatteh | 45 → 40 | no → no |  |
+| 84 | Smørrebrød | 20 → 45 | yes → no | yes |
+| 86 | Nihari | 45 → 70 | no → no |  |
+| 88 | Moqueca | 45 → 40 | no → no |  |
+| 89 | Sabich | 20 → 40 | yes → no | yes |
+| 90 | Ropa Vieja | 45 → 70 | no → no |  |
+| 91 | Cullen Skink | 45 → 40 | no → no |  |
+| 92 | Gado-Gado | 45 → 40 | no → no |  |
+| 93 | Cinnamon Bun | 45 → 55 | no → no |  |
+| 94 | Chiles en nogada | 45 → 70 | no → no |  |
+| 95 | Lentil Soup | 30 → 45 | no → no |  |
+| 97 | Jollof Rice | 30 → 40 | no → no |  |
+| 98 | Oka i'a | 20 → 40 | yes → no | yes |
+| 99 | Khorovats | 45 → 70 | no → no |  |
+| 100 | Verivorst | 45 → 70 | no → no |  |
+| 103 | Shrimp Ceviche | 20 → 40 | yes → no | yes |
+| 104 | La Bandera | 45 → 70 | no → no |  |
+| 105 | Fesenjan | 45 → 70 | no → no |  |
+| 106 | Kare-Kare | 45 → 70 | no → no |  |
+| 107 | Francesinha | 20 → 70 | yes → no | yes |
+| 109 | Arroz Chaufa | 20 → 45 | yes → no | yes |
+| 110 | Chili Crab | 45 → 40 | no → no |  |
+| 111 | Tamale | 45 → 70 | no → no |  |
+| 112 | Tom Yum | 45 → 75 | no → no |  |
+| 113 | Milanesa | 45 → 70 | no → no |  |
+| 114 | Lok Lak | 20 → 70 | yes → no | yes |
+| 115 | Manti | 45 → 70 | no → no |  |
+| 116 | Chakhokhbili | 45 → 70 | no → no |  |
+| 117 | Lomo Saltado | 45 → 70 | no → no |  |
+| 118 | Chicken Tagine | 45 → 70 | no → no |  |
+| 120 | Arepa | 20 → 40 | yes → no | yes |
+| 121 | Karelian Pie | 30 → 40 | no → no |  |
+| 123 | Pasta e fagioli | 30 → 40 | no → no |  |
+| 124 | Kottu | 20 → 70 | yes → no | yes |
+| 125 | Piragi | 45 → 70 | no → no |  |
+| 126 | Banh Xeo | 45 → 40 | no → no |  |
+| 127 | Causa Limeña | 45 → 40 | no → no |  |
+| 129 | Beshbarmak | 45 → 70 | no → no |  |
+| 130 | Coconut Rice | 20 → 40 | yes → no | yes |
+| 131 | Nasi lemak | 45 → 40 | no → no |  |
+| 132 | Rösti | 20 → 40 | yes → no | yes |
+| 133 | Beans with Sausages | 30 → 70 | no → no |  |
+| 134 | Chicken Paprikash | 45 → 70 | no → no |  |
+| 135 | Pasta alla Norma | 45 → 40 | no → no |  |
+| 137 | Ichlekli | 45 → 70 | no → no |  |
+| 138 | Chicken Kiev | 45 → 70 | no → no |  |
+| 139 | Cepelinai | 45 → 70 | no → no |  |
+| 140 | Chicken Fricassée | 45 → 70 | no → no |  |
+| 141 | Machboos | 45 → 70 | no → no |  |
+| 142 | Moambe chicken | 45 → 70 | no → no |  |
+| 143 | Cassoulet | 45 → 70 | no → no |  |
+| 144 | Pasticada | 45 → 70 | no → no |  |
+| 145 | Sheftalia | 45 → 70 | no → no |  |
+| 146 | Cevapi | 20 → 70 | yes → no | yes |
+| 147 | Fufu | 30 → 40 | no → no |  |
+| 148 | Khinkali | 45 → 70 | no → no |  |
+| 149 | Pozole | 45 → 70 | no → no |  |
+| 150 | Pepian | 45 → 70 | no → no |  |
+| 152 | Plov | 45 → 70 | no → no |  |
+| 153 | Potica | 45 → 55 | no → no |  |
+| 155 | Kotlet schabowy | 20 → 70 | yes → no | yes |
+| 157 | Pastel de Choclo | 45 → 70 | no → no |  |
+| 158 | Pljeskavica | 20 → 70 | yes → no | yes |
+| 159 | Poffertjes | 45 → 55 | no → no |  |
+| 162 | Tlayudas | 45 → 70 | no → no |  |
+| 163 | Bandeja Paisa | 45 → 70 | no → no |  |
+| 164 | Lángos | 30 → 40 | no → no |  |
+| 165 | Rajma | 30 → 40 | no → no |  |
+| 166 | Picadillo | 45 → 70 | no → no |  |
+| 167 | Lamb Tagine | 45 → 70 | no → no |  |
+| 168 | Shepherd's Pie | 45 → 70 | no → no |  |
+| 169 | Mapo Tofu | 20 → 70 | yes → no | yes |
+| 170 | Menemen | 20 → 40 | yes → no | yes |
+| 171 | Solyanka | 45 → 70 | no → no |  |
+| 172 | Clam Chowder | 45 → 40 | no → no |  |
+| 173 | Currywurst | 20 → 70 | yes → no | yes |
+| 174 | Tom Kha Gai | 20 → 70 | yes → no | yes |
+| 175 | Cachupa | 45 → 70 | no → no |  |
+| 176 | Pav Bhaji | 20 → 40 | yes → no | yes |
+| 177 | Karelian stew | 45 → 70 | no → no |  |
+| 178 | Boeuf Bourguignon | 45 → 70 | no → no |  |
+| 179 | Chakchouka | 30 → 40 | no → no |  |
+| 247 | Bulgogi | 45 → 70 | no → no |  |
+| 249 | Kimchi Jjigae | 45 → 75 | no → no |  |
+| 250 | Samgyetang | 45 → 75 | no → no |  |
+| 252 | Dakgangjeong | 45 → 70 | no → no |  |
+| 253 | Galbi | 45 → 70 | no → no |  |
+| 255 | Sundubu Jjigae | 45 → 75 | no → no |  |
+| 258 | Corn Cheese | 45 → 40 | no → no |  |
+| 259 | Tteokguk | 45 → 75 | no → no |  |
+| 260 | Gamjatang | 45 → 75 | no → no |  |
+| 261 | Jeyuk Bokkeum | 45 → 70 | no → no |  |
+| 262 | Kkori Gomtang | 45 → 75 | no → no |  |
+| 414 | Pelmeni | (no entry) → 70 | no → no |  |
+| 415 | BBQ Pulled Pork Sandwich | (no entry) → 70 | no → no |  |
+| 416 | Mac and Cheese | (no entry) → 40 | no → no |  |
+| 417 | Toast Skagen | (no entry) → 45 | no → no |  |
+| 418 | Jansson's Temptation | (no entry) → 40 | no → no |  |
+| 419 | Żurek | (no entry) → 75 | no → no |  |
+| 420 | Gołąbki | (no entry) → 70 | no → no |  |
+| 421 | Poronkäristys | (no entry) → 70 | no → no |  |
+| 422 | Kalakukko | (no entry) → 40 | no → no |  |
+| 423 | Bangers and Mash | (no entry) → 70 | no → no |  |
+| 424 | Beef Wellington | (no entry) → 70 | no → no |  |
+| 425 | Sticky Toffee Pudding | (no entry) → 55 | no → no |  |
+| 426 | Chicken Parmigiana | (no entry) → 70 | no → no |  |
+| 427 | Barramundi with Brown Butter and Macadamia | (no entry) → 40 | no → no |  |
+| 428 | Lamingtons | (no entry) → 55 | no → no |  |
+| 429 | Raclette | (no entry) → 45 | no → no |  |
+| 430 | Zürcher Geschnetzeltes | (no entry) → 70 | no → no |  |
+| 431 | Älplermagronen | (no entry) → 40 | no → no |  |
+| 432 | Falafel | (no entry) → 40 | no → no |  |
+| 433 | Malabi | (no entry) → 55 | no → no |  |
+| 434 | Jachnun | (no entry) → 45 | no → no |  |
+| 435 | Sinigang | (no entry) → 75 | no → no |  |
+| 436 | Lumpia | (no entry) → 70 | no → no |  |
+| 437 | Halo-Halo | (no entry) → 55 | no → no |  |
+| 438 | Liège Waffles | (no entry) → 55 | no → no |  |
+| 439 | Garnaalkroketten | (no entry) → 45 | no → no |  |
+| 440 | Chicons au Gratin | (no entry) → 40 | no → no |  |
+| 441 | Burek | (no entry) → 70 | no → no |  |
+| 442 | Fritule | (no entry) → 55 | no → no |  |
+| 443 | Štrukli | (no entry) → 40 | no → no |  |
+| 444 | Num Banh Chok | (no entry) → 45 | no → no |  |
+| 445 | Bai Sach Chrouk | (no entry) → 70 | no → no |  |
+| 446 | Nom Krok | (no entry) → 55 | no → no |  |
+| 447 | Lagman | (no entry) → 75 | no → no |  |
+| 448 | Somsa | (no entry) → 70 | no → no |  |
+| 449 | Dimlama | (no entry) → 70 | no → no |  |
+| 450 | Jjajangmyeon | (no entry) → 40 | no → no |  |
+| 451 | Yukgaejang | (no entry) → 75 | no → no |  |
+| 452 | Dak Galbi | (no entry) → 70 | no → no |  |
+| 453 | Bossam | (no entry) → 70 | no → no |  |
+| 454 | Patbingsu | (no entry) → 55 | no → no |  |
+| 455 | Blanquette de Veau | (no entry) → 70 | no → no |  |
+| 456 | Moules Marinières | (no entry) → 45 | no → no |  |
+| 457 | Pot-au-Feu | (no entry) → 75 | no → no |  |
+| 458 | Tarte au Citron | (no entry) → 55 | no → no |  |
+| 459 | Escargots de Bourgogne | (no entry) → 45 | no → no |  |
+| 460 | Bucatini all'Amatriciana | (no entry) → 40 | no → no |  |
+| 461 | Saltimbocca alla Romana | (no entry) → 70 | no → no |  |
+| 462 | Arancini di Riso | (no entry) → 70 | no → no |  |
+| 463 | Bistecca alla Fiorentina | (no entry) → 70 | no → no |  |
+| 464 | Cannoli Siciliani | (no entry) → 55 | no → no |  |
+| 465 | Romanian Sour Meatball Soup | (no entry) → 75 | no → no |  |
+| 466 | Romanian Stuffed Bell Peppers | (no entry) → 70 | no → no |  |
+| 467 | Romanian Eggplant Salad | (no entry) → 40 | no → no |  |
+| 468 | Romanian Cheese Pastry | (no entry) → 55 | no → no |  |
+| 469 | Romanian Pan-Fried Meatballs | (no entry) → 70 | no → no |  |
+| 480 | Saganaki | (no entry) → 40 | no → no |  |
+| 481 | Loukoumades | (no entry) → 55 | no → no |  |
+| 482 | Greek Keftedes | (no entry) → 70 | no → no |  |
+| 483 | Briam | (no entry) → 40 | no → no |  |
+| 484 | Greek Baklava | (no entry) → 55 | no → no |  |
+| 485 | Enchiladas | (no entry) → 70 | no → no |  |
+| 486 | Cochinita Pibil | (no entry) → 70 | no → no |  |
+| 487 | Elote | (no entry) → 40 | no → no |  |
+| 488 | Birria | (no entry) → 75 | no → no |  |
+| 489 | Churros | (no entry) → 55 | no → no |  |
+| 470 | Unagi Don | (no entry) → 40 | no → no |  |
+| 471 | Chawanmushi | (no entry) → 75 | no → no |  |
+| 472 | Nikujaga | (no entry) → 70 | no → no |  |
+| 473 | Oyakodon | (no entry) → 70 | no → no |  |
+| 474 | Yakisoba | (no entry) → 45 | no → no |  |
+| 475 | Congee | (no entry) → 75 | no → no |  |
+| 476 | Baozi | (no entry) → 70 | no → no |  |
+| 477 | Hotpot | (no entry) → 70 | no → no |  |
+| 478 | Chow Mein | (no entry) → 45 | no → no |  |
+| 479 | Mooncake | (no entry) → 55 | no → no |  |
+| 510 | Badrijani Nigvzit | (no entry) → 40 | no → no |  |
+| 511 | Churchkhela | (no entry) → 55 | no → no |  |
+| 512 | Ostri | (no entry) → 70 | no → no |  |
+| 513 | Shkmeruli | (no entry) → 70 | no → no |  |
+| 514 | Kubdari | (no entry) → 70 | no → no |  |
+| 500 | Pad Kra Pao | (no entry) → 70 | no → no |  |
+| 501 | Larb | (no entry) → 20 | no → no |  |
+| 502 | Panang Curry | (no entry) → 70 | no → no |  |
+| 503 | Khao Pad | (no entry) → 45 | no → no |  |
+| 504 | Moo Ping | (no entry) → 70 | no → no |  |
+| 505 | Bakso | (no entry) → 75 | no → no |  |
+| 506 | Gudeg | (no entry) → 40 | no → no |  |
+| 507 | Soto Betawi | (no entry) → 75 | no → no |  |
+| 508 | Martabak | (no entry) → 70 | no → no |  |
+| 509 | Es Cendol | (no entry) → 55 | no → no |  |
+| 490 | Bún Riêu | (no entry) → 75 | no → no |  |
+| 491 | Chả Cá Lã Vọng | (no entry) → 40 | no → no |  |
+| 492 | Cao Lầu | (no entry) → 45 | no → no |  |
+| 493 | Bánh Khọt | (no entry) → 45 | no → no |  |
+| 494 | Gỏi Đu Đủ | (no entry) → 20 | no → no |  |
+| 495 | Chole Bhature | (no entry) → 40 | no → no |  |
+| 496 | Aloo Gobi | (no entry) → 40 | no → no |  |
+| 497 | Idli Sambar | (no entry) → 40 | no → no |  |
+| 498 | Vindaloo | (no entry) → 70 | no → no |  |
+| 499 | Gulab Jamun | (no entry) → 55 | no → no |  |
+| 515 | Tacu Tacu | (no entry) → 70 | no → no |  |
+| 516 | Pachamanca | (no entry) → 70 | no → no |  |
+| 517 | Chupe de Camarones | (no entry) → 75 | no → no |  |
+| 518 | Seco de Res | (no entry) → 70 | no → no |  |
+| 519 | Picarones | (no entry) → 55 | no → no |  |
+| 520 | Shish Barak | (no entry) → 70 | no → no |  |
+| 521 | Baba Ghanoush | (no entry) → 40 | no → no |  |
+| 522 | Sfiha | (no entry) → 70 | no → no |  |
+| 523 | Syrian Ma'amoul | (no entry) → 55 | no → no |  |
+| 524 | Syrian Fattoush | (no entry) → 20 | no → no |  |
+| 525 | Hortobágyi Palacsinta | (no entry) → 70 | no → no |  |
+| 526 | Rakott Krumpli | (no entry) → 70 | no → no |  |
+| 527 | Bableves | (no entry) → 75 | no → no |  |
+| 528 | Túrós Csusza | (no entry) → 40 | no → no |  |
+| 529 | Zserbó | (no entry) → 55 | no → no |  |
+| 535 | Lechón Asado | (no entry) → 70 | no → no |  |
+| 536 | Arroz con Pollo | (no entry) → 70 | no → no |  |
+| 537 | Yuca con Mojo | (no entry) → 40 | no → no |  |
+| 538 | Frijoles Negros | (no entry) → 40 | no → no |  |
+| 539 | Flan Cubano | (no entry) → 55 | no → no |  |
+| 530 | Rfissa | (no entry) → 75 | no → no |  |
+| 531 | Tanjia | (no entry) → 70 | no → no |  |
+| 532 | Msemen | (no entry) → 40 | no → no |  |
+| 533 | Harcha | (no entry) → 40 | no → no |  |
+| 534 | Seffa Medfouna | (no entry) → 70 | no → no |  |
+| 540 | Pulpo a la Gallega | (no entry) → 45 | no → no |  |
+| 541 | Tarta de Santiago | (no entry) → 55 | no → no |  |
+| 542 | Cochinillo Asado | (no entry) → 70 | no → no |  |
+| 543 | Salmorejo | (no entry) → 75 | no → no |  |
+| 544 | Crema Catalana | (no entry) → 55 | no → no |  |
+| 545 | Königsberger Klopse | (no entry) → 70 | no → no |  |
+| 546 | Maultaschen | (no entry) → 40 | no → no |  |
+| 547 | Flammkuchen | (no entry) → 45 | no → no |  |
+| 548 | Bratkartoffeln | (no entry) → 40 | no → no |  |
+| 549 | Berliner | (no entry) → 55 | no → no |  |
+| 550 | Pastel | (no entry) → 70 | no → no |  |
+| 551 | Vatapá | (no entry) → 45 | no → no |  |
+| 552 | Bobó de Camarão | (no entry) → 45 | no → no |  |
+| 553 | Farofa | (no entry) → 40 | no → no |  |
+| 554 | Quindim | (no entry) → 55 | no → no |  |
+| 555 | Mjadara | (no entry) → 40 | no → no |  |
+| 556 | Sfouf | (no entry) → 55 | no → no |  |
+| 557 | Knafeh | (no entry) → 55 | no → no |  |
+| 558 | Labneh | (no entry) → 40 | no → no |  |
+| 559 | Batata Harra | (no entry) → 40 | no → no |  |
+| 560 | Matambre Arrollado | (no entry) → 70 | no → no |  |
+| 561 | Humita | (no entry) → 40 | no → no |  |
+| 562 | Vitel Toné | (no entry) → 70 | no → no |  |
+| 563 | Crepes with Dulce de Leche | (no entry) → 55 | no → no |  |
+| 564 | Bife de Chorizo | (no entry) → 70 | no → no |  |
+| 565 | Lokum | (no entry) → 55 | no → no |  |
+| 566 | Pide | (no entry) → 45 | no → no |  |
+| 567 | Köfte | (no entry) → 70 | no → no |  |
+| 568 | Su Böreği | (no entry) → 45 | no → no |  |
+| 569 | Simit | (no entry) → 45 | no → no |  |
+| 570 | Baghali Polo | (no entry) → 45 | no → no |  |
+| 571 | Joojeh Kabab | (no entry) → 70 | no → no |  |
+| 572 | Abgoosht | (no entry) → 75 | no → no |  |
+| 573 | Khoresh Gheimeh | (no entry) → 70 | no → no |  |
+| 574 | Sholeh Zard | (no entry) → 55 | no → no |  |
+| 575 | Arroz de Marisco | (no entry) → 45 | no → no |  |
+| 576 | Polvo à Lagareiro | (no entry) → 45 | no → no |  |
+| 577 | Sardinhas Assadas | (no entry) → 40 | no → no |  |
+| 578 | Cozido à Portuguesa | (no entry) → 70 | no → no |  |
+| 579 | Bolo Rei | (no entry) → 55 | no → no |  |
+| 580 | Hachee | (no entry) → 70 | no → no |  |
+| 581 | Boterkoek | (no entry) → 55 | no → no |  |
+| 582 | Zeeuwse Mosselen | (no entry) → 45 | no → no |  |
+| 583 | Appelflap | (no entry) → 55 | no → no |  |
+| 584 | Gehaktbal | (no entry) → 70 | no → no |  |
+| 585 | Chapli Kebab | (no entry) → 70 | no → no |  |
+| 586 | Aloo Keema | (no entry) → 70 | no → no |  |
+| 587 | Daal Chawal | (no entry) → 40 | no → no |  |
+| 588 | Shahi Tukray | (no entry) → 55 | no → no |  |
+| 589 | Chana Chaat | (no entry) → 20 | no → no |  |
+| 590 | Ojja | (no entry) → 70 | no → no |  |
+| 591 | Mloukhia | (no entry) → 70 | no → no |  |
+| 592 | Assida Zgougou | (no entry) → 55 | no → no |  |
+| 593 | Makroudh | (no entry) → 55 | no → no |  |
+| 594 | Bambalouni | (no entry) → 55 | no → no |  |
+| 595 | Bak Kut Teh | (no entry) → 70 | no → no |  |
+| 596 | Rojak | (no entry) → 20 | no → no |  |
+| 597 | Murtabak | (no entry) → 70 | no → no |  |
+| 598 | Ayam Percik | (no entry) → 70 | no → no |  |
+| 599 | Cendol | (no entry) → 55 | no → no |  |
+| 600 | Guatita | (no entry) → 70 | no → no |  |
+| 601 | Fritada | (no entry) → 70 | no → no |  |
+| 602 | Hornado | (no entry) → 70 | no → no |  |
+| 603 | Cuy Asado | (no entry) → 70 | no → no |  |
+| 604 | Morocho | (no entry) → 55 | no → no |  |
+| 605 | Efo Riro | (no entry) → 40 | no → no |  |
+| 606 | Ayamase | (no entry) → 70 | no → no |  |
+| 607 | Nkwobi | (no entry) → 70 | no → no |  |
+| 608 | Chin Chin | (no entry) → 55 | no → no |  |
+| 609 | Banga Soup | (no entry) → 75 | no → no |  |
+| 610 | Fattah | (no entry) → 70 | no → no |  |
+| 611 | Mahshi | (no entry) → 40 | no → no |  |
+| 612 | Sayadeya | (no entry) → 40 | no → no |  |
+| 613 | Egyptian Kofta | (no entry) → 70 | no → no |  |
+| 614 | Roz bel Laban | (no entry) → 55 | no → no |  |
+| 615 | Gored Gored | (no entry) → 70 | no → no |  |
+| 616 | Fir Fir | (no entry) → 40 | no → no |  |
+| 617 | Chechebsa | (no entry) → 40 | no → no |  |
+| 618 | Dulet | (no entry) → 70 | no → no |  |
+| 619 | Kikil | (no entry) → 75 | no → no |  |
+| 620 | Gumbo | (no entry) → 75 | no → no |  |
+| 621 | Buffalo Wings | (no entry) → 70 | no → no |  |
+| 622 | Key Lime Pie | (no entry) → 55 | no → no |  |
+| 623 | Philly Cheesesteak | (no entry) → 70 | no → no |  |
+| 624 | Cornbread | (no entry) → 45 | no → no |  |
+| 625 | Olivier Salad | (no entry) → 20 | no → no |  |
+| 626 | Blini | (no entry) → 45 | no → no |  |
+| 627 | Pirozhki | (no entry) → 70 | no → no |  |
+| 628 | Syrniki | (no entry) → 55 | no → no |  |
+| 629 | Kulebyaka | (no entry) → 40 | no → no |  |
+| 630 | Cornish Pasty | (no entry) → 70 | no → no |  |
+| 631 | Toad in the Hole | (no entry) → 70 | no → no |  |
+| 632 | Scotch Egg | (no entry) → 70 | no → no |  |
+| 633 | Eton Mess | (no entry) → 55 | no → no |  |
+| 634 | Bakewell Tart | (no entry) → 55 | no → no |  |
+| 635 | Pytt i Panna | (no entry) → 70 | no → no |  |
+| 636 | Kroppkakor | (no entry) → 70 | no → no |  |
+| 637 | Kalops | (no entry) → 70 | no → no |  |
+| 638 | Semla | (no entry) → 55 | no → no |  |
+| 639 | Kladdkaka | (no entry) → 55 | no → no |  |
+| 640 | Anzac Biscuits | (no entry) → 55 | no → no |  |
+| 641 | Damper | (no entry) → 45 | no → no |  |
+| 642 | Chiko Roll | (no entry) → 70 | no → no |  |
+| 643 | Fairy Bread | (no entry) → 55 | no → no |  |
+| 644 | Pumpkin Scones | (no entry) → 40 | no → no |  |
+| 645 | Placki Ziemniaczane | (no entry) → 40 | no → no |  |
+| 646 | Sernik | (no entry) → 55 | no → no |  |
+| 647 | Pączki | (no entry) → 55 | no → no |  |
+| 648 | Makowiec | (no entry) → 55 | no → no |  |
+| 649 | Krupnik | (no entry) → 75 | no → no |  |
+| 650 | Birchermüesli | (no entry) → 40 | no → no |  |
+| 651 | Zopf | (no entry) → 45 | no → no |  |
+| 652 | Bündner Nusstorte | (no entry) → 55 | no → no |  |
+| 653 | Capuns | (no entry) → 70 | no → no |  |
+| 654 | Basler Läckerli | (no entry) → 55 | no → no |  |
+| 655 | Bourekas | (no entry) → 40 | no → no |  |
+| 656 | Krembo | (no entry) → 55 | no → no |  |
+| 657 | Israeli Salad | (no entry) → 20 | no → no |  |
+| 658 | Sufganiyot | (no entry) → 55 | no → no |  |
+| 659 | Cholent | (no entry) → 70 | no → no |  |
+| 660 | Mustikkapiirakka | (no entry) → 55 | no → no |  |
+| 661 | Ruisleipä | (no entry) → 45 | no → no |  |
+| 662 | Mämmi | (no entry) → 55 | no → no |  |
+| 663 | Lihapullat | (no entry) → 70 | no → no |  |
+| 664 | Korvapuusti | (no entry) → 55 | no → no |  |
+| 665 | Pancit | (no entry) → 45 | no → no |  |
+| 666 | Sisig | (no entry) → 70 | no → no |  |
+| 667 | Bicol Express | (no entry) → 70 | no → no |  |
+| 668 | Pinakbet | (no entry) → 40 | no → no |  |
+| 669 | Leche Flan | (no entry) → 55 | no → no |  |
+| 670 | Waterzooi | (no entry) → 75 | no → no |  |
+| 671 | Vol-au-vent | (no entry) → 70 | no → no |  |
+| 672 | Speculoos | (no entry) → 55 | no → no |  |
+| 673 | Tarte au Riz | (no entry) → 55 | no → no |  |
+| 674 | Cramique | (no entry) → 55 | no → no |  |
+| 675 | Soparnik | (no entry) → 40 | no → no |  |
+| 676 | Čobanac | (no entry) → 70 | no → no |  |
+| 677 | Rožata | (no entry) → 55 | no → no |  |
+| 678 | Punjene Paprike | (no entry) → 70 | no → no |  |
+| 679 | Paprenjak | (no entry) → 55 | no → no |  |
+| 680 | Kuy Teav | (no entry) → 75 | no → no |  |
+| 681 | Cha Kroeung | (no entry) → 70 | no → no |  |
+| 682 | Nom Ansom Chek | (no entry) → 55 | no → no |  |
+| 683 | Bok Lhong | (no entry) → 20 | no → no |  |
+| 684 | Trey Aing | (no entry) → 40 | no → no |  |
+| 685 | Obi Non | (no entry) → 40 | no → no |  |
+| 686 | Shurpa | (no entry) → 75 | no → no |  |
+| 687 | Chuchvara | (no entry) → 75 | no → no |  |
+| 688 | Uzbek Halva | (no entry) → 55 | no → no |  |
+| 689 | Achichuk | (no entry) → 20 | no → no |  |
+| 690 | Sachertorte | (no entry) → 55 | no → no |  |
+| 691 | Grießnockerlsuppe | (no entry) → 75 | no → no |  |
+| 692 | Tiroler Gröstl | (no entry) → 70 | no → no |  |
+| 693 | Zwiebelrostbraten | (no entry) → 70 | no → no |  |
+| 694 | Marillenknödel | (no entry) → 55 | no → no |  |
+| 695 | Kacchi Biryani | (no entry) → 70 | no → no |  |
+| 696 | Shorshe Ilish | (no entry) → 40 | no → no |  |
+| 697 | Chingri Malai Curry | (no entry) → 45 | no → no |  |
+| 698 | Beguni | (no entry) → 40 | no → no |  |
+| 699 | Mishti Doi | (no entry) → 55 | no → no |  |
+| 700 | Nyama Choma | (no entry) → 70 | no → no |  |
+| 701 | Ugali | (no entry) → 40 | no → no |  |
+| 702 | Sukuma Wiki | (no entry) → 40 | no → no |  |
+| 703 | Mandazi | (no entry) → 55 | no → no |  |
+| 704 | Samaki wa Kupaka | (no entry) → 40 | no → no |  |
+| 705 | Shopska Salata | (no entry) → 20 | no → no |  |
+| 706 | Banitsa | (no entry) → 40 | no → no |  |
+| 707 | Tarator | (no entry) → 75 | no → no |  |
+| 708 | Kavarma | (no entry) → 70 | no → no |  |
+| 709 | Garash Torte | (no entry) → 55 | no → no |  |
+| 710 | Mohinga | (no entry) → 75 | no → no |  |
+| 711 | Lahpet Thoke | (no entry) → 20 | no → no |  |
+| 712 | Shan Noodles | (no entry) → 40 | no → no |  |
+| 713 | Mont Lin Ma Yar | (no entry) → 55 | no → no |  |
+| 714 | Nga Baung Doke | (no entry) → 40 | no → no |  |
+
 ## Restoration options (for the owner — none applied)
 
 | Option | What it does | Trade-offs |
@@ -72,6 +518,8 @@ Recipes whose effective `time` or `quick` tag changed in that commit: **441** (o
 | D. Hybrid | A for the legacy quick set now, B over time, C for whatever is still default | Fast relief plus a path to verified data; two mechanisms to maintain until B finishes. |
 
 ## Implausibilities (AC4)
+
+Signals: planner time vs the recipe's own `timeMins.total` (ratio ≥ 2 or ≤ 0.5); a bucket-default time of ≤ 20 min for a method of ≥ 10 sentences, or ≥ 70 min for ≤ 3 sentences (heuristic: sentences of the EN method approximate steps); cost 0 or missing (BRAIN §6: never show 0).
 
 ### explicit-vs-timeMins — 3
 
@@ -89,706 +537,708 @@ Recipes whose effective `time` or `quick` tag changed in that commit: **441** (o
 
 ## Per-recipe provenance
 
-| id | Recipe | tipType | time (prov) | costRon (prov) | tags (prov) | timeMins | legacy-quick |
-|---|---|---|---|---|---|---|---|
-| 1 | Spaghetti Carbonara | pasta | 30 (explicit) | 22 (explicit) | quick high-protein family (explicit) |  |  |
-| 2 | Tripe Soup | soup | 90 (explicit) | 18 (explicit) | family healthy one-pot (explicit) |  |  |
-| 3 | Quiche Lorraine | meat | 75 (explicit) | 20 (explicit) | family high-protein (explicit) |  |  |
-| 4 | Gazpacho | def | 135 (explicit) | 14 (explicit) | vegetarian vegan healthy (explicit) |  |  |
-| 5 | Sushi | def | 45 (explicit) | 35 (explicit) | healthy high-protein (explicit) |  |  |
-| 7 | Cheeseburger | meat | 20 (explicit) | 25 (explicit) | quick high-protein family (explicit) |  |  |
-| 8 | Tacos | meat | 25 (explicit) | 22 (explicit) | quick high-protein family (explicit) |  |  |
-| 9 | Chicken Curry | meat | 60 (explicit) | 24 (explicit) | high-protein family spicy (explicit) |  |  |
-| 10 | Ratatouille | def | 60 (explicit) | 18 (explicit) | vegetarian vegan healthy family (explicit) |  |  |
-| 11 | Souvlaki | meat | 80 (explicit) | 26 (explicit) | high-protein healthy (explicit) |  |  |
-| 12 | Dhal | def | 45 (explicit) | 14 (explicit) | vegetarian budget healthy (explicit) |  |  |
-| 13 | Guacamole | def | 10 (explicit) | 16 (explicit) | quick vegetarian vegan healthy (explicit) | 20 |  |
-| 14 | Borscht | soup | 60 (explicit) | 15 (explicit) | budget healthy one-pot (explicit) |  |  |
-| 15 | Pancakes | dessert | 20 (explicit) | 12 (explicit) | quick budget family (explicit) |  |  |
-| 16 | Pad Thai | def | 40 (explicit) | 22 (explicit) | high-protein (explicit) |  |  |
-| 17 | Schnitzel | meat | 25 (explicit) | 28 (explicit) | high-protein family (explicit) |  |  |
-| 18 | Feijoada | meat | 120 (explicit) | 22 (explicit) | high-protein family one-pot (explicit) |  |  |
-| 19 | Kung Pao Chicken | meat | 25 (explicit) | 26 (explicit) | quick high-protein spicy (explicit) |  |  |
-| 20 | Fish and Chips | fish | 30 (explicit) | 28 (explicit) | family high-protein (explicit) |  |  |
-| 21 | Pho | meat | 225 (explicit) | 28 (explicit) | high-protein family (explicit) | 225 |  |
-| 22 | Paella | def | 45 (bucket-default) | 22 (bucket-default) | high-protein (bucket-default) |  |  |
-| 23 | Bibimbap | asian | 45 (bucket-default) | 24 (bucket-default) | high-protein spicy budget (bucket-default) |  |  |
-| 24 | Hummus | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | yes |
-| 25 | Tabbouleh | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | yes |
-| 26 | Risotto | pasta | 40 (bucket-default) | 20 (bucket-default) | family budget (bucket-default) |  |  |
-| 27 | Swedish Meatballs | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 28 | Classic Japanese Ramen | meat | 720 (explicit) | 30 (explicit) | high-protein family (explicit) | 720 |  |
-| 29 | Empanadas | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 30 | Tzatziki | veg | 20 (explicit) | 14 (explicit) | quick budget vegetarian (explicit) |  |  |
-| 31 | French Onion Soup | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 32 | Goulash | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 33 | Koshari | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget (bucket-default) |  |  |
-| 35 | Baklava | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 36 | Chili con carne | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 37 | Sweet and Sour Chicken | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 38 | Pavlova | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 39 | Poutine | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 40 | Pierogi | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 41 | Nasi Goreng | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  | yes |
-| 42 | Fondue | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 43 | Masgouf | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  |  |
-| 44 | Shakshuka | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  | yes |
-| 45 | Salmon Soup | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 46 | Ghormeh Sabzi | meat | 300 (explicit) | 32 (explicit) | high-protein family spicy (explicit) | 300 |  |
-| 47 | Bacalhau à Brás | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  |  |
-| 48 | Adobo | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 49 | Jerk Chicken | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 50 | Doro Wat | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 51 | Kibbeh | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 52 | Stamppot | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 53 | Hangi | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 54 | Moules-frites | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  |  |
-| 55 | Moussaka | meat | 45 (explicit) | 26 (explicit) | high-protein family (explicit) | 105 |  |
-| 56 | Svíčková | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 57 | Fårikål | meat | 195 (explicit) | 28 (explicit) | high-protein family (explicit) | 195 |  |
-| 58 | Ful Medames | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan spicy budget (bucket-default) |  | yes |
-| 59 | Crni Rizot | fish | 50 (explicit) | 45 (explicit) | quick family (explicit) | 50 |  |
-| 60 | Buuz | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 61 | Biryani | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family (bucket-default) | 105 |  |
-| 62 | Brik | seafood | 45 (bucket-default) | 30 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 63 | Khachapuri | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 64 | Bobotie | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 65 | Ceviche | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  | yes |
-| 66 | Kimchi | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  | yes |
-| 67 | Banh Mi | meat | 285 (explicit) | 22 (explicit) | high-protein family spicy (explicit) | 285 |  |
-| 68 | Satay | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 69 | Laksa | def | 45 (bucket-default) | 22 (bucket-default) | family (bucket-default) |  |  |
-| 70 | Pupusa | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 72 | Amok | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 73 | Momo | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 74 | Encebollado | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 75 | Harira | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family (bucket-default) |  |  |
-| 76 | Lobio | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 77 | Chakhchoukha | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 78 | Rendang | meat | 330 (explicit) | 32 (explicit) | high-protein family spicy (explicit) | 330 |  |
-| 79 | Gravlax | fish | 4320 (explicit) | 40 (explicit) | high-protein healthy (explicit) | 4380 |  |
-| 80 | Stoofvlees | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 81 | Zeama | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 82 | Meat Pie | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 83 | Fatteh | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 84 | Smørrebrød | seafood | 45 (bucket-default) | 30 (bucket-default) | family budget (bucket-default) |  | yes |
-| 85 | Naengmyeon | asian | 600 (explicit) | 28 (explicit) | high-protein healthy (explicit) | 600 |  |
-| 86 | Nihari | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 87 | Bún bò Huế | meat | 195 (explicit) | 30 (explicit) | high-protein family spicy (explicit) | 195 |  |
-| 88 | Moqueca | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  |  |
-| 89 | Sabich | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  | yes |
-| 90 | Ropa Vieja | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 91 | Cullen Skink | fish | 40 (bucket-default) | 26 (bucket-default) | family budget (bucket-default) |  |  |
-| 92 | Gado-Gado | veg | 40 (bucket-default) | 16 (bucket-default) | spicy (bucket-default) |  |  |
-| 93 | Cinnamon Bun | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 94 | Chiles en nogada | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 95 | Lentil Soup | def | 45 (bucket-default) | 22 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 96 | Spanakopita | veg | 45 (explicit) | 18 (explicit) | vegetarian family (explicit) | 90 |  |
-| 97 | Jollof Rice | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 98 | Oka i'a | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 99 | Khorovats | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 100 | Verivorst | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 102 | Tteokbokki | asian | 45 (bucket-default) | 24 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 103 | Shrimp Ceviche | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family (bucket-default) |  | yes |
-| 104 | La Bandera | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 105 | Fesenjan | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 106 | Kare-Kare | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 107 | Francesinha | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 109 | Arroz Chaufa | asian | 45 (bucket-default) | 24 (bucket-default) | spicy (bucket-default) |  | yes |
-| 110 | Chili Crab | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 111 | Tamale | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 112 | Tom Yum | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family (bucket-default) |  |  |
-| 113 | Milanesa | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 114 | Lok Lak | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  | yes |
-| 115 | Manti | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 116 | Chakhokhbili | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 117 | Lomo Saltado | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 118 | Chicken Tagine | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 120 | Arepa | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  | yes |
-| 121 | Karelian Pie | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 123 | Pasta e fagioli | pasta | 40 (bucket-default) | 20 (bucket-default) | family budget (bucket-default) |  |  |
-| 124 | Kottu | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 125 | Piragi | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 126 | Banh Xeo | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 127 | Causa Limeña | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 129 | Beshbarmak | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 130 | Coconut Rice | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  | yes |
-| 131 | Nasi lemak | fish | 40 (bucket-default) | 26 (bucket-default) | family (bucket-default) |  |  |
-| 132 | Rösti | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  | yes |
-| 133 | Beans with Sausages | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 134 | Chicken Paprikash | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 135 | Pasta alla Norma | pasta | 40 (bucket-default) | 20 (bucket-default) | vegetarian spicy family budget (bucket-default) |  |  |
-| 137 | Ichlekli | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 138 | Chicken Kiev | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 139 | Cepelinai | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 140 | Chicken Fricassée | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 141 | Machboos | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 142 | Moambe chicken | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 143 | Cassoulet | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) | 240 |  |
-| 144 | Pasticada | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 145 | Sheftalia | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 146 | Cevapi | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  | yes |
-| 147 | Fufu | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 148 | Khinkali | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 149 | Pozole | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 150 | Pepian | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 151 | Okroshka | def | 45 (bucket-default) | 22 (bucket-default) | budget (bucket-default) |  |  |
-| 152 | Plov | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family (bucket-default) |  |  |
-| 153 | Potica | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 154 | Egusi soup | def | 45 (bucket-default) | 22 (bucket-default) | family (bucket-default) |  |  |
-| 155 | Kotlet schabowy | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  | yes |
-| 156 | Kimbap | asian | 45 (bucket-default) | 24 (bucket-default) | family (bucket-default) | 60 |  |
-| 157 | Pastel de Choclo | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 158 | Pljeskavica | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  | yes |
-| 159 | Poffertjes | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 160 | Japanese Curry Rice | def | 45 (explicit) | 26 (explicit) | high-protein family (explicit) |  |  |
-| 161 | Fasolada | soup | 30 (explicit) | 14 (explicit) | budget vegetarian family (explicit) |  |  |
-| 162 | Tlayudas | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 163 | Bandeja Paisa | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 164 | Lángos | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 165 | Rajma | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget (bucket-default) |  |  |
-| 166 | Picadillo | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 167 | Lamb Tagine | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 168 | Shepherd's Pie | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 169 | Mapo Tofu | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 170 | Menemen | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  | yes |
-| 171 | Solyanka | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 172 | Clam Chowder | fish | 40 (bucket-default) | 26 (bucket-default) | spicy family (bucket-default) |  |  |
-| 173 | Currywurst | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  | yes |
-| 174 | Tom Kha Gai | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family (bucket-default) |  | yes |
-| 175 | Cachupa | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 176 | Pav Bhaji | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  | yes |
-| 177 | Karelian stew | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 178 | Boeuf Bourguignon | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 179 | Chakchouka | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  |  |
-| 180 | Okonomiyaki | def | 45 (explicit) | 26 (explicit) | high-protein family (explicit) |  |  |
-| 181 | Tonkotsu Ramen | meat | 600 (explicit) | 35 (explicit) | high-protein family (explicit) | 780 |  |
-| 182 | Shoyu Ramen | meat | 240 (explicit) | 28 (explicit) | high-protein family (explicit) | 360 |  |
-| 183 | Miso Ramen | def | 60 (explicit) | 25 (explicit) | high-protein family (explicit) |  |  |
-| 184 | Tempura | def | 35 (explicit) | 30 (explicit) | family (explicit) |  |  |
-| 185 | Onigiri | def | 50 (explicit) | 12 (explicit) | budget family (explicit) |  |  |
-| 186 | Yakitori | def | 50 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 187 | Mole Poblano | meat | 90 (explicit) | 35 (explicit) | spicy family (explicit) |  |  |
-| 188 | Chilaquiles | veg | 40 (explicit) | 15 (explicit) | family (explicit) |  |  |
-| 189 | Tres Leches Cake | dessert | 45 (explicit) | 18 (explicit) | vegetarian family (explicit) |  |  |
-| 190 | Bouillabaisse | fish | 90 (explicit) | 60 (explicit) | high-protein family (explicit) |  |  |
-| 191 | Croque Monsieur | meat | 30 (explicit) | 20 (explicit) | high-protein family (explicit) |  |  |
-| 192 | Crêpes | dessert | 35 (explicit) | 14 (explicit) | vegetarian budget family (explicit) |  |  |
-| 193 | Tarte Tatin | dessert | 80 (explicit) | 22 (explicit) | vegetarian family (explicit) |  |  |
-| 194 | Avgolemono | soup | 90 (explicit) | 22 (explicit) | family healthy (explicit) |  |  |
-| 195 | Gyros | meat | 30 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 196 | Pastitsio | pasta | 120 (explicit) | 28 (explicit) | family (explicit) |  |  |
-| 197 | Dolmades | veg | 90 (explicit) | 18 (explicit) | vegetarian (explicit) |  |  |
-| 198 | Galaktoboureko | dessert | 90 (explicit) | 20 (explicit) | vegetarian family (explicit) |  |  |
-| 199 | Pizza Margherita | veg | 30 (explicit) | 14 (explicit) | vegetarian family (explicit) |  |  |
-| 200 | Lasagne alla Bolognese | pasta | 240 (explicit) | 30 (explicit) | high-protein family (explicit) |  |  |
-| 201 | Osso Buco alla Milanese | meat | 180 (explicit) | 42 (explicit) | high-protein family (explicit) |  |  |
-| 202 | Tiramisu | dessert | 40 (explicit) | 26 (explicit) | vegetarian family (explicit) |  |  |
-| 203 | Cacio e Pepe | pasta | 20 (explicit) | 14 (explicit) | quick vegetarian (explicit) |  |  |
-| 204 | Butter Chicken | meat | 60 (explicit) | 32 (explicit) | high-protein family (explicit) |  |  |
-| 205 | Hyderabadi Lamb Biryani | meat | 240 (explicit) | 48 (explicit) | high-protein family (explicit) |  |  |
-| 206 | Palak Paneer | veg | 40 (explicit) | 18 (explicit) | vegetarian high-protein (explicit) |  |  |
-| 207 | Rogan Josh | meat | 150 (explicit) | 38 (explicit) | high-protein family (explicit) |  |  |
-| 208 | Samosa | veg | 90 (explicit) | 12 (explicit) | vegetarian budget (explicit) |  |  |
-| 209 | Green Curry | meat | 35 (explicit) | 28 (explicit) | high-protein spicy (explicit) |  |  |
-| 210 | Massaman Curry | meat | 150 (explicit) | 36 (explicit) | high-protein family (explicit) |  |  |
-| 211 | Som Tam | veg | 20 (explicit) | 14 (explicit) | quick spicy (explicit) |  |  |
-| 212 | Khao Soi | meat | 60 (explicit) | 28 (explicit) | high-protein family (explicit) |  |  |
-| 213 | Mango Sticky Rice | dessert | 40 (explicit) | 18 (explicit) | vegetarian family (explicit) |  |  |
-| 214 | Lamb Stew | meat | 150 (explicit) | 32 (explicit) | high-protein family (explicit) |  |  |
-| 215 | Greek Salad | salad | 15 (explicit) | 18 (explicit) | vegetarian quick healthy (explicit) |  |  |
-| 216 | Caprese Salad | salad | 10 (explicit) | 18 (explicit) | vegetarian quick (explicit) |  |  |
-| 217 | Lasagna | pasta | 90 (explicit) | 28 (explicit) | high-protein family (explicit) |  |  |
-| 218 | Salade Niçoise | salad | 30 (explicit) | 26 (explicit) | high-protein healthy (explicit) |  |  |
-| 219 | Beef Stroganoff | meat | 35 (explicit) | 32 (explicit) | high-protein family (explicit) |  |  |
-| 222 | Coq au Vin | meat | 130 (explicit) | 38 (explicit) | high-protein family (explicit) |  |  |
-| 223 | Bigos | meat | 180 (explicit) | 28 (explicit) | high-protein family one-pot (explicit) |  |  |
-| 226 | Vietnamese Spring Rolls | asian | 35 (explicit) | 22 (explicit) | quick healthy (explicit) |  |  |
-| 227 | Grilled Sea Bream | fish | 30 (explicit) | 30 (explicit) | high-protein healthy quick (explicit) |  |  |
-| 228 | Sea Bass Provençal | fish | 40 (explicit) | 34 (explicit) | high-protein healthy (explicit) |  |  |
-| 229 | Roast Chicken Diavola | meat | 75 (explicit) | 26 (explicit) | high-protein family (explicit) |  |  |
-| 230 | Romanian Cabbage Rolls | meat | 150 (explicit) | 16 (explicit) | family high-protein (explicit) |  |  |
-| 231 | Polenta with Cheese & Sour Cream | veg | 25 (explicit) | 8 (explicit) | vegetarian budget family (explicit) |  |  |
-| 232 | Radauti Sour Chicken Soup | soup | 60 (explicit) | 14 (explicit) | high-protein healthy family (explicit) |  |  |
-| 233 | Romanian Fried Cheese Doughnuts | dessert | 40 (explicit) | 12 (explicit) | vegetarian family (explicit) |  |  |
-| 234 | Romanian Sweet Braided Bread | dessert | 240 (explicit) | 9 (explicit) | vegetarian family (explicit) |  |  |
-| 235 | Romanian Grilled Minced Meat Rolls | meat | 30 (explicit) | 18 (explicit) | high-protein family (explicit) |  |  |
-| 236 | Romanian Beef & Vegetable Salad | salad | 60 (explicit) | 14 (explicit) | family high-protein (explicit) |  |  |
-| 237 | Romanian Vegetable Spread | veg | 120 (explicit) | 7 (explicit) | vegan vegetarian healthy budget (explicit) |  |  |
-| 238 | Roasted Pork Loin | meat | 90 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 239 | Yangzhou Fried Rice | asian | 25 (explicit) | 24 (explicit) | quick family high-protein (explicit) |  |  |
-| 240 | Lo Mein | asian | 25 (explicit) | 22 (explicit) | quick family (explicit) |  |  |
-| 241 | Wonton Soup | soup | 40 (explicit) | 20 (explicit) | family light (explicit) |  |  |
-| 242 | General Tso's Chicken | meat | 45 (explicit) | 28 (explicit) | spicy family (explicit) |  |  |
-| 243 | Char Siu | meat | 60 (explicit) | 30 (explicit) | family high-protein (explicit) |  |  |
-| 244 | Hot and Sour Soup | soup | 35 (explicit) | 18 (explicit) | family light (explicit) |  |  |
-| 245 | Cantonese Roast Duck | meat | 100 (explicit) | 45 (explicit) | family high-protein (explicit) |  |  |
-| 246 | Storceag | soup | 70 (explicit) | 30 (explicit) | high-protein family healthy (explicit) |  |  |
-| 247 | Bulgogi | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 248 | Japchae | asian | 45 (bucket-default) | 24 (bucket-default) | budget (bucket-default) |  |  |
-| 249 | Kimchi Jjigae | soup | 75 (bucket-default) | 20 (bucket-default) | spicy one-pot family budget (bucket-default) |  |  |
-| 250 | Samgyetang | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 251 | Haemul Pajeon | seafood | 45 (bucket-default) | 30 (bucket-default) | family (bucket-default) |  |  |
-| 252 | Dakgangjeong | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 253 | Galbi | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 254 | Kimchi Bokkeumbap | asian | 45 (bucket-default) | 24 (bucket-default) | budget (bucket-default) |  |  |
-| 255 | Sundubu Jjigae | soup | 75 (bucket-default) | 20 (bucket-default) | spicy one-pot family (bucket-default) |  |  |
-| 256 | Bibim Naengmyeon | asian | 45 (bucket-default) | 24 (bucket-default) | vegetarian spicy budget (bucket-default) |  |  |
-| 257 | Mandu | asian | 45 (bucket-default) | 24 (bucket-default) | budget (bucket-default) |  |  |
-| 258 | Corn Cheese | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 259 | Tteokguk | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 260 | Gamjatang | soup | 75 (bucket-default) | 20 (bucket-default) | spicy one-pot family budget (bucket-default) |  |  |
-| 261 | Jeyuk Bokkeum | meat | 70 (bucket-default) | 28 (bucket-default) | spicy family budget (bucket-default) |  |  |
-| 262 | Kkori Gomtang | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 263 | Fettuccine Alfredo | pasta | 25 (explicit) | 24 (explicit) | quick family (explicit) |  |  |
-| 264 | Potato Gnocchi | pasta | 90 (explicit) | 20 (explicit) | family budget (explicit) |  |  |
-| 265 | Tomato Bruschetta | veg | 25 (explicit) | 16 (explicit) | quick budget vegetarian (explicit) |  |  |
-| 266 | Minestrone | soup | 50 (explicit) | 22 (explicit) | family vegetarian healthy (explicit) |  |  |
-| 267 | Panna Cotta | dessert | 20 (explicit) | 20 (explicit) | quick family (explicit) |  |  |
-| 268 | Crème Brûlée | dessert | 55 (explicit) | 18 (explicit) | family vegetarian (explicit) |  |  |
-| 269 | Croissant | dessert | 300 (explicit) | 26 (explicit) | family vegetarian (explicit) |  |  |
-| 270 | Pain Perdu | dessert | 20 (explicit) | 12 (explicit) | quick budget family vegetarian (explicit) |  |  |
-| 271 | Confit de Canard | meat | 240 (explicit) | 42 (explicit) | family (explicit) |  |  |
-| 272 | Soufflé au Fromage | veg | 50 (explicit) | 20 (explicit) | family vegetarian (explicit) |  |  |
-| 273 | Romanian Pork Aspic | meat | 240 (explicit) | 22 (explicit) | family (explicit) |  |  |
-| 274 | Romanian Pork Stew | meat | 75 (explicit) | 24 (explicit) | family (explicit) |  |  |
-| 275 | Romanian Cheese Dumplings | veg | 50 (explicit) | 14 (explicit) | budget vegetarian family (explicit) |  |  |
-| 276 | Romanian Lamb Pâté | meat | 120 (explicit) | 28 (explicit) | family (explicit) |  |  |
-| 277 | Romanian Potato Moussaka | meat | 70 (explicit) | 16 (explicit) | family budget (explicit) |  |  |
-| 278 | Jiaozi | asian | 75 (explicit) | 18 (explicit) | family (explicit) |  |  |
-| 279 | Xiaolongbao | asian | 300 (explicit) | 24 (explicit) | family (explicit) |  |  |
-| 280 | Dan Dan Noodles | asian | 30 (explicit) | 14 (explicit) | quick family (explicit) |  |  |
-| 281 | Beef and Broccoli | meat | 30 (explicit) | 18 (explicit) | quick family (explicit) |  |  |
-| 282 | Egg Tarts | dessert | 40 (explicit) | 12 (explicit) | dessert family (explicit) |  |  |
-| 283 | Tonkatsu | meat | 30 (explicit) | 16 (explicit) | quick family (explicit) |  |  |
-| 284 | Karaage | meat | 40 (explicit) | 15 (explicit) | family (explicit) |  |  |
-| 285 | Miso Soup | soup | 20 (explicit) | 8 (explicit) | quick (explicit) |  |  |
-| 286 | Takoyaki | seafood | 30 (explicit) | 14 (explicit) | seafood quick (explicit) |  |  |
-| 287 | Mochi | dessert | 40 (explicit) | 10 (explicit) | dessert vegetarian (explicit) |  |  |
-| 288 | Bún Chả | meat | 45 (explicit) | 20 (explicit) | family (explicit) |  |  |
-| 289 | Cơm Tấm | meat | 40 (explicit) | 19 (explicit) | family (explicit) |  |  |
-| 290 | Bánh Cuốn | asian | 50 (explicit) | 15 (explicit) | family (explicit) |  |  |
-| 291 | Thịt Kho Trứng | meat | 90 (explicit) | 18 (explicit) | family (explicit) |  |  |
-| 292 | Bò Kho | soup | 130 (explicit) | 22 (explicit) | family (explicit) |  |  |
-| 293 | Kharcho | soup | 100 (explicit) | 17 (explicit) | family (explicit) |  |  |
-| 294 | Mtsvadi | meat | 40 (explicit) | 21 (explicit) | family (explicit) |  |  |
-| 295 | Pkhali | veg | 30 (explicit) | 12 (explicit) | vegetarian (explicit) |  |  |
-| 296 | Ajapsandali | veg | 55 (explicit) | 13 (explicit) | vegetarian (explicit) |  |  |
-| 297 | Satsivi | meat | 90 (explicit) | 24 (explicit) | family (explicit) |  |  |
-| 298 | Moroccan Couscous | meat | 120 (explicit) | 24 (explicit) | family (explicit) |  |  |
-| 299 | Pastilla | meat | 90 (explicit) | 22 (explicit) | family (explicit) |  |  |
-| 300 | Zaalouk | veg | 40 (explicit) | 10 (explicit) | vegetarian (explicit) |  |  |
-| 301 | Mrouzia | meat | 120 (explicit) | 26 (explicit) | family (explicit) |  |  |
-| 302 | Chebakia | dessert | 90 (explicit) | 16 (explicit) | dessert vegetarian (explicit) |  |  |
-| 303 | Brigadeiro | dessert | 30 (explicit) | 8 (explicit) | dessert vegetarian quick (explicit) |  |  |
-| 304 | Pão de Queijo | veg | 45 (explicit) | 12 (explicit) | vegetarian family (explicit) |  |  |
-| 305 | Coxinha | meat | 90 (explicit) | 16 (explicit) | family (explicit) |  |  |
-| 306 | Picanha | meat | 40 (explicit) | 32 (explicit) | quick (explicit) |  |  |
-| 307 | Açaí na Tigela | veg | 10 (explicit) | 14 (explicit) | vegetarian quick (explicit) |  |  |
-| 308 | Moros y Cristianos | veg | 45 (explicit) | 9 (explicit) | vegetarian (explicit) |  |  |
-| 309 | Tostones | veg | 30 (explicit) | 6 (explicit) | vegetarian quick (explicit) |  |  |
-| 310 | Vaca Frita | meat | 120 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 311 | Cuban Sandwich | meat | 20 (explicit) | 14 (explicit) | quick (explicit) |  |  |
-| 312 | Croquetas de Jamón | meat | 40 (explicit) | 11 (explicit) | high-protein budget family (explicit) |  |  |
-| 313 | Cuban Ajiaco | soup | 130 (explicit) | 18 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 314 | Llapingachos | veg | 50 (explicit) | 8 (explicit) | vegetarian (explicit) |  |  |
-| 315 | Locro de Papa | soup | 45 (explicit) | 10 (explicit) | one-pot family budget (explicit) |  |  |
-| 316 | Bolón de Verde | veg | 40 (explicit) | 7 (explicit) | vegetarian quick (explicit) |  |  |
-| 317 | Seco de Pollo | meat | 75 (explicit) | 16 (explicit) | high-protein family (explicit) |  |  |
-| 318 | Humitas | veg | 70 (explicit) | 9 (explicit) | vegetarian (explicit) |  |  |
-| 319 | Tortilla Española | veg | 45 (explicit) | 8 (explicit) | vegetarian (explicit) |  |  |
-| 320 | Patatas Bravas | veg | 50 (explicit) | 7 (explicit) | vegetarian (explicit) |  |  |
-| 321 | Fabada Asturiana | soup | 210 (explicit) | 20 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 322 | Pisto Manchego | veg | 55 (explicit) | 6 (explicit) | vegetarian (explicit) |  |  |
-| 323 | Churros con Chocolate | dessert | 35 (explicit) | 9 (explicit) | vegetarian (explicit) |  |  |
-| 324 | Lablabi | soup | 30 (explicit) | 7 (explicit) | quick (explicit) |  |  |
-| 325 | Mechouia | veg | 45 (explicit) | 8 (explicit) | budget family (explicit) |  |  |
-| 326 | Tunisian Tajine | meat | 60 (explicit) | 12 (explicit) | high-protein budget family (explicit) |  |  |
-| 327 | Kafteji | veg | 40 (explicit) | 8 (explicit) | vegetarian (explicit) |  |  |
-| 328 | Tunisian Couscous | meat | 120 (explicit) | 18 (explicit) | high-protein family spicy (explicit) |  |  |
-| 329 | Mercimek Çorbası | soup | 35 (explicit) | 6 (explicit) | vegetarian quick (explicit) |  |  |
-| 330 | Turkish Mantı | meat | 90 (explicit) | 15 (explicit) | high-protein budget family (explicit) |  |  |
-| 331 | İskender Kebap | meat | 90 (explicit) | 18 (explicit) | high-protein family (explicit) |  |  |
-| 332 | Lahmacun | meat | 60 (explicit) | 8 (explicit) | high-protein budget family (explicit) |  |  |
-| 333 | Künefe | dessert | 60 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 334 | Caldo Verde | soup | 40 (explicit) | 9 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 335 | Bifana | meat | 30 (explicit) | 10 (explicit) | quick (explicit) |  |  |
-| 336 | Pastéis de Nata | dessert | 60 (explicit) | 9 (explicit) | vegetarian (explicit) |  |  |
-| 337 | Tripas à Moda do Porto | meat | 180 (explicit) | 22 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 338 | Alheira de Mirandela | meat | 35 (explicit) | 20 (explicit) | high-protein family (explicit) |  |  |
-| 339 | Halászlé | meat | 90 (explicit) | 20 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 340 | Töltött Káposzta | meat | 150 (explicit) | 18 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 341 | Dobos Torte | dessert | 90 (explicit) | 24 (explicit) | vegetarian (explicit) |  |  |
-| 342 | Kürtőskalács | dessert | 90 (explicit) | 15 (explicit) | vegetarian (explicit) |  |  |
-| 343 | Somlói Galuska | dessert | 75 (explicit) | 18 (explicit) | vegetarian (explicit) |  |  |
-| 344 | Asado | meat | 210 (explicit) | 32 (explicit) | high-protein family (explicit) |  |  |
-| 345 | Choripán | meat | 30 (explicit) | 12 (explicit) | quick (explicit) |  |  |
-| 346 | Argentine Locro | meat | 180 (explicit) | 22 (explicit) | high-protein one-pot family (explicit) |  |  |
-| 347 | Argentine Alfajores | dessert | 60 (explicit) | 16 (explicit) | vegetarian (explicit) |  |  |
-| 348 | Provoleta | veg | 15 (explicit) | 14 (explicit) | vegetarian quick (explicit) |  |  |
-| 349 | Shakriyeh | meat | 90 (explicit) | 20 (explicit) | high-protein family (explicit) |  |  |
-| 350 | Muhammara | veg | 45 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 351 | Freekeh with Chicken | meat | 60 (explicit) | 18 (explicit) | high-protein family (explicit) |  |  |
-| 352 | Maqluba | meat | 100 (explicit) | 22 (explicit) | high-protein family one-pot (explicit) |  |  |
-| 353 | Yalanji | veg | 90 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 354 | Tahchin | meat | 90 (explicit) | 24 (explicit) | high-protein family (explicit) |  |  |
-| 355 | Zereshk Polo | meat | 75 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 356 | Ash-e Reshteh | veg | 75 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 357 | Kuku Sabzi | veg | 45 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 358 | Faloodeh | dessert | 210 (explicit) | 12 (explicit) | vegetarian (explicit) |  |  |
-| 359 | Fattoush | veg | 25 (explicit) | 12 (explicit) | vegetarian quick (explicit) |  |  |
-| 360 | Manakish | veg | 90 (explicit) | 10 (explicit) | vegetarian (explicit) |  |  |
-| 361 | Shish Taouk | meat | 270 (explicit) | 20 (explicit) | high-protein family (explicit) |  |  |
-| 362 | Grilled Kafta | meat | 40 (explicit) | 18 (explicit) | high-protein family (explicit) |  |  |
-| 363 | Ma'amoul | dessert | 300 (explicit) | 16 (explicit) | vegetarian (explicit) |  |  |
-| 364 | Char Kway Teow | meat | 25 (explicit) | 18 (explicit) | quick (explicit) |  |  |
-| 365 | Roti Canai | veg | 300 (explicit) | 10 (explicit) | budget (explicit) |  |  |
-| 366 | Otak-Otak | meat | 40 (explicit) | 16 (explicit) | high-protein family spicy (explicit) |  |  |
-| 367 | Nasi Kandar | meat | 60 (explicit) | 20 (explicit) | high-protein family spicy (explicit) |  |  |
-| 368 | Kaya Toast with Soft Eggs | dessert | 20 (explicit) | 10 (explicit) | vegetarian quick (explicit) |  |  |
-| 369 | Molokhia | meat | 40 (explicit) | 12 (explicit) |  (explicit) |  |  |
-| 370 | Ta'ameya | veg | 60 (explicit) | 8 (explicit) | vegetarian vegan budget (explicit) |  |  |
-| 371 | Om Ali | dessert | 60 (explicit) | 14 (explicit) | vegetarian (explicit) |  |  |
-| 372 | Feteer Meshaltet | veg | 180 (explicit) | 10 (explicit) | vegetarian (explicit) |  |  |
-| 373 | Basbousa | dessert | 55 (explicit) | 12 (explicit) | vegetarian budget (explicit) |  |  |
-| 374 | Kitfo | meat | 30 (explicit) | 45 (explicit) | high-protein quick (explicit) |  |  |
-| 375 | Shiro Wat | veg | 40 (explicit) | 18 (explicit) | vegetarian vegan budget (explicit) |  |  |
-| 376 | Tibs | meat | 25 (explicit) | 42 (explicit) | quick high-protein (explicit) |  |  |
-| 377 | Misir Wat | soup | 45 (explicit) | 14 (explicit) | budget high-protein (explicit) |  |  |
-| 378 | Gomen | veg | 20 (explicit) | 12 (explicit) | vegetarian vegan budget healthy quick (explicit) |  |  |
-| 379 | Soto Ayam | soup | 70 (explicit) | 22 (explicit) | high-protein family (explicit) |  |  |
-| 380 | Mie Goreng | pasta | 30 (explicit) | 24 (explicit) | quick family (explicit) |  |  |
-| 381 | Ayam Penyet | meat | 50 (explicit) | 26 (explicit) | high-protein spicy family (explicit) |  |  |
-| 382 | Nasi Uduk | veg | 35 (explicit) | 16 (explicit) | budget family (explicit) |  |  |
-| 383 | Klepon | dessert | 45 (explicit) | 14 (explicit) | vegetarian vegan budget (explicit) |  |  |
-| 384 | Ají de Gallina | meat | 60 (explicit) | 30 (explicit) | high-protein family (explicit) |  |  |
-| 385 | Anticuchos | meat | 30 (explicit) | 32 (explicit) | high-protein quick (explicit) |  |  |
-| 386 | Papa a la Huancaína | veg | 40 (explicit) | 18 (explicit) | vegetarian budget family (explicit) |  |  |
-| 387 | Rocoto Relleno | meat | 65 (explicit) | 28 (explicit) | spicy high-protein family (explicit) |  |  |
-| 388 | Suspiro a la Limeña | dessert | 40 (explicit) | 20 (explicit) | vegetarian (explicit) |  |  |
-| 389 | Sauerbraten | meat | 210 (explicit) | 38 (explicit) | high-protein family (explicit) |  |  |
-| 390 | Rouladen | meat | 130 (explicit) | 34 (explicit) | high-protein family (explicit) |  |  |
-| 391 | Käsespätzle | pasta | 50 (explicit) | 20 (explicit) | vegetarian family budget (explicit) |  |  |
-| 392 | Kartoffelsalat | veg | 45 (explicit) | 12 (explicit) | budget family (explicit) |  |  |
-| 393 | Schwarzwälder Kirschtorte | dessert | 90 (explicit) | 32 (explicit) | family (explicit) |  |  |
-| 394 | Bitterballen | meat | 60 (explicit) | 24 (explicit) | high-protein quick (explicit) |  |  |
-| 395 | Erwtensoep | soup | 130 (explicit) | 18 (explicit) | high-protein family budget (explicit) |  |  |
-| 396 | Stroopwafel | dessert | 90 (explicit) | 16 (explicit) | vegetarian (explicit) |  |  |
-| 397 | Kibbeling | fish | 35 (explicit) | 26 (explicit) | quick high-protein (explicit) |  |  |
-| 398 | Oliebollen | dessert | 110 (explicit) | 18 (explicit) | vegetarian family (explicit) |  |  |
-| 399 | Suya | meat | 35 (explicit) | 30 (explicit) | high-protein spicy quick (explicit) |  |  |
-| 400 | Puff Puff | dessert | 120 (explicit) | 10 (explicit) | vegetarian vegan budget (explicit) |  |  |
-| 401 | Moin Moin | veg | 90 (explicit) | 14 (explicit) | high-protein budget (explicit) |  |  |
-| 402 | Akara | veg | 60 (explicit) | 10 (explicit) | vegetarian vegan budget quick (explicit) |  |  |
-| 403 | Nigerian Pepper Soup | soup | 100 (explicit) | 28 (explicit) | high-protein spicy (explicit) |  |  |
-| 404 | Chicken Karahi | meat | 55 (explicit) | 26 (explicit) | high-protein spicy family (explicit) |  |  |
-| 405 | Haleem | meat | 240 (explicit) | 30 (explicit) | high-protein family (explicit) |  |  |
-| 406 | Seekh Kebab | meat | 50 (explicit) | 28 (explicit) | high-protein quick spicy (explicit) |  |  |
-| 407 | Sarson da Saag | veg | 60 (explicit) | 14 (explicit) | vegetarian healthy family (explicit) |  |  |
-| 408 | Halwa Puri | dessert | 60 (explicit) | 20 (explicit) | vegetarian breakfast sweet (explicit) |  |  |
-| 409 | Wiener Schnitzel | meat | 35 (explicit) | 30 (explicit) | high-protein quick family (explicit) |  |  |
-| 410 | Tafelspitz | soup | 200 (explicit) | 34 (explicit) | high-protein family comfort-food (explicit) |  |  |
-| 411 | Kaiserschmarrn | dessert | 30 (explicit) | 14 (explicit) | vegetarian sweet quick (explicit) |  |  |
-| 412 | Apfelstrudel | dessert | 90 (explicit) | 16 (explicit) | vegetarian sweet family (explicit) |  |  |
-| 413 | Semmelknödel | veg | 45 (explicit) | 10 (explicit) | vegetarian budget comfort-food (explicit) |  |  |
-| 414 | Pelmeni | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 415 | BBQ Pulled Pork Sandwich | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 416 | Mac and Cheese | pasta | 40 (bucket-default) | 20 (bucket-default) | vegetarian high-protein family budget (bucket-default) |  |  |
-| 417 | Toast Skagen | seafood | 45 (bucket-default) | 30 (bucket-default) | family (bucket-default) |  |  |
-| 418 | Jansson's Temptation | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 419 | Żurek | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 420 | Gołąbki | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 421 | Poronkäristys | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 422 | Kalakukko | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 423 | Bangers and Mash | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 424 | Beef Wellington | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 425 | Sticky Toffee Pudding | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 426 | Chicken Parmigiana | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 427 | Barramundi with Brown Butter and Macadamia | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 428 | Lamingtons | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 429 | Raclette | def | 45 (bucket-default) | 22 (bucket-default) | high-protein budget (bucket-default) |  |  |
-| 430 | Zürcher Geschnetzeltes | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 431 | Älplermagronen | pasta | 40 (bucket-default) | 20 (bucket-default) | vegetarian high-protein family budget (bucket-default) |  |  |
-| 432 | Falafel | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 433 | Malabi | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 434 | Jachnun | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 435 | Sinigang | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  |  |
-| 436 | Lumpia | meat | 70 (bucket-default) | 28 (bucket-default) | family budget healthy (bucket-default) |  |  |
-| 437 | Halo-Halo | dessert | 55 (bucket-default) | 18 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 438 | Liège Waffles | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 439 | Garnaalkroketten | seafood | 45 (bucket-default) | 30 (bucket-default) | family (bucket-default) |  |  |
-| 440 | Chicons au Gratin | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 441 | Burek | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 442 | Fritule | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 443 | Štrukli | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 444 | Num Banh Chok | asian | 45 (bucket-default) | 24 (bucket-default) | high-protein budget healthy (bucket-default) |  |  |
-| 445 | Bai Sach Chrouk | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 446 | Nom Krok | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 447 | Lagman | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  |  |
-| 448 | Somsa | meat | 70 (bucket-default) | 28 (bucket-default) | family (bucket-default) |  |  |
-| 449 | Dimlama | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 450 | Jjajangmyeon | pasta | 40 (bucket-default) | 20 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 451 | Yukgaejang | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein spicy one-pot family budget healthy (bucket-default) |  |  |
-| 452 | Dak Galbi | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 453 | Bossam | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 454 | Patbingsu | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 455 | Blanquette de Veau | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 456 | Moules Marinières | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 457 | Pot-au-Feu | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  |  |
-| 458 | Tarte au Citron | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 459 | Escargots de Bourgogne | def | 45 (bucket-default) | 22 (bucket-default) | budget (bucket-default) |  |  |
-| 460 | Bucatini all'Amatriciana | pasta | 40 (bucket-default) | 20 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 461 | Saltimbocca alla Romana | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 462 | Arancini di Riso | meat | 70 (bucket-default) | 28 (bucket-default) | family budget healthy (bucket-default) |  |  |
-| 463 | Bistecca alla Fiorentina | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 464 | Cannoli Siciliani | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 465 | Romanian Sour Meatball Soup | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 466 | Romanian Stuffed Bell Peppers | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 467 | Romanian Eggplant Salad | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 468 | Romanian Cheese Pastry | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 469 | Romanian Pan-Fried Meatballs | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 480 | Saganaki | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 481 | Loukoumades | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 482 | Greek Keftedes | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 483 | Briam | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 484 | Greek Baklava | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 485 | Enchiladas | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 486 | Cochinita Pibil | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 487 | Elote | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian spicy budget healthy (bucket-default) |  |  |
-| 488 | Birria | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  |  |
-| 489 | Churros | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 470 | Unagi Don | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 471 | Chawanmushi | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family (bucket-default) |  |  |
-| 472 | Nikujaga | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 473 | Oyakodon | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 474 | Yakisoba | asian | 45 (bucket-default) | 24 (bucket-default) | family (bucket-default) |  |  |
-| 475 | Congee | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 476 | Baozi | meat | 70 (bucket-default) | 28 (bucket-default) | family healthy (bucket-default) |  |  |
-| 477 | Hotpot | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 478 | Chow Mein | asian | 45 (bucket-default) | 24 (bucket-default) | high-protein (bucket-default) |  |  |
-| 479 | Mooncake | dessert | 55 (bucket-default) | 18 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 510 | Badrijani Nigvzit | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 511 | Churchkhela | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 512 | Ostri | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 513 | Shkmeruli | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 514 | Kubdari | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 500 | Pad Kra Pao | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 501 | Larb | salad | 20 (bucket-default) | 14 (bucket-default) | high-protein spicy budget healthy (bucket-default) |  |  |
-| 502 | Panang Curry | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 503 | Khao Pad | asian | 45 (bucket-default) | 24 (bucket-default) | high-protein (bucket-default) |  |  |
-| 504 | Moo Ping | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 505 | Bakso | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  |  |
-| 506 | Gudeg | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 507 | Soto Betawi | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  |  |
-| 508 | Martabak | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 509 | Es Cendol | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 490 | Bún Riêu | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  |  |
-| 491 | Chả Cá Lã Vọng | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family healthy (bucket-default) |  |  |
-| 492 | Cao Lầu | asian | 45 (bucket-default) | 24 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 493 | Bánh Khọt | seafood | 45 (bucket-default) | 30 (bucket-default) | family healthy (bucket-default) |  |  |
-| 494 | Gỏi Đu Đủ | salad | 20 (bucket-default) | 14 (bucket-default) | spicy healthy (bucket-default) |  |  |
-| 495 | Chole Bhature | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 496 | Aloo Gobi | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  |  |
-| 497 | Idli Sambar | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 498 | Vindaloo | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 499 | Gulab Jamun | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 515 | Tacu Tacu | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 516 | Pachamanca | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 517 | Chupe de Camarones | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein spicy one-pot family (bucket-default) |  |  |
-| 518 | Seco de Res | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 519 | Picarones | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 520 | Shish Barak | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 521 | Baba Ghanoush | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 522 | Sfiha | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 523 | Syrian Ma'amoul | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 524 | Syrian Fattoush | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 525 | Hortobágyi Palacsinta | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 526 | Rakott Krumpli | meat | 70 (bucket-default) | 28 (bucket-default) | family budget healthy (bucket-default) |  |  |
-| 527 | Bableves | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 528 | Túrós Csusza | pasta | 40 (bucket-default) | 20 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 529 | Zserbó | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 535 | Lechón Asado | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 536 | Arroz con Pollo | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 537 | Yuca con Mojo | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 538 | Frijoles Negros | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 539 | Flan Cubano | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 530 | Rfissa | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  |  |
-| 531 | Tanjia | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 532 | Msemen | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 533 | Harcha | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 534 | Seffa Medfouna | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 540 | Pulpo a la Gallega | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family healthy (bucket-default) |  |  |
-| 541 | Tarta de Santiago | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 542 | Cochinillo Asado | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 543 | Salmorejo | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 544 | Crema Catalana | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 545 | Königsberger Klopse | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 546 | Maultaschen | pasta | 40 (bucket-default) | 20 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 547 | Flammkuchen | def | 45 (bucket-default) | 22 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 548 | Bratkartoffeln | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 549 | Berliner | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 550 | Pastel | meat | 70 (bucket-default) | 28 (bucket-default) | family budget healthy (bucket-default) |  |  |
-| 551 | Vatapá | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 552 | Bobó de Camarão | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 553 | Farofa | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 554 | Quindim | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 555 | Mjadara | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 556 | Sfouf | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 557 | Knafeh | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 558 | Labneh | veg | 40 (bucket-default) | 16 (bucket-default) | budget (bucket-default) |  |  |
-| 559 | Batata Harra | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  |  |
-| 560 | Matambre Arrollado | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 561 | Humita | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 562 | Vitel Toné | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 563 | Crepes with Dulce de Leche | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 564 | Bife de Chorizo | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 565 | Lokum | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 566 | Pide | def | 45 (bucket-default) | 22 (bucket-default) | high-protein budget (bucket-default) |  |  |
-| 567 | Köfte | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 568 | Su Böreği | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 569 | Simit | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 570 | Baghali Polo | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian (bucket-default) |  |  |
-| 571 | Joojeh Kabab | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 572 | Abgoosht | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  |  |
-| 573 | Khoresh Gheimeh | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 574 | Sholeh Zard | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian (bucket-default) |  |  |
-| 575 | Arroz de Marisco | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 576 | Polvo à Lagareiro | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family healthy (bucket-default) |  |  |
-| 577 | Sardinhas Assadas | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 578 | Cozido à Portuguesa | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 579 | Bolo Rei | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 580 | Hachee | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 581 | Boterkoek | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 582 | Zeeuwse Mosselen | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 583 | Appelflap | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 584 | Gehaktbal | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 585 | Chapli Kebab | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  |  |
-| 586 | Aloo Keema | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 587 | Daal Chawal | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian spicy budget healthy (bucket-default) |  |  |
-| 588 | Shahi Tukray | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian (bucket-default) |  |  |
-| 589 | Chana Chaat | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 590 | Ojja | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  |  |
-| 591 | Mloukhia | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 592 | Assida Zgougou | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 593 | Makroudh | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 594 | Bambalouni | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 595 | Bak Kut Teh | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 596 | Rojak | salad | 20 (bucket-default) | 14 (bucket-default) | healthy (bucket-default) |  |  |
-| 597 | Murtabak | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 598 | Ayam Percik | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 599 | Cendol | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 600 | Guatita | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 601 | Fritada | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 602 | Hornado | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 603 | Cuy Asado | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 604 | Morocho | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 605 | Efo Riro | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget healthy (bucket-default) |  |  |
-| 606 | Ayamase | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 607 | Nkwobi | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 608 | Chin Chin | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 609 | Banga Soup | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein spicy one-pot family budget (bucket-default) |  |  |
-| 610 | Fattah | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 611 | Mahshi | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 612 | Sayadeya | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 613 | Egyptian Kofta | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 614 | Roz bel Laban | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 615 | Gored Gored | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 616 | Fir Fir | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 617 | Chechebsa | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 618 | Dulet | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 619 | Kikil | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  |  |
-| 620 | Gumbo | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  |  |
-| 621 | Buffalo Wings | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 622 | Key Lime Pie | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 623 | Philly Cheesesteak | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 624 | Cornbread | def | 45 (bucket-default) | 22 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 625 | Olivier Salad | salad | 20 (bucket-default) | 14 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 626 | Blini | def | 45 (bucket-default) | 22 (bucket-default) | family (bucket-default) |  |  |
-| 627 | Pirozhki | meat | 70 (bucket-default) | 28 (bucket-default) | family budget (bucket-default) |  |  |
-| 628 | Syrniki | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 629 | Kulebyaka | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 630 | Cornish Pasty | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 631 | Toad in the Hole | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 632 | Scotch Egg | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 633 | Eton Mess | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 634 | Bakewell Tart | dessert | 55 (bucket-default) | 18 (bucket-default) | budget (bucket-default) |  |  |
-| 635 | Pytt i Panna | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 636 | Kroppkakor | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 637 | Kalops | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 638 | Semla | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 639 | Kladdkaka | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 640 | Anzac Biscuits | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 641 | Damper | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 642 | Chiko Roll | meat | 70 (bucket-default) | 28 (bucket-default) | family budget healthy (bucket-default) |  |  |
-| 643 | Fairy Bread | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 644 | Pumpkin Scones | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 645 | Placki Ziemniaczane | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 646 | Sernik | dessert | 55 (bucket-default) | 18 (bucket-default) | budget (bucket-default) |  |  |
-| 647 | Pączki | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 648 | Makowiec | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 649 | Krupnik | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  |  |
-| 650 | Birchermüesli | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 651 | Zopf | def | 45 (bucket-default) | 22 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 652 | Bündner Nusstorte | dessert | 55 (bucket-default) | 18 (bucket-default) | budget (bucket-default) |  |  |
-| 653 | Capuns | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 654 | Basler Läckerli | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 655 | Bourekas | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 656 | Krembo | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 657 | Israeli Salad | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 658 | Sufganiyot | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 659 | Cholent | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 660 | Mustikkapiirakka | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 661 | Ruisleipä | def | 45 (bucket-default) | 22 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 662 | Mämmi | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 663 | Lihapullat | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 664 | Korvapuusti | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 665 | Pancit | asian | 45 (bucket-default) | 24 (bucket-default) | high-protein budget (bucket-default) |  |  |
-| 666 | Sisig | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 667 | Bicol Express | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein spicy family (bucket-default) |  |  |
-| 668 | Pinakbet | veg | 40 (bucket-default) | 16 (bucket-default) | healthy (bucket-default) |  |  |
-| 669 | Leche Flan | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 670 | Waterzooi | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  |  |
-| 671 | Vol-au-vent | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 672 | Speculoos | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 673 | Tarte au Riz | dessert | 55 (bucket-default) | 18 (bucket-default) | budget (bucket-default) |  |  |
-| 674 | Cramique | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 675 | Soparnik | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 676 | Čobanac | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 677 | Rožata | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 678 | Punjene Paprike | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 679 | Paprenjak | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 680 | Kuy Teav | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  |  |
-| 681 | Cha Kroeung | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  |  |
-| 682 | Nom Ansom Chek | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 683 | Bok Lhong | salad | 20 (bucket-default) | 14 (bucket-default) | spicy healthy (bucket-default) |  |  |
-| 684 | Trey Aing | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 685 | Obi Non | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 686 | Shurpa | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  |  |
-| 687 | Chuchvara | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  |  |
-| 688 | Uzbek Halva | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian (bucket-default) |  |  |
-| 689 | Achichuk | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  |  |
-| 690 | Sachertorte | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 691 | Grießnockerlsuppe | soup | 75 (bucket-default) | 20 (bucket-default) | one-pot family budget (bucket-default) |  |  |
-| 692 | Tiroler Gröstl | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 693 | Zwiebelrostbraten | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 694 | Marillenknödel | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 695 | Kacchi Biryani | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family (bucket-default) |  |  |
-| 696 | Shorshe Ilish | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  |  |
-| 697 | Chingri Malai Curry | seafood | 45 (bucket-default) | 30 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  |  |
-| 698 | Beguni | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 699 | Mishti Doi | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian (bucket-default) |  |  |
-| 700 | Nyama Choma | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 701 | Ugali | veg | 40 (bucket-default) | 16 (bucket-default) | budget healthy (bucket-default) |  |  |
-| 702 | Sukuma Wiki | veg | 40 (bucket-default) | 16 (bucket-default) | spicy budget healthy (bucket-default) |  |  |
-| 703 | Mandazi | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 704 | Samaki wa Kupaka | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 705 | Shopska Salata | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian budget healthy (bucket-default) |  |  |
-| 706 | Banitsa | veg | 40 (bucket-default) | 16 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 707 | Tarator | soup | 75 (bucket-default) | 20 (bucket-default) | vegetarian one-pot family budget (bucket-default) |  |  |
-| 708 | Kavarma | meat | 70 (bucket-default) | 28 (bucket-default) | high-protein family budget (bucket-default) |  |  |
-| 709 | Garash Torte | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian budget (bucket-default) |  |  |
-| 710 | Mohinga | soup | 75 (bucket-default) | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  |  |
-| 711 | Lahpet Thoke | salad | 20 (bucket-default) | 14 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  |  |
-| 712 | Shan Noodles | pasta | 40 (bucket-default) | 20 (bucket-default) | high-protein spicy family budget (bucket-default) |  |  |
-| 713 | Mont Lin Ma Yar | dessert | 55 (bucket-default) | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  |  |
-| 714 | Nga Baung Doke | fish | 40 (bucket-default) | 26 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  |  |
+Time classes: `explicit` / `bucket-default` = where the planner's `time` comes from; `timeMins` = the recipe also carries its own timeMins (shown on its page); `legacy-quick` = it was in QUICK_IDS before 3c9b5de320.
+
+| id | Recipe | tipType | time | time classes | costRon (prov) | tags (prov) | timeMins | method sentences |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Spaghetti Carbonara | pasta | 30 | explicit | 22 (explicit) | quick high-protein family (explicit) |  | 8 |
+| 2 | Tripe Soup | soup | 90 | explicit | 18 (explicit) | family healthy one-pot (explicit) |  | 10 |
+| 3 | Quiche Lorraine | meat | 75 | explicit | 20 (explicit) | family high-protein (explicit) |  | 9 |
+| 4 | Gazpacho | def | 135 | explicit | 14 (explicit) | vegetarian vegan healthy (explicit) |  | 8 |
+| 5 | Sushi | def | 45 | explicit | 35 (explicit) | healthy high-protein (explicit) |  | 11 |
+| 7 | Cheeseburger | meat | 20 | explicit | 25 (explicit) | quick high-protein family (explicit) |  | 7 |
+| 8 | Tacos | meat | 25 | explicit | 22 (explicit) | quick high-protein family (explicit) |  | 7 |
+| 9 | Chicken Curry | meat | 60 | explicit | 24 (explicit) | high-protein family spicy (explicit) |  | 11 |
+| 10 | Ratatouille | def | 60 | explicit | 18 (explicit) | vegetarian vegan healthy family (explicit) |  | 9 |
+| 11 | Souvlaki | meat | 80 | explicit | 26 (explicit) | high-protein healthy (explicit) |  | 7 |
+| 12 | Dhal | def | 45 | explicit | 14 (explicit) | vegetarian budget healthy (explicit) |  | 10 |
+| 13 | Guacamole | def | 10 | explicit, timeMins | 16 (explicit) | quick vegetarian vegan healthy (explicit) | 20 | 8 |
+| 14 | Borscht | soup | 60 | explicit | 15 (explicit) | budget healthy one-pot (explicit) |  | 8 |
+| 15 | Pancakes | dessert | 20 | explicit | 12 (explicit) | quick budget family (explicit) |  | 10 |
+| 16 | Pad Thai | def | 40 | explicit | 22 (explicit) | high-protein (explicit) |  | 6 |
+| 17 | Schnitzel | meat | 25 | explicit | 28 (explicit) | high-protein family (explicit) |  | 8 |
+| 18 | Feijoada | meat | 120 | explicit | 22 (explicit) | high-protein family one-pot (explicit) |  | 9 |
+| 19 | Kung Pao Chicken | meat | 25 | explicit | 26 (explicit) | quick high-protein spicy (explicit) |  | 8 |
+| 20 | Fish and Chips | fish | 30 | explicit | 28 (explicit) | family high-protein (explicit) |  | 9 |
+| 21 | Pho | meat | 225 | explicit, timeMins | 28 (explicit) | high-protein family (explicit) | 225 | 9 |
+| 22 | Paella | def | 45 | bucket-default | 22 (bucket-default) | high-protein (bucket-default) |  | 7 |
+| 23 | Bibimbap | asian | 45 | bucket-default | 24 (bucket-default) | high-protein spicy budget (bucket-default) |  | 5 |
+| 24 | Hummus | def | 45 | bucket-default, legacy-quick | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 9 |
+| 25 | Tabbouleh | def | 45 | bucket-default, legacy-quick | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 26 | Risotto | pasta | 40 | bucket-default | 20 (bucket-default) | family budget (bucket-default) |  | 9 |
+| 27 | Swedish Meatballs | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 10 |
+| 28 | Classic Japanese Ramen | meat | 720 | explicit, timeMins | 30 (explicit) | high-protein family (explicit) | 720 | 8 |
+| 29 | Empanadas | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 30 | Tzatziki | veg | 20 | explicit | 14 (explicit) | quick budget vegetarian (explicit) |  | 7 |
+| 31 | French Onion Soup | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 10 |
+| 32 | Goulash | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 10 |
+| 33 | Koshari | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget (bucket-default) |  | 11 |
+| 35 | Baklava | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 6 |
+| 36 | Chili con carne | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 9 |
+| 37 | Sweet and Sour Chicken | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 10 |
+| 38 | Pavlova | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 39 | Poutine | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 10 |
+| 40 | Pierogi | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 9 |
+| 41 | Nasi Goreng | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | family (bucket-default) |  | 11 |
+| 42 | Fondue | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 43 | Masgouf | fish | 40 | bucket-default | 26 (bucket-default) | family budget (bucket-default) |  | 9 |
+| 44 | Shakshuka | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  | 8 |
+| 45 | Salmon Soup | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 10 |
+| 46 | Ghormeh Sabzi | meat | 300 | explicit, timeMins | 32 (explicit) | high-protein family spicy (explicit) | 300 | 8 |
+| 47 | Bacalhau à Brás | fish | 40 | bucket-default | 26 (bucket-default) | family budget (bucket-default) |  | 6 |
+| 48 | Adobo | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 11 |
+| 49 | Jerk Chicken | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 10 |
+| 50 | Doro Wat | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 51 | Kibbeh | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 9 |
+| 52 | Stamppot | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 7 |
+| 53 | Hangi | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 9 |
+| 54 | Moules-frites | fish | 40 | bucket-default | 26 (bucket-default) | family budget (bucket-default) |  | 6 |
+| 55 | Moussaka | meat | 45 | explicit, timeMins | 26 (explicit) | high-protein family (explicit) | 105 | 8 |
+| 56 | Svíčková | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 57 | Fårikål | meat | 195 | explicit, timeMins | 28 (explicit) | high-protein family (explicit) | 195 | 9 |
+| 58 | Ful Medames | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian vegan spicy budget (bucket-default) |  | 7 |
+| 59 | Crni Rizot | fish | 50 | explicit, timeMins | 45 (explicit) | quick family (explicit) | 50 | 8 |
+| 60 | Buuz | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 9 |
+| 61 | Biryani | meat | 70 | bucket-default, timeMins | 28 (bucket-default) | spicy family (bucket-default) | 105 | 8 |
+| 62 | Brik | seafood | 45 | bucket-default, legacy-quick | 30 (bucket-default) | spicy family budget (bucket-default) |  | 9 |
+| 63 | Khachapuri | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 64 | Bobotie | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 9 |
+| 65 | Ceviche | fish | 40 | bucket-default, legacy-quick | 26 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 66 | Kimchi | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | budget (bucket-default) |  | 6 |
+| 67 | Banh Mi | meat | 285 | explicit, timeMins | 22 (explicit) | high-protein family spicy (explicit) | 285 | 7 |
+| 68 | Satay | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 7 |
+| 69 | Laksa | def | 45 | bucket-default | 22 (bucket-default) | family (bucket-default) |  | 9 |
+| 70 | Pupusa | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 8 |
+| 72 | Amok | fish | 40 | bucket-default | 26 (bucket-default) | spicy family budget (bucket-default) |  | 9 |
+| 73 | Momo | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 74 | Encebollado | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 7 |
+| 75 | Harira | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family (bucket-default) |  | 8 |
+| 76 | Lobio | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget (bucket-default) |  | 8 |
+| 77 | Chakhchoukha | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 7 |
+| 78 | Rendang | meat | 330 | explicit, timeMins | 32 (explicit) | high-protein family spicy (explicit) | 330 | 7 |
+| 79 | Gravlax | fish | 4320 | explicit, timeMins | 40 (explicit) | high-protein healthy (explicit) | 4380 | 6 |
+| 80 | Stoofvlees | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 81 | Zeama | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 7 |
+| 82 | Meat Pie | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 83 | Fatteh | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 84 | Smørrebrød | seafood | 45 | bucket-default, legacy-quick | 30 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 85 | Naengmyeon | asian | 600 | explicit, timeMins | 28 (explicit) | high-protein healthy (explicit) | 600 | 10 |
+| 86 | Nihari | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 7 |
+| 87 | Bún bò Huế | meat | 195 | explicit, timeMins | 30 (explicit) | high-protein family spicy (explicit) | 195 | 7 |
+| 88 | Moqueca | fish | 40 | bucket-default | 26 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 89 | Sabich | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 90 | Ropa Vieja | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 91 | Cullen Skink | fish | 40 | bucket-default | 26 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 92 | Gado-Gado | veg | 40 | bucket-default | 16 (bucket-default) | spicy (bucket-default) |  | 7 |
+| 93 | Cinnamon Bun | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 94 | Chiles en nogada | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 95 | Lentil Soup | def | 45 | bucket-default | 22 (bucket-default) | spicy budget (bucket-default) |  | 7 |
+| 96 | Spanakopita | veg | 45 | explicit, timeMins | 18 (explicit) | vegetarian family (explicit) | 90 | 7 |
+| 97 | Jollof Rice | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget (bucket-default) |  | 8 |
+| 98 | Oka i'a | fish | 40 | bucket-default, legacy-quick | 26 (bucket-default) | spicy family budget (bucket-default) |  | 6 |
+| 99 | Khorovats | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 100 | Verivorst | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 102 | Tteokbokki | asian | 45 | bucket-default | 24 (bucket-default) | spicy budget (bucket-default) |  | 7 |
+| 103 | Shrimp Ceviche | fish | 40 | bucket-default, legacy-quick | 26 (bucket-default) | spicy family (bucket-default) |  | 7 |
+| 104 | La Bandera | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 105 | Fesenjan | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 106 | Kare-Kare | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 107 | Francesinha | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 109 | Arroz Chaufa | asian | 45 | bucket-default, legacy-quick | 24 (bucket-default) | spicy (bucket-default) |  | 7 |
+| 110 | Chili Crab | fish | 40 | bucket-default | 26 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 111 | Tamale | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 112 | Tom Yum | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family (bucket-default) |  | 7 |
+| 113 | Milanesa | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 114 | Lok Lak | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 115 | Manti | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 116 | Chakhokhbili | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 117 | Lomo Saltado | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 118 | Chicken Tagine | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 15 |
+| 120 | Arepa | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | budget (bucket-default) |  | 8 |
+| 121 | Karelian Pie | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 123 | Pasta e fagioli | pasta | 40 | bucket-default | 20 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 124 | Kottu | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 125 | Piragi | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 126 | Banh Xeo | fish | 40 | bucket-default | 26 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 127 | Causa Limeña | fish | 40 | bucket-default | 26 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 129 | Beshbarmak | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 130 | Coconut Rice | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 131 | Nasi lemak | fish | 40 | bucket-default | 26 (bucket-default) | family (bucket-default) |  | 8 |
+| 132 | Rösti | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | budget (bucket-default) |  | 7 |
+| 133 | Beans with Sausages | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 134 | Chicken Paprikash | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 135 | Pasta alla Norma | pasta | 40 | bucket-default | 20 (bucket-default) | vegetarian spicy family budget (bucket-default) |  | 8 |
+| 137 | Ichlekli | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 138 | Chicken Kiev | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 139 | Cepelinai | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 140 | Chicken Fricassée | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 141 | Machboos | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 142 | Moambe chicken | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 143 | Cassoulet | meat | 70 | bucket-default, timeMins | 28 (bucket-default) | family budget (bucket-default) | 240 | 8 |
+| 144 | Pasticada | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 145 | Sheftalia | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 146 | Cevapi | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 147 | Fufu | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget (bucket-default) |  | 8 |
+| 148 | Khinkali | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 149 | Pozole | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 150 | Pepian | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 151 | Okroshka | def | 45 | bucket-default | 22 (bucket-default) | budget (bucket-default) |  | 8 |
+| 152 | Plov | meat | 70 | bucket-default | 28 (bucket-default) | spicy family (bucket-default) |  | 8 |
+| 153 | Potica | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 154 | Egusi soup | def | 45 | bucket-default | 22 (bucket-default) | family (bucket-default) |  | 8 |
+| 155 | Kotlet schabowy | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 156 | Kimbap | asian | 45 | bucket-default, timeMins | 24 (bucket-default) | family (bucket-default) | 60 | 8 |
+| 157 | Pastel de Choclo | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 158 | Pljeskavica | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 159 | Poffertjes | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 160 | Japanese Curry Rice | def | 45 | explicit | 26 (explicit) | high-protein family (explicit) |  | 8 |
+| 161 | Fasolada | soup | 30 | explicit | 14 (explicit) | budget vegetarian family (explicit) |  | 8 |
+| 162 | Tlayudas | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 163 | Bandeja Paisa | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 164 | Lángos | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 165 | Rajma | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget (bucket-default) |  | 8 |
+| 166 | Picadillo | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 167 | Lamb Tagine | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 168 | Shepherd's Pie | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 169 | Mapo Tofu | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 170 | Menemen | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 171 | Solyanka | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 172 | Clam Chowder | fish | 40 | bucket-default | 26 (bucket-default) | spicy family (bucket-default) |  | 8 |
+| 173 | Currywurst | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 174 | Tom Kha Gai | meat | 70 | bucket-default, legacy-quick | 28 (bucket-default) | spicy family (bucket-default) |  | 8 |
+| 175 | Cachupa | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 176 | Pav Bhaji | veg | 40 | bucket-default, legacy-quick | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  | 8 |
+| 177 | Karelian stew | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 8 |
+| 178 | Boeuf Bourguignon | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 179 | Chakchouka | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian spicy budget (bucket-default) |  | 8 |
+| 180 | Okonomiyaki | def | 45 | explicit | 26 (explicit) | high-protein family (explicit) |  | 9 |
+| 181 | Tonkotsu Ramen | meat | 600 | explicit, timeMins | 35 (explicit) | high-protein family (explicit) | 780 | 7 |
+| 182 | Shoyu Ramen | meat | 240 | explicit, timeMins | 28 (explicit) | high-protein family (explicit) | 360 | 5 |
+| 183 | Miso Ramen | def | 60 | explicit | 25 (explicit) | high-protein family (explicit) |  | 8 |
+| 184 | Tempura | def | 35 | explicit | 30 (explicit) | family (explicit) |  | 6 |
+| 185 | Onigiri | def | 50 | explicit | 12 (explicit) | budget family (explicit) |  | 7 |
+| 186 | Yakitori | def | 50 | explicit | 22 (explicit) | high-protein family (explicit) |  | 7 |
+| 187 | Mole Poblano | meat | 90 | explicit | 35 (explicit) | spicy family (explicit) |  | 8 |
+| 188 | Chilaquiles | veg | 40 | explicit | 15 (explicit) | family (explicit) |  | 6 |
+| 189 | Tres Leches Cake | dessert | 45 | explicit | 18 (explicit) | vegetarian family (explicit) |  | 5 |
+| 190 | Bouillabaisse | fish | 90 | explicit | 60 (explicit) | high-protein family (explicit) |  | 5 |
+| 191 | Croque Monsieur | meat | 30 | explicit | 20 (explicit) | high-protein family (explicit) |  | 5 |
+| 192 | Crêpes | dessert | 35 | explicit | 14 (explicit) | vegetarian budget family (explicit) |  | 5 |
+| 193 | Tarte Tatin | dessert | 80 | explicit | 22 (explicit) | vegetarian family (explicit) |  | 5 |
+| 194 | Avgolemono | soup | 90 | explicit | 22 (explicit) | family healthy (explicit) |  | 8 |
+| 195 | Gyros | meat | 30 | explicit | 22 (explicit) | high-protein family (explicit) |  | 8 |
+| 196 | Pastitsio | pasta | 120 | explicit | 28 (explicit) | family (explicit) |  | 10 |
+| 197 | Dolmades | veg | 90 | explicit | 18 (explicit) | vegetarian (explicit) |  | 12 |
+| 198 | Galaktoboureko | dessert | 90 | explicit | 20 (explicit) | vegetarian family (explicit) |  | 5 |
+| 199 | Pizza Margherita | veg | 30 | explicit | 14 (explicit) | vegetarian family (explicit) |  | 5 |
+| 200 | Lasagne alla Bolognese | pasta | 240 | explicit | 30 (explicit) | high-protein family (explicit) |  | 5 |
+| 201 | Osso Buco alla Milanese | meat | 180 | explicit | 42 (explicit) | high-protein family (explicit) |  | 5 |
+| 202 | Tiramisu | dessert | 40 | explicit | 26 (explicit) | vegetarian family (explicit) |  | 5 |
+| 203 | Cacio e Pepe | pasta | 20 | explicit | 14 (explicit) | quick vegetarian (explicit) |  | 8 |
+| 204 | Butter Chicken | meat | 60 | explicit | 32 (explicit) | high-protein family (explicit) |  | 5 |
+| 205 | Hyderabadi Lamb Biryani | meat | 240 | explicit | 48 (explicit) | high-protein family (explicit) |  | 5 |
+| 206 | Palak Paneer | veg | 40 | explicit | 18 (explicit) | vegetarian high-protein (explicit) |  | 5 |
+| 207 | Rogan Josh | meat | 150 | explicit | 38 (explicit) | high-protein family (explicit) |  | 5 |
+| 208 | Samosa | veg | 90 | explicit | 12 (explicit) | vegetarian budget (explicit) |  | 5 |
+| 209 | Green Curry | meat | 35 | explicit | 28 (explicit) | high-protein spicy (explicit) |  | 5 |
+| 210 | Massaman Curry | meat | 150 | explicit | 36 (explicit) | high-protein family (explicit) |  | 5 |
+| 211 | Som Tam | veg | 20 | explicit | 14 (explicit) | quick spicy (explicit) |  | 5 |
+| 212 | Khao Soi | meat | 60 | explicit | 28 (explicit) | high-protein family (explicit) |  | 5 |
+| 213 | Mango Sticky Rice | dessert | 40 | explicit | 18 (explicit) | vegetarian family (explicit) |  | 5 |
+| 214 | Lamb Stew | meat | 150 | explicit | 32 (explicit) | high-protein family (explicit) |  | 10 |
+| 215 | Greek Salad | salad | 15 | explicit | 18 (explicit) | vegetarian quick healthy (explicit) |  | 7 |
+| 216 | Caprese Salad | salad | 10 | explicit | 18 (explicit) | vegetarian quick (explicit) |  | 7 |
+| 217 | Lasagna | pasta | 90 | explicit | 28 (explicit) | high-protein family (explicit) |  | 10 |
+| 218 | Salade Niçoise | salad | 30 | explicit | 26 (explicit) | high-protein healthy (explicit) |  | 6 |
+| 219 | Beef Stroganoff | meat | 35 | explicit | 32 (explicit) | high-protein family (explicit) |  | 9 |
+| 222 | Coq au Vin | meat | 130 | explicit | 38 (explicit) | high-protein family (explicit) |  | 10 |
+| 223 | Bigos | meat | 180 | explicit | 28 (explicit) | high-protein family one-pot (explicit) |  | 8 |
+| 226 | Vietnamese Spring Rolls | asian | 35 | explicit | 22 (explicit) | quick healthy (explicit) |  | 11 |
+| 227 | Grilled Sea Bream | fish | 30 | explicit | 30 (explicit) | high-protein healthy quick (explicit) |  | 9 |
+| 228 | Sea Bass Provençal | fish | 40 | explicit | 34 (explicit) | high-protein healthy (explicit) |  | 10 |
+| 229 | Roast Chicken Diavola | meat | 75 | explicit | 26 (explicit) | high-protein family (explicit) |  | 7 |
+| 230 | Romanian Cabbage Rolls | meat | 150 | explicit | 16 (explicit) | family high-protein (explicit) |  | 6 |
+| 231 | Polenta with Cheese & Sour Cream | veg | 25 | explicit | 8 (explicit) | vegetarian budget family (explicit) |  | 5 |
+| 232 | Radauti Sour Chicken Soup | soup | 60 | explicit | 14 (explicit) | high-protein healthy family (explicit) |  | 5 |
+| 233 | Romanian Fried Cheese Doughnuts | dessert | 40 | explicit | 12 (explicit) | vegetarian family (explicit) |  | 5 |
+| 234 | Romanian Sweet Braided Bread | dessert | 240 | explicit | 9 (explicit) | vegetarian family (explicit) |  | 6 |
+| 235 | Romanian Grilled Minced Meat Rolls | meat | 30 | explicit | 18 (explicit) | high-protein family (explicit) |  | 5 |
+| 236 | Romanian Beef & Vegetable Salad | salad | 60 | explicit | 14 (explicit) | family high-protein (explicit) |  | 5 |
+| 237 | Romanian Vegetable Spread | veg | 120 | explicit | 7 (explicit) | vegan vegetarian healthy budget (explicit) |  | 5 |
+| 238 | Roasted Pork Loin | meat | 90 | explicit | 22 (explicit) | high-protein family (explicit) |  | 6 |
+| 239 | Yangzhou Fried Rice | asian | 25 | explicit | 24 (explicit) | quick family high-protein (explicit) |  | 9 |
+| 240 | Lo Mein | asian | 25 | explicit | 22 (explicit) | quick family (explicit) |  | 7 |
+| 241 | Wonton Soup | soup | 40 | explicit | 20 (explicit) | family light (explicit) |  | 6 |
+| 242 | General Tso's Chicken | meat | 45 | explicit | 28 (explicit) | spicy family (explicit) |  | 8 |
+| 243 | Char Siu | meat | 60 | explicit | 30 (explicit) | family high-protein (explicit) |  | 7 |
+| 244 | Hot and Sour Soup | soup | 35 | explicit | 18 (explicit) | family light (explicit) |  | 7 |
+| 245 | Cantonese Roast Duck | meat | 100 | explicit | 45 (explicit) | family high-protein (explicit) |  | 8 |
+| 246 | Storceag | soup | 70 | explicit | 30 (explicit) | high-protein family healthy (explicit) |  | 8 |
+| 247 | Bulgogi | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 248 | Japchae | asian | 45 | bucket-default | 24 (bucket-default) | budget (bucket-default) |  | 8 |
+| 249 | Kimchi Jjigae | soup | 75 | bucket-default | 20 (bucket-default) | spicy one-pot family budget (bucket-default) |  | 7 |
+| 250 | Samgyetang | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 7 |
+| 251 | Haemul Pajeon | seafood | 45 | bucket-default | 30 (bucket-default) | family (bucket-default) |  | 7 |
+| 252 | Dakgangjeong | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 8 |
+| 253 | Galbi | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 254 | Kimchi Bokkeumbap | asian | 45 | bucket-default | 24 (bucket-default) | budget (bucket-default) |  | 6 |
+| 255 | Sundubu Jjigae | soup | 75 | bucket-default | 20 (bucket-default) | spicy one-pot family (bucket-default) |  | 7 |
+| 256 | Bibim Naengmyeon | asian | 45 | bucket-default | 24 (bucket-default) | vegetarian spicy budget (bucket-default) |  | 6 |
+| 257 | Mandu | asian | 45 | bucket-default | 24 (bucket-default) | budget (bucket-default) |  | 8 |
+| 258 | Corn Cheese | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 259 | Tteokguk | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 9 |
+| 260 | Gamjatang | soup | 75 | bucket-default | 20 (bucket-default) | spicy one-pot family budget (bucket-default) |  | 6 |
+| 261 | Jeyuk Bokkeum | meat | 70 | bucket-default | 28 (bucket-default) | spicy family budget (bucket-default) |  | 8 |
+| 262 | Kkori Gomtang | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 9 |
+| 263 | Fettuccine Alfredo | pasta | 25 | explicit | 24 (explicit) | quick family (explicit) |  | 7 |
+| 264 | Potato Gnocchi | pasta | 90 | explicit | 20 (explicit) | family budget (explicit) |  | 8 |
+| 265 | Tomato Bruschetta | veg | 25 | explicit | 16 (explicit) | quick budget vegetarian (explicit) |  | 6 |
+| 266 | Minestrone | soup | 50 | explicit | 22 (explicit) | family vegetarian healthy (explicit) |  | 8 |
+| 267 | Panna Cotta | dessert | 20 | explicit | 20 (explicit) | quick family (explicit) |  | 9 |
+| 268 | Crème Brûlée | dessert | 55 | explicit | 18 (explicit) | family vegetarian (explicit) |  | 10 |
+| 269 | Croissant | dessert | 300 | explicit | 26 (explicit) | family vegetarian (explicit) |  | 12 |
+| 270 | Pain Perdu | dessert | 20 | explicit | 12 (explicit) | quick budget family vegetarian (explicit) |  | 6 |
+| 271 | Confit de Canard | meat | 240 | explicit | 42 (explicit) | family (explicit) |  | 10 |
+| 272 | Soufflé au Fromage | veg | 50 | explicit | 20 (explicit) | family vegetarian (explicit) |  | 13 |
+| 273 | Romanian Pork Aspic | meat | 240 | explicit | 22 (explicit) | family (explicit) |  | 11 |
+| 274 | Romanian Pork Stew | meat | 75 | explicit | 24 (explicit) | family (explicit) |  | 9 |
+| 275 | Romanian Cheese Dumplings | veg | 50 | explicit | 14 (explicit) | budget vegetarian family (explicit) |  | 10 |
+| 276 | Romanian Lamb Pâté | meat | 120 | explicit | 28 (explicit) | family (explicit) |  | 10 |
+| 277 | Romanian Potato Moussaka | meat | 70 | explicit | 16 (explicit) | family budget (explicit) |  | 10 |
+| 278 | Jiaozi | asian | 75 | explicit | 18 (explicit) | family (explicit) |  | 8 |
+| 279 | Xiaolongbao | asian | 300 | explicit | 24 (explicit) | family (explicit) |  | 9 |
+| 280 | Dan Dan Noodles | asian | 30 | explicit | 14 (explicit) | quick family (explicit) |  | 6 |
+| 281 | Beef and Broccoli | meat | 30 | explicit | 18 (explicit) | quick family (explicit) |  | 7 |
+| 282 | Egg Tarts | dessert | 40 | explicit | 12 (explicit) | dessert family (explicit) |  | 7 |
+| 283 | Tonkatsu | meat | 30 | explicit | 16 (explicit) | quick family (explicit) |  | 7 |
+| 284 | Karaage | meat | 40 | explicit | 15 (explicit) | family (explicit) |  | 7 |
+| 285 | Miso Soup | soup | 20 | explicit | 8 (explicit) | quick (explicit) |  | 7 |
+| 286 | Takoyaki | seafood | 30 | explicit | 14 (explicit) | seafood quick (explicit) |  | 7 |
+| 287 | Mochi | dessert | 40 | explicit | 10 (explicit) | dessert vegetarian (explicit) |  | 7 |
+| 288 | Bún Chả | meat | 45 | explicit | 20 (explicit) | family (explicit) |  | 8 |
+| 289 | Cơm Tấm | meat | 40 | explicit | 19 (explicit) | family (explicit) |  | 7 |
+| 290 | Bánh Cuốn | asian | 50 | explicit | 15 (explicit) | family (explicit) |  | 6 |
+| 291 | Thịt Kho Trứng | meat | 90 | explicit | 18 (explicit) | family (explicit) |  | 7 |
+| 292 | Bò Kho | soup | 130 | explicit | 22 (explicit) | family (explicit) |  | 8 |
+| 293 | Kharcho | soup | 100 | explicit | 17 (explicit) | family (explicit) |  | 7 |
+| 294 | Mtsvadi | meat | 40 | explicit | 21 (explicit) | family (explicit) |  | 6 |
+| 295 | Pkhali | veg | 30 | explicit | 12 (explicit) | vegetarian (explicit) |  | 7 |
+| 296 | Ajapsandali | veg | 55 | explicit | 13 (explicit) | vegetarian (explicit) |  | 7 |
+| 297 | Satsivi | meat | 90 | explicit | 24 (explicit) | family (explicit) |  | 9 |
+| 298 | Moroccan Couscous | meat | 120 | explicit | 24 (explicit) | family (explicit) |  | 8 |
+| 299 | Pastilla | meat | 90 | explicit | 22 (explicit) | family (explicit) |  | 9 |
+| 300 | Zaalouk | veg | 40 | explicit | 10 (explicit) | vegetarian (explicit) |  | 6 |
+| 301 | Mrouzia | meat | 120 | explicit | 26 (explicit) | family (explicit) |  | 6 |
+| 302 | Chebakia | dessert | 90 | explicit | 16 (explicit) | dessert vegetarian (explicit) |  | 7 |
+| 303 | Brigadeiro | dessert | 30 | explicit | 8 (explicit) | dessert vegetarian quick (explicit) |  | 6 |
+| 304 | Pão de Queijo | veg | 45 | explicit | 12 (explicit) | vegetarian family (explicit) |  | 6 |
+| 305 | Coxinha | meat | 90 | explicit | 16 (explicit) | family (explicit) |  | 6 |
+| 306 | Picanha | meat | 40 | explicit | 32 (explicit) | quick (explicit) |  | 7 |
+| 307 | Açaí na Tigela | veg | 10 | explicit | 14 (explicit) | vegetarian quick (explicit) |  | 6 |
+| 308 | Moros y Cristianos | veg | 45 | explicit | 9 (explicit) | vegetarian (explicit) |  | 6 |
+| 309 | Tostones | veg | 30 | explicit | 6 (explicit) | vegetarian quick (explicit) |  | 6 |
+| 310 | Vaca Frita | meat | 120 | explicit | 22 (explicit) | high-protein family (explicit) |  | 6 |
+| 311 | Cuban Sandwich | meat | 20 | explicit | 14 (explicit) | quick (explicit) |  | 6 |
+| 312 | Croquetas de Jamón | meat | 40 | explicit | 11 (explicit) | high-protein budget family (explicit) |  | 8 |
+| 313 | Cuban Ajiaco | soup | 130 | explicit | 18 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 314 | Llapingachos | veg | 50 | explicit | 8 (explicit) | vegetarian (explicit) |  | 6 |
+| 315 | Locro de Papa | soup | 45 | explicit | 10 (explicit) | one-pot family budget (explicit) |  | 7 |
+| 316 | Bolón de Verde | veg | 40 | explicit | 7 (explicit) | vegetarian quick (explicit) |  | 6 |
+| 317 | Seco de Pollo | meat | 75 | explicit | 16 (explicit) | high-protein family (explicit) |  | 6 |
+| 318 | Humitas | veg | 70 | explicit | 9 (explicit) | vegetarian (explicit) |  | 7 |
+| 319 | Tortilla Española | veg | 45 | explicit | 8 (explicit) | vegetarian (explicit) |  | 8 |
+| 320 | Patatas Bravas | veg | 50 | explicit | 7 (explicit) | vegetarian (explicit) |  | 6 |
+| 321 | Fabada Asturiana | soup | 210 | explicit | 20 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 322 | Pisto Manchego | veg | 55 | explicit | 6 (explicit) | vegetarian (explicit) |  | 6 |
+| 323 | Churros con Chocolate | dessert | 35 | explicit | 9 (explicit) | vegetarian (explicit) |  | 7 |
+| 324 | Lablabi | soup | 30 | explicit | 7 (explicit) | quick (explicit) |  | 6 |
+| 325 | Mechouia | veg | 45 | explicit | 8 (explicit) | budget family (explicit) |  | 6 |
+| 326 | Tunisian Tajine | meat | 60 | explicit | 12 (explicit) | high-protein budget family (explicit) |  | 7 |
+| 327 | Kafteji | veg | 40 | explicit | 8 (explicit) | vegetarian (explicit) |  | 6 |
+| 328 | Tunisian Couscous | meat | 120 | explicit | 18 (explicit) | high-protein family spicy (explicit) |  | 7 |
+| 329 | Mercimek Çorbası | soup | 35 | explicit | 6 (explicit) | vegetarian quick (explicit) |  | 6 |
+| 330 | Turkish Mantı | meat | 90 | explicit | 15 (explicit) | high-protein budget family (explicit) |  | 8 |
+| 331 | İskender Kebap | meat | 90 | explicit | 18 (explicit) | high-protein family (explicit) |  | 7 |
+| 332 | Lahmacun | meat | 60 | explicit | 8 (explicit) | high-protein budget family (explicit) |  | 6 |
+| 333 | Künefe | dessert | 60 | explicit | 14 (explicit) | vegetarian (explicit) |  | 7 |
+| 334 | Caldo Verde | soup | 40 | explicit | 9 (explicit) | high-protein one-pot family (explicit) |  | 6 |
+| 335 | Bifana | meat | 30 | explicit | 10 (explicit) | quick (explicit) |  | 7 |
+| 336 | Pastéis de Nata | dessert | 60 | explicit | 9 (explicit) | vegetarian (explicit) |  | 7 |
+| 337 | Tripas à Moda do Porto | meat | 180 | explicit | 22 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 338 | Alheira de Mirandela | meat | 35 | explicit | 20 (explicit) | high-protein family (explicit) |  | 7 |
+| 339 | Halászlé | meat | 90 | explicit | 20 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 340 | Töltött Káposzta | meat | 150 | explicit | 18 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 341 | Dobos Torte | dessert | 90 | explicit | 24 (explicit) | vegetarian (explicit) |  | 7 |
+| 342 | Kürtőskalács | dessert | 90 | explicit | 15 (explicit) | vegetarian (explicit) |  | 7 |
+| 343 | Somlói Galuska | dessert | 75 | explicit | 18 (explicit) | vegetarian (explicit) |  | 7 |
+| 344 | Asado | meat | 210 | explicit | 32 (explicit) | high-protein family (explicit) |  | 7 |
+| 345 | Choripán | meat | 30 | explicit | 12 (explicit) | quick (explicit) |  | 7 |
+| 346 | Argentine Locro | meat | 180 | explicit | 22 (explicit) | high-protein one-pot family (explicit) |  | 7 |
+| 347 | Argentine Alfajores | dessert | 60 | explicit | 16 (explicit) | vegetarian (explicit) |  | 8 |
+| 348 | Provoleta | veg | 15 | explicit | 14 (explicit) | vegetarian quick (explicit) |  | 7 |
+| 349 | Shakriyeh | meat | 90 | explicit | 20 (explicit) | high-protein family (explicit) |  | 7 |
+| 350 | Muhammara | veg | 45 | explicit | 14 (explicit) | vegetarian (explicit) |  | 7 |
+| 351 | Freekeh with Chicken | meat | 60 | explicit | 18 (explicit) | high-protein family (explicit) |  | 7 |
+| 352 | Maqluba | meat | 100 | explicit | 22 (explicit) | high-protein family one-pot (explicit) |  | 7 |
+| 353 | Yalanji | veg | 90 | explicit | 14 (explicit) | vegetarian (explicit) |  | 7 |
+| 354 | Tahchin | meat | 90 | explicit | 24 (explicit) | high-protein family (explicit) |  | 7 |
+| 355 | Zereshk Polo | meat | 75 | explicit | 22 (explicit) | high-protein family (explicit) |  | 7 |
+| 356 | Ash-e Reshteh | veg | 75 | explicit | 14 (explicit) | vegetarian (explicit) |  | 7 |
+| 357 | Kuku Sabzi | veg | 45 | explicit | 14 (explicit) | vegetarian (explicit) |  | 7 |
+| 358 | Faloodeh | dessert | 210 | explicit | 12 (explicit) | vegetarian (explicit) |  | 7 |
+| 359 | Fattoush | veg | 25 | explicit | 12 (explicit) | vegetarian quick (explicit) |  | 7 |
+| 360 | Manakish | veg | 90 | explicit | 10 (explicit) | vegetarian (explicit) |  | 7 |
+| 361 | Shish Taouk | meat | 270 | explicit | 20 (explicit) | high-protein family (explicit) |  | 6 |
+| 362 | Grilled Kafta | meat | 40 | explicit | 18 (explicit) | high-protein family (explicit) |  | 7 |
+| 363 | Ma'amoul | dessert | 300 | explicit | 16 (explicit) | vegetarian (explicit) |  | 8 |
+| 364 | Char Kway Teow | meat | 25 | explicit | 18 (explicit) | quick (explicit) |  | 7 |
+| 365 | Roti Canai | veg | 300 | explicit | 10 (explicit) | budget (explicit) |  | 7 |
+| 366 | Otak-Otak | meat | 40 | explicit | 16 (explicit) | high-protein family spicy (explicit) |  | 7 |
+| 367 | Nasi Kandar | meat | 60 | explicit | 20 (explicit) | high-protein family spicy (explicit) |  | 7 |
+| 368 | Kaya Toast with Soft Eggs | dessert | 20 | explicit | 10 (explicit) | vegetarian quick (explicit) |  | 7 |
+| 369 | Molokhia | meat | 40 | explicit | 12 (explicit) |  (explicit) |  | 7 |
+| 370 | Ta'ameya | veg | 60 | explicit | 8 (explicit) | vegetarian vegan budget (explicit) |  | 8 |
+| 371 | Om Ali | dessert | 60 | explicit | 14 (explicit) | vegetarian (explicit) |  | 8 |
+| 372 | Feteer Meshaltet | veg | 180 | explicit | 10 (explicit) | vegetarian (explicit) |  | 8 |
+| 373 | Basbousa | dessert | 55 | explicit | 12 (explicit) | vegetarian budget (explicit) |  | 8 |
+| 374 | Kitfo | meat | 30 | explicit | 45 (explicit) | high-protein quick (explicit) |  | 7 |
+| 375 | Shiro Wat | veg | 40 | explicit | 18 (explicit) | vegetarian vegan budget (explicit) |  | 8 |
+| 376 | Tibs | meat | 25 | explicit | 42 (explicit) | quick high-protein (explicit) |  | 8 |
+| 377 | Misir Wat | soup | 45 | explicit | 14 (explicit) | budget high-protein (explicit) |  | 8 |
+| 378 | Gomen | veg | 20 | explicit | 12 (explicit) | vegetarian vegan budget healthy quick (explicit) |  | 8 |
+| 379 | Soto Ayam | soup | 70 | explicit | 22 (explicit) | high-protein family (explicit) |  | 9 |
+| 380 | Mie Goreng | pasta | 30 | explicit | 24 (explicit) | quick family (explicit) |  | 9 |
+| 381 | Ayam Penyet | meat | 50 | explicit | 26 (explicit) | high-protein spicy family (explicit) |  | 9 |
+| 382 | Nasi Uduk | veg | 35 | explicit | 16 (explicit) | budget family (explicit) |  | 9 |
+| 383 | Klepon | dessert | 45 | explicit | 14 (explicit) | vegetarian vegan budget (explicit) |  | 9 |
+| 384 | Ají de Gallina | meat | 60 | explicit | 30 (explicit) | high-protein family (explicit) |  | 9 |
+| 385 | Anticuchos | meat | 30 | explicit | 32 (explicit) | high-protein quick (explicit) |  | 9 |
+| 386 | Papa a la Huancaína | veg | 40 | explicit | 18 (explicit) | vegetarian budget family (explicit) |  | 10 |
+| 387 | Rocoto Relleno | meat | 65 | explicit | 28 (explicit) | spicy high-protein family (explicit) |  | 9 |
+| 388 | Suspiro a la Limeña | dessert | 40 | explicit | 20 (explicit) | vegetarian (explicit) |  | 9 |
+| 389 | Sauerbraten | meat | 210 | explicit | 38 (explicit) | high-protein family (explicit) |  | 9 |
+| 390 | Rouladen | meat | 130 | explicit | 34 (explicit) | high-protein family (explicit) |  | 9 |
+| 391 | Käsespätzle | pasta | 50 | explicit | 20 (explicit) | vegetarian family budget (explicit) |  | 9 |
+| 392 | Kartoffelsalat | veg | 45 | explicit | 12 (explicit) | budget family (explicit) |  | 9 |
+| 393 | Schwarzwälder Kirschtorte | dessert | 90 | explicit | 32 (explicit) | family (explicit) |  | 9 |
+| 394 | Bitterballen | meat | 60 | explicit | 24 (explicit) | high-protein quick (explicit) |  | 9 |
+| 395 | Erwtensoep | soup | 130 | explicit | 18 (explicit) | high-protein family budget (explicit) |  | 9 |
+| 396 | Stroopwafel | dessert | 90 | explicit | 16 (explicit) | vegetarian (explicit) |  | 9 |
+| 397 | Kibbeling | fish | 35 | explicit | 26 (explicit) | quick high-protein (explicit) |  | 8 |
+| 398 | Oliebollen | dessert | 110 | explicit | 18 (explicit) | vegetarian family (explicit) |  | 9 |
+| 399 | Suya | meat | 35 | explicit | 30 (explicit) | high-protein spicy quick (explicit) |  | 9 |
+| 400 | Puff Puff | dessert | 120 | explicit | 10 (explicit) | vegetarian vegan budget (explicit) |  | 9 |
+| 401 | Moin Moin | veg | 90 | explicit | 14 (explicit) | high-protein budget (explicit) |  | 9 |
+| 402 | Akara | veg | 60 | explicit | 10 (explicit) | vegetarian vegan budget quick (explicit) |  | 9 |
+| 403 | Nigerian Pepper Soup | soup | 100 | explicit | 28 (explicit) | high-protein spicy (explicit) |  | 8 |
+| 404 | Chicken Karahi | meat | 55 | explicit | 26 (explicit) | high-protein spicy family (explicit) |  | 9 |
+| 405 | Haleem | meat | 240 | explicit | 30 (explicit) | high-protein family (explicit) |  | 9 |
+| 406 | Seekh Kebab | meat | 50 | explicit | 28 (explicit) | high-protein quick spicy (explicit) |  | 9 |
+| 407 | Sarson da Saag | veg | 60 | explicit | 14 (explicit) | vegetarian healthy family (explicit) |  | 9 |
+| 408 | Halwa Puri | dessert | 60 | explicit | 20 (explicit) | vegetarian breakfast sweet (explicit) |  | 9 |
+| 409 | Wiener Schnitzel | meat | 35 | explicit | 30 (explicit) | high-protein quick family (explicit) |  | 9 |
+| 410 | Tafelspitz | soup | 200 | explicit | 34 (explicit) | high-protein family comfort-food (explicit) |  | 9 |
+| 411 | Kaiserschmarrn | dessert | 30 | explicit | 14 (explicit) | vegetarian sweet quick (explicit) |  | 9 |
+| 412 | Apfelstrudel | dessert | 90 | explicit | 16 (explicit) | vegetarian sweet family (explicit) |  | 9 |
+| 413 | Semmelknödel | veg | 45 | explicit | 10 (explicit) | vegetarian budget comfort-food (explicit) |  | 9 |
+| 414 | Pelmeni | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 415 | BBQ Pulled Pork Sandwich | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 416 | Mac and Cheese | pasta | 40 | bucket-default | 20 (bucket-default) | vegetarian high-protein family budget (bucket-default) |  | 7 |
+| 417 | Toast Skagen | seafood | 45 | bucket-default | 30 (bucket-default) | family (bucket-default) |  | 7 |
+| 418 | Jansson's Temptation | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 7 |
+| 419 | Żurek | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 7 |
+| 420 | Gołąbki | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 421 | Poronkäristys | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 422 | Kalakukko | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 423 | Bangers and Mash | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 424 | Beef Wellington | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 425 | Sticky Toffee Pudding | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 426 | Chicken Parmigiana | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 427 | Barramundi with Brown Butter and Macadamia | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 428 | Lamingtons | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 429 | Raclette | def | 45 | bucket-default | 22 (bucket-default) | high-protein budget (bucket-default) |  | 7 |
+| 430 | Zürcher Geschnetzeltes | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 431 | Älplermagronen | pasta | 40 | bucket-default | 20 (bucket-default) | vegetarian high-protein family budget (bucket-default) |  | 7 |
+| 432 | Falafel | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 433 | Malabi | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 434 | Jachnun | def | 45 | bucket-default | 22 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 435 | Sinigang | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  | 7 |
+| 436 | Lumpia | meat | 70 | bucket-default | 28 (bucket-default) | family budget healthy (bucket-default) |  | 7 |
+| 437 | Halo-Halo | dessert | 55 | bucket-default | 18 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 438 | Liège Waffles | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 439 | Garnaalkroketten | seafood | 45 | bucket-default | 30 (bucket-default) | family (bucket-default) |  | 7 |
+| 440 | Chicons au Gratin | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 441 | Burek | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 442 | Fritule | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 443 | Štrukli | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 444 | Num Banh Chok | asian | 45 | bucket-default | 24 (bucket-default) | high-protein budget healthy (bucket-default) |  | 7 |
+| 445 | Bai Sach Chrouk | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 446 | Nom Krok | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 447 | Lagman | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  | 7 |
+| 448 | Somsa | meat | 70 | bucket-default | 28 (bucket-default) | family (bucket-default) |  | 7 |
+| 449 | Dimlama | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 450 | Jjajangmyeon | pasta | 40 | bucket-default | 20 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 451 | Yukgaejang | soup | 75 | bucket-default | 20 (bucket-default) | high-protein spicy one-pot family budget healthy (bucket-default) |  | 7 |
+| 452 | Dak Galbi | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 453 | Bossam | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 454 | Patbingsu | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 455 | Blanquette de Veau | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 456 | Moules Marinières | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 457 | Pot-au-Feu | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  | 7 |
+| 458 | Tarte au Citron | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 459 | Escargots de Bourgogne | def | 45 | bucket-default | 22 (bucket-default) | budget (bucket-default) |  | 7 |
+| 460 | Bucatini all'Amatriciana | pasta | 40 | bucket-default | 20 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 461 | Saltimbocca alla Romana | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 462 | Arancini di Riso | meat | 70 | bucket-default | 28 (bucket-default) | family budget healthy (bucket-default) |  | 7 |
+| 463 | Bistecca alla Fiorentina | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 464 | Cannoli Siciliani | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 465 | Romanian Sour Meatball Soup | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 7 |
+| 466 | Romanian Stuffed Bell Peppers | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 467 | Romanian Eggplant Salad | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 468 | Romanian Cheese Pastry | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 469 | Romanian Pan-Fried Meatballs | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 480 | Saganaki | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 481 | Loukoumades | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 482 | Greek Keftedes | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 483 | Briam | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 484 | Greek Baklava | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 485 | Enchiladas | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 486 | Cochinita Pibil | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 487 | Elote | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian spicy budget healthy (bucket-default) |  | 7 |
+| 488 | Birria | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  | 7 |
+| 489 | Churros | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 470 | Unagi Don | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 471 | Chawanmushi | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family (bucket-default) |  | 7 |
+| 472 | Nikujaga | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 473 | Oyakodon | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 474 | Yakisoba | asian | 45 | bucket-default | 24 (bucket-default) | family (bucket-default) |  | 7 |
+| 475 | Congee | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 7 |
+| 476 | Baozi | meat | 70 | bucket-default | 28 (bucket-default) | family healthy (bucket-default) |  | 7 |
+| 477 | Hotpot | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 478 | Chow Mein | asian | 45 | bucket-default | 24 (bucket-default) | high-protein (bucket-default) |  | 7 |
+| 479 | Mooncake | dessert | 55 | bucket-default | 18 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 510 | Badrijani Nigvzit | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 511 | Churchkhela | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 512 | Ostri | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 513 | Shkmeruli | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 514 | Kubdari | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 500 | Pad Kra Pao | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 501 | Larb | salad | 20 | bucket-default | 14 (bucket-default) | high-protein spicy budget healthy (bucket-default) |  | 7 |
+| 502 | Panang Curry | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 503 | Khao Pad | asian | 45 | bucket-default | 24 (bucket-default) | high-protein (bucket-default) |  | 7 |
+| 504 | Moo Ping | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 505 | Bakso | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  | 7 |
+| 506 | Gudeg | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 507 | Soto Betawi | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  | 7 |
+| 508 | Martabak | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 7 |
+| 509 | Es Cendol | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 490 | Bún Riêu | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  | 7 |
+| 491 | Chả Cá Lã Vọng | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family healthy (bucket-default) |  | 7 |
+| 492 | Cao Lầu | asian | 45 | bucket-default | 24 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 493 | Bánh Khọt | seafood | 45 | bucket-default | 30 (bucket-default) | family healthy (bucket-default) |  | 7 |
+| 494 | Gỏi Đu Đủ | salad | 20 | bucket-default | 14 (bucket-default) | spicy healthy (bucket-default) |  | 7 |
+| 495 | Chole Bhature | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 496 | Aloo Gobi | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  | 7 |
+| 497 | Idli Sambar | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 498 | Vindaloo | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 499 | Gulab Jamun | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 515 | Tacu Tacu | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 516 | Pachamanca | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 517 | Chupe de Camarones | soup | 75 | bucket-default | 20 (bucket-default) | high-protein spicy one-pot family (bucket-default) |  | 7 |
+| 518 | Seco de Res | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 519 | Picarones | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 520 | Shish Barak | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 521 | Baba Ghanoush | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 522 | Sfiha | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 523 | Syrian Ma'amoul | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 524 | Syrian Fattoush | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 525 | Hortobágyi Palacsinta | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 526 | Rakott Krumpli | meat | 70 | bucket-default | 28 (bucket-default) | family budget healthy (bucket-default) |  | 7 |
+| 527 | Bableves | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 7 |
+| 528 | Túrós Csusza | pasta | 40 | bucket-default | 20 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 529 | Zserbó | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 535 | Lechón Asado | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 536 | Arroz con Pollo | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 537 | Yuca con Mojo | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 538 | Frijoles Negros | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 539 | Flan Cubano | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 530 | Rfissa | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  | 7 |
+| 531 | Tanjia | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 532 | Msemen | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 533 | Harcha | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 534 | Seffa Medfouna | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 540 | Pulpo a la Gallega | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family healthy (bucket-default) |  | 7 |
+| 541 | Tarta de Santiago | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 542 | Cochinillo Asado | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 543 | Salmorejo | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 7 |
+| 544 | Crema Catalana | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 545 | Königsberger Klopse | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 546 | Maultaschen | pasta | 40 | bucket-default | 20 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 547 | Flammkuchen | def | 45 | bucket-default | 22 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 548 | Bratkartoffeln | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 549 | Berliner | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 550 | Pastel | meat | 70 | bucket-default | 28 (bucket-default) | family budget healthy (bucket-default) |  | 7 |
+| 551 | Vatapá | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 552 | Bobó de Camarão | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 553 | Farofa | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 554 | Quindim | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 555 | Mjadara | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 556 | Sfouf | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 557 | Knafeh | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 558 | Labneh | veg | 40 | bucket-default | 16 (bucket-default) | budget (bucket-default) |  | 7 |
+| 559 | Batata Harra | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  | 7 |
+| 560 | Matambre Arrollado | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 561 | Humita | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 562 | Vitel Toné | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 563 | Crepes with Dulce de Leche | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 564 | Bife de Chorizo | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 565 | Lokum | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 566 | Pide | def | 45 | bucket-default | 22 (bucket-default) | high-protein budget (bucket-default) |  | 7 |
+| 567 | Köfte | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 568 | Su Böreği | def | 45 | bucket-default | 22 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 569 | Simit | def | 45 | bucket-default | 22 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 570 | Baghali Polo | def | 45 | bucket-default | 22 (bucket-default) | vegetarian (bucket-default) |  | 7 |
+| 571 | Joojeh Kabab | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 572 | Abgoosht | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  | 7 |
+| 573 | Khoresh Gheimeh | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 574 | Sholeh Zard | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian (bucket-default) |  | 7 |
+| 575 | Arroz de Marisco | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family (bucket-default) |  | 7 |
+| 576 | Polvo à Lagareiro | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family healthy (bucket-default) |  | 7 |
+| 577 | Sardinhas Assadas | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 578 | Cozido à Portuguesa | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 579 | Bolo Rei | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 580 | Hachee | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 581 | Boterkoek | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 582 | Zeeuwse Mosselen | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 583 | Appelflap | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 584 | Gehaktbal | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 585 | Chapli Kebab | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  | 7 |
+| 586 | Aloo Keema | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 587 | Daal Chawal | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian spicy budget healthy (bucket-default) |  | 7 |
+| 588 | Shahi Tukray | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian (bucket-default) |  | 7 |
+| 589 | Chana Chaat | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 590 | Ojja | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  | 7 |
+| 591 | Mloukhia | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 592 | Assida Zgougou | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 593 | Makroudh | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 594 | Bambalouni | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 595 | Bak Kut Teh | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 596 | Rojak | salad | 20 | bucket-default | 14 (bucket-default) | healthy (bucket-default) |  | 7 |
+| 597 | Murtabak | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 598 | Ayam Percik | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 7 |
+| 599 | Cendol | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 600 | Guatita | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 601 | Fritada | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 602 | Hornado | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 603 | Cuy Asado | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 604 | Morocho | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 605 | Efo Riro | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget healthy (bucket-default) |  | 8 |
+| 606 | Ayamase | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 607 | Nkwobi | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 608 | Chin Chin | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 609 | Banga Soup | soup | 75 | bucket-default | 20 (bucket-default) | high-protein spicy one-pot family budget (bucket-default) |  | 8 |
+| 610 | Fattah | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 611 | Mahshi | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 8 |
+| 612 | Sayadeya | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 613 | Egyptian Kofta | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 8 |
+| 614 | Roz bel Laban | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 615 | Gored Gored | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 616 | Fir Fir | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 617 | Chechebsa | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 618 | Dulet | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 9 |
+| 619 | Kikil | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  | 9 |
+| 620 | Gumbo | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family (bucket-default) |  | 9 |
+| 621 | Buffalo Wings | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 9 |
+| 622 | Key Lime Pie | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 623 | Philly Cheesesteak | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 9 |
+| 624 | Cornbread | def | 45 | bucket-default | 22 (bucket-default) | budget healthy (bucket-default) |  | 8 |
+| 625 | Olivier Salad | salad | 20 | bucket-default | 14 (bucket-default) | budget healthy (bucket-default) |  | 9 |
+| 626 | Blini | def | 45 | bucket-default | 22 (bucket-default) | family (bucket-default) |  | 9 |
+| 627 | Pirozhki | meat | 70 | bucket-default | 28 (bucket-default) | family budget (bucket-default) |  | 9 |
+| 628 | Syrniki | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 629 | Kulebyaka | fish | 40 | bucket-default | 26 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 630 | Cornish Pasty | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 631 | Toad in the Hole | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 632 | Scotch Egg | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 633 | Eton Mess | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 634 | Bakewell Tart | dessert | 55 | bucket-default | 18 (bucket-default) | budget (bucket-default) |  | 7 |
+| 635 | Pytt i Panna | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 636 | Kroppkakor | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 637 | Kalops | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 638 | Semla | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 639 | Kladdkaka | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 640 | Anzac Biscuits | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 641 | Damper | def | 45 | bucket-default | 22 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 642 | Chiko Roll | meat | 70 | bucket-default | 28 (bucket-default) | family budget healthy (bucket-default) |  | 7 |
+| 643 | Fairy Bread | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 644 | Pumpkin Scones | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 645 | Placki Ziemniaczane | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 646 | Sernik | dessert | 55 | bucket-default | 18 (bucket-default) | budget (bucket-default) |  | 8 |
+| 647 | Pączki | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 648 | Makowiec | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 649 | Krupnik | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget healthy (bucket-default) |  | 8 |
+| 650 | Birchermüesli | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 651 | Zopf | def | 45 | bucket-default | 22 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 652 | Bündner Nusstorte | dessert | 55 | bucket-default | 18 (bucket-default) | budget (bucket-default) |  | 8 |
+| 653 | Capuns | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 654 | Basler Läckerli | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 655 | Bourekas | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 656 | Krembo | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 657 | Israeli Salad | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 658 | Sufganiyot | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 659 | Cholent | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 660 | Mustikkapiirakka | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 661 | Ruisleipä | def | 45 | bucket-default | 22 (bucket-default) | budget healthy (bucket-default) |  | 7 |
+| 662 | Mämmi | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 663 | Lihapullat | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 664 | Korvapuusti | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 665 | Pancit | asian | 45 | bucket-default | 24 (bucket-default) | high-protein budget (bucket-default) |  | 8 |
+| 666 | Sisig | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 667 | Bicol Express | meat | 70 | bucket-default | 28 (bucket-default) | high-protein spicy family (bucket-default) |  | 8 |
+| 668 | Pinakbet | veg | 40 | bucket-default | 16 (bucket-default) | healthy (bucket-default) |  | 8 |
+| 669 | Leche Flan | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 670 | Waterzooi | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget (bucket-default) |  | 8 |
+| 671 | Vol-au-vent | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 9 |
+| 672 | Speculoos | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 673 | Tarte au Riz | dessert | 55 | bucket-default | 18 (bucket-default) | budget (bucket-default) |  | 7 |
+| 674 | Cramique | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 675 | Soparnik | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 7 |
+| 676 | Čobanac | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 677 | Rožata | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 678 | Punjene Paprike | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 679 | Paprenjak | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 680 | Kuy Teav | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  | 7 |
+| 681 | Cha Kroeung | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget healthy (bucket-default) |  | 7 |
+| 682 | Nom Ansom Chek | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 683 | Bok Lhong | salad | 20 | bucket-default | 14 (bucket-default) | spicy healthy (bucket-default) |  | 7 |
+| 684 | Trey Aing | fish | 40 | bucket-default | 26 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 6 |
+| 685 | Obi Non | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 7 |
+| 686 | Shurpa | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  | 7 |
+| 687 | Chuchvara | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family budget healthy (bucket-default) |  | 8 |
+| 688 | Uzbek Halva | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian (bucket-default) |  | 7 |
+| 689 | Achichuk | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  | 7 |
+| 690 | Sachertorte | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 8 |
+| 691 | Grießnockerlsuppe | soup | 75 | bucket-default | 20 (bucket-default) | one-pot family budget (bucket-default) |  | 7 |
+| 692 | Tiroler Gröstl | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 693 | Zwiebelrostbraten | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 694 | Marillenknödel | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 8 |
+| 695 | Kacchi Biryani | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family (bucket-default) |  | 8 |
+| 696 | Shorshe Ilish | fish | 40 | bucket-default | 26 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  | 8 |
+| 697 | Chingri Malai Curry | seafood | 45 | bucket-default | 30 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  | 7 |
+| 698 | Beguni | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 8 |
+| 699 | Mishti Doi | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian (bucket-default) |  | 8 |
+| 700 | Nyama Choma | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 8 |
+| 701 | Ugali | veg | 40 | bucket-default | 16 (bucket-default) | budget healthy (bucket-default) |  | 8 |
+| 702 | Sukuma Wiki | veg | 40 | bucket-default | 16 (bucket-default) | spicy budget healthy (bucket-default) |  | 9 |
+| 703 | Mandazi | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 704 | Samaki wa Kupaka | fish | 40 | bucket-default | 26 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 705 | Shopska Salata | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian budget healthy (bucket-default) |  | 9 |
+| 706 | Banitsa | veg | 40 | bucket-default | 16 (bucket-default) | vegetarian budget (bucket-default) |  | 9 |
+| 707 | Tarator | soup | 75 | bucket-default | 20 (bucket-default) | vegetarian one-pot family budget (bucket-default) |  | 9 |
+| 708 | Kavarma | meat | 70 | bucket-default | 28 (bucket-default) | high-protein family budget (bucket-default) |  | 7 |
+| 709 | Garash Torte | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian budget (bucket-default) |  | 7 |
+| 710 | Mohinga | soup | 75 | bucket-default | 20 (bucket-default) | high-protein one-pot family healthy (bucket-default) |  | 8 |
+| 711 | Lahpet Thoke | salad | 20 | bucket-default | 14 (bucket-default) | vegetarian vegan spicy budget healthy (bucket-default) |  | 7 |
+| 712 | Shan Noodles | pasta | 40 | bucket-default | 20 (bucket-default) | high-protein spicy family budget (bucket-default) |  | 8 |
+| 713 | Mont Lin Ma Yar | dessert | 55 | bucket-default | 18 (bucket-default) | vegetarian vegan budget healthy (bucket-default) |  | 8 |
+| 714 | Nga Baung Doke | fish | 40 | bucket-default | 26 (bucket-default) | high-protein spicy family budget healthy (bucket-default) |  | 8 |
