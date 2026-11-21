@@ -119,3 +119,10 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · — · **RUN END** · TC-001 DONE (gate quick PASS, review PASS); tasks: TC-001
 - 2026-11-21T20:05Z · human · — · **BATCH STAGED** · batch-5: SF-005, PDF-004, PDF-003, PDF-002, HH-001, GDPR-001, AC-001, FD-003, FD-004, AW-001, I18N-002, RD-001, DOC-001, QA-004, FD-007
 - 2026-11-21T20:05Z · human · — · **BATCH ACTIVE** · batch-5: owner 2026-11-21: plan pages regenerated (51d6857), full gate PASS; P1 full-gate tasks first, then the rest of batch-4, I18N-002, FD-007
+- 2026-11-21T20:05Z · r-20261121-200547-ca57 · — · **RUN START** · clean start
+- 2026-11-21T20:05Z · r-20261121-200547-ca57 · SF-005 · **START** · attempt 1, base f5f92aeca0
+- 2026-11-21T20:13Z · r-20261121-200547-ca57 · SF-005 · **GATE PASS** · full
+- 2026-11-21T20:13Z · r-20261121-200547-ca57 · SF-005 · **REVIEW** · submitted 85de2b1fac
+- 2026-11-21T20:18Z · r-20261121-200547-ca57 · SF-005 · **REVIEW PASS** · 8/8 AC met; 1 low safety-relevant finding (とりだし trap hides hiragana 鶏だし) — fixed in a follow-up commit and re-reviewed
+- 2026-11-21T20:21Z · r-20261121-200547-ca57 · SF-005 · **GATE PASS** · full
+- 2026-11-21T20:25Z · r-20261121-200547-ca57 · — · **RUN END** · SF-005 left in REVIEW: builder repaired a verified low safety finding after review-1 PASS; reviewed commit moved by hand outside the run (§10), review-2 recorded next run; tasks: SF-005

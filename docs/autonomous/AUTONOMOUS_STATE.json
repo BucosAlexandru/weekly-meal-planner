@@ -1816,23 +1816,69 @@
       ]
     },
     "SF-005": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "REVIEW",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261121-200547-ca57",
+      "baseCommit": "f5f92aeca08b8f7b5ccb91b398e05383ed8b9910",
+      "commit": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+      "lastGate": {
+        "result": "PASS",
+        "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+        "level": "full",
+        "runId": "r-20261121-200547-ca57",
+        "at": "2026-11-21T20:21:25.539Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+        "summary": "8/8 AC met; 1 low safety-relevant finding (とりだし trap hides hiragana 鶏だし) — fixed in a follow-up commit and re-reviewed",
+        "at": "2026-11-21T20:18:58.933Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
+      "startedAt": "2026-11-21T20:05:57.619Z",
       "completedAt": null,
       "history": [
         {
           "at": "2026-10-15T10:59:41.784Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T20:05:57.619Z",
+          "event": "start",
+          "runId": "r-20261121-200547-ca57",
+          "baseCommit": "f5f92aeca08b8f7b5ccb91b398e05383ed8b9910"
+        },
+        {
+          "at": "2026-11-21T20:13:24.838Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T20:13:48.047Z",
+          "event": "submit",
+          "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4"
+        },
+        {
+          "at": "2026-11-21T20:18:58.933Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+          "summary": "8/8 AC met; 1 low safety-relevant finding (とりだし trap hides hiragana 鶏だし) — fixed in a follow-up commit and re-reviewed"
+        },
+        {
+          "at": "2026-11-21T20:21:25.539Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+          "level": "full",
+          "failed": []
         }
       ]
     }
@@ -2008,6 +2054,19 @@
       "outcome": "TC-001 DONE (gate quick PASS, review PASS)",
       "tasks": [
         "TC-001"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261121-200547-ca57",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "f5f92aeca08b8f7b5ccb91b398e05383ed8b9910",
+      "startedAt": "2026-11-21T20:05:48.155Z",
+      "endedAt": "2026-11-21T20:25:41.310Z",
+      "outcome": "SF-005 left in REVIEW: builder repaired a verified low safety finding after review-1 PASS; reviewed commit moved by hand outside the run (§10), review-2 recorded next run",
+      "tasks": [
+        "SF-005"
       ],
       "notes": []
     }

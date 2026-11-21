@@ -1,0 +1,27 @@
+{
+  "task": "SF-005",
+  "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "ja FLESH (かつおだし, 鰹だし, 煮干しだし, だしの素…), AMBIGUOUS だし, TRAPS (昆布だし, しいたけだし, ただし, 取り出…); helper confirms かつおだし→flesh, だし500ml→ambiguous, 野菜だし/昆布だし/ただし→clean; ja lines of 266/329/555 (野菜だし…) classify clean; probes pass; decision recorded in evidence." },
+    { "ac": 2, "met": true, "evidence": "tr FLESH 'et bulyon*'; classifyLine('1 L et bulyonu','tr').flesh='et bulyonu'; probes incl. bare 'bulyon'→stock." },
+    { "ac": 3, "met": true, "evidence": "ro FLESH 'supă de oase'/'supa de oase'; probes added." },
+    { "ac": 4, "met": true, "evidence": "en FLESH 'dripping' + verb traps; corpus scan: only 54, 513, 558 as the evidence states; 'stops dripping' clean; probes pass." },
+    { "ac": 5, "met": true, "evidence": "markerSentence() built from ACCEPTED rules; buildReport() byte-identical to the committed report (33632 = 33632); marker lists optional + oil-option, no tomato words; tests/audit/diet-label-review.test.mjs passes." },
+    { "ac": 6, "met": true, "evidence": "KEPT_WITH_EVIDENCE[161]; test asserts tr ingredient line, both descriptive 'et suyu' sentences, exactly 2 'et suy' mentions, no add/pour instruction; justification in report; passes." },
+    { "ac": 7, "met": true, "evidence": "KEPT_WITH_EVIDENCE[561/563] record EN line, butter word in the other 12 locales (BUTTER_WORDS), origin Argentina / River Plate usage; test asserts each per locale and that 'manteca' classifies as neither flesh nor animal product." },
+    { "ac": 8, "met": true, "evidence": "RECALL_FLOOR unchanged; diet-tags-audit: veg 85/135, vegan 10/27, 3 accepted + 22 low, 0 high/medium; recipes-meta.js untouched; full gate 'generated output in sync' passes; limits paragraph in the coverage section and pinned by a test." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 402, "description": "The ja trap 'とりだし' (meant for 取り出し 'take out') also matches the hiragana spelling of 鶏だし (chicken stock), so 'とりだし 500ml' classifies fully clean — no flesh, no unspecified stock — losing the fail-safe. No current corpus line uses that spelling.", "reproduction": "classifyLine('とりだし 500ml','ja') → {flesh:null, animalProduct:null, ambiguous:null}" },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/SF-005.md", "line": 9, "description": "Evidence file untracked and AC lines still ⏳ (bookkeeping).", "reproduction": "git status --short → '?? docs/autonomous/evidence/SF-005.md'" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/audit/diet-vocabulary-coverage.test.mjs tests/planner/vegetarian-filter.test.mjs tests/audit/diet-tags-audit.test.mjs tests/audit/diet-label-review.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/diet-tags-audit.mjs --json", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf005-report.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (standalone)", "exit": 0 }
+  ],
+  "notes": "All 7 changed files in scope; no recipe data, label, API, secret or network change; no test/validator weakened. Full gate 13/13, tree restored afterwards."
+}
