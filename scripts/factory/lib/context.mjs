@@ -17,6 +17,13 @@ export const ALWAYS_IN_SCOPE = [STATE_REL, PROGRESS_REL, `${FACTORY_DIR}/evidenc
 // Runtime bookkeeping files: never treated as "dirty work" during recovery.
 export const BOOKKEEPING = [STATE_REL, PROGRESS_REL];
 export const isBookkeeping = f => BOOKKEEPING.includes(f) || f.startsWith(`${EVIDENCE_REL}/`);
+// The owner's decision journal: appended by humans between runs, never task output.
+export const OWNER_DECISIONS_REL = `${FACTORY_DIR}/OWNER_DECISIONS.md`;
+// Files a checkpoint commit may touch on top of a reviewed commit without
+// changing what was gated and reviewed: run state, progress log, evidence, and
+// the owner's journal. NOT reports/ (task deliverables, reviewed with the
+// code), NOT the backlog/spec/workflow, NOT any source file.
+export const isCheckpointPath = f => isBookkeeping(f) || f === OWNER_DECISIONS_REL;
 export const PROTECTED_BRANCHES = ['main', 'master'];
 
 // FACTORY_NOW lets tests drive the clock (stale locks, run limits). Never set it in real runs.

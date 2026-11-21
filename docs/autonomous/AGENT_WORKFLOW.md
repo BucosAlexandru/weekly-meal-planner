@@ -57,7 +57,7 @@ Counters: `repairs` increments on each failed gate or failed review; when it exc
 - **Liveness:** every `factory.mjs` command that takes `--run` refreshes the heartbeat, and so does every gate check. A lock whose heartbeat is older than `lockTtlMinutes` (60) is stale.
 - **Stale takeover:** the stale lock file is moved aside (`stale-*.json`, kept as evidence) and a new one is created atomically; races are detected and yielded.
 - **Dirty tree:** uncommitted work (anything except state/progress/evidence) is committed to a new branch `factory-recovery/<timestamp>` and the factory branch is returned clean. Nothing is deleted.
-- **Interrupted tasks:** RUNNING with no commits → READY; RUNNING with a gated commit on HEAD → REVIEW; RUNNING with ungated commits → stays RUNNING for the new run (re-gate); REVIEW → stays REVIEW (re-review). The new run owns them and `next` returns them as `RESUME`.
+- **Interrupted tasks:** RUNNING with no commits → READY; RUNNING with a gated commit on HEAD → REVIEW; RUNNING with ungated commits → stays RUNNING for the new run (re-gate); REVIEW → stays REVIEW (re-review). The new run owns them and `next` returns them as `RESUME`. The checkpoint commit a run writes on top of a task still in REVIEW does not invalidate it: `review` and `done` act on the submitted commit as long as every commit after it touches only checkpoint files (state, progress, evidence, `OWNER_DECISIONS.md`); any source, report or backlog change on top means a new gate and review.
 - **Blocked mid-task:** `factory block` moves the task's commits + dirty work to `factory-parked/<ID>-<timestamp>` and resets the factory branch to the task's base commit, so the branch only ever contains reviewed work.
 - **Run limits:** `next` answers `STOP` after `maxTasksPerRun` (3) tasks or `maxRunMinutes` (120) in one run, so sessions stay short and context stays fresh.
 
@@ -119,6 +119,7 @@ node scripts/factory/factory.mjs review <ID> --run R --verdict PASS|FAIL --summa
 ```
 - Verdict FAIL with **verified** defects of severity ≥ medium → fix them (only them), commit, back to step 5 (counts as a repair).
 - Unverified or low-severity findings → note them in the evidence "Implementation notes"; they do not fail the task.
+- A verified low finding worth fixing before DONE (e.g. safety-relevant) → record the PASS review as usual, then `node scripts/factory/factory.mjs resubmit <ID> --run R --reason "…"` (REVIEW → RUNNING, **counts as a repair**, voids the earlier review), fix, commit, back to step 5. Never record a FAIL the reviewer did not give, and never edit gate/review records by hand.
 - If the subagent cannot be spawned, record `--verdict FAIL --summary "reviewer unavailable"` and block the task — never self-review.
 
 **Step 7 — Evidence and done.** In `docs/autonomous/evidence/<ID>.md` replace each `- ACn ⏳ — …` line with `- ACn ✅ — <proof>` where proof is a test name, a command + its result, or file:line. Only mark ✅ what the gate output or the reviewer actually confirmed. Then:
@@ -218,6 +219,7 @@ Sources: code.claude.com/docs/en/desktop-scheduled-tasks, /routines, /permission
 | Symptom | Action (owner) |
 |---|---|
 | Every run exits `LOCKED` for hours | `factory lock-status`; if the holder is dead and you cannot wait for the TTL: `factory force-release` |
+| Task stuck in REVIEW after a builder repair ("review must target the submitted commit") | the repair needs `factory resubmit <ID> --reason …`, then gate → submit → review |
 | Task BLOCKED | read its reason (`factory show <ID>`), resolve, then `factory unblock <ID> --note "…"` (resets repair budget) |
 | `state INVALID` | `factory validate` lists the problems; fix the backlog/state by hand outside a run, commit |
 | Work you want from a recovery/parked branch | `git log factory-recovery/<ts>` / `git cherry-pick` it onto the factory branch yourself |

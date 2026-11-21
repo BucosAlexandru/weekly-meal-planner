@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { parseBacklog, validateBacklog } from '../../scripts/factory/lib/backlog.mjs';
 import {
   emptyState, syncTasks, eligibleTasks, startTask, recordGate, submitTask, recordReview,
-  completeTask, blockTask, unblockTask, recoverInterrupted, validateState, missingAcceptanceEvidence,
+  completeTask, blockTask, unblockTask, recoverInterrupted, validateState, missingAcceptanceEvidence, resubmitTask,
 } from '../../scripts/factory/lib/state.mjs';
 import { globToRegExp, matchesAny } from '../../scripts/factory/lib/glob.mjs';
 
@@ -177,4 +177,42 @@ test('scope globs', () => {
   assert.ok(matchesAny('docs/autonomous/evidence/X.md', ['docs/autonomous/**']));
   assert.ok(matchesAny('a.md', ['**/*.md']));
   assert.ok(!globToRegExp('public/js/*.js').test('public/js/sub/x.js'));
+});
+
+test("resubmit: REVIEW → RUNNING for a builder repair, counts against the budget, voids the old review", () => {
+  const tasks = parseBacklog(MD);
+  const t = tasks[0];
+  const s = fresh(tasks);
+  startTask(s, t, { runId: "r1", baseCommit: "base", now: NOW });
+  assert.throws(() => resubmitTask(s, t.id, { reason: "x", now: NOW }), /must be in REVIEW/);
+  recordGate(s, t.id, { result: "PASS", head: "c1", level: "quick", runId: "r1", now: NOW });
+  submitTask(s, t.id, { head: "c1", now: NOW });
+  recordReview(s, t.id, { verdict: "PASS", head: "c1", summary: "ok with a low note", now: NOW });
+  assert.throws(() => resubmitTask(s, t.id, { reason: "  ", now: NOW }), /--reason/);
+  resubmitTask(s, t.id, { reason: "fix the low finding", now: NOW });
+  assert.equal(s.tasks[t.id].status, "RUNNING");
+  assert.equal(s.tasks[t.id].repairs, 1);
+  assert.equal(s.tasks[t.id].lastReview, null, "the earlier PASS no longer counts");
+  assert.equal(s.tasks[t.id].history.at(-1).event, "resubmit");
+  recordGate(s, t.id, { result: "PASS", head: "c2", level: "quick", runId: "r1", now: NOW });
+  submitTask(s, t.id, { head: "c2", now: NOW });
+  const ev = '- AC1 ✅ — a\n- AC2 ✅ — b';
+  assert.throws(() => completeTask(s, t, { head: "c2", evidenceText: ev, evidencePath: "e.md", now: NOW }), /no passing review on HEAD/);
+  recordReview(s, t.id, { verdict: "PASS", head: "c2", summary: "round 2", now: NOW });
+  completeTask(s, t, { head: "c2", evidenceText: ev, evidencePath: "e.md", now: NOW });
+  assert.equal(s.tasks[t.id].status, "DONE");
+});
+
+test("resubmit cannot bypass the repair budget", () => {
+  const tasks = parseBacklog(MD);
+  const t = tasks[0];
+  const s = fresh(tasks);
+  startTask(s, t, { runId: "r1", baseCommit: "base", now: NOW });
+  for (let i = 1; i <= 3; i++) {
+    recordGate(s, t.id, { result: "PASS", head: "c" + i, level: "quick", runId: "r1", now: NOW });
+    submitTask(s, t.id, { head: "c" + i, now: NOW });
+    resubmitTask(s, t.id, { reason: "again " + i, now: NOW });
+  }
+  assert.equal(s.tasks[t.id].status, "BLOCKED");
+  assert.match(s.tasks[t.id].blockedReason, /repair budget exhausted/);
 });

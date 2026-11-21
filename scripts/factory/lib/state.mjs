@@ -175,6 +175,22 @@ export function recordReview(state, id, { verdict, head, summary, now }) {
   }
 }
 
+// Builder-initiated repair of a task that is in REVIEW (e.g. a verified
+// low-severity reviewer finding the builder chooses to fix before DONE).
+// Counts against the repair budget exactly like a failed review, so it can
+// never be used to retry indefinitely; the previous review no longer counts
+// (done needs a fresh gate + review on the new commit).
+export function resubmitTask(state, id, { reason, now }) {
+  const ts = state.tasks[id];
+  need(ts?.status === 'REVIEW', `${id} must be in REVIEW to resubmit (is ${ts?.status})`);
+  need(reason && String(reason).trim(), `${id}: --reason "…" required`);
+  ts.repairs++;
+  ts.status = 'RUNNING';
+  ts.lastReview = null;
+  log(ts, 'resubmit', { now, reason, from: ts.commit });
+  exceeded(state, ts, id, `resubmit: ${reason}`, now);
+}
+
 // Every acceptance criterion n needs a line "- AC<n> ✅ — <evidence>" in the evidence file.
 export function missingAcceptanceEvidence(task, evidenceText) {
   const missing = [];

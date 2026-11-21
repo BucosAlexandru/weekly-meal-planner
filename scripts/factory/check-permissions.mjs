@@ -24,6 +24,7 @@ export const PROTOCOL = [
   'node scripts/factory/factory.mjs submit SF-001 --run r-x',
   'node scripts/factory/factory.mjs review SF-001 --run r-x --verdict PASS --summary "ok" --report docs/autonomous/evidence/SF-001.review-1.json',
   'node scripts/factory/factory.mjs done SF-001 --run r-x',
+  'node scripts/factory/factory.mjs resubmit SF-001 --run r-x --reason "fix low finding"',
   'node scripts/factory/factory.mjs block SF-001 --run r-x --reason "SPEC BLOCKER: x"',
   'node scripts/factory/factory.mjs finish --run r-x --outcome "1 done"',
   'node scripts/audit/diet-tags-audit.mjs --write',

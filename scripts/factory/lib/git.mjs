@@ -50,6 +50,15 @@ export function changedFilesSince(base, cwd) {
   return out ? out.split('\0').filter(Boolean) : [];
 }
 
+export function isAncestor(ancestor, descendant, cwd) {
+  return gitTry(['merge-base', '--is-ancestor', ancestor, descendant], cwd).ok;
+}
+
+export function changedFilesBetween(from, to, cwd) {
+  const out = git(['diff', '--name-only', '-z', `${from}..${to}`], cwd);
+  return out ? out.split('\0').filter(Boolean) : [];
+}
+
 export function commitsSince(base, cwd) {
   const out = git(['rev-list', `${base}..HEAD`], cwd);
   return out ? out.split('\n').filter(Boolean) : [];

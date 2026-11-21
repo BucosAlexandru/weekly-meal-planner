@@ -2,16 +2,16 @@
 // Meal-Planner autonomous factory — state machine + lock CLI.
 // Protocol: docs/autonomous/AGENT_WORKFLOW.md. Run `node scripts/factory/factory.mjs help`.
 import fs from 'node:fs';
-import { git, gitTry, head, commitsSince } from './lib/git.mjs';
+import { git, gitTry, head, commitsSince, isAncestor, changedFilesBetween } from './lib/git.mjs';
 import { validateBacklog } from './lib/backlog.mjs';
 import {
   emptyState, syncTasks, validateState, eligibleTasks, ineligibility, startTask, submitTask,
-  recordReview, completeTask, blockTask, unblockTask, recoverInterrupted, addRun, STATUSES,
+  recordReview, completeTask, blockTask, unblockTask, recoverInterrupted, addRun, resubmitTask, STATUSES,
 } from './lib/state.mjs';
 import { acquire, heartbeat, release, forceRelease, readLock, lockPaths, lockAgeMinutes } from './lib/lock.mjs';
 import {
   loadContext, saveState, appendProgress, appendEvidence, evidencePath, dirtyWork, operationInProgress, now,
-  STATE_REL, PROGRESS_REL, EVIDENCE_REL, BOOKKEEPING, PROTECTED_BRANCHES,
+  STATE_REL, PROGRESS_REL, EVIDENCE_REL, BOOKKEEPING, PROTECTED_BRANCHES, isCheckpointPath,
 } from './lib/context.mjs';
 
 const TRAILER = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>';
@@ -57,6 +57,20 @@ function taskById(ctx, id) {
   const t = ctx.tasks.find(x => x.id === id);
   if (!t) fail(`unknown task ${id}`);
   return t;
+}
+
+// The commit review/done act on. Normally HEAD. When only checkpoint files
+// (state, progress, evidence, owner journal — isCheckpointPath) were committed
+// on top of the submitted commit — e.g. the checkpoint a 'finish' writes when a
+// run ends with the task still in REVIEW — the gated and reviewed code is
+// unchanged, so the submitted commit stands. Any other change (source, report,
+// backlog) means HEAD is used and the checks refuse as before.
+function reviewedCommit(root, ts) {
+  const h = head(root);
+  if (!ts?.commit || h === ts.commit || !isAncestor(ts.commit, h, root)) return { commit: h, viaCheckpoints: false };
+  const files = changedFilesBetween(ts.commit, h, root);
+  if (files.length && files.every(isCheckpointPath)) return { commit: ts.commit, viaCheckpoints: true, files };
+  return { commit: h, viaCheckpoints: false };
 }
 
 function currentRun(ctx, runId) {
@@ -119,6 +133,7 @@ const commands = {
   start <ID> --run R              READY → RUNNING (creates evidence file)
   submit <ID> --run R             RUNNING → REVIEW (needs a passing gate on HEAD)
   review <ID> --run R --verdict PASS|FAIL --summary "…" [--report file]
+  resubmit <ID> --run R --reason "…" REVIEW → RUNNING to repair before DONE (counts as a repair)
   done <ID> --run R               REVIEW → DONE (needs gate+review PASS on HEAD + AC evidence) + checkpoint
   block <ID> --run R --reason "…" park any work on a side branch, → BLOCKED + checkpoint
   heartbeat --run R               refresh the lock
@@ -320,6 +335,24 @@ human-only:
     console.log(`STARTED ${t.id} — evidence file: ${evidencePath(t.id)}`);
   },
 
+  resubmit(ctx, { pos, flags }) {
+    requireState(ctx); requireBranch(ctx);
+    const runId = requireRun(ctx, flags);
+    const t = taskById(ctx, pos[0]);
+    const reason = flags.reason && flags.reason !== true ? flags.reason : '';
+    resubmitTask(ctx.state, t.id, { reason, now: iso() });
+    const ts = ctx.state.tasks[t.id];
+    saveState(ctx);
+    appendEvidence(ctx, t.id, `\n## Resubmit ${iso()} — repair before DONE (repairs ${ts.repairs}/${ctx.state.config.maxRepairAttempts})\n\n${reason}\n`);
+    appendProgress(ctx, { runId, task: t.id, event: 'RESUBMIT', detail: reason.slice(0, 160) });
+    if (ts.status === 'BLOCKED') {
+      commitBookkeeping(ctx, `${t.id} BLOCKED (repair budget)`, runId);
+      console.log(`BLOCKED ${t.id}: ${ts.blockedReason}`);
+      return;
+    }
+    console.log(`RESUBMIT ${t.id} — back to RUNNING (repairs ${ts.repairs}/${ctx.state.config.maxRepairAttempts}); commit the repair, gate, submit, review again`);
+  },
+
   submit(ctx, { pos, flags }) {
     requireState(ctx); requireBranch(ctx);
     const runId = requireRun(ctx, flags);
@@ -337,9 +370,11 @@ human-only:
     const verdict = String(flags.verdict || '').toUpperCase();
     const summary = flags.summary && flags.summary !== true ? flags.summary : '';
     if (!summary) fail('--summary "…" required');
-    recordReview(ctx.state, t.id, { verdict, head: head(ctx.root), summary, now: iso() });
+    const rc = reviewedCommit(ctx.root, ctx.state.tasks[t.id]);
+    if (rc.viaCheckpoints) console.log(`note: HEAD carries only checkpoint commits on top of ${short(rc.commit)} (${rc.files.join(', ')}); reviewing ${short(rc.commit)}`);
+    recordReview(ctx.state, t.id, { verdict, head: rc.commit, summary, now: iso() });
     const report = flags.report && flags.report !== true && fs.existsSync(flags.report) ? fs.readFileSync(flags.report, 'utf8').trim() : '';
-    appendEvidence(ctx, t.id, `\n## Review ${iso()} — ${verdict} @ ${short(head(ctx.root))}\n\n${summary}\n${report ? `\n<details><summary>Reviewer report</summary>\n\n${report}\n\n</details>\n` : ''}`);
+    appendEvidence(ctx, t.id, `\n## Review ${iso()} — ${verdict} @ ${short(rc.commit)}\n\n${summary}\n${report ? `\n<details><summary>Reviewer report</summary>\n\n${report}\n\n</details>\n` : ''}`);
     const ts = ctx.state.tasks[t.id];
     saveState(ctx);
     appendProgress(ctx, { runId, task: t.id, event: `REVIEW ${verdict}`, detail: summary.slice(0, 160) });
@@ -359,7 +394,9 @@ human-only:
     const evidenceText = fs.existsSync(ctx.abs(evRel)) ? fs.readFileSync(ctx.abs(evRel), 'utf8') : '';
     const dirty = dirtyWork(ctx);
     if (dirty.length) fail(`uncommitted work outside factory bookkeeping: ${dirty.map(d => d.file).join(', ')}`);
-    completeTask(ctx.state, t, { head: head(ctx.root), evidenceText, evidencePath: evRel, now: iso() });
+    const rc = reviewedCommit(ctx.root, ctx.state.tasks[t.id]);
+    if (rc.viaCheckpoints) console.log(`note: HEAD carries only checkpoint commits on top of ${short(rc.commit)} (${rc.files.join(', ')}); completing ${short(rc.commit)}`);
+    completeTask(ctx.state, t, { head: rc.commit, evidenceText, evidencePath: evRel, now: iso() });
     saveState(ctx);
     appendProgress(ctx, { runId, task: t.id, event: 'DONE', detail: `commit ${short(ctx.state.tasks[t.id].commit)}, gate ${ctx.state.tasks[t.id].lastGate.level} PASS, review PASS` });
     const sha = commitBookkeeping(ctx, `${t.id} DONE`, runId);
