@@ -396,6 +396,8 @@ _Owner request 2026-10-15, asked for as "SF-004": that id already belongs to "Ha
 **Meta:** area=4 · priority=P1 · risk=medium · deps=none · gate=full · autonomy=auto
 **Scope:** `public/js/app.js`, `scripts/generate-content.mjs`, `tests/planner/**`, `public/**/*.html`, `public/sitemap.xml`, `public/js/plan-meals.generated.js`, `public/data/**`
 
+_Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/meal-category.js` + `scripts/plan-picker.mjs`, `tests/meal-category.test.mjs` (17 tests, CI step 6c), write-up `docs/ai/PL-001_MEAL_CATEGORY_GUARD.md`. Recorded DONE by owner decision 2026-11-21 (OWNER_DECISIONS.md); the AC below are the original factory wording — the test lives at `tests/meal-category.test.mjs`, not `tests/planner/`._
+
 **Goal.** The non-main-meal guard compares exact EN category strings (`app.js` ~l.637; `NON_MEAL_CATEGORIES` in `generate-content.mjs`) while the data mixes "Side Dish"/"Side dish", "Main Course"/"Main course"/"Main". Desserts or sides can therefore land in lunch/dinner slots and in the weekly SEO plans — the exact thing the guard exists to prevent.
 
 **Acceptance criteria:**
@@ -731,6 +733,7 @@ _Owner request 2026-10-15, asked for as "SF-004": that id already belongs to "Ha
 **Scope:** `.github/workflows/build-check.yml`, `tests/ci/**`
 
 **Goal.** None of the regression suites run in CI today. After the pilot made them green, run them on every push/PR.
+_Note 2026-11-21: `main` CI now runs two suites explicitly (step 6c `tests/meal-category.test.mjs`, step 6d `tests/pdf/*.test.mjs`). When adding `npm test`, avoid running those twice (drop the explicit steps or exclude them, and say which in the evidence)._
 
 **Acceptance criteria:**
 1. `build-check.yml` gains one step `npm test` after "Install dependencies" (Node 20 in CI: `scripts/run-tests.mjs` must work on Node 20 — no glob args to `node --test`, no Node ≥21-only APIs; evidence shows a Node 20 compatibility review).
@@ -778,6 +781,8 @@ _Owner request 2026-10-15, asked for as "SF-004": that id already belongs to "Ha
 **Sources:** FD-002 evidence (review note).
 
 ### QA-004 — Normalize 8 NFD-named image files (phantom untracked files on macOS)
+
+_Note 2026-11-21: the factory moved to a Windows laptop. First re-check whether the symptom exists there at all; if not, record that in the evidence and keep the change to a guard test only._
 
 **Meta:** area=X · priority=P3 · risk=low · deps=none · gate=quick · autonomy=auto
 **Scope:** `public/images/**`, `tests/content/**`
@@ -878,6 +883,8 @@ _Owner request 2026-10-15, asked for as "SF-004": that id already belongs to "Ha
 **Meta:** area=X · priority=P1 · risk=low · deps=none · gate=quick · autonomy=auto
 **Scope:** `scripts/pdf/**`, `tests/pdf/**`, `scripts/stress-test-pdf.mjs`, `scripts/preview-pdf.mjs`
 
+_Delivered on `main` outside the factory (2026-11-21, PR #40 / `060a43f`) as `scripts/pdf/render-all.mjs`, `fixture-plan.mjs`, `pdf-inspect.mjs` and `tests/pdf/*.test.mjs` (22 pass + 1 TODO for ar), write-up `docs/ai/PDF-001_OFFLINE_HARNESS.md`. Deviations accepted by the owner when merging: `api/_lib/requirePremium.js` (lazy client) and `api/generate-pdf.js` (exported `pdfLanguageGuard`/`renderPlanPdf`) were changed (AC2 said `api/` untouched); one process for all locales instead of one child per locale (AC1). **Not delivered:** the fontkit uncovered-character check and `PDF-001-baseline.md` (AC3) — moved to PDF-005 (AC5–AC6). Recorded DONE by owner decision 2026-11-21. Later tasks use `scripts/pdf/render-all.mjs` where the text below says `render-locales.mjs`._
+
 **Goal.** Base for PDF-002…PDF-005. Today `scripts/stress-test-pdf.mjs` cannot run locally: importing `api/generate-pdf.js` loads `api/_lib/requirePremium.js`, which builds a Supabase client at import time and throws `supabaseUrl is required` without production env (checked 2026-10-14). Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`, `pdffonts`) is installed on the worker machine. Fonts: Noto Sans Arabic / Devanagari / JP / KR / SC + Roboto (`api/_fonts`); `@react-pdf/renderer` 4.5.1. _(Replaces the earlier PDF-001 "stress test in the gate environment": poppler is available.)_
 
 **Acceptance criteria:**
@@ -959,6 +966,8 @@ _Owner request 2026-10-15, asked for as "SF-004": that id already belongs to "Ha
 2. Check each character against the cmap of the font family assigned to that locale (and the Latin fallback only where the code really falls back); list uncovered characters with where they occur.
 3. Report `docs/autonomous/reports/PDF-005-glyph-coverage.md`; `tests/pdf/glyph-coverage.test.mjs` fails on any uncovered character not in an explicit baseline (ratchet).
 4. Read-only: no font or code change.
+5. _(From PDF-001 AC3, owner 2026-11-21.)_ The report also states, per locale, the font family the PDF really assigns to that locale's text in `api/generate-pdf.js` (as read from the code, not assumed) and any locale whose printed characters fall back to another family.
+6. _(From PDF-001 AC3, owner 2026-11-21.)_ `docs/autonomous/reports/PDF-001-baseline.md` records, per locale, the result of the existing harness `node scripts/pdf/render-all.mjs` (render status, time, page count, embedded fonts, inspection mode poppler/builtin), so later PDF tasks have a baseline; Arabic is recorded as blocked by the 422 guard, not as a failure.
 
 **Test commands:**
 - `node --test tests/pdf/glyph-coverage.test.mjs`

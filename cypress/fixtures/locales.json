@@ -1,0 +1,16 @@
+[
+  { "lc": "ro", "recipes": "/ro/retete/", "plans": "/ro/meniu-saptamanal/", "dir": "ltr" },
+  { "lc": "en", "recipes": "/en/recipes/", "plans": "/en/weekly-meal-plan/", "dir": "ltr" },
+  { "lc": "es", "recipes": "/es/recetas/", "plans": "/es/plan-semanal/", "dir": "ltr" },
+  { "lc": "fr", "recipes": "/fr/recettes/", "plans": "/fr/plan-semaine/", "dir": "ltr" },
+  { "lc": "de", "recipes": "/de/rezepte/", "plans": "/de/wochenplan/", "dir": "ltr" },
+  { "lc": "pt", "recipes": "/pt/receitas/", "plans": "/pt/plano-semanal/", "dir": "ltr" },
+  { "lc": "ru", "recipes": "/ru/retsepty/", "plans": "/ru/nedelnoe-menyu/", "dir": "ltr" },
+  { "lc": "ar", "recipes": "/ar/wasafat/", "plans": "/ar/khitat-usbuiya/", "dir": "rtl" },
+  { "lc": "zh", "recipes": "/zh/shipu/", "plans": "/zh/zhoujicaidan/", "dir": "ltr" },
+  { "lc": "ja", "recipes": "/ja/reshipi/", "plans": "/ja/weekly-menu/", "dir": "ltr" },
+  { "lc": "hi", "recipes": "/hi/recipes/", "plans": "/hi/weekly-plan/", "dir": "ltr" },
+  { "lc": "tr", "recipes": "/tr/tarifler/", "plans": "/tr/haftalik-menu/", "dir": "ltr" },
+  { "lc": "it", "recipes": "/it/ricette/", "plans": "/it/piano-settimanale/", "dir": "ltr" },
+  { "lc": "ko", "recipes": "/ko/recipes/", "plans": "/ko/jugan-menu/", "dir": "ltr" }
+]

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "config": {
-    "branch": "factory/v2",
+    "branch": "factory/v3",
     "lockTtlMinutes": 60,
     "maxRepairAttempts": 2,
     "maxInterruptions": 2,
@@ -12,11 +12,14 @@
     "pushAllowed": false,
     "deployAllowed": false,
     "batch": {
-      "name": "batch-2r",
+      "name": "batch-3",
       "tasks": [
-        "HH-001"
+        "PDF-005",
+        "PS-001",
+        "AN-001"
       ],
-      "preparedAt": "2026-10-16T14:36:45.673Z"
+      "preparedAt": "2026-11-21T13:21:01.025Z",
+      "activatedAt": "2026-11-21T13:21:01.330Z"
     }
   },
   "tasks": {

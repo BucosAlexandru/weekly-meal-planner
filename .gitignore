@@ -58,3 +58,8 @@ __pycache__/
 # Phase 2-3B build scratch / artifacts
 scratch_phase2/
 scripts/taxonomy/generated/
+
+# Cypress artefacts (screenshots, JSON results)
+cypress/results/
+cypress/screenshots/
+cypress/videos/

@@ -1,0 +1,30 @@
+// Cypress — same specs against production V1 (read-only) and local V2.
+//
+//   npm run cy:prod    → https://meal-planner.ro   (TARGET=prod: read-only, API stubbed, no writes)
+//   npm run cy:local   → http://127.0.0.1:4173     (TARGET=local: scripts/dev/static-server.mjs)
+//
+// Every /api/* call is answered by cy.intercept stubs (cypress/support/e2e.js):
+// nothing reaches Supabase, Stripe, OpenAI or the analytics endpoint, in either target.
+import { defineConfig } from 'cypress';
+
+const target = process.env.TARGET === 'prod' ? 'prod' : 'local';
+const baseUrl = target === 'prod' ? 'https://meal-planner.ro' : `http://127.0.0.1:${process.env.PORT || 4173}`;
+
+export default defineConfig({
+  e2e: {
+    baseUrl,
+    specPattern: 'cypress/e2e/**/*.cy.js',
+    supportFile: 'cypress/support/e2e.js',
+    viewportWidth: 1280,
+    viewportHeight: 900,
+    defaultCommandTimeout: 10000,
+    pageLoadTimeout: 60000,
+    video: false,
+    screenshotOnRunFailure: true,
+    screenshotsFolder: `cypress/results/${target}/screenshots`,
+    // One retry in run mode absorbs network blips on the public site; a real
+    // defect fails twice and is reported.
+    retries: { runMode: 1, openMode: 0 },
+    env: { target },
+  },
+});

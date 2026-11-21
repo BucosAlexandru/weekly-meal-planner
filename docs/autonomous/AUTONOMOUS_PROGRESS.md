@@ -77,3 +77,5 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-10-16T14:36Z · human · — · **BATCH STAGED** · batch-2r: HH-001
 - 2026-10-16T14:38Z · r-20261016-143857-4e0f · — · **RUN START** · clean start
 - 2026-10-23T16:49Z · r-20261016-143857-4e0f · — · **RUN END** · aborted: Claude CLI authentication revoked (401) in the first supervised run — no task started; supervisor now uses a dedicated factory token; tasks: none
+- 2026-11-21T13:21Z · human · — · **BATCH STAGED** · batch-3: PDF-005, PS-001, AN-001
+- 2026-11-21T13:21Z · human · — · **BATCH ACTIVE** · batch-3: owner approval 2026-11-21 (chat: Da, începe Faza 2): pilot batch-3, supervised, one task per run

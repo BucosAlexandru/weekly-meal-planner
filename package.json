@@ -16,7 +16,10 @@
     "validate:budget": "node scripts/validate-budget-recipes.mjs",
     "build": "npm run content && npm run build:index && npm run build:packs && npm run sync:counts && npm run build:js && npm run build:css",
     "factory": "node scripts/factory/factory.mjs",
-    "factory:gate": "node scripts/factory/gate.mjs"
+    "factory:gate": "node scripts/factory/gate.mjs",
+    "serve:local": "node scripts/dev/static-server.mjs",
+    "cy:local": "node scripts/dev/run-cypress.mjs local",
+    "cy:prod": "node scripts/dev/run-cypress.mjs prod"
   },
   "repository": {
     "type": "git",
@@ -41,6 +44,7 @@
     "stripe": "^18.3.0"
   },
   "devDependencies": {
+    "cypress": "^13.17.0",
     "esbuild": "^0.23.1",
     "sharp": "^0.34.5",
     "vercel": "^48.10.2"
