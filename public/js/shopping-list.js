@@ -1977,9 +1977,14 @@ export function parseIngredient(raw) {
   // letter/number. ASCII-`\b` wrongly treated a following non-ASCII letter
   // (e.g. RO "gălbenușuri", "lămâie") as a word boundary and ate the unit
   // letter. For pure-EN input this behaves identically to `\b`.
+  // PS-001: long unit words ("litres", "tablespoons", "grams"…) are folded to
+  // the short keys UNIT_GROUPS sums ("l", "tbsp", "g"…). Before this, 164 EN
+  // lines kept e.g. unit "litres", which unitGroup() did not know: the volume
+  // was dropped and "1.5 litres stock" summed as a bare count "2" — and the
+  // CJK label stripper then left the local unit ("升") fused to the noun.
   const unitMatch = s.match(/^(kg|kilograms?|g|grams?|ml|milliliters?|millilitres?|l|L|liters?|litres?|tsp|teaspoons?|tbsp|tablespoons?|cup|cups|oz|lb|cloves?|sprigs?|stalks?|sheets?|cans?|tins?|jars?|packs?|packets?|bunch|bunches|head|piece|pieces|slices?|stick|sticks|leaves|leaf)(?![\p{L}\p{N}])\.?\s*(of\s+)?/iu);
   if (unitMatch) {
-    unit = unitMatch[1].toLowerCase();
+    unit = _normUnit(unitMatch[1]);
     s = s.slice(unitMatch[0].length).trim();
     name = s;
   } else if (numMatch && !unit) {
@@ -1997,7 +2002,7 @@ export function parseIngredient(raw) {
         const u2 = tail.match(/^(kg|kilograms?|g|grams?|ml|milliliters?|millilitres?|l|L|liters?|litres?|tsp|teaspoons?|tbsp|tablespoons?|cup|cups|oz|lb)(?![\p{L}\p{N}])\.?\s*/iu);
         if (u2) {
           qty = qty * parseFloat(num2[1].replace(',', '.'));
-          unit = u2[1].toLowerCase();
+          unit = _normUnit(u2[1]);
           s = tail.slice(u2[0].length).trim();
           name = s;
         }
@@ -2107,6 +2112,17 @@ function categoryFor(canonicalName) {
 /* ============================================================
    QUANTITY SUMMATION
    ============================================================ */
+
+const UNIT_ALIASES = {
+  kilogram: 'kg', kilograms: 'kg', gram: 'g', grams: 'g', gramme: 'g', grammes: 'g',
+  milliliter: 'ml', milliliters: 'ml', millilitre: 'ml', millilitres: 'ml',
+  liter: 'l', liters: 'l', litre: 'l', litres: 'l',
+  teaspoon: 'tsp', teaspoons: 'tsp', tablespoon: 'tbsp', tablespoons: 'tbsp', cups: 'cup',
+};
+function _normUnit(u) {
+  const k = String(u).toLowerCase();
+  return UNIT_ALIASES[k] || k;
+}
 
 const UNIT_GROUPS = {
   mass: { g: 1, kg: 1000, mg: 0.001, oz: 28.35, lb: 453.6 },
@@ -2229,8 +2245,15 @@ function _stripCjkQty(s) {
     .replace(/[（(][^）)]*[）)]?/g, '')                 // parentheticals
     .replace(/[、，,].*$/, '')                          // trailing clause after a CJK/ASCII comma
     .split(/または|もしくは|あるいは|或者|或|또는|아니면/)[0]  // "or" → first alternative
-    .replace(/^.{1,12}?用[：:]/, '');                    // "…用：" purpose label prefix
-  const U = '個|个|克|千克|公斤|ｇ|kg|cm|mm|厘米|公分|センチメートル|センチ|ml|ｍｌ|リットル|大さじ|小さじ|カップ|本|枚|かけ|かけら|片|束|つまみ|缶|杯|丁|株|節|房|玉|袋|パック|少々|適量|毫升|公克|大勺|小勺|大匙|茶匙|汤匙|湯匙|瓣|粒|颗|顆|根|把|撮|罐|张|張|滴|棵|块|塊|匹|尾|羽|頭|头|봉지|큰술|작은술|컵|톨|줌|장|쪽|알|마리|그램|밀리리터|리터|숟가락|줄기|대';
+    .replace(/^.{1,12}?用[：:]/, '')                     // "…用：" purpose label prefix
+    // PS-001: serving instructions ("上桌：…", "搭配：…", "…用于搭配") are
+    // not part of the product name; "用来…" is a trailing purpose clause.
+    .replace(/^(?:搭配上桌|上桌配|上桌时|上桌|搭配|装盘|佐餐)[：:]\s*/, '')
+    .replace(/^上桌时(?:撒|挤入|淋上|淋|配|加|放)?\s*/, '')     // "上桌时撒…" (at the table, sprinkle…)
+    .replace(/^(?:一小撮|一撮|少许|一些|一点)/, '')             // vague amount words
+    .replace(/\s*用来.*$/, '')
+    .replace(/(?:上桌时?用|用于搭配|搭配用|装饰用|佐餐用)$/, '');
+  const U = '個|个|克|千克|公斤|公升|升|ｇ|kg|cm|mm|厘米|公分|センチメートル|センチ|ml|ｍｌ|リットル|大さじ|小さじ|カップ|本|枚|かけ|かけら|片|束|つまみ|缶|杯|丁|株|節|房|玉|袋|パック|少々|適量|毫升|公克|大勺|小勺|大匙|茶匙|汤匙|湯匙|瓣|粒|颗|顆|根|把|撮|罐|张|張|滴|棵|块|塊|匹|尾|羽|頭|头|봉지|큰술|작은술|컵|톨|줌|장|쪽|알|마리|그램|밀리리터|리터|숟가락|줄기|대';
   // Arabic/fullwidth digits only — CJK numerals (五香粉, 十三香) are never
   // quantities in this data, so leaving them protects real ingredient names.
   const NUM = '(?:[0-9０-９]+(?:[.．/／][0-9０-９]+)?(?:\\s*[–—~〜～-]\\s*[0-9０-９]+)?|[½¼¾⅓⅔⅕⅖⅗⅘])';
@@ -2251,6 +2274,24 @@ function _preStripLocalized(s, lang) {
        .replace(/\s*\([^)]*\)/g, '').replace(/\s*\([^)]*$/, '');
   const or = L10N_OR[lang];
   if (or) s = s.split(new RegExp('\\s+(?:' + or + ')\\s+', 'i'))[0];
+  if (lang === 'hi') {
+    // PS-001: a second ingredient joined by "और"/"+" with its own quantity
+    // ("1 बड़ा अंडा और 150 मिली गर्म पानी") — the EN line drives one row, so
+    // keep the first noun only.
+    // Only when the second part carries a METRIC quantity or is a serving
+    // clause: "1 लाल और 1 हरी शिमला मिर्च" (one red + one green pepper) must
+    // keep both colours.
+    s = s.split(/\s+(?:और|तथा|\+)\s+(?=\d+(?:[.,]\d+)?\s*(?:ग्राम|किलो|किलोग्राम|किग्रा|मिली|मिलीलीटर|लीटर)(?:\s|$)|परोसने)/)[0];
+    // Serving / garnish phrases are instructions, not product names:
+    // "परोसने के लिए: …", "सजावट के लिए तिल", "… परोसने के लिए".
+    // A serving phrase is never part of a product name, wherever it sits
+    // ("साथ में परोसने के लिए iceberg लेट्यूस", "एवोकाडो परोसने के लिए कटा हुआ").
+    s = s.replace(/\s*(?:साथ में\s+)?(?:परोसने|सजाने|सजावट|गार्निश करने|गार्निश) के लिए\s*[:：]?\s*/g, ' ').trim()
+         // Any other purpose clause only when a quantity follows it
+         // ("तलने के लिए 80 ग्राम लार्ड"); without one the clause may carry
+         // the noun itself, so it is left alone.
+         .replace(/^(?:[^\s:,]+\s+){1,4}के लिए\s*[:：]?\s+(?=[\d½¼¾⅓⅔])/, '');
+  }
   return s;
 }
 /* Peel leading fraction / number / local measure word / connector particle
@@ -2279,6 +2320,14 @@ function _postStripLocalized(n, lang) {
     if (unit) n = n.replace(new RegExp('\\s*\\d+([.,]\\d+)?\\s*(?:' + unit + ')\\.?$', 'i'), '');
     n = n.replace(/\s*[×xX*]\s*\d+([.,]\d+)?\s*$/, '')                  // trailing dimension tail
          .replace(/\s+\d+([.,]\d+)?(\s*[–—~-]\s*\d+)?\s*$/, '');        // trailing bare count ("बैंगन 4")
+    if (lang === 'hi' && unit) {
+      // PS-001: "2 × 400 ग्राम …" leaves "× 400 ग्राम …"; quantities also sit
+      // mid-phrase ("कुछ चर्बी सहित 600 ग्राम मेमने का कंधा"). Drop them.
+      n = n.replace(/^[×xX*]\s*/, '')
+           .replace(new RegExp('\\s*\\d+([.,]\\d+)?\\s*(?:' + unit + ')(?=\\s|$)', 'g'), ' ')
+           .replace(/(^|\s)लगभग(?=\s|$)/g, ' ')
+           .replace(/\s{2,}/g, ' ').trim();
+    }
   } while (n !== prev);
   return n.trim();
 }
