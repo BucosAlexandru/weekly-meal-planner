@@ -1,0 +1,1637 @@
+{
+  "schemaVersion": 1,
+  "config": {
+    "branch": "factory/v2",
+    "lockTtlMinutes": 60,
+    "maxRepairAttempts": 2,
+    "maxInterruptions": 2,
+    "maxTasksPerRun": 1,
+    "maxRunMinutes": 120,
+    "menuWeekPin": null,
+    "pilotMode": false,
+    "pushAllowed": false,
+    "deployAllowed": false,
+    "batch": {
+      "name": "batch-2r",
+      "tasks": [
+        "HH-001"
+      ],
+      "preparedAt": "2026-10-16T14:36:45.673Z"
+    }
+  },
+  "tasks": {
+    "QA-001": {
+      "status": "DONE",
+      "attempts": 1,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": "r-20261014-122515-a2f6",
+      "baseCommit": "b026461b42ed355d48af42dfe1173fa28489fd75",
+      "commit": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+      "lastGate": {
+        "result": "PASS",
+        "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+        "level": "quick",
+        "runId": "r-20261014-122515-a2f6",
+        "at": "2026-10-14T12:25:48.693Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+        "summary": "4/4 AC met; test proven to fail on the old workflow and on removed/added API files; no defects (1 low note: parser test assumes check-token.js is not last entry)",
+        "at": "2026-10-14T12:27:57.965Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T12:25:21.842Z",
+      "completedAt": "2026-10-14T12:27:58.327Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T12:25:21.842Z",
+          "event": "start",
+          "runId": "r-20261014-122515-a2f6",
+          "baseCommit": "b026461b42ed355d48af42dfe1173fa28489fd75"
+        },
+        {
+          "at": "2026-10-14T12:25:48.693Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T12:25:54.979Z",
+          "event": "submit",
+          "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a"
+        },
+        {
+          "at": "2026-10-14T12:27:57.965Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+          "summary": "4/4 AC met; test proven to fail on the old workflow and on removed/added API files; no defects (1 low note: parser test assumes check-token.js is not last entry)"
+        },
+        {
+          "at": "2026-10-14T12:27:58.327Z",
+          "event": "done",
+          "head": "6747ab0f56141ca956aaf30adde8e7f574a6335a",
+          "evidence": "docs/autonomous/evidence/QA-001.md"
+        }
+      ]
+    },
+    "I18N-001": {
+      "status": "DONE",
+      "attempts": 1,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": "r-20261014-122515-a2f6",
+      "baseCommit": "37aae3cf7479c40c314520fbce7d13d58ba60fad",
+      "commit": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+      "lastGate": {
+        "result": "PASS",
+        "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+        "level": "quick",
+        "runId": "r-20261014-122515-a2f6",
+        "at": "2026-10-14T12:29:02.294Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+        "summary": "5/5 AC met; ratchet verified by 8 data mutations and an independent recompute (37 = baseline); 2 low findings (stray-key false negative, brittle >700 bound) noted, non-blocking",
+        "at": "2026-10-14T12:31:43.701Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T12:28:13.762Z",
+      "completedAt": "2026-10-14T12:31:44.229Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T12:28:13.762Z",
+          "event": "start",
+          "runId": "r-20261014-122515-a2f6",
+          "baseCommit": "37aae3cf7479c40c314520fbce7d13d58ba60fad"
+        },
+        {
+          "at": "2026-10-14T12:29:02.294Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T12:29:07.432Z",
+          "event": "submit",
+          "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f"
+        },
+        {
+          "at": "2026-10-14T12:31:43.701Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+          "summary": "5/5 AC met; ratchet verified by 8 data mutations and an independent recompute (37 = baseline); 2 low findings (stray-key false negative, brittle >700 bound) noted, non-blocking"
+        },
+        {
+          "at": "2026-10-14T12:31:44.229Z",
+          "event": "done",
+          "head": "f901d0de8ec90a648f429c2a155c675dd2dc532f",
+          "evidence": "docs/autonomous/evidence/I18N-001.md"
+        }
+      ]
+    },
+    "FD-001": {
+      "status": "DONE",
+      "attempts": 1,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": "r-20261014-122515-a2f6",
+      "baseCommit": "01da2802f4d7e8a60fdd1f6b92dff74181f29aab",
+      "commit": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+      "lastGate": {
+        "result": "PASS",
+        "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+        "level": "quick",
+        "runId": "r-20261014-122515-a2f6",
+        "at": "2026-10-14T12:33:16.846Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+        "summary": "5/5 AC met; heuristic count 336 matches generator rule; report reproduces byte-for-byte; 2 low notes (predicate edge case with 0 occurrences, no report-staleness guard by design)",
+        "at": "2026-10-14T12:36:38.745Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T12:31:44.818Z",
+      "completedAt": "2026-10-14T12:36:39.108Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T12:31:44.818Z",
+          "event": "start",
+          "runId": "r-20261014-122515-a2f6",
+          "baseCommit": "01da2802f4d7e8a60fdd1f6b92dff74181f29aab"
+        },
+        {
+          "at": "2026-10-14T12:33:16.846Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T12:33:16.930Z",
+          "event": "submit",
+          "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff"
+        },
+        {
+          "at": "2026-10-14T12:36:38.745Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+          "summary": "5/5 AC met; heuristic count 336 matches generator rule; report reproduces byte-for-byte; 2 low notes (predicate edge case with 0 occurrences, no report-staleness guard by design)"
+        },
+        {
+          "at": "2026-10-14T12:36:39.108Z",
+          "event": "done",
+          "head": "59216142c33cd0bd82723796ef12f6fa320ad4ff",
+          "evidence": "docs/autonomous/evidence/FD-001.md"
+        }
+      ]
+    },
+    "FD-002": {
+      "status": "DONE",
+      "attempts": 2,
+      "repairs": 0,
+      "interruptions": 1,
+      "runId": "r-20261014-123702-86c6",
+      "baseCommit": "8f380c6c63a2a06549e1bb9398611f32403a459c",
+      "commit": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+      "lastGate": {
+        "result": "PASS",
+        "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+        "level": "full",
+        "runId": "r-20261014-123702-86c6",
+        "at": "2026-10-14T12:38:54.299Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+        "summary": "4/4 AC met; failure reproduced on BASE and fixed; index diff = exactly 30 null->id per locale; full gate PASS; low notes: taxonomy/validate.mjs test command is a no-op (backlog error), CUISINE_CANONICAL_MAP.md stale",
+        "at": "2026-10-14T12:42:27.301Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T12:37:12.911Z",
+      "completedAt": "2026-10-14T12:42:27.727Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T12:36:53.425Z",
+          "event": "start",
+          "runId": "r-20261014-123652-943d",
+          "baseCommit": "8f380c6c63a2a06549e1bb9398611f32403a459c"
+        },
+        {
+          "at": "2026-10-14T12:37:03.161Z",
+          "event": "recovered",
+          "fromRun": "r-20261014-123652-943d",
+          "status": "READY",
+          "recoveryRef": "factory-recovery/20261014T123702"
+        },
+        {
+          "at": "2026-10-14T12:37:12.911Z",
+          "event": "start",
+          "runId": "r-20261014-123702-86c6",
+          "baseCommit": "8f380c6c63a2a06549e1bb9398611f32403a459c"
+        },
+        {
+          "at": "2026-10-14T12:38:54.299Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T12:38:59.824Z",
+          "event": "submit",
+          "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5"
+        },
+        {
+          "at": "2026-10-14T12:42:27.301Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+          "summary": "4/4 AC met; failure reproduced on BASE and fixed; index diff = exactly 30 null->id per locale; full gate PASS; low notes: taxonomy/validate.mjs test command is a no-op (backlog error), CUISINE_CANONICAL_MAP.md stale"
+        },
+        {
+          "at": "2026-10-14T12:42:27.727Z",
+          "event": "done",
+          "head": "970c74d7b36b37edef2cbec7a507766b1e4385f5",
+          "evidence": "docs/autonomous/evidence/FD-002.md"
+        }
+      ]
+    },
+    "QA-002": {
+      "status": "DONE",
+      "attempts": 1,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": "r-20261014-123702-86c6",
+      "baseCommit": "948d5ac3b21c5c238299a8e460a5d6fb27fe1c6e",
+      "commit": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+      "lastGate": {
+        "result": "PASS",
+        "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+        "level": "full",
+        "runId": "r-20261014-123702-86c6",
+        "at": "2026-10-14T12:45:20.438Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+        "summary": "4/4 AC met; both failures reproduced on BASE and proven to be drift (3c9b5de320 metadata defaults; limit 50 at 701 recipes); 5 mutations of recipe-search.js still fail the suites; 4 low notes (comment wording, #72 vs #71, top-50-only relevance, unknown-time path unexercised)",
+        "at": "2026-10-14T12:52:11.519Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T12:42:28.318Z",
+      "completedAt": "2026-10-14T12:52:11.893Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T12:42:28.318Z",
+          "event": "start",
+          "runId": "r-20261014-123702-86c6",
+          "baseCommit": "948d5ac3b21c5c238299a8e460a5d6fb27fe1c6e"
+        },
+        {
+          "at": "2026-10-14T12:45:20.438Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T12:45:20.526Z",
+          "event": "submit",
+          "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4"
+        },
+        {
+          "at": "2026-10-14T12:52:11.519Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+          "summary": "4/4 AC met; both failures reproduced on BASE and proven to be drift (3c9b5de320 metadata defaults; limit 50 at 701 recipes); 5 mutations of recipe-search.js still fail the suites; 4 low notes (comment wording, #72 vs #71, top-50-only relevance, unknown-time path unexercised)"
+        },
+        {
+          "at": "2026-10-14T12:52:11.893Z",
+          "event": "done",
+          "head": "fab0ec6632fcfed2380950cf8611f30bb29c93e4",
+          "evidence": "docs/autonomous/evidence/QA-002.md"
+        }
+      ]
+    },
+    "FD-003": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "FD-004": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "FD-005": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "SPEC BLOCKER: SB-02 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "FD-006": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-01 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "AC-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "AC-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-03, SB-04, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "AC-003": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-03, SB-12 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "SF-001": {
+      "status": "DONE",
+      "attempts": 1,
+      "repairs": 1,
+      "interruptions": 0,
+      "runId": "r-20261014-133000-6d50",
+      "baseCommit": "35aa7398e10d1335cd8811d6356d9b5516295e88",
+      "commit": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+      "lastGate": {
+        "result": "PASS",
+        "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+        "level": "quick",
+        "runId": "r-20261014-133000-6d50",
+        "at": "2026-10-14T14:07:52.756Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+        "summary": "round 2: 5/5 AC met, all 5 round-1 defects resolved; >40 findings verified against recipe text; manual sweep of 252 veg + 50 vegan recipes found no misses; 4 low notes (residual non-EN false matches with no effect, stale comments)",
+        "at": "2026-10-14T14:20:49.605Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-14T13:30:01.810Z",
+      "completedAt": "2026-10-14T14:20:50.116Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-14T13:30:01.810Z",
+          "event": "start",
+          "runId": "r-20261014-133000-6d50",
+          "baseCommit": "35aa7398e10d1335cd8811d6356d9b5516295e88"
+        },
+        {
+          "at": "2026-10-14T13:33:47.775Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "347a9338192ec4b9a5ebe35855cc1fa887c54997",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T13:33:53.001Z",
+          "event": "submit",
+          "head": "347a9338192ec4b9a5ebe35855cc1fa887c54997"
+        },
+        {
+          "at": "2026-10-14T13:43:13.366Z",
+          "event": "review",
+          "verdict": "FAIL",
+          "head": "347a9338192ec4b9a5ebe35855cc1fa887c54997",
+          "summary": "EN-only detection misses 6 real conflicts (guinea pig, barramundi, sprats, snails, jamón, Gruyère/Emmental); reverse list contains Croque Monsieur + sea bream; no per-recipe tag listing (AC1/AC2 unmet)"
+        },
+        {
+          "at": "2026-10-14T14:07:52.756Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-10-14T14:07:57.809Z",
+          "event": "submit",
+          "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f"
+        },
+        {
+          "at": "2026-10-14T14:20:49.605Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+          "summary": "round 2: 5/5 AC met, all 5 round-1 defects resolved; >40 findings verified against recipe text; manual sweep of 252 veg + 50 vegan recipes found no misses; 4 low notes (residual non-EN false matches with no effect, stale comments)"
+        },
+        {
+          "at": "2026-10-14T14:20:50.116Z",
+          "event": "done",
+          "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+          "evidence": "docs/autonomous/evidence/SF-001.md"
+        }
+      ]
+    },
+    "SF-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "SPEC BLOCKER: SB-05 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "SF-003": {
+      "status": "DONE",
+      "attempts": 3,
+      "repairs": 3,
+      "interruptions": 0,
+      "runId": "r-20261015-083917-c9b3",
+      "baseCommit": "2a29bd7b07d89386dda71990f0150870d07ea9a4",
+      "commit": "1db93853daff10d9228580e52ca75955ab6273e1",
+      "lastGate": {
+        "result": "PASS",
+        "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+        "level": "full",
+        "runId": "r-20261015-083917-c9b3",
+        "at": "2026-10-15T09:04:24.958Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+        "summary": "PASS: all 8 ACs, the 6 authorised repair points and the 4 owner criteria met (zero known violations, zero silent fallbacks, 14-locale vocabulary measured, no generator/recipe-page regression). Low findings only: bare ja だし unmatched; tr 'et bulyon' stock-only, ro 'supă de oase', EN 'dripping' undetected (none in eligible recipes); stale 'tomato words' in the report; 161 allow regex has no evidence pin; es 'manteca' 561/563 carried over.",
+        "at": "2026-10-15T09:20:11.031Z"
+      },
+      "blockedReason": null,
+      "startedAt": "2026-10-15T08:39:22.436Z",
+      "completedAt": "2026-10-15T10:59:28.582Z",
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        },
+        {
+          "at": "2026-10-15T06:54:37.087Z",
+          "event": "start",
+          "runId": "r-20261015-065436-372d",
+          "baseCommit": "281402e062fde82c347660d96250a1e15528ab4c"
+        },
+        {
+          "at": "2026-10-15T07:11:35.175Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "55cb1c7ff45a263a8858201996306260d0099662",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-10-15T07:11:43.497Z",
+          "event": "submit",
+          "head": "55cb1c7ff45a263a8858201996306260d0099662"
+        },
+        {
+          "at": "2026-10-15T07:29:03.795Z",
+          "event": "review",
+          "verdict": "FAIL",
+          "head": "55cb1c7ff45a263a8858201996306260d0099662",
+          "summary": "2 verified medium: unfilled planner week slots keep stale (meat) recipes when the vegetarian pool < 14; 506 Gudeg served with chicken + beef-skin sambal per its method. Lows: Cornbread decision, offending lines, behavioural tests"
+        },
+        {
+          "at": "2026-10-15T07:35:27.291Z",
+          "event": "gate",
+          "result": "FAIL",
+          "head": "2edc3b50dc1c1909f919a86196f427dab5a6fad7",
+          "level": "full",
+          "failed": [
+            "scope"
+          ]
+        },
+        {
+          "at": "2026-10-15T08:00:36.924Z",
+          "event": "blocked",
+          "reason": "SCOPE: needs public/js/planner-core.js (extraction for behavioural tests after review round 1); owner approved widening on 2026-10-15 (work parked on factory-parked/SF-003-20261015T080035)"
+        },
+        {
+          "at": "2026-10-15T08:02:41.337Z",
+          "event": "unblocked",
+          "note": "owner 2026-10-15: scope widened to public/js/planner-core.js (OWNER_DECISIONS.md); attempt history kept",
+          "keepBudget": true,
+          "repairs": 2
+        },
+        {
+          "at": "2026-10-15T08:02:57.369Z",
+          "event": "start",
+          "runId": "r-20261015-080256-90ca",
+          "baseCommit": "1fb1a476383b29fcd406db67922434ed183d5d4c"
+        },
+        {
+          "at": "2026-10-15T08:17:26.304Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "c3c539f53796343308c44d761f2a4b3d27e2ccfb",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-10-15T08:17:36.038Z",
+          "event": "submit",
+          "head": "c3c539f53796343308c44d761f2a4b3d27e2ccfb"
+        },
+        {
+          "at": "2026-10-15T08:35:44.382Z",
+          "event": "review",
+          "verdict": "FAIL",
+          "head": "c3c539f53796343308c44d761f2a4b3d27e2ccfb",
+          "summary": "2 verified medium: 611 Mahshi keeps vegan/vegetarian although its tr method says to drizzle 'et suyu' (meat stock) — same mistranslation removed 315/377/14 (AC4 rule); vegan vocabulary has no ru/tr although the audit claims all 14 locales (owner check f). All other ACs and owner checks met; no regressions in the regular generator, deep links or modes."
+        },
+        {
+          "at": "2026-10-15T08:35:44.382Z",
+          "event": "blocked",
+          "reason": "review FAIL: 2 verified medium: 611 Mahshi keeps vegan/vegetarian although its tr method says to drizzle 'et suyu' (meat stock) — same mistranslation removed 315/377/14 (AC4 rule); vegan vocabulary has no ru/tr although the audit claims all 14 locales (owner check f). All other ACs and owner checks met; no regressions in the regular generator, deep links or modes.; repair budget exhausted (2/2 repairs used) — needs a human"
+        },
+        {
+          "at": "2026-10-15T08:39:11.947Z",
+          "event": "unblocked",
+          "note": "owner 2026-10-15: one extra attempt after review round 2 (611 tr 'et suyu'; ru/tr vegan vocabulary; flesh/stock gaps; 315/365 similar-dishes check; docs) — OWNER_DECISIONS.md; history kept",
+          "keepBudget": true,
+          "repairs": 3
+        },
+        {
+          "at": "2026-10-15T08:39:22.436Z",
+          "event": "start",
+          "runId": "r-20261015-083917-c9b3",
+          "baseCommit": "2a29bd7b07d89386dda71990f0150870d07ea9a4"
+        },
+        {
+          "at": "2026-10-15T09:04:24.958Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-10-15T09:04:33.691Z",
+          "event": "submit",
+          "head": "1db93853daff10d9228580e52ca75955ab6273e1"
+        },
+        {
+          "at": "2026-10-15T09:20:11.031Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+          "summary": "PASS: all 8 ACs, the 6 authorised repair points and the 4 owner criteria met (zero known violations, zero silent fallbacks, 14-locale vocabulary measured, no generator/recipe-page regression). Low findings only: bare ja だし unmatched; tr 'et bulyon' stock-only, ro 'supă de oase', EN 'dripping' undetected (none in eligible recipes); stale 'tomato words' in the report; 161 allow regex has no evidence pin; es 'manteca' 561/563 carried over."
+        },
+        {
+          "at": "2026-10-15T10:59:28.582Z",
+          "event": "done",
+          "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+          "evidence": "docs/autonomous/evidence/SF-003.md"
+        }
+      ]
+    },
+    "SF-004": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-05, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PL-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PL-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PL-003": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-15, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PL-004": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PL-005": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-16 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "HH-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "HH-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-06, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PS-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PS-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-07, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PS-003": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-07 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "TC-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "TC-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "SPEC BLOCKER: SB-08 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "TC-003": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-08, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "AW-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "AW-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-09, SB-13 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "RD-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "RD-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-10 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PR-001": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-11 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PR-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "QA-003": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "AN-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "GDPR-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "GDPR-002": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human; SPEC BLOCKER: SB-12 unresolved",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "SEC-001": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "MOB-001": {
+      "status": "BLOCKED",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": "APPROVAL REQUIRED: autonomy=human",
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        }
+      ]
+    },
+    "PDF-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:16:55.873Z",
+          "event": "created",
+          "status": "BLOCKED"
+        },
+        {
+          "at": "2026-10-14T14:41:09.255Z",
+          "event": "unblocked",
+          "note": "owner 2026-10-14: redefined as offline PDF harness (autonomy=auto, P1); poppler is installed, the old human-only decision is moot"
+        }
+      ]
+    },
+    "QA-004": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:23:58.833Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "FD-007": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:54:08.395Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "I18N-002": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:54:08.395Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "DOC-001": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T12:54:08.395Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PDF-002": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T14:40:50.249Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PDF-003": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T14:40:50.249Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PDF-004": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T14:40:50.249Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "PDF-005": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-14T14:40:50.249Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    },
+    "SF-005": {
+      "status": "READY",
+      "attempts": 0,
+      "repairs": 0,
+      "interruptions": 0,
+      "runId": null,
+      "baseCommit": null,
+      "commit": null,
+      "lastGate": null,
+      "lastReview": null,
+      "blockedReason": null,
+      "startedAt": null,
+      "completedAt": null,
+      "history": [
+        {
+          "at": "2026-10-15T10:59:41.784Z",
+          "event": "created",
+          "status": "READY"
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "runId": "r-20261014-122515-a2f6",
+      "worker": "supervised-pilot",
+      "branch": "claude/meal-planner-autonomous-factory-1beda1",
+      "head": "b026461b42ed355d48af42dfe1173fa28489fd75",
+      "startedAt": "2026-10-14T12:25:15.916Z",
+      "endedAt": "2026-10-14T12:36:39.375Z",
+      "outcome": "pilot run 1: 3 done (QA-001, I18N-001, FD-001), 0 blocked; stopped at maxTasksPerRun",
+      "tasks": [
+        "QA-001",
+        "I18N-001",
+        "FD-001"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261014-123652-943d",
+      "worker": "supervised-pilot",
+      "branch": "claude/meal-planner-autonomous-factory-1beda1",
+      "head": "8f380c6c63a2a06549e1bb9398611f32403a459c",
+      "startedAt": "2026-10-14T12:36:52.901Z",
+      "endedAt": "2026-10-14T12:37:02.000Z",
+      "outcome": "interrupted (deliberate crash test) — recovered by r-20261014-123702-86c6; partial edit on factory-recovery/20261014T123702",
+      "tasks": [
+        "FD-002"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261014-123702-86c6",
+      "worker": "supervised-pilot",
+      "branch": "claude/meal-planner-autonomous-factory-1beda1",
+      "head": "8f380c6c63a2a06549e1bb9398611f32403a459c",
+      "startedAt": "2026-10-14T12:37:03.181Z",
+      "endedAt": "2026-10-14T12:52:19.265Z",
+      "outcome": "pilot run 2: 2 done (FD-002 after simulated-interruption recovery, QA-002), 0 blocked; NONE eligible (pilot complete)",
+      "tasks": [
+        "FD-002",
+        "QA-002"
+      ],
+      "notes": [
+        "moved 1 uncommitted file(s) to branch factory-recovery/20261014T123702",
+        "recovered FD-002 from r-20261014-123652-943d → READY"
+      ]
+    },
+    {
+      "runId": "r-20261014-133000-6d50",
+      "worker": "supervised",
+      "branch": "factory/v2",
+      "head": "35aa7398e10d1335cd8811d6356d9b5516295e88",
+      "startedAt": "2026-10-14T13:30:01.329Z",
+      "endedAt": "2026-10-14T14:20:50.431Z",
+      "outcome": "supervised verification run: SF-001 DONE after 1 repair (review FAIL -> fix -> PASS); stopped at maxTasksPerRun=1",
+      "tasks": [
+        "SF-001"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261015-065436-372d",
+      "worker": "supervised",
+      "branch": "factory/v2",
+      "head": "281402e062fde82c347660d96250a1e15528ab4c",
+      "startedAt": "2026-10-15T06:54:36.576Z",
+      "endedAt": "2026-10-15T08:00:37.254Z",
+      "outcome": "SF-003 blocked for the owner's scope widening (approved); work parked, resumes in the next run",
+      "tasks": [
+        "SF-003"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261015-080256-90ca",
+      "worker": "supervised",
+      "branch": "factory/v2",
+      "head": "1fb1a476383b29fcd406db67922434ed183d5d4c",
+      "startedAt": "2026-10-15T08:02:56.946Z",
+      "endedAt": "2026-10-15T08:35:52.589Z",
+      "outcome": "SF-003 BLOCKED after review round 2 (2 medium: 611 tr 'et suyu'; no ru/tr vegan vocabulary); repair budget exhausted — owner decision needed; work kept on factory/v2 (not parked)",
+      "tasks": [
+        "SF-003"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261015-083917-c9b3",
+      "worker": "manual",
+      "branch": "factory/v2",
+      "head": "2a29bd7b07d89386dda71990f0150870d07ea9a4",
+      "startedAt": "2026-10-15T08:39:17.390Z",
+      "endedAt": "2026-10-15T10:59:28.815Z",
+      "outcome": "SF-003 DONE after 3 attempts (review 1 FAIL, review 2 FAIL, review 3 PASS; repair budget used 3/2 with owner approvals); residual low findings recorded as SF-005 (P1)",
+      "tasks": [
+        "SF-003"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261016-143857-4e0f",
+      "worker": "mpf-builder",
+      "branch": "factory/v2",
+      "head": "54948c264acc8a0d21cf86c55b6b6983fedb37aa",
+      "startedAt": "2026-10-16T14:38:57.438Z",
+      "endedAt": "2026-10-23T16:49:26.633Z",
+      "outcome": "aborted: Claude CLI authentication revoked (401) in the first supervised run — no task started; supervisor now uses a dedicated factory token",
+      "tasks": [],
+      "notes": []
+    }
+  ]
+}

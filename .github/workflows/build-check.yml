@@ -57,6 +57,7 @@ jobs:
         run: |
           for file in \
             api/check-access.js \
+            api/check-token.js \
             api/event.js \
             api/chat.js \
             api/coach.js \
@@ -66,6 +67,7 @@ jobs:
             api/create-checkout-session.js \
             api/create-portal-session.js \
             api/delete-my-data.js \
+            api/_lib/rateLimiter.js \
             api/_lib/requirePremium.js; do
             if [ -f "$file" ]; then
               node --check "$file" && echo "OK: $file" || { echo "SYNTAX ERROR: $file"; exit 1; }

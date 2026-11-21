@@ -1,0 +1,79 @@
+# Autonomous Progress Log
+
+Append-only run log written by `scripts/factory/factory.mjs` (one line per event: time · run · task · event · detail). Humans may add notes at the end; never rewrite past lines.
+
+- 2026-10-14T12:25Z · r-20261014-122515-a2f6 · — · **RUN START** · clean start
+- 2026-10-14T12:25Z · r-20261014-122515-a2f6 · QA-001 · **START** · attempt 1, base b026461b42
+- 2026-10-14T12:25Z · r-20261014-122515-a2f6 · QA-001 · **GATE PASS** · quick
+- 2026-10-14T12:25Z · r-20261014-122515-a2f6 · QA-001 · **REVIEW** · submitted 6747ab0f56
+- 2026-10-14T12:27Z · r-20261014-122515-a2f6 · QA-001 · **REVIEW PASS** · 4/4 AC met; test proven to fail on the old workflow and on removed/added API files; no defects (1 low note: parser test assumes check-token.js is not last entry
+- 2026-10-14T12:27Z · r-20261014-122515-a2f6 · QA-001 · **DONE** · commit 6747ab0f56, gate quick PASS, review PASS
+- 2026-10-14T12:28Z · r-20261014-122515-a2f6 · I18N-001 · **START** · attempt 1, base 37aae3cf74
+- 2026-10-14T12:29Z · r-20261014-122515-a2f6 · I18N-001 · **GATE PASS** · quick
+- 2026-10-14T12:29Z · r-20261014-122515-a2f6 · I18N-001 · **REVIEW** · submitted f901d0de8e
+- 2026-10-14T12:31Z · r-20261014-122515-a2f6 · I18N-001 · **REVIEW PASS** · 5/5 AC met; ratchet verified by 8 data mutations and an independent recompute (37 = baseline); 2 low findings (stray-key false negative, brittle >700 bound) not
+- 2026-10-14T12:31Z · r-20261014-122515-a2f6 · I18N-001 · **DONE** · commit f901d0de8e, gate quick PASS, review PASS
+- 2026-10-14T12:31Z · r-20261014-122515-a2f6 · FD-001 · **START** · attempt 1, base 01da2802f4
+- 2026-10-14T12:33Z · r-20261014-122515-a2f6 · FD-001 · **GATE PASS** · quick
+- 2026-10-14T12:33Z · r-20261014-122515-a2f6 · FD-001 · **REVIEW** · submitted 59216142c3
+- 2026-10-14T12:36Z · r-20261014-122515-a2f6 · FD-001 · **REVIEW PASS** · 5/5 AC met; heuristic count 336 matches generator rule; report reproduces byte-for-byte; 2 low notes (predicate edge case with 0 occurrences, no report-stalenes
+- 2026-10-14T12:36Z · r-20261014-122515-a2f6 · FD-001 · **DONE** · commit 59216142c3, gate quick PASS, review PASS
+- 2026-10-14T12:36Z · r-20261014-122515-a2f6 · — · **RUN END** · pilot run 1: 3 done (QA-001, I18N-001, FD-001), 0 blocked; stopped at maxTasksPerRun; tasks: QA-001, I18N-001, FD-001
+- 2026-10-14T12:36Z · r-20261014-123652-943d · — · **RUN START** · clean start
+- 2026-10-14T12:36Z · r-20261014-123652-943d · FD-002 · **START** · attempt 1, base 8f380c6c63
+- 2026-10-14T12:37Z · r-20261014-123702-86c6 · — · **RUN START** · moved 1 uncommitted file(s) to branch factory-recovery/20261014T123702; recovered FD-002 from r-20261014-123652-943d → READY
+- 2026-10-14T12:37Z · r-20261014-123702-86c6 · FD-002 · **START** · attempt 2, base 8f380c6c63
+- 2026-10-14T12:38Z · r-20261014-123702-86c6 · FD-002 · **GATE PASS** · full
+- 2026-10-14T12:38Z · r-20261014-123702-86c6 · FD-002 · **REVIEW** · submitted 970c74d7b3
+- 2026-10-14T12:42Z · r-20261014-123702-86c6 · FD-002 · **REVIEW PASS** · 4/4 AC met; failure reproduced on BASE and fixed; index diff = exactly 30 null->id per locale; full gate PASS; low notes: taxonomy/validate.mjs test command is 
+- 2026-10-14T12:42Z · r-20261014-123702-86c6 · FD-002 · **DONE** · commit 970c74d7b3, gate full PASS, review PASS
+- 2026-10-14T12:42Z · r-20261014-123702-86c6 · QA-002 · **START** · attempt 1, base 948d5ac3b2
+- 2026-10-14T12:45Z · r-20261014-123702-86c6 · QA-002 · **GATE PASS** · full
+- 2026-10-14T12:45Z · r-20261014-123702-86c6 · QA-002 · **REVIEW** · submitted fab0ec6632
+- 2026-10-14T12:52Z · r-20261014-123702-86c6 · QA-002 · **REVIEW PASS** · 4/4 AC met; both failures reproduced on BASE and proven to be drift (3c9b5de320 metadata defaults; limit 50 at 701 recipes); 5 mutations of recipe-search.js sti
+- 2026-10-14T12:52Z · r-20261014-123702-86c6 · QA-002 · **DONE** · commit fab0ec6632, gate full PASS, review PASS
+- 2026-10-14T12:52Z · r-20261014-123702-86c6 · — · **RUN END** · pilot run 2: 2 done (FD-002 after simulated-interruption recovery, QA-002), 0 blocked; NONE eligible (pilot complete); tasks: FD-002, QA-002
+- 2026-10-14T12:54Z · human · — · **BATCH STAGED** · batch-2: SF-001, QA-003, TC-001, FD-003, FD-004, HH-001, AN-001, GDPR-001, AC-001, I18N-002 (inactive until activate-batch)
+- 2026-10-14T13:28Z · human · — · **BATCH ACTIVE** · batch-2: owner approval 2026-10-14 (chat): activate batch-2 in the isolated factory worktree only; maxTasksPerRun=1 during supervised verification
+- 2026-10-14T13:30Z · r-20261014-133000-6d50 · — · **RUN START** · clean start
+- 2026-10-14T13:30Z · r-20261014-133000-6d50 · SF-001 · **START** · attempt 1, base 35aa7398e1
+- 2026-10-14T13:33Z · r-20261014-133000-6d50 · SF-001 · **GATE PASS** · quick
+- 2026-10-14T13:33Z · r-20261014-133000-6d50 · SF-001 · **REVIEW** · submitted 347a933819
+- 2026-10-14T13:43Z · r-20261014-133000-6d50 · SF-001 · **REVIEW FAIL** · EN-only detection misses 6 real conflicts (guinea pig, barramundi, sprats, snails, jamón, Gruyère/Emmental); reverse list contains Croque Monsieur + sea bream; 
+- 2026-10-14T14:07Z · r-20261014-133000-6d50 · SF-001 · **GATE PASS** · quick
+- 2026-10-14T14:07Z · r-20261014-133000-6d50 · SF-001 · **REVIEW** · submitted 2cdb6b371f
+- 2026-10-14T14:20Z · r-20261014-133000-6d50 · SF-001 · **REVIEW PASS** · round 2: 5/5 AC met, all 5 round-1 defects resolved; >40 findings verified against recipe text; manual sweep of 252 veg + 50 vegan recipes found no misses; 4 lo
+- 2026-10-14T14:20Z · r-20261014-133000-6d50 · SF-001 · **DONE** · commit 2cdb6b371f, gate quick PASS, review PASS
+- 2026-10-14T14:20Z · r-20261014-133000-6d50 · — · **RUN END** · supervised verification run: SF-001 DONE after 1 repair (review FAIL -> fix -> PASS); stopped at maxTasksPerRun=1; tasks: SF-001
+- 2026-10-14T14:41Z · human · PDF-001 · **UNBLOCKED** · owner 2026-10-14: redefined as offline PDF harness (autonomy=auto, P1); poppler is installed, the old human-only decision is moot
+- 2026-10-14T14:41Z · human · — · **BATCH STAGED** · batch-2: QA-003, SF-003, TC-001, FD-003, FD-004, HH-001, AN-001, GDPR-001, AC-001, I18N-002
+- 2026-10-15T06:54Z · r-20261015-065436-372d · — · **RUN START** · clean start
+- 2026-10-15T06:54Z · r-20261015-065436-372d · SF-003 · **NOTE** · owner 2026-10-15: run SF-003 supervised now; QA-003 stays reserved for the Desktop scheduled-task test, so SF-003 is started directly instead of following next
+- 2026-10-15T06:54Z · r-20261015-065436-372d · SF-003 · **START** · attempt 1, base 281402e062
+- 2026-10-15T07:11Z · r-20261015-065436-372d · SF-003 · **GATE PASS** · full
+- 2026-10-15T07:11Z · r-20261015-065436-372d · SF-003 · **REVIEW** · submitted 55cb1c7ff4
+- 2026-10-15T07:29Z · r-20261015-065436-372d · SF-003 · **REVIEW FAIL** · 2 verified medium: unfilled planner week slots keep stale (meat) recipes when the vegetarian pool < 14; 506 Gudeg served with chicken + beef-skin sambal per its
+- 2026-10-15T07:35Z · r-20261015-065436-372d · SF-003 · **GATE FAIL** · full; failed: scope
+- 2026-10-15T08:00Z · r-20261015-065436-372d · SF-003 · **BLOCKED** · SCOPE: needs public/js/planner-core.js (extraction for behavioural tests after review round 1); owner approved widening on 2026-10-15 (parked: factory-parked/SF-003-20261015T080035)
+- 2026-10-15T08:00Z · r-20261015-065436-372d · — · **RUN END** · SF-003 blocked for the owner's scope widening (approved); work parked, resumes in the next run; tasks: SF-003
+- 2026-10-15T08:02Z · human · SF-003 · **UNBLOCKED** · owner 2026-10-15: scope widened to public/js/planner-core.js (OWNER_DECISIONS.md); attempt history kept (repair budget kept: 2/2)
+- 2026-10-15T08:02Z · r-20261015-080256-90ca · — · **RUN START** · clean start
+- 2026-10-15T08:02Z · r-20261015-080256-90ca · SF-003 · **NOTE** · resume after owner scope widening: restore parked work (55cb1c7, 2edc3b5) by cherry-pick; QA-003 stays reserved for the scheduled-task test
+- 2026-10-15T08:02Z · r-20261015-080256-90ca · SF-003 · **START** · attempt 2, base 1fb1a47638
+- 2026-10-15T08:17Z · r-20261015-080256-90ca · SF-003 · **GATE PASS** · full
+- 2026-10-15T08:17Z · r-20261015-080256-90ca · SF-003 · **REVIEW** · submitted c3c539f537
+- 2026-10-15T08:35Z · r-20261015-080256-90ca · SF-003 · **REVIEW FAIL** · 2 verified medium: 611 Mahshi keeps vegan/vegetarian although its tr method says to drizzle 'et suyu' (meat stock) — same mistranslation removed 315/377/14 (AC4
+- 2026-10-15T08:35Z · r-20261015-080256-90ca · — · **RUN END** · SF-003 BLOCKED after review round 2 (2 medium: 611 tr 'et suyu'; no ru/tr vegan vocabulary); repair budget exhausted — owner decision needed; work kept on factory/v2 (not parked); tasks: SF-003
+- 2026-10-15T08:39Z · human · SF-003 · **UNBLOCKED** · owner 2026-10-15: one extra attempt after review round 2 (611 tr 'et suyu'; ru/tr vegan vocabulary; flesh/stock gaps; 315/365 similar-dishes check; docs) — OWNER_DECISIONS.md; history kept (repair budget kept: 3/2)
+- 2026-10-15T08:39Z · r-20261015-083917-c9b3 · — · **RUN START** · clean start
+- 2026-10-15T08:39Z · r-20261015-083917-c9b3 · — · **NOTE** · SF-003 attempt 3 (owner-approved, budget kept 3/2): 611, ru/tr vegan vocabulary, flesh/stock gaps, 315/365 similar-dishes check, docs; QA-003 stays reserved for the scheduled-task test
+- 2026-10-15T08:39Z · r-20261015-083917-c9b3 · SF-003 · **START** · attempt 3, base 2a29bd7b07
+- 2026-10-15T09:04Z · r-20261015-083917-c9b3 · SF-003 · **GATE PASS** · full
+- 2026-10-15T09:04Z · r-20261015-083917-c9b3 · SF-003 · **REVIEW** · submitted 1db93853da
+- 2026-10-15T09:20Z · r-20261015-083917-c9b3 · SF-003 · **REVIEW PASS** · PASS: all 8 ACs, the 6 authorised repair points and the 4 owner criteria met (zero known violations, zero silent fallbacks, 14-locale vocabulary measured, no ge
+- 2026-10-15T09:20Z · r-20261015-083917-c9b3 · — · **NOTE** · SF-003 review round 3 PASS with new low findings — per owner instruction (stop and report any new reviewer defect) DONE is NOT recorded yet; run left open awaiting the owner's decision
+- 2026-10-15T10:59Z · r-20261015-083917-c9b3 · SF-003 · **DONE** · commit 1db93853da, gate full PASS, review PASS
+- 2026-10-15T10:59Z · r-20261015-083917-c9b3 · — · **RUN END** · SF-003 DONE after 3 attempts (review 1 FAIL, review 2 FAIL, review 3 PASS; repair budget used 3/2 with owner approvals); residual low findings recorded as SF-005 (P1); tasks: SF-003
+- 2026-10-16T14:36Z · human · — · **BATCH STAGED** · batch-2r: HH-001
+- 2026-10-16T14:38Z · r-20261016-143857-4e0f · — · **RUN START** · clean start
+- 2026-10-23T16:49Z · r-20261016-143857-4e0f · — · **RUN END** · aborted: Claude CLI authentication revoked (401) in the first supervised run — no task started; supervisor now uses a dedicated factory token; tasks: none

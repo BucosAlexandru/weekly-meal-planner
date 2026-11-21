@@ -3,10 +3,10 @@
 // Pure leaf module. No imports from generate-content.mjs, no side effects.
 //
 // Design (per Phase 1 audit): `origin.en` is the de-facto cuisine field today
-// (89 distinct values, all 14 locales complete) but it is a free-text display
+// (94 distinct values, all 14 locales complete) but it is a free-text display
 // string — spelling drift would silently break joins. We freeze a canonical,
 // language-independent `cuisineId` (snake_case) and a stable
-// origin.en -> cuisineId map for ALL 89 current origins, so the whole main
+// origin.en -> cuisineId map for ALL 94 current origins, so the whole main
 // catalog validates even though Phase 2 only curates 20 pilot recipes.
 //
 // Cuisine DISPLAY LABELS are intentionally NOT stored here: `origin{14}`
@@ -23,9 +23,12 @@ export const ORIGIN_TO_CUISINE = Object.freeze({
   'Argentina': 'argentina',
   'Armenia': 'armenia',
   'Australia': 'australia',
+  'Austria': 'austria',
+  'Bangladesh': 'bangladesh',
   'Belgium': 'belgium',
   'Bosnia and Herzegovina': 'bosnia_and_herzegovina',
   'Brazil': 'brazil',
+  'Bulgaria': 'bulgaria',
   'Cambodia': 'cambodia',
   'Canada': 'canada',
   'Cape Verde': 'cape_verde',
@@ -60,6 +63,7 @@ export const ORIGIN_TO_CUISINE = Object.freeze({
   'Italy': 'italy',
   'Jamaica': 'jamaica',
   'Japan': 'japan',
+  'Kenya': 'kenya',
   'Kuwait': 'kuwait',
   'Kyrgyzstan': 'kyrgyzstan',
   'Latvia': 'latvia',
@@ -71,6 +75,7 @@ export const ORIGIN_TO_CUISINE = Object.freeze({
   'Moldova': 'moldova',
   'Mongolia': 'mongolia',
   'Morocco': 'morocco',
+  'Myanmar': 'myanmar',
   'Nepal': 'nepal',
   'Netherlands': 'netherlands',
   'New Zealand': 'new_zealand',

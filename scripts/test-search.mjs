@@ -13,6 +13,7 @@ import { performance } from 'perf_hooks';
 import { fileURLToPath } from 'url';
 
 import { recipes } from '../public/js/recipes.js';
+import { recipesMeta } from '../public/js/recipes-meta.js';
 import { searchRecipes, pwNorm } from '../public/js/recipe-search.js';
 import { normalizeRef, makeRef, resolveRef, upgradeRef, dedupeRefs } from '../public/js/recipe-ref.js';
 import { buildIndex } from './build-search-index.mjs';
@@ -94,8 +95,13 @@ console.log('\n=== 2C. Structured filters ===');
   check('filter meal=breakfast', eq(breakfast,[15,44]), `got [${breakfast}]`);
   const dessert = idsOf(searchRecipes(en, '', { meal:'dessert' }));
   check('filter meal=dessert', eq(dessert,[35,202]), `got [${dessert}]`);
+  // Expected set derived from the source metadata (recipes-meta.js), not a
+  // frozen id list: the old list [13,15,24,25,30,44,65] predates time
+  // corrections (24/25 are now 45 min, 44/65 are 40 min), so it drifted while
+  // the filter stayed correct. Unknown times must be excluded.
   const fast = idsOf(searchRecipes(en, '', { maxTime:20 }));
-  check('filter maxTime<=20', eq(fast,[13,15,24,25,30,44,65]), `got [${fast}]`);
+  const expectFast = idsOf(en.recipes.filter(e => typeof recipesMeta[e.id]?.time === 'number' && recipesMeta[e.id].time <= 20));
+  check('filter maxTime<=20', fast.length > 0 && eq(fast, expectFast), `got [${fast}] want [${expectFast}]`);
   // combined: filter + free text (Italian dessert containing "tiramisu")
   const combo = idsOf(searchRecipes(perLocale.it, 'tiramisu', { cuisine:'italy', meal:'dessert' }));
   check('combined cuisine+meal+text', eq(combo,[202]), `got [${combo}]`);

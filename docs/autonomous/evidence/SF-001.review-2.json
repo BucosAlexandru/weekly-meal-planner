@@ -1,0 +1,32 @@
+{
+  "task": "SF-001",
+  "head": "2cdb6b371fc5f16339e63af7c64e73f22683a74f",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "per-recipe rows for all 701 (plain run, JSON perRecipe, report appendix); counts recomputed independently (veg 96+156, vegan 14+36, chip 287); 248 explicit ids; live chip regex (app.js:1966) and MEAT_FISH_RE/DAIRY_EGG_RE (recipes-meta.js:1516-1517) extracted exactly; detection on every locale; vocabulary in one documented module (flesh 9 locales, animal products 7, stock 6; omissions documented)" },
+    { "ac": 2, "met": true, "evidence": "low list of 10 ids all genuinely meat/fish-free; 191 and 227 no longer listed" },
+    { "ac": 3, "met": true, "evidence": "committed report byte-identical to a fresh render; tables per kind, regex gaps, 701-row appendix" },
+    { "ac": 4, "met": true, "evidence": "9 tests incl. traps, corpus homographs, accent folding, non-EN-only match, regression pins 42/418/427/459/543/603 and 191/227/479/558" },
+    { "ac": 5, "met": true, "evidence": "4 files, all in scope; nothing under public/; writes only behind --write; deterministic; no network" }
+  ],
+  "round1_defects": [
+    { "defect": "EN-only detection missed 603, 427, 418, 459, 543, 42", "resolved": true },
+    { "defect": "191 / 227 listed as looks-vegetarian", "resolved": true },
+    { "defect": "no per-recipe listing", "resolved": true },
+    { "defect": "animal-product/stock EN-only; ru/tr omitted", "resolved": true, "note": "ru/tr animal products/stock documented as not available (low)" },
+    { "defect": "homographs fr moules / pt vaca", "resolved": true }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 114, "description": "residual non-EN false matches (ro 'lapte de nucă de cocos', pt 'natas de coco', es/pt 'dorada/dourada' = golden, 'daun salam', de 'Schmalzgebäck', ru 'мясника', EN 'oyster crackers'); change no finding, add appendix noise and a second evidence line to 12 Dhal" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 14, "description": "stale header comment (says EN detection + cross-check); report Method says diacritics folded on both sides, but ro keeps them" },
+    { "severity": "low", "verified": false, "file": "scripts/audit/diet-vocabulary.mjs", "line": 99, "description": "611 Mahshi 'light tomato broth' flagged as unspecified stock (arguably vegetable)" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 171, "description": "plain output does not mark conflicts; vegan vocab misses cheddar/mayo/béchamel/brioche (no effect today)" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/audit/diet-tags-audit.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/diet-tags-audit.mjs --json", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 }
+  ],
+  "notes": ">40 findings checked against recipes.js, all real; manual sweep of all 252 vegetarian- and 50 vegan-tagged recipes across locales found no missed animal ingredient."
+}

@@ -1,0 +1,55 @@
+{
+  "task": "SF-003",
+  "head": "1db93853daff10d9228580e52ca75955ab6273e1",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "chip = isVegetarianEligible(r.tags) via planner-core.js/diet-filter.js, imported by app.js; independent check: 48 SF-001 leaks, 16+3, round-1 ids and 611 → 0 vegetarian-eligible; 14/42/70/12/197/611 → 0 vegan-eligible" },
+    { "ac": 2, "met": true, "evidence": "REMOVED / VEGAN_REMOVED with offending lines in the report ('Labels removed (32 vegetarian, 3 vegan-only)'); test passes" },
+    { "ac": 3, "met": true, "evidence": "fillDefaults copies only VERIFIED_DIET (recipes-meta.js:1565); 85 explicit + 135 reviewed + 0 default; 'no inference' test passes; recipes-meta.js changes only tags/VERIFIED_DIET/comments" },
+    { "ac": 4, "met": true, "evidence": "rules 1–5 + method-text rule in report and diet-decisions.mjs header; per-case decisions 14, 324, 12, 467, 624, 401, 611 (removed), 161 (kept, documented), 549 (accepted); markers in 14 locales tested" },
+    { "ac": 5, "met": true, "evidence": "audit: 0 high, 0 medium, 3 accepted, 22 low; chip passes 220; full gate PASS; 37 kept labels read against ingredients and method; independent all-locale scan of all 220 eligible recipes: only benign hits and reviewed notes 130/705" },
+    { "ac": 6, "met": true, "evidence": "recipes.js / recipes-budget.js / i18n.js unchanged vs TASK_BASE; curly quotes 0; search indexes differ only in tags" },
+    { "ac": 7, "met": true, "evidence": "diet-filter.js, planner-core.js, app.js, generate-content.mjs untouched in this attempt; diet AND, only preferences relaxed; budget applyDietConstraints; SEO no top-up; tests pass" },
+    { "ac": 8, "met": true, "evidence": "availability section re-renders identical (220 vegetarian / 37 vegan, planner mains 81, 200-seed 100 % fill, SEO weeks 145–156: 0 outside); shortfalls reported with numbers" }
+  ],
+  "repair_points": [
+    { "point": "a", "met": true, "evidence": "611 tags [budget, healthy], out of VERIFIED_DIET, in REMOVED with the tr quote; rule applied consistently (14/315/377 instruct adding et suyu; 161 only describes the liquid, tr ingredient line '1,5 L su (veya sebze suyu)'); stock-qualifier scan over all 220 eligible recipes in 14 locales found only 161's two descriptive sentences" },
+    { "point": "b", "met": true, "evidence": "ru/tr dairy, egg, honey, ghee, stock probes pass in several inflections; homographs (сыром, медленно, медовая дыня, bal kabağı, kremamsı, servis et) stay clean; vegan method-text scan now covers ru/tr" },
+    { "point": "c", "met": true, "evidence": "measureCoverage = recall vs EN line on the same index; floors 94/92/70 just under measured minima 94.8/92.6/72.2; report table reproduces; 274 independent probes in 14 locales → 4 low misses; false-positive probes clean (only 18 EN reference lines for stock)" },
+    { "point": "d", "met": true, "evidence": "regression test per round-2 defect (611 pin incl. evidence presence; ru/tr probes + floors; flesh-gap probes; stock vocabulary in every locale; 315/365 deepEqual + no-empty-tags test); each fails if reverted" },
+    { "point": "e", "met": true, "evidence": "315/365 were ['vegetarian'] at TASK_BASE with strip + keywords, lost at REPAIR_BASE (SF-003); new tags equal fillDefaults rules, no diet label; strip and keywords restored; 369 empty before and after, untouched" },
+    { "point": "f", "met": true, "evidence": "'9 audited locales' and 'ru and tr have no stock list' gone; 14-locale claims point to the measured table and match it; evidence numbers match reruns; leftover cosmetic 'tomato words' (low)" }
+  ],
+  "mandatory": [
+    { "criterion": "zero known violations", "met": true, "evidence": "all SF-001, 16+3, round-1 and round-2 ids ineligible; audit 0 high/medium; independent scans + 37 labels read" },
+    { "criterion": "zero silent fallbacks", "met": true, "evidence": "generator/filter code unchanged this attempt; AND never relaxed in pool, budget, week fill, reroll, SEO plan" },
+    { "criterion": "14-locale vocabulary verified", "met": true, "evidence": "flesh, animal-product and stock vocabulary in every locale; measured recall enforced by floors; 274 probes, 4 low misses; no eligible recipe contains a missed term" },
+    { "criterion": "no generator/recipe-page regression", "met": true, "evidence": "changed pages = 15 slugs + 3 hubs + vegetarian plan, ×14 locales, all explained by the 611/315/365 tags; indexes tags-only; only PLAN_MEALS.vegetarian changed (14 distinct, all eligible, 611→594); gate build/validate/sync pass" }
+  ],
+  "round2_defects": [
+    { "defect": "611 Mahshi kept vegetarian/vegan despite tr 'et suyu' serving instruction", "resolved": true },
+    { "defect": "No ru/tr vegan vocabulary while docs claimed all 14 locales", "resolved": true },
+    { "defect": "Flesh false negatives (de/fr/es/it/ro/tr)", "resolved": true },
+    { "defect": "Unspecified-stock list only 6 locales", "resolved": true },
+    { "defect": "315/365 empty tags dropped the similar-dishes strip", "resolved": true },
+    { "defect": "Stale '9 audited locales' comment / ACs without proof", "resolved": true }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 96, "description": "ja kanji 出汁/だし汁 are flesh but bare hiragana だし matches nothing (not even stock); in the corpus only as generic 'broth' mirroring EN (266, 329, 555), no current violation", "reproduction": "classifyLine('だし','ja') → all null" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 337, "description": "tr 'et bulyon' only unspecified stock (still fail-safe: audit medium), ro 'supă de oase' and EN bare 'dripping' not detected; none in an eligible recipe", "reproduction": "r3-probes2.mjs → 3 mismatches; eligible scans → 0 real hits" },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/SF-003-diet-label-review.md", "line": 70, "description": "stale 'tomato words' in the marker sentence (no accepted case uses the named-vegetable rule now); generated from diet-label-review.mjs:106" },
+    { "severity": "low", "verified": false, "file": "scripts/audit/diet-decisions.mjs", "line": 63, "description": "METHOD_NOTES[161] allows /^et suy/ for the whole recipe; a future tr edit telling the reader to ADD et suyu would pass; no evidence-presence pin like 611" },
+    { "severity": "low", "verified": false, "file": "public/js/recipes.js", "line": 0, "description": "carried over, outside the authorised scope: es 'manteca' in 561/563 (butter in River Plate Spanish, lard in Spain/Mexico); compound-product unevenness (puff pastry kept, shortcrust removed)" }
+  ],
+  "tests_run": [
+    { "command": "node --test (5 SF-003 test files, 35/35 pass)", "exit": 0 },
+    { "command": "node scripts/audit/diet-tags-audit.mjs --json", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/audit/diet-label-review.mjs (stdout identical to committed report)", "exit": 0 },
+    { "command": "reviewer probes / method scans / index and tag diffs under scratch_phase2/review/", "exit": 0 }
+  ],
+  "labels_checked_count": 37,
+  "labels_not_ok": [],
+  "notes": "Every AC, all six repair points and all four mandatory criteria met; only low findings (one verified gap: bare ja だし, harmless in today's corpus). Repair inside the authorised scope; generator and filter code untouched; every page/index diff traces to the 611/315/365 tag changes. Not re-verified: the attempt-2 browser check and 'every EN ingredient list was read'."
+}

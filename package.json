@@ -4,7 +4,7 @@
   "description": "Un mic web-tool static care te ajută să îți planifici mesele pentru o săptămână și să generezi automat lista de cumpărături, totul din browser – fără backend și fără instalare!",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node scripts/run-tests.mjs",
     "sitemap": "node scripts/generate-sitemap.cjs",
     "build:js": "esbuild public/js/checkout.js --bundle --minify --outfile=public/js/checkout.min.js && esbuild public/js/portal.js --bundle --minify --outfile=public/js/portal.min.js && esbuild public/js/analytics.js --bundle --minify --outfile=public/js/analytics.min.js",
     "build:css": "esbuild public/css/style.css --minify --outfile=public/css/style.min.css",
@@ -14,7 +14,9 @@
     "sync:counts": "node scripts/sync-recipe-count.mjs",
     "validate:plans": "node scripts/validate-open-in-app.mjs",
     "validate:budget": "node scripts/validate-budget-recipes.mjs",
-    "build": "npm run content && npm run build:index && npm run build:packs && npm run sync:counts && npm run build:js && npm run build:css"
+    "build": "npm run content && npm run build:index && npm run build:packs && npm run sync:counts && npm run build:js && npm run build:css",
+    "factory": "node scripts/factory/factory.mjs",
+    "factory:gate": "node scripts/factory/gate.mjs"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,26 @@
+{
+  "task": "SF-001",
+  "head": "347a9338192ec4b9a5ebe35855cc1fa887c54997",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": false, "evidence": "explicit/default split (248/453), chip regex and MEAT_FISH_RE/DAIRY_EGG_RE extraction correct; but detection is EN-only (misses 6 real conflicts), no per-recipe effective-tag listing, vegan/stock vocab EN-only" },
+    { "ac": 2, "met": false, "evidence": "reverse list includes 191 Croque Monsieur (jambon de Paris) and 227 Grilled Sea Bream" },
+    { "ac": 3, "met": true, "evidence": "report byte-identical to fresh render; incomplete because of defect 1" },
+    { "ac": 4, "met": true, "evidence": "7 tests pass incl. traps; accents and non-EN-only hits not covered" },
+    { "ac": 5, "met": true, "evidence": "3 files in scope; read-only" }
+  ],
+  "defects": [
+    { "severity": "high", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 107, "description": "EN-only detection misses 603 Cuy Asado (guinea pig, tagged vegetarian+vegan), 427 Barramundi, 418 Jansson's Temptation (sprats), 459 Escargots (snails), 543 Salmorejo (jamón ibérico), 42 Fondue (vegan tag; Gruyère with accent, Emmental)" },
+    { "severity": "medium", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 163, "description": "untagged-looks-vegetarian includes 191 Croque Monsieur and 227 Grilled Sea Bream" },
+    { "severity": "medium", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 235, "description": "no output lists effective diet tags + source for every recipe (AC1)" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 64, "description": "animalProduct/ambiguous EN-only; ru/tr omitted although boundary matcher supports them" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-tags-audit.mjs", "line": 113, "description": "homograph false confirmations: fr 'moules' (moulds), pt 'vaca' (cow's-milk cheese)" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/audit/diet-tags-audit.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/diet-tags-audit.mjs --json", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 }
+  ],
+  "notes": "Clean, in scope, reproducible; EN-only vocabulary misses ~a quarter of real high-severity conflicts and pollutes the reverse list."
+}

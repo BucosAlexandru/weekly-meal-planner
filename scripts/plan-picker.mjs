@@ -4,6 +4,7 @@
 // generate-content.mjs is the only production caller; behaviour is unchanged
 // apart from the shared main-meal predicate (public/js/meal-category.js).
 import { isMainMealCandidate } from '../public/js/meal-category.js';
+import { DIET_CONSTRAINTS } from '../public/js/diet-filter.js';
 
 // Recipes that are never a lunch/dinner main and must not land in a plan:
 // desserts (Tiramisu, Papanași…), breakfast items, snacks, appetizers, sides,
@@ -22,7 +23,9 @@ export const PLAN_PICK = {
   'duminica-familie': { cuisines: ['France','Italy','Spain','Greece','United Kingdom','USA','Portugal','Morocco','Germany','Belgium'] },
   // Attribute-based themes.
   'tur-mondial':      { diverse: true },               // one recipe per distinct country
-  vegetarian:         { tags: ['vegetarian','vegan'] },
+  // Diet themes are HARD constraints (SF-003): same rule as the planner chip
+  // (public/js/diet-filter.js) and never topped up from outside it.
+  vegetarian:         { diet: 'vegetarian' },
   rapid:              { tags: ['quick'] },
   'vara-usoara':      { tags: ['healthy'] },
   // buget: left to its own isBudget slice (already automatic from budgetRecipes).
@@ -38,6 +41,9 @@ export function planHash(s) {
 export const planSeedSort = (planId, arr, salt = '') =>
   arr.slice().sort((a, b) => planHash(planId + salt + ':' + a.id) - planHash(planId + salt + ':' + b.id));
 
+// A diet-constrained plan (vegetarian) must offer 14 distinct main meals from
+// inside the constraint, or the build stops — it is never padded with others.
+export const MIN_DISTINCT_DIET_MEALS = 14;
 
 export function autoPlanMeals(plan, { week, recipes, budgetRecipes, recipesMeta, isMainMeal = isMainMealDefault }) {
   const sel = PLAN_PICK[plan.id];
@@ -61,6 +67,12 @@ export function autoPlanMeals(plan, { week, recipes, budgetRecipes, recipesMeta,
     }
   } else if (sel.cuisines) {
     pool = recipes.filter(r => isMainMeal(r) && sel.cuisines.includes(originEn(r)));
+  } else if (sel.diet) {
+    pool = recipes.filter(r => isMainMeal(r) && DIET_CONSTRAINTS[sel.diet](tagsOf(r)));
+    if (pool.length < MIN_DISTINCT_DIET_MEALS) {
+      throw new Error(`[plans] "${plan.id}": only ${pool.length} main meals satisfy the ${sel.diet} constraint ` +
+        `(< ${MIN_DISTINCT_DIET_MEALS}); refusing to fill the plan with recipes outside the constraint.`);
+    }
   } else if (sel.tags) {
     pool = recipes.filter(r => isMainMeal(r) && tagsOf(r).some(t => sel.tags.includes(t)));
   } else {
@@ -71,7 +83,8 @@ export function autoPlanMeals(plan, { week, recipes, budgetRecipes, recipesMeta,
   // Safety: guarantee 14 distinct meals even if a pool is short — top up
   // deterministically from the corpus (budget stays within budget recipes),
   // still excluding non-meal categories so no dessert slips in as filler.
-  if (pool.length < 14) {
+  // Never for diet themes: their pool is the constraint (checked above).
+  if (pool.length < 14 && !sel?.diet) {
     const have = new Set(pool.map(r => r.id));
     for (const r of planSeedSort(seed, topupSrc, '#')) {
       if (!have.has(r.id) && isMainMeal(r)) { pool.push(r); have.add(r.id); }

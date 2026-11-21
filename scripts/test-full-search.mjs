@@ -13,6 +13,17 @@ function check(label, ok, detail) {
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : '   → ' + detail}`);
 }
 const q = (lc, text, opts) => idsOf(searchRecipes(perLocale[lc], text, opts));
+// The corpus grew from 225 to 701 recipes, so the default page (limit 50) no
+// longer holds every hit for broad ingredient words (e.g. en "chicken": 82
+// hits, recipe 187 ranks #71 by time). Membership is therefore checked on the
+// full result set, and relevance of the default page is asserted separately:
+// every result must match the query in its name or carry the concept.
+const qAll = (lc, text, opts) => q(lc, text, { ...opts, limit: Infinity });
+const relevant = (lc, text, concept) => {
+  const nq = pwNorm(text);
+  const byId = new Map(perLocale[lc].recipes.map(e => [e.id, e]));
+  return q(lc, text).filter(id => !(byId.get(id)?.hayName || '').includes(nq) && !taxonomy[id].ingredientIds.includes(concept));
+};
 
 // derive negative target sets from the taxonomy
 const nameEn = {}; for (const [id] of Object.entries(taxonomy)) nameEn[id] = id;
@@ -30,15 +41,19 @@ check('[es] name "paella" → 22', q('es', 'paella').includes(22), q('es', 'pael
 console.log('\n=== POSITIVE — common ingredient (chicken) across locales ===');
 const chickenWord = { ro: 'pui', en: 'chicken', it: 'pollo', de: 'Hähnchen', fr: 'poulet', es: 'pollo', pt: 'frango' };
 for (const [lc, w] of Object.entries(chickenWord)) {
-  const r = q(lc, w);
+  const r = qAll(lc, w);
   check(`[${lc}] "${w}" → chicken recipes (has 9 & 187)`, r.includes(9) && r.includes(187), r.slice(0, 12));
+  const off = relevant(lc, w, 'chicken');
+  check(`[${lc}] "${w}" → default page is relevant (name or chicken concept)`, off.length === 0, `off-topic: ${off}`);
 }
 
 console.log('\n=== POSITIVE — common ingredient (potato) across locales ===');
 const potatoWord = { ro: 'cartofi', en: 'potatoes', it: 'patate', de: 'Kartoffeln', fr: 'pommes de terre', es: 'patatas', pt: 'batatas' };
 for (const [lc, w] of Object.entries(potatoWord)) {
-  const r = q(lc, w);
+  const r = qAll(lc, w);
   check(`[${lc}] "${w}" → potato recipes (has 20 & 32)`, r.includes(20) && r.includes(32), r.slice(0, 12));
+  const off = relevant(lc, w, 'potato');
+  check(`[${lc}] "${w}" → default page is relevant (name or potato concept)`, off.length === 0, `off-topic: ${off}`);
 }
 
 console.log('\n=== POSITIVE — cuisine name search across locales ===');
@@ -49,7 +64,7 @@ for (const [lc, w] of Object.entries(italyWord)) {
 }
 
 console.log('\n=== POSITIVE — AR / JA / KO (validated concepts) ===');
-check('[ar] "دجاج" (chicken) → 9 & 187', q('ar', 'دجاج').includes(9) && q('ar', 'دجاج').includes(187), q('ar', 'دجاج').slice(0, 10));
+check('[ar] "دجاج" (chicken) → 9 & 187', qAll('ar', 'دجاج').includes(9) && qAll('ar', 'دجاج').includes(187), q('ar', 'دجاج').slice(0, 10)); // full set: see qAll
 check('[ja] "米" (rice) → has 5 (sushi)', q('ja', '米').includes(5), q('ja', '米').slice(0, 10));
 check('[ko] "소고기" (beef) → has 23 (bibimbap)', q('ko', '소고기').includes(23), q('ko', '소고기').slice(0, 10));
 check('[ar] "حمص" (chickpeas) → has 24', q('ar', 'حمص').includes(24), q('ar', 'حمص').slice(0, 10));

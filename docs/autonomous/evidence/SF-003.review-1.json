@@ -1,0 +1,39 @@
+{
+  "task": "SF-003",
+  "head": "55cb1c7ff45a263a8858201996306260d0099662",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "label-only filter; 47+1 SF-001 leaks not eligible" },
+    { "ac": 2, "met": true, "evidence": "16 + 3 corrected; offending line blank for 70 and '—' for 14/42 (low)" },
+    { "ac": 3, "met": true, "evidence": "fillDefaults copies only VERIFIED_DIET; 227 kept labels listed" },
+    { "ac": 4, "met": false, "evidence": "624 Cornbread (named in AC4) has no recorded decision" },
+    { "ac": 5, "met": true, "evidence": "0 high/medium; tests, npm test, full gate pass; one problem found: 506 Gudeg" },
+    { "ac": 6, "met": true, "evidence": "recipes.js untouched; index diffs only 'tags'" },
+    { "ac": 7, "met": false, "evidence": "generateRandomMenu week mode keeps previous recipes in slots it cannot fill (vegetarian+quick pool 7 → 7 stale slots)" },
+    { "ac": 8, "met": true, "evidence": "numbers reproduce; report re-renders byte-identical; combined-chip shortfalls not reported" }
+  ],
+  "owner_checks": [
+    { "check": "a", "met": false, "evidence": "506 Gudeg method serves it with shredded chicken + sambal goreng krecek (beef skin)" },
+    { "check": "b", "met": true, "evidence": "no inference; conservative removals and ACCEPTED options follow AC4" },
+    { "check": "c", "met": false, "evidence": "stale non-vegetarian recipes remain in unfilled slots" },
+    { "check": "d", "met": true, "evidence": "availability reproduces; combined-chip shortfalls missing" }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "public/js/app.js", "line": 1426, "description": "unfilled week slots keep the previous plan's (possibly meat) recipes when the vegetarian pool < 14" },
+    { "severity": "medium", "verified": true, "file": "public/js/recipes-meta.js", "line": 1509, "description": "506 Gudeg keeps a vegetarian label although its method serves it with chicken and beef-skin sambal" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-decisions.mjs", "line": 35, "description": "624 Cornbread decision not recorded" },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/SF-003-diet-label-review.md", "line": 27, "description": "offending line missing for 70, 14, 42" },
+    { "severity": "low", "verified": true, "file": "tests/planner/vegetarian-filter.test.mjs", "line": 100, "description": "reroll/recommendation/generator paths only regex-tested; no behavioural test of week filling" },
+    { "severity": "low", "verified": false, "file": "scripts/audit/diet-vocabulary.mjs", "line": 53, "description": "dorada/dourada removed from vocabulary (slightly weaker)" },
+    { "severity": "low", "verified": false, "file": "public/js/recipes.js", "line": 17428, "description": "132 Rösti serving suggestion (egg, ham or Bratwurst) not recorded as a decision" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/vegetarian-filter.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/diet-availability.test.mjs", "exit": 0 },
+    { "command": "node --test tests/audit/diet-tags-audit.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scratch_phase2/review/stale-slots.mjs", "exit": 0 }
+  ],
+  "notes": "Label corrections, no-inference defaults, SEO guard and report hold up; FAIL for stale planner slots and 506 Gudeg."
+}

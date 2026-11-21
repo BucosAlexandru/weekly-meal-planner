@@ -133,22 +133,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      147,
-      91,
       33,
       25,
       391,
       329,
-      561
+      561,
+      231,
+      319
     ],
     "dinnerIds": [
-      560,
-      564,
-      382,
-      231,
-      319,
-      315,
-      324
+      589,
+      587,
+      467,
+      416,
+      570,
+      711,
+      705
     ]
   },
   "rapid": {

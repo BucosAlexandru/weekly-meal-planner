@@ -1,0 +1,55 @@
+{
+  "task": "SF-003",
+  "head": "c3c539f53796343308c44d761f2a4b3d27e2ccfb",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "planner-core.js:41-43 vegetarian chip = isVegetarianEligible(r.tags); app.js:6-7 imports it, no local copy, no negative regex; 48 SF-001 chip leaks + 16 wrong-vegetarian ids: none eligible" },
+    { "ac": 2, "met": true, "evidence": "16 vegetarian + 3 vegan labels removed; each with offending line in reports/SF-003-diet-label-review.md lines 26-59; search-index diff tag-only (34 ids x 14 locales = 476)" },
+    { "ac": 3, "met": true, "evidence": "recipes-meta.js:1564 fillDefaults copies only VERIFIED_DIET; 136 reviewed labels listed; test asserts unreviewed recipes are not vegetarian; no recipe gained a label. Caveat: no ru/tr vegan vocabulary (defect 2)" },
+    { "ac": 4, "met": true, "evidence": "decisions recorded for 14, 324, 12, 467, 624, 401, 611; 14-locale marker test passes; but 611 treated inconsistently with 315/377 on the tr method (defect 1)" },
+    { "ac": 5, "met": true, "evidence": "audit evaluates isVegetarianEligible; 0 high/medium (4 accepted, 22 low), 0 unaccepted chip leaks; all task tests, npm test, full gate pass; 32 kept labels checked by hand" },
+    { "ac": 6, "met": true, "evidence": "recipes.js, recipes-budget.js, i18n.js unchanged; recipes-meta.js only tags + VERIFIED_DIET; HTML diffs tag-derived" },
+    { "ac": 7, "met": true, "evidence": "buildFilteredPool AND diet / OR prefs, relaxes only prefs; no whole-corpus fallback; budget applies diet (app.js:623); fillWeekSlots clears unfilled slots (app.js:1375); reroll/recommendations use getGenerationPool (app.js:674, 924); generator never tops up diet plans, throws below 14" },
+    { "ac": 8, "met": true, "evidence": "221 vegetarian / 38 vegan; planner 200 seeds: 100% fill, 0 outside, 14 distinct, countries avg 11.95 (min 9); SEO weeks 145-156: 0 outside, 14 distinct; report re-renders byte-identical" }
+  ],
+  "owner_checks": [
+    { "check": "a", "met": true, "evidence": "no SF-001 leak, 16+3 label or round-1 id (506/324/14/315/377/132) eligible; 12/197 vegetarian not vegan" },
+    { "check": "b", "met": true, "evidence": "fillDefaults adds only VERIFIED_DIET[id]; no recipe gained a label versus BASE" },
+    { "check": "c", "met": true, "evidence": "planner AND, no fallback, unfilled slots cleared; reroll/recommendations same pool; SEO no top-up + throw below 14 (throw path regex-tested only)" },
+    { "check": "d", "met": true, "evidence": "report numbers reproduce from read-only runs; dessert-like shortfall (avg 5.8 of 14 SEO slots) reported" },
+    { "check": "e", "met": true, "evidence": "week-fill.test.mjs exercises real smartPickWeek/fillWeekSlots/buildFilteredPool: combined chips + triples over 50 seeds, budget mode, unfilled-slot clearing, regular generator; app.js imports them" },
+    { "check": "f", "met": false, "evidence": "flesh vocabulary in 14 locales + method scan; animal-product (vegan) vocabulary has no ru or tr (diet-vocabulary.mjs:108-127) although comments and the rendered audit claim every locale; stock list 6 locales; some flesh terms missed (de Salami/Bratwürste, fr saucisson, es panceta, it mortadella, ro pastramă). No current mislabel found from these gaps" },
+    { "check": "g", "met": true, "evidence": "smartPickWeek/FILTER_DEFS identical to BASE except injected rand + vegetarian test; 75-min ceiling unchanged; preference-only OR + fallback tested; deep-link/plan-cart/meal/day code unchanged; PLAN_MEALS: only 'vegetarian' changed (10 others SAME)" }
+  ],
+  "round1_defects": [
+    { "defect": "stale week slots (app.js week mode)", "resolved": true },
+    { "defect": "506 Gudeg label", "resolved": true },
+    { "defect": "624 Cornbread decision", "resolved": true },
+    { "defect": "offending lines for 70/14/42 in the report", "resolved": true },
+    { "defect": "behavioural tests for week filling", "resolved": true },
+    { "defect": "dorada/dourada vocabulary", "resolved": false, "note": "excluded on purpose (homograph 'golden'); mitigated by en/fr/it terms; low" },
+    { "defect": "132 Rösti serving suggestion", "resolved": true }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "scripts/audit/diet-decisions.mjs", "line": 57, "description": "611 Mahshi keeps vegetarian+vegan although its tr method says 'üzerine biraz lezzetli et suyu gezdirilerek' (drizzled with meat stock); the same 'et suyu' mistranslation removed 315, 377 and 14; METHOD_NOTES allow /^et suy/ contradicts the AC4 translation-gap rule", "reproduction": "tr method of 611 ends '…lezzetli et suyu gezdirilerek … servis edilir'; confirmed by the supervisor" },
+    { "severity": "medium", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 108, "description": "ANIMAL_PRODUCT has no ru or tr vocabulary, so vegan audit and method scan never check dairy/egg/honey in those locales, while diet-vocabulary.mjs:12 and diet-tags-audit.mjs:156 claim every locale", "reproduction": "classifyLine('200 г сливочного масла','ru'), ('2 yumurta','tr'), ('50 g tereyağı','tr') → animalProduct null; keys en,ro,es,fr,de,it,pt,zh,ja,ko,ar,hi; confirmed by the supervisor" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 42, "description": "flesh false negatives: de Salami/Bratwürste, fr saucisson/fond de volaille, es panceta/mariscos, it mortadella, ro pastramă/costiță, tr kuyruk yağı (mitigated by EN check; no real hit)" },
+    { "severity": "low", "verified": true, "file": "scripts/audit/diet-vocabulary.mjs", "line": 131, "description": "unspecified-stock list only en/es/fr/de/it/pt" },
+    { "severity": "low", "verified": true, "file": "public/js/recipes-meta.js", "line": 1297, "description": "315 and 365 explicit tags: [] drop the 'similar dishes' strip and JSON-LD keywords on their pages (family fallback only for default entries)" },
+    { "severity": "low", "verified": true, "file": "public/js/recipes-meta.js", "line": 1500, "description": "stale comment '9 audited locales'" },
+    { "severity": "low", "verified": false, "file": "scripts/audit/diet-decisions.mjs", "line": 22, "description": "compound-product rule uneven: shortcrust bases removed (634, 646, 652, 673) but puff pastry (193, 336, 371, 583, 655), shortbread (656), graham (622), crackers (386) kept without recorded decision" },
+    { "severity": "low", "verified": false, "file": "public/js/recipes.js", "line": 0, "description": "561 Humita es 'manteca' = butter (AR) or lard (ES/MX); possible reader-facing ambiguity" },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/SF-003.md", "line": 9, "description": "AC1-AC8 still ⏳ without proof pointers" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/vegetarian-filter.test.mjs tests/planner/diet-availability.test.mjs tests/audit/diet-tags-audit.test.mjs tests/planner/week-fill.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/diet-tags-audit.mjs --json", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/audit/diet-availability.mjs --json", "exit": 0 },
+    { "command": "node scripts/audit/diet-label-review.mjs (stdout; identical to committed report)", "exit": 0 }
+  ],
+  "labels_checked_count": 32,
+  "labels_not_ok": [611],
+  "notes": "Core change holds: label-only fail-safe filter, no inferred defaults, pins, no silent relaxation, behavioural tests on the code app.js runs, reproducible availability, only the vegetarian SEO plan changed, gate green. FAIL on two medium findings: 611 Mahshi tr 'et suyu' (inconsistent with 315/377/14) and no ru/tr vegan vocabulary despite the 14-locale claim (owner check f)."
+}
