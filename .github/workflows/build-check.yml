@@ -30,6 +30,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # 3b. Regression suites (QA-003): `npm test` = scripts/run-tests.mjs —
+      # every tests/**/*.test.mjs file (incl. the PL-001 main-meal guard and
+      # the PDF-001 offline harness, which used to be separate steps 6c/6d)
+      # plus the legacy standalone suites. Runs on the committed tree, before
+      # the build. poppler-utils enables the PDF text checks; if the install
+      # fails the PDF tests still run in builtin mode (structure + pages).
+      - name: Install poppler-utils (PDF text checks)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils \
+            || echo "poppler-utils unavailable: PDF tests run in builtin mode"
+      - name: Regression suites (npm test)
+        run: npm test
+
       # 4. Curly-quote check (MUST run before build)
       # U+2018 and U+2019 in recipes.js break JS parsing silently.
       # Uses \u escape sequences so no curly-quote bytes appear in this YAML file.
@@ -88,27 +101,8 @@ jobs:
       - name: Validate Open-in-app plan parity
         run: npm run validate:plans
 
-      # 6c. Main-meal guard regression suite (PL-001)
-      # Shared lunch/dinner predicate (public/js/meal-category.js) used by the
-      # planner and the SEO plan generator: unit + corpus tests and a 52-week
-      # simulation against an independent oracle. Fails if a dessert, bread,
-      # breakfast, snack or side can land in a published plan.
-      - name: Main-meal guard tests
-        run: node --test tests/meal-category.test.mjs
-
-      # 6d. Offline PDF harness (PDF-001)
-      # Renders the deterministic fixture plan through the REAL render path of
-      # api/generate-pdf.js in all 14 locales (ar must be reported as blocked
-      # by the 422 guard), checks the free-tier clamp still applies when there
-      # is no Supabase env, and validates every PDF. No secrets, no network.
-      # poppler-utils enables the text checks; if the install fails the tests
-      # still run in builtin mode (structure + page count only).
-      - name: Install poppler-utils (PDF text checks)
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils \
-            || echo "poppler-utils unavailable: PDF tests run in builtin mode"
-      - name: PDF offline harness tests
-        run: node --test tests/pdf/*.test.mjs
+      # (6c/6d — PL-001 main-meal guard and PDF-001 offline harness — now run
+      #  inside step 3b `npm test`; see the comment there.)
 
       # 7. Verify minified asset files exist
       - name: Verify build artifacts
