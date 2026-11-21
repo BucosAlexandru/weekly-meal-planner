@@ -85,3 +85,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:16Z · r-20261121-190734-491f · PDF-005 · **REVIEW** · submitted 1c3b7297b2
 - 2026-11-21T19:22Z · r-20261121-190734-491f · PDF-005 · **REVIEW PASS** · 6/6 AC met; ratchet verified; 2 low findings (locked notice not audited; evidence placeholders, now filled)
 - 2026-11-21T19:22Z · r-20261121-190734-491f · PDF-005 · **DONE** · commit 1c3b7297b2, gate quick PASS, review PASS
+- 2026-11-21T19:22Z · r-20261121-190734-491f · — · **RUN END** · pilot 1/3: PDF-005 DONE (gate quick PASS, independent review PASS, 2 low notes); stopped at maxTasksPerRun=1 for owner report; tasks: PDF-005

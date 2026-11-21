@@ -1686,8 +1686,8 @@
       "branch": "factory/v3",
       "head": "85af870ffa58d6ca6cd3eaf1111e6fbdc8e1f397",
       "startedAt": "2026-11-21T19:07:35.373Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-21T19:22:18.489Z",
+      "outcome": "pilot 1/3: PDF-005 DONE (gate quick PASS, independent review PASS, 2 low notes); stopped at maxTasksPerRun=1 for owner report",
       "tasks": [
         "PDF-005"
       ],
