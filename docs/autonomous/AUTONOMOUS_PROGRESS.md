@@ -93,3 +93,9 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:39Z · r-20261121-192628-4c52 · PS-001 · **REVIEW PASS** · 3/3 AC met; new test fails 6/6 on BASE engine; corpus item counts unchanged; 2 low notes (68 generated plan pages to regenerate; evidence bookkeeping, now fille
 - 2026-11-21T19:39Z · r-20261121-192628-4c52 · PS-001 · **DONE** · commit aaed437cea, gate quick PASS, review PASS
 - 2026-11-21T19:39Z · r-20261121-192628-4c52 · — · **RUN END** · pilot 2/3: PS-001 DONE (gate quick PASS, review PASS); follow-up needed: regenerate 68 plan pages (scope widening); tasks: PS-001
+- 2026-11-21T19:39Z · r-20261121-193933-1b2f · — · **RUN START** · clean start
+- 2026-11-21T19:39Z · r-20261121-193933-1b2f · AN-001 · **START** · attempt 1, base 036452d163
+- 2026-11-21T19:42Z · r-20261121-193933-1b2f · AN-001 · **GATE PASS** · quick
+- 2026-11-21T19:42Z · r-20261121-193933-1b2f · AN-001 · **REVIEW** · submitted 66c55a35db
+- 2026-11-21T19:46Z · r-20261121-193933-1b2f · AN-001 · **REVIEW PASS** · 3/3 AC met; report byte-identical on regeneration; mutation caught; 1 low unverified note (optional-call syntax not parsed)
+- 2026-11-21T19:46Z · r-20261121-193933-1b2f · AN-001 · **DONE** · commit 66c55a35db, gate quick PASS, review PASS

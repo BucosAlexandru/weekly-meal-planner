@@ -1251,23 +1251,67 @@
       ]
     },
     "AN-001": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261121-193933-1b2f",
+      "baseCommit": "036452d163b9e195d383af0c0ca63fc542d16160",
+      "commit": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+      "lastGate": {
+        "result": "PASS",
+        "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+        "level": "quick",
+        "runId": "r-20261121-193933-1b2f",
+        "at": "2026-11-21T19:42:15.057Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+        "summary": "3/3 AC met; report byte-identical on regeneration; mutation caught; 1 low unverified note (optional-call syntax not parsed)",
+        "at": "2026-11-21T19:46:24.652Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-21T19:39:41.200Z",
+      "completedAt": "2026-11-21T19:46:25.674Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T19:39:41.200Z",
+          "event": "start",
+          "runId": "r-20261121-193933-1b2f",
+          "baseCommit": "036452d163b9e195d383af0c0ca63fc542d16160"
+        },
+        {
+          "at": "2026-11-21T19:42:15.057Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T19:42:30.059Z",
+          "event": "submit",
+          "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c"
+        },
+        {
+          "at": "2026-11-21T19:46:24.652Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+          "summary": "3/3 AC met; report byte-identical on regeneration; mutation caught; 1 low unverified note (optional-call syntax not parsed)"
+        },
+        {
+          "at": "2026-11-21T19:46:25.674Z",
+          "event": "done",
+          "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+          "evidence": "docs/autonomous/evidence/AN-001.md"
         }
       ]
     },
@@ -1747,6 +1791,19 @@
       "outcome": "pilot 2/3: PS-001 DONE (gate quick PASS, review PASS); follow-up needed: regenerate 68 plan pages (scope widening)",
       "tasks": [
         "PS-001"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261121-193933-1b2f",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "036452d163b9e195d383af0c0ca63fc542d16160",
+      "startedAt": "2026-11-21T19:39:33.500Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "AN-001"
       ],
       "notes": []
     }

@@ -1,0 +1,21 @@
+{
+  "task": "AN-001",
+  "head": "66c55a35dbf7ea3deb1b159d14cd0ac9da4e8a2c",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "tests/analytics/event-contract.test.mjs extracts every literal mpTrack('x') name from public/js/** (excluding generated data) + analytics.js send('page_view') and asserts each is in CLIENT_EVENTS parsed from api/event.js (test 'every emitted event is whitelisted on the server'); whitelisted-but-never-emitted only produces t.diagnostic, never a failure. 8/8 pass. Independent scan found 18 mpTrack( occurrences: 17 literal call sites (exactly the extractor's set) + the mpTrack(event…) definition in analytics.js (deliberately excluded). In-memory mutation removing 'pdf_click' from api/event.js made the check report pdf_click@public/js/app.js:2680 and :2691." },
+    { "ac": 2, "met": true, "evidence": "docs/autonomous/reports/AN-001-event-contract.md maps all 13 live events (+ server-only subscription_active, data_deletion_requested) to FUNNEL sections and lists 8 specified-but-unimplemented events incl. shopping_item_checked, premium_cta_clicked, pdf_download_attempt. renderReport(collect()) via scratch_phase2/review/an001-check.mjs reproduces the committed file byte-for-byte (report up to date: true)." },
+    { "ac": 3, "met": true, "evidence": "git diff --stat 036452d163..HEAD: only 3 new files — tests/analytics/event-contract.lib.mjs, tests/analytics/event-contract.test.mjs, docs/autonomous/reports/AN-001-event-contract.md. No public/ or api/ file touched; all inside Scope globs." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "tests/analytics/event-contract.lib.mjs", "line": 36, "description": "Extractor regexes do not recognise optional-call syntax (window.mpTrack?.('x')) or bracket access; no such form exists in public/js today (grep found none), so this is only a future-proofing gap.", "reproduction": "extractEmitted(\"window.mpTrack?.('x')\") returns {literal:[],dynamic:[]}" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/analytics/event-contract.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 },
+    { "command": "node scratch_phase2/review/an001-check.mjs (report regeneration matches + independent mpTrack scan)", "exit": 0 },
+    { "command": "in-memory mutation: remove 'pdf_click' from api/event.js text, re-run server-whitelist check", "exit": 0 }
+  ],
+  "notes": "Read-only test + generated report; no CLAUDE.md invariant is relevant and there are no network calls or secrets. scripts/run-tests.mjs picks up the new test automatically via its tests/**/*.test.mjs glob. Every evidence claim was confirmed (13 events, identical client/server whitelists, 0 dynamic calls, pdf_click mutation); the evidence AC lines still read ⏳, which is factory bookkeeping, not a code defect."
+}
