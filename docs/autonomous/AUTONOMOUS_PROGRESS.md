@@ -108,3 +108,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:50Z · r-20261121-194823-f44a · QA-003 · **REVIEW** · submitted 1ced315556
 - 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **REVIEW PASS** · 3/3 AC met; no defects; dedup of 6c/6d per owner note
 - 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **DONE** · commit 1ced315556, gate quick PASS, review PASS
+- 2026-11-21T19:53Z · r-20261121-194823-f44a · — · **RUN END** · QA-003 DONE (gate quick PASS, review PASS); tasks: QA-003

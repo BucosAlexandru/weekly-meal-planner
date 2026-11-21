@@ -1935,8 +1935,8 @@
       "branch": "factory/v3",
       "head": "16bf9ec21e65151a2db0e09004b4749c10dd5432",
       "startedAt": "2026-11-21T19:48:23.957Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-21T19:53:06.710Z",
+      "outcome": "QA-003 DONE (gate quick PASS, review PASS)",
       "tasks": [
         "QA-003"
       ],
