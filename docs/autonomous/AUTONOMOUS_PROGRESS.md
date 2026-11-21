@@ -117,3 +117,5 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **REVIEW PASS** · 6/6 AC met; report byte-identical; 2 low verified notes (wording of QUICK_IDS source; flag-kind whitelist in test)
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **DONE** · commit 0cb0348699, gate quick PASS, review PASS
 - 2026-11-21T20:02Z · r-20261121-195308-afd5 · — · **RUN END** · TC-001 DONE (gate quick PASS, review PASS); tasks: TC-001
+- 2026-11-21T20:05Z · human · — · **BATCH STAGED** · batch-5: SF-005, PDF-004, PDF-003, PDF-002, HH-001, GDPR-001, AC-001, FD-003, FD-004, AW-001, I18N-002, RD-001, DOC-001, QA-004, FD-007
+- 2026-11-21T20:05Z · human · — · **BATCH ACTIVE** · batch-5: owner 2026-11-21: plan pages regenerated (51d6857), full gate PASS; P1 full-gate tasks first, then the rest of batch-4, I18N-002, FD-007
