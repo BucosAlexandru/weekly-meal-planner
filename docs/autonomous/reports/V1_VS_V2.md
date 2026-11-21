@@ -36,6 +36,7 @@ _Actualizat: 2026-11-21. V1 = https://meal-planner.ro (teste read-only). V2 = br
 | CI: verificare sintaxă pentru toate fișierele API | 2 fișiere lipsă din listă | Listă completă + test | `tests/ci` PASS (V2) | Nou în V2 (QA-001) |
 | Ghidaj pentru cele 14 limbi în corpusul de rețete | — | Test ratchet | `tests/content` PASS (V2) | Nou în V2 (I18N-001) |
 | Audit nutriție / taxonomie / căutare | — | Audit + suite reparate | `tests/audit`, search suites PASS | Nou în V2 (FD-001/002, QA-002) |
+| Acoperirea glifelor în PDF, 14 limbi (PDF-005) | 37 de caractere pierdute: ar 7, zh 11, ja 2, hi 11, tr 1, ko 2 (ex. ja „cârnați” → „cârnai”) | Audit + ratchet (defectele de date nu sunt corectate încă) | `tests/pdf/glyph-coverage` 5/5 PASS | Nou în V2: măsurat, de corectat |
 | Conturi, Premium, Stripe, GDPR, alergeni, gospodării | Premium = token pe email; restul inexistent | Neimplementat (BLOCKED de decizii SB-xx) | — | Necesită decizii |
 
 ## Ce nu s-a putut verifica pe producție (intenționat)
@@ -47,4 +48,6 @@ _Actualizat: 2026-11-21. V1 = https://meal-planner.ro (teste read-only). V2 = br
 |---|---|---|---|
 | D1 | Producție V1 | 611 Mahshi și 506 Gudeg etichetate vegetarian (carne / supă de carne) | Corectat în V2 (SF-003), neintegrat |
 | D2 | Mediu Windows | Fișierul gunoi `.gitignorees\` bloca git (worktree/archive) | Corectat local (`31f5bb2`), neintegrat |
+| D4 | Producție V1 (PDF) | 37 de caractere tipărite dispar (ș/ț românești în textele ja/ko/zh/hi, coreeană într-un ingredient zh, bengaleză în datele hi, ebraică/vietnameză în ar, U+0307 în tr) | Măsurat + ratchet (PDF-005); corectura = date sau fonturi, task nou |
+| D5 | Producție V1 (PDF) | zh/ja/ko includ fonturile variabile ca instanța „Thin” | De verificat în PDF-003 |
 | D3 | Mediu Windows | CLI-ul Cypress 13 nu poate dezarhiva binarul pe Node 26 | Ocolit: arhiva oficială dezarhivată cu `tar` |
