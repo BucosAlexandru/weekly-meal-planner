@@ -109,3 +109,10 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **REVIEW PASS** · 3/3 AC met; no defects; dedup of 6c/6d per owner note
 - 2026-11-21T19:53Z · r-20261121-194823-f44a · QA-003 · **DONE** · commit 1ced315556, gate quick PASS, review PASS
 - 2026-11-21T19:53Z · r-20261121-194823-f44a · — · **RUN END** · QA-003 DONE (gate quick PASS, review PASS); tasks: QA-003
+- 2026-11-21T19:53Z · r-20261121-195308-afd5 · — · **RUN START** · clean start
+- 2026-11-21T19:53Z · r-20261121-195308-afd5 · TC-001 · **START** · attempt 1, base fe3cdb9f11
+- 2026-11-21T19:56Z · r-20261121-195308-afd5 · TC-001 · **GATE PASS** · quick
+- 2026-11-21T19:58Z · r-20261121-195308-afd5 · TC-001 · **GATE PASS** · quick
+- 2026-11-21T19:58Z · r-20261121-195308-afd5 · TC-001 · **REVIEW** · submitted 0cb0348699
+- 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **REVIEW PASS** · 6/6 AC met; report byte-identical; 2 low verified notes (wording of QUICK_IDS source; flag-kind whitelist in test)
+- 2026-11-21T20:02Z · r-20261121-195308-afd5 · TC-001 · **DONE** · commit 0cb0348699, gate quick PASS, review PASS

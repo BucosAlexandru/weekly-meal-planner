@@ -1,0 +1,26 @@
+{
+  "task": "TC-001",
+  "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "meta-audit.mjs:49-63 classifies timeProv/costProv/tagsProv (explicit | bucket-default) plus timeClasses (timeMins, legacy-quick); report keeps explicit and bucket-default in separate columns (248 / 453 per field), never merged. Scratch --write regeneration is byte-identical to the committed report (107423 chars)." },
+    { "ac": 2, "met": true, "evidence": "Before values from evaluating `git show 3c9b5de320^:public/js/recipes-meta.js` as a module (meta-audit.mjs:84-88); QUICK_IDS 35 ids / 27 without explicit entry; 441 changed recipes listed before → after; impact on quick chip (time<=30 = planner-core.js:47), quick tag, 75-min ceiling (app.js:1411), Explorer buckets, minutes delta; Hummus and Tabbouleh 20 → 45 losing quick (asserted by the test). None of the 113 non-QUICK changed rows has an explicit entry today." },
+    { "ac": 3, "met": true, "evidence": "meta-audit.mjs:192-197 renders options A-D with trade-offs, marked 'none applied'." },
+    { "ac": 4, "met": true, "evidence": "meta-audit.mjs:123-137 flags timeMins ratio, step-count heuristic, cost 0/missing, missing time; real corpus: 4 flags (Cassoulet 70 vs 240, Moussaka, Spanakopita, Guacamole); step-count and cost: no hits, as the evidence says." },
+    { "ac": 5, "met": true, "evidence": "tests/audit/meta-audit.test.mjs: fixture classifier tests (7-20) + real-corpus tests (22-56); 6/6 pass, 0 skipped." },
+    { "ac": 6, "met": true, "evidence": "git diff --stat fe3cdb9f11..HEAD: only scripts/audit/meta-audit.mjs, tests/audit/meta-audit.test.mjs and the report; no data change; temp module copies only in os.tmpdir(), deleted." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/audit/meta-audit.mjs", "line": 75, "description": "QUICK_IDS ids are read with a regex over the old source text (quickIdsFrom), while the report text says 'read from the evaluated module'. AC2's substance holds: before/after values come from module evaluation and all 27 effective ids show 20 min + quick before.", "reproduction": "meta-audit.mjs:74-77 regex vs line 175 wording" },
+    { "severity": "low", "verified": true, "file": "tests/audit/meta-audit.test.mjs", "line": 53, "description": "The allowed flag kinds omit 'default-vs-step-count', which the script can emit (meta-audit.mjs:135); the test would fail on a future corpus that triggers the heuristic.", "reproduction": "meta-audit.mjs:135 vs test line 53 whitelist" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/audit/meta-audit.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/meta-audit.mjs --json", "exit": 0 },
+    { "command": "node scripts/audit/meta-audit.mjs", "exit": 0 },
+    { "command": "npm --prefix C:/meal-planner/weekly-meal-planner-factory test", "exit": 0 },
+    { "command": "node scratch_phase2/review/tc001cmp.mjs (regenerate report to scratch, compare)", "exit": 0 },
+    { "command": "node scratch_phase2/review/tc001.mjs (cross-check changed list and flags)", "exit": 0 }
+  ],
+  "notes": "factory.mjs show needs the worktree as cwd, so the task block was read from IMPLEMENTATION_BACKLOG.md:568-587. Evidence implementation-note numbers (248/453, 35/27, 441, +865, 301, 42, 4 flags) match the reviewer's runs. 'Before' = old recipes-meta.js against current recipes.js, cross-checked."
+}

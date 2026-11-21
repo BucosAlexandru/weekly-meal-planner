@@ -1084,23 +1084,75 @@
       ]
     },
     "TC-001": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261121-195308-afd5",
+      "baseCommit": "fe3cdb9f11df5d804c626e6c477b0a6553d64039",
+      "commit": "0cb0348699eced260c8743257f8f3083c6407a3e",
+      "lastGate": {
+        "result": "PASS",
+        "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+        "level": "quick",
+        "runId": "r-20261121-195308-afd5",
+        "at": "2026-11-21T19:58:28.897Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+        "summary": "6/6 AC met; report byte-identical; 2 low verified notes (wording of QUICK_IDS source; flag-kind whitelist in test)",
+        "at": "2026-11-21T20:02:33.835Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-21T19:53:17.180Z",
+      "completedAt": "2026-11-21T20:02:34.894Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-21T19:53:17.180Z",
+          "event": "start",
+          "runId": "r-20261121-195308-afd5",
+          "baseCommit": "fe3cdb9f11df5d804c626e6c477b0a6553d64039"
+        },
+        {
+          "at": "2026-11-21T19:56:19.843Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "eeea6515c25d609d28dc7f50bb2c3e1dcea76783",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T19:58:28.897Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-21T19:58:31.608Z",
+          "event": "submit",
+          "head": "0cb0348699eced260c8743257f8f3083c6407a3e"
+        },
+        {
+          "at": "2026-11-21T20:02:33.835Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+          "summary": "6/6 AC met; report byte-identical; 2 low verified notes (wording of QUICK_IDS source; flag-kind whitelist in test)"
+        },
+        {
+          "at": "2026-11-21T20:02:34.894Z",
+          "event": "done",
+          "head": "0cb0348699eced260c8743257f8f3083c6407a3e",
+          "evidence": "docs/autonomous/evidence/TC-001.md"
         }
       ]
     },
@@ -1939,6 +1991,19 @@
       "outcome": "QA-003 DONE (gate quick PASS, review PASS)",
       "tasks": [
         "QA-003"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261121-195308-afd5",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "fe3cdb9f11df5d804c626e6c477b0a6553d64039",
+      "startedAt": "2026-11-21T19:53:08.768Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "TC-001"
       ],
       "notes": []
     }
