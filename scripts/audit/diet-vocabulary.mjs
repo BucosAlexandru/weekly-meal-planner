@@ -380,6 +380,28 @@ extend(TRAPS, {
   pt: ['bolachas de ostra', 'alface manteiga', 'feijão manteiga', 'nata vegetal', 'creme de leite de coco', 'leite de aveia', 'leite vegetal'],
   it: ['fagioli di burro', 'latte di riso', "latte d'avena", 'latte vegetale', 'brodo vegetale', 'dado vegetale'],
 });
+// ── SF-005 (2026-11-21): residual findings of SF-003 review round 3. ──
+// ja だし is the generic Japanese word for stock (鶏だし chicken stock, 牛だし
+// beef stock, 野菜だし vegetable stock — all in this corpus). So: fish/bonito
+// dashi forms are flesh, explicitly vegetable/kombu/shiitake dashi is clean
+// (traps), and a bare だし is an unspecified stock. Words that merely contain
+// the syllables are trapped: ただし ("however"), 取り出し/引き出し ("take
+// out"/"drawer"), 出だし ("the start").
+// tr "et bulyon" (meat bouillon) and ro "supă de oase" (bone broth) are flesh.
+// en "dripping(s)" (beef/pork dripping as a fat; pan drippings of a roast) is
+// flesh; corpus check (2026-11-21) found one verb use, "the whey is dripping
+// freely" (558), which the traps keep clean.
+extend(FLESH, {
+  ja: ['だしの素', 'だしパック', 'かつおだし', '鰹だし', 'いりこだし', 'あごだし', '魚だし', '煮干しだし'],
+  tr: ['et bulyon*'],
+  ro: ['supă de oase', 'supa de oase'],
+  en: ['dripping'],
+});
+extend(AMBIGUOUS, { ja: ['だし'] });
+extend(TRAPS, {
+  ja: ['しいたけだし', '椎茸だし', '干し椎茸だし', 'ただし', '取り出', '取りだ', 'とりだし', '引き出', 'ひきだし', '出だし'],
+  en: ['is dripping', 'are dripping', 'dripping freely', 'dripping wet', 'stop dripping', 'stops dripping', 'stopped dripping'],
+});
 extend(REWRITES, {});
 Object.assign(REWRITES.es, { 'leche de vaca': 'leche', 'queso de vaca': 'queso', 'mantequilla de vaca': 'mantequilla' });
 Object.assign(REWRITES.pt, { 'queijo de vaca': 'queijo', 'leite de vaca': 'leite', 'manteiga de vaca': 'manteiga' });

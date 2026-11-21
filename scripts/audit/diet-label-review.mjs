@@ -12,7 +12,7 @@ import { recipesMeta, VERIFIED_DIET } from '../../public/js/recipes-meta.js';
 import { isVegetarianEligible, isVeganEligible } from '../../public/js/diet-filter.js';
 import { classifyIndex, LOCALES } from './diet-vocabulary.mjs';
 import { explicitMetaIds } from './diet-tags-audit.mjs';
-import { REMOVED, VEGAN_REMOVED, ACCEPTED, RENNET_POLICY_PENDING, METHOD_NOTES, NOT_LABELLED, TRANSLATION_GAPS } from './diet-decisions.mjs';
+import { REMOVED, VEGAN_REMOVED, ACCEPTED, RENNET_POLICY_PENDING, METHOD_NOTES, NOT_LABELLED, TRANSLATION_GAPS, KEPT_WITH_EVIDENCE } from './diet-decisions.mjs';
 import { poolStats, simulatePlanner, simulateSeo, currentMenuWeek, combinedChips } from './diet-availability.mjs';
 import { LOCALES_14, KINDS, RECALL_FLOOR, measureCoverage } from './diet-vocabulary-coverage.mjs';
 
@@ -103,7 +103,13 @@ export function buildReport() {
     '|---|---|---|---|---|',
     ...Object.entries(ACCEPTED).map(([id, a]) => `| ${id} | ${md(byId.get(Number(id))?.name.en)} | ${a.label} | ${a.rule}: ${md(a.reason)} | ${md(line(id, a.en))} |`),
     '',
-    'The marker for each rule was checked in all 14 locales (e.g. "opțional / optional / opcional / facultatif / по желанию / اختياري / 可选 / お好みで / वैकल्पिक / isteğe bağlı / 선택", oil words, tomato words).',
+    markerSentence(),
+    '',
+    '## Labels kept on positive evidence (SF-005)',
+    '',
+    'Each decision is pinned by `tests/planner/vegetarian-filter.test.mjs`: the test fails if any piece of the evidence changes, so the label is re-reviewed instead of going stale.',
+    '',
+    ...Object.entries(KEPT_WITH_EVIDENCE).map(([id, k]) => `- ${id} ${md(byId.get(Number(id))?.name.en)} — ${k.label} kept: ${md(k.justification)}`),
     '',
     '## Method texts reviewed (round 1 found 506 Gudeg there)',
     '',
@@ -141,7 +147,7 @@ export function buildReport() {
     '|---|---|---|---|---|',
     ...seo.weeks.map(w => `| ${w.week} | ${w.slots} | ${w.distinct} | ${w.nonEligible} | ${w.dessertLike} |`),
     '',
-    `**Shortfall reported, not fixed here (PL-001):** newer recipes carry free-text categories ("Blueberry pie", "Cinnamon and cardamom bun", "Sweet milk corn drink" …) that the exact-match main-meal guards in \`app.js\` and \`generate-content.mjs\` do not recognise, so desserts and drinks land in lunch/dinner slots — on average ${(seo.weeks.reduce((a, w) => a + w.dessertLike, 0) / seo.weeks.length).toFixed(1)} of 14 SEO vegetarian slots. ${pools.seoPoolDessertLike.length} such recipes are in the SEO vegetarian pool: ${pools.seoPoolDessertLike.slice(0, 20).map(md).join('; ')}${pools.seoPoolDessertLike.length > 20 ? ' …' : ''}.`,
+    `**Main-meal guard (PL-001, delivered on main as \`public/js/meal-category.js\`, shared by app.js and the plan picker):** this report's dessert-like measure (free-text categories such as "Blueberry pie", "Sweet milk corn drink") now reads ${(seo.weeks.reduce((a, w) => a + w.dessertLike, 0) / seo.weeks.length).toFixed(1)} of 14 SEO vegetarian slots on average (SF-003 measured the old exact-match guards). ${pools.seoPoolDessertLike.length} recipes in the SEO vegetarian pool still match this report's keyword heuristic${pools.seoPoolDessertLike.length ? ': ' + pools.seoPoolDessertLike.slice(0, 20).map(md).join('; ') + (pools.seoPoolDessertLike.length > 20 ? ' …' : '') : ''}; the PL-001 predicate, not this heuristic, decides eligibility.`,
     '',
     '## Silent relaxation removed',
     '',
@@ -153,7 +159,9 @@ export function buildReport() {
     '',
     '## Vocabulary coverage (measured, not claimed)',
     '',
-    'Recall of each locale against the EN line on the same ingredient index (the 14 arrays are index-aligned), over the whole corpus. Floors enforced by `tests/audit/diet-vocabulary-coverage.test.mjs`: ' + KINDS.map(k => `${k} ≥ ${100 * RECALL_FLOOR[k]} %`).join(', ') + '. The test also pins per-locale probes for every confirmed gap and every false positive found (e.g. de "spezifisch", "Palatschinken"; ru "без косточек", "сыром" = raw; hi "कीमा की हुई" = minced garlic; ja サンマルツァーノ, キャッサバ, ベルギー; zh 绞肉机, 茄肉, 蛋白质). Lines missed by a locale are still caught when any other locale on that index matches.',
+    'Recall of each locale against the EN line on the same ingredient index (the 14 arrays are index-aligned), over the whole corpus. Floors enforced by `tests/audit/diet-vocabulary-coverage.test.mjs`: ' + KINDS.map(k => `${k} ≥ ${100 * RECALL_FLOOR[k]} %`).join(', ') + '. The test also pins per-locale probes for every confirmed gap and every false positive found (e.g. de "spezifisch", "Palatschinken"; ru "без косточек", "сыром" = raw; hi "कीमा की हुई" = minced garlic; ja サンマルツァーノ, キャッサバ, ベルギー; zh 绞肉机, 茄肉, 蛋白质; SF-005: ja ただし / 取り出し next to the stock word だし, en "is dripping"). Lines missed by a locale are still caught when any other locale on that index matches.',
+    '',
+    '**Limits (owner, 2026-10-15).** The recall floors measure how well each locale\'s vocabulary agrees with the EN line on the same ingredient index — they are quality indicators for the audit, **not food-safety guarantees**. "Zero known violations" means that no violation is known after the audits, tests and reviews performed, **not that none is possible**. Label decisions follow SF-003\'s fail-safe rules (unknown ⇒ no label).',
     '',
     '| locale | animal flesh | animal products | unspecified stock |',
     '|---|---|---|---|',
@@ -178,6 +186,20 @@ export function buildReport() {
     ...kept.map(r => `| ${r.id} | ${md(r.name.en)} | ${isVeganEligible(tagsOf(r.id)) ? 'vegan' : 'vegetarian'} | ${explicit.has(r.id) ? 'explicit' : 'reviewed'} | ${md(r.category?.en)} | ${md(auditClean(r))} |`),
     '',
   ].join('\n');
+}
+
+// The marker sentence is derived from the rules the ACCEPTED cases actually use
+// (SF-005 AC5: it used to say "tomato words" after the named-vegetable case was gone).
+const RULE_WORDS = {
+  optional: '"optional" words (opțional / optional / opcional / facultatif / по желанию / اختياري / 可选 / お好みで / वैकल्पिक / isteğe bağlı / facoltativo / 선택)',
+  'oil-option': 'oil words (ulei / oil / aceite / huile / Öl / óleo / масло / زيت / 油 / तेल / yağ / olio / 오일, 기름)',
+  alternative: '"or" words (sau / or / o / ou / oder / или / أو / 或 / または / या / veya, ya da / 또는)',
+  'named-vegetable': 'tomato words (roșii / tomato / tomate / Tomaten / томат / طماطم / 番茄 / トマト / टमाटर / domates / pomodoro / 토마토)',
+};
+export function markerSentence(accepted = ACCEPTED) {
+  const rules = [...new Set(Object.values(accepted).map(a => a.rule))];
+  if (!rules.length) return 'No optional / alternative case is kept.';
+  return `The marker of each rule used above (${rules.join(', ')}) was checked in all 14 locales (\`LOCALE_MARKERS\`): ${rules.map(r => RULE_WORDS[r] || r).join('; ')}.`;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

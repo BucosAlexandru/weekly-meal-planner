@@ -71,6 +71,21 @@ const PROBES = [
   // dairy qualifiers are dairy, not meat
   ['ja', '水牛のモッツァレラ', 'animal'], ['ja', '羊乳リコッタ', 'animal'], ['ar', 'جبن غنم مبشور', 'animal'], ['es', 'queso fresco de vaca', 'animal'],
   ['hi', 'सादा दही (गाय या बकरी का दूध)', 'animal'], ['it', 'ricotta di pecora', 'animal'],
+  // SF-005 (review round 3 residuals)
+  // ja だし: fish/bonito dashi = flesh; vegetable/kombu/shiitake dashi = clean; bare だし = unspecified stock;
+  // words that only contain the syllables stay clean.
+  ['ja', 'かつおだし500ml', 'flesh'], ['ja', '鰹だし 400ml', 'flesh'], ['ja', '煮干しだし500ml', 'flesh'], ['ja', 'だしの素 小さじ1', 'flesh'],
+  ['ja', 'だしパック1袋', 'flesh'], ['ja', 'だし汁600ml', 'flesh'],
+  ['ja', '野菜だし1.5L', null], ['ja', '昆布だし500ml', null], ['ja', 'しいたけだし300ml', null], ['ja', '干し椎茸だし200ml', null],
+  ['ja', 'だし500ml', 'stock'], ['ja', '温かいだし 1リットル', 'stock'],
+  ['ja', 'ただし、辛さはお好みで調整', null], ['ja', '鍋から取り出して休ませる', null], ['ja', '引き出しから型を出す', null], ['ja', '出だしは強火で', null],
+  // tr "et bulyon" = meat bouillon (flesh); bare "bulyon" stays unspecified
+  ['tr', '1 L et bulyonu', 'flesh'], ['tr', '2 adet et bulyon tableti', 'flesh'], ['tr', '1 tablet bulyon', 'stock'],
+  // ro "supă de oase" = bone broth (flesh)
+  ['ro', '1,5 L supă de oase de pui', 'flesh'], ['ro', '100ml supa de oase rece', 'flesh'],
+  // en "dripping": the fat / pan juices are flesh; the verb is not (corpus: 558 "the whey is dripping freely")
+  ['en', '2 tbsp beef dripping', 'flesh'], ['en', '50 g dripping or lard', 'flesh'], ['en', 'keeping the pan drippings in place', 'flesh'],
+  ['en', 'until the cloth stops dripping', null], ['en', 'the cheesecloth is dripping freely', null],
 ];
 
 test('per-locale probes: confirmed gaps are detected, found false positives stay clean', () => {

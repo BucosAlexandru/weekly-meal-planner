@@ -65,6 +65,39 @@ export const METHOD_NOTES = Object.freeze({
   705: { allow: /^(meat|carne|viande|fleisch\S*|мяс\S*|et|dana\S*|kuzu\S*|고기|اللحم|لحم|मांस|肉)$/i, note: 'serving suggestion: "as an appetizer or alongside a grilled meat main course" — a different dish' },
 });
 
+// SF-005 (2026-11-21) — labels kept on positive evidence, pinned by
+// tests/planner/vegetarian-filter.test.mjs: each test fails if a piece of the
+// evidence below changes, so the decision is re-reviewed instead of silently
+// going stale.
+export const KEPT_WITH_EVIDENCE = Object.freeze({
+  // 161 Fasolada — why the vegetarian label stays despite tr "et suyu".
+  161: {
+    label: 'vegetarian',
+    evidence: {
+      trIngredient: /1,5 L su \(veya sebze suyu\)/,                 // the tr ingredient line names water OR vegetable stock
+      trMethodDescriptive: [/daha temiz tatlı bir et suyu verir/, /et suyu yaklaşık yarıya inmeli/], // the only two "et suyu" uses
+      trMethodNoInstruction: /et suyu(?:nu)? (?:ekle|dök|ilave|gezdir)/i, // must NOT appear: an instruction to add/pour meat stock
+    },
+    justification: 'tr uses "et suyu" only to DESCRIBE the soup\'s own cooking liquid ("gives a cleaner-tasting broth"; "the broth should reduce by half") — never as an instruction to add meat stock (contrast 611, where the method pours "et suyu" over the dish). The tr ingredient line says "1,5 L su (veya sebze suyu)" (water or vegetable stock). Translation gap (TRANSLATION_GAPS), label kept.',
+  },
+  // es "manteca" — investigated without assuming butter or lard (SF-005 AC7).
+  561: {
+    label: 'vegetarian',
+    evidence: { esLine: /2 cdas de manteca/, enLine: /^2 tbsp butter$/ },
+    justification: 'Humita (Argentina). es "2 cdas de manteca"; EN "2 tbsp butter"; all 12 other locales say butter (unt, beurre, Butter, manteiga, burro, сливочное масло, tereyağı, زبدة, 黄油, バター, 버터, मक्खन); the es method cooks the base "en manteca" where EN says "in butter". In Argentine/Uruguayan Spanish "manteca" is the everyday word for butter (lard is "grasa"). Consistent positive evidence for a vegetarian fat → label kept; "manteca" not added to any vocabulary list (its meaning is regional, no context rule could decide it).',
+  },
+  563: {
+    label: 'vegetarian',
+    evidence: { esLine: /3 cdas de manteca derretida/, enLine: /^3 tbsp melted butter/ },
+    justification: 'Crepes with Dulce de Leche (Argentina). es "3 cdas de manteca derretida"; EN "3 tbsp melted butter"; all 12 other locales say butter; es method "la manteca derretida" = EN "melted butter". Same River Plate usage as 561 → label kept.',
+  },
+});
+// The 13 locales checked for a butter word on the "manteca" line of 561/563.
+export const BUTTER_WORDS = Object.freeze({
+  en: /butter/i, ro: /\bunt\b/i, fr: /beurre/i, de: /butter/i, pt: /manteiga/i, it: /burro/i, ru: /сливочн|масл/i, tr: /tereyağ/i,
+  ar: /زبدة/, zh: /黄油/, ja: /バター/, ko: /버터/, hi: /मक्खन/,
+});
+
 // Recorded for completeness (owner asked about it in AC4).
 export const NOT_LABELLED = Object.freeze({
   624: 'Cornbread — "lard or oil": never labelled (the old regex caught lard) and not added now; it would qualify under the oil-option rule if the owner wants a label after review',

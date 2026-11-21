@@ -12,7 +12,7 @@ import { recipesMeta, VERIFIED_DIET } from '../../public/js/recipes-meta.js';
 import budgetRecipes from '../../public/js/recipes-budget.js';
 import { classifyIndex, classifyLine, LOCALES } from '../../scripts/audit/diet-vocabulary.mjs';
 import { explicitMetaIds } from '../../scripts/audit/diet-tags-audit.mjs';
-import { REMOVED, VEGAN_REMOVED, ACCEPTED, LOCALE_MARKERS, METHOD_NOTES, NOT_LABELLED } from '../../scripts/audit/diet-decisions.mjs';
+import { REMOVED, VEGAN_REMOVED, ACCEPTED, LOCALE_MARKERS, METHOD_NOTES, NOT_LABELLED, KEPT_WITH_EVIDENCE, BUTTER_WORDS } from '../../scripts/audit/diet-decisions.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -54,6 +54,33 @@ test('review round 2 pins: 611 Mahshi (tr method serves it with "et suyu", meat 
   assert.ok(!VERIFIED_DIET[611], '611 not in VERIFIED_DIET');
   const tr = [recipes.find(r => r.id === 611).howIsMade?.tr].flat().join(' ');
   assert.match(tr, /et suyu gezdirilerek/, 'evidence still present in the tr method (re-review if the translation is fixed)');
+});
+
+test('SF-005: 161 Fasolada keeps its vegetarian label — tr "et suyu" only describes the pot liquid', () => {
+  const k = KEPT_WITH_EVIDENCE[161];
+  const r = byId.get(161);
+  assert.ok(isVegetarianEligible(tagsOf(161)), '161 is vegetarian');
+  assert.ok(METHOD_NOTES[161], 'method note recorded');
+  assert.ok(r.ingredients.tr.some(l => k.evidence.trIngredient.test(l)), 'tr ingredient line still says "su (veya sebze suyu)" — re-review if it changed');
+  const tr = [r.howIsMade?.tr].flat().join(' ');
+  for (const re of k.evidence.trMethodDescriptive) assert.match(tr, re, 'descriptive "et suyu" sentence still present — re-review if the translation changed');
+  assert.equal((tr.match(/et suy/gi) || []).length, k.evidence.trMethodDescriptive.length, 'no other "et suyu" mention in the tr method');
+  assert.doesNotMatch(tr, k.evidence.trMethodNoInstruction, 'no instruction to add meat stock');
+});
+
+test('SF-005: es "manteca" in 561 / 563 is butter in every other locale — labels kept, word not in the vocabulary', () => {
+  for (const id of [561, 563]) {
+    const k = KEPT_WITH_EVIDENCE[id];
+    const r = byId.get(id);
+    assert.ok(isVegetarianEligible(tagsOf(id)), `${id} is vegetarian`);
+    const i = r.ingredients.es.findIndex(l => k.evidence.esLine.test(l));
+    assert.ok(i >= 0, `${id}: es manteca line present`);
+    assert.match(r.ingredients.en[i], k.evidence.enLine, `${id}: EN says butter`);
+    for (const [lc, re] of Object.entries(BUTTER_WORDS)) assert.match(r.ingredients[lc][i], re, `${id} ${lc}: butter word on the same line`);
+    assert.equal(r.origin?.en, 'Argentina', `${id}: River Plate usage applies`);
+  }
+  assert.equal(classifyLine('2 cdas de manteca', 'es').flesh, null, 'manteca is not a flesh term');
+  assert.equal(classifyLine('2 cdas de manteca', 'es').animalProduct, null, 'manteca is not in any list (regional meaning)');
 });
 
 test('review round 2: removing a diet label never leaves a recipe without tags (similar-dishes strip needs one)', () => {
