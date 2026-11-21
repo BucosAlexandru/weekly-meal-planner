@@ -126,3 +126,5 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T20:18Z · r-20261121-200547-ca57 · SF-005 · **REVIEW PASS** · 8/8 AC met; 1 low safety-relevant finding (とりだし trap hides hiragana 鶏だし) — fixed in a follow-up commit and re-reviewed
 - 2026-11-21T20:21Z · r-20261121-200547-ca57 · SF-005 · **GATE PASS** · full
 - 2026-11-21T20:25Z · r-20261121-200547-ca57 · — · **RUN END** · SF-005 left in REVIEW: builder repaired a verified low safety finding after review-1 PASS; reviewed commit moved by hand outside the run (§10), review-2 recorded next run; tasks: SF-005
+- 2026-11-21T20:25Z · r-20261121-202543-77cc · — · **RUN START** · moved 1 uncommitted file(s) to branch factory-recovery/20261121T202543; recovered SF-005 from r-20261121-200547-ca57 → REVIEW
+- 2026-11-21T20:26Z · r-20261121-202543-77cc · — · **RUN END** · SF-005 still in REVIEW: checkpoint commits sit on top of the reviewed commit (factory bug); record realigned by hand next; tasks: none

@@ -1819,10 +1819,10 @@
       "status": "REVIEW",
       "attempts": 1,
       "repairs": 0,
-      "interruptions": 0,
-      "runId": "r-20261121-200547-ca57",
+      "interruptions": 1,
+      "runId": "r-20261121-202543-77cc",
       "baseCommit": "f5f92aeca08b8f7b5ccb91b398e05383ed8b9910",
-      "commit": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
+      "commit": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
       "lastGate": {
         "result": "PASS",
         "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
@@ -1879,6 +1879,19 @@
           "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
           "level": "full",
           "failed": []
+        },
+        {
+          "at": "2026-11-21T20:25:42.102Z",
+          "event": "resubmit",
+          "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+          "note": "by hand outside a run (AGENT_WORKFLOW §10): review-1 PASS @85de2b1fac had a verified low safety finding (とりだし trap); builder repaired it in 21a5689be6, full gate PASS on it; the CLI has no REVIEW→RUNNING path except a FAIL verdict, so the reviewed commit is moved here and review-2 targets it"
+        },
+        {
+          "at": "2026-11-21T20:25:45.942Z",
+          "event": "recovered",
+          "fromRun": "r-20261121-200547-ca57",
+          "status": "REVIEW",
+          "recoveryRef": "factory-recovery/20261121T202543"
         }
       ]
     }
@@ -2069,6 +2082,20 @@
         "SF-005"
       ],
       "notes": []
+    },
+    {
+      "runId": "r-20261121-202543-77cc",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "4fedcbcdb098551449cc2c6f7b8dcdfcc7c11583",
+      "startedAt": "2026-11-21T20:25:46.002Z",
+      "endedAt": "2026-11-21T20:26:39.918Z",
+      "outcome": "SF-005 still in REVIEW: checkpoint commits sit on top of the reviewed commit (factory bug); record realigned by hand next",
+      "tasks": [],
+      "notes": [
+        "moved 1 uncommitted file(s) to branch factory-recovery/20261121T202543",
+        "recovered SF-005 from r-20261121-200547-ca57 → REVIEW"
+      ]
     }
   ]
 }
