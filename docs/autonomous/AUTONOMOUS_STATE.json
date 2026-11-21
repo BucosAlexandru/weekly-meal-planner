@@ -1816,11 +1816,11 @@
       ]
     },
     "SF-005": {
-      "status": "REVIEW",
+      "status": "DONE",
       "attempts": 1,
       "repairs": 0,
-      "interruptions": 1,
-      "runId": "r-20261121-202543-77cc",
+      "interruptions": 2,
+      "runId": "r-20261121-213017-bdd1",
       "baseCommit": "f5f92aeca08b8f7b5ccb91b398e05383ed8b9910",
       "commit": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
       "lastGate": {
@@ -1833,13 +1833,13 @@
       },
       "lastReview": {
         "verdict": "PASS",
-        "head": "85de2b1facd8598ffe18e155ea57e010d4ad40b4",
-        "summary": "8/8 AC met; 1 low safety-relevant finding (とりだし trap hides hiragana 鶏だし) — fixed in a follow-up commit and re-reviewed",
-        "at": "2026-11-21T20:18:58.933Z"
+        "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+        "summary": "round 2: 8/8 AC met; round-1 low (とりだし trap) fixed and pinned; no regression",
+        "at": "2026-11-21T21:30:19.777Z"
       },
       "blockedReason": null,
       "startedAt": "2026-11-21T20:05:57.619Z",
-      "completedAt": null,
+      "completedAt": "2026-11-21T21:30:20.851Z",
       "history": [
         {
           "at": "2026-10-15T10:59:41.784Z",
@@ -1892,6 +1892,26 @@
           "fromRun": "r-20261121-200547-ca57",
           "status": "REVIEW",
           "recoveryRef": "factory-recovery/20261121T202543"
+        },
+        {
+          "at": "2026-11-21T21:30:17.958Z",
+          "event": "recovered",
+          "fromRun": "r-20261121-202543-77cc",
+          "status": "REVIEW",
+          "recoveryRef": null
+        },
+        {
+          "at": "2026-11-21T21:30:19.777Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+          "summary": "round 2: 8/8 AC met; round-1 low (とりだし trap) fixed and pinned; no regression"
+        },
+        {
+          "at": "2026-11-21T21:30:20.851Z",
+          "event": "done",
+          "head": "21a5689be6812d8527bbe720d0c0b7f614845ab4",
+          "evidence": "docs/autonomous/evidence/SF-005.md"
         }
       ]
     }
@@ -2095,6 +2115,19 @@
       "notes": [
         "moved 1 uncommitted file(s) to branch factory-recovery/20261121T202543",
         "recovered SF-005 from r-20261121-200547-ca57 → REVIEW"
+      ]
+    },
+    {
+      "runId": "r-20261121-213017-bdd1",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "48a8f7d99515a3321db42015dd18192f946e4d65",
+      "startedAt": "2026-11-21T21:30:18.053Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [],
+      "notes": [
+        "recovered SF-005 from r-20261121-202543-77cc → REVIEW"
       ]
     }
   ]

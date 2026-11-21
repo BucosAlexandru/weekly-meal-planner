@@ -128,3 +128,6 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T20:25Z · r-20261121-200547-ca57 · — · **RUN END** · SF-005 left in REVIEW: builder repaired a verified low safety finding after review-1 PASS; reviewed commit moved by hand outside the run (§10), review-2 recorded next run; tasks: SF-005
 - 2026-11-21T20:25Z · r-20261121-202543-77cc · — · **RUN START** · moved 1 uncommitted file(s) to branch factory-recovery/20261121T202543; recovered SF-005 from r-20261121-200547-ca57 → REVIEW
 - 2026-11-21T20:26Z · r-20261121-202543-77cc · — · **RUN END** · SF-005 still in REVIEW: checkpoint commits sit on top of the reviewed commit (factory bug); record realigned by hand next; tasks: none
+- 2026-11-21T21:30Z · r-20261121-213017-bdd1 · — · **RUN START** · recovered SF-005 from r-20261121-202543-77cc → REVIEW
+- 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **REVIEW PASS** · round 2: 8/8 AC met; round-1 low (とりだし trap) fixed and pinned; no regression
+- 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **DONE** · commit 21a5689be6, gate full PASS, review PASS
