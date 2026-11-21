@@ -106,6 +106,35 @@ test('a source or report commit on top of the reviewed commit is still refused',
   }
 });
 
+test('moving a reviewed source file into evidence/ after review is refused (renames list both paths)', () => {
+  // review round 1 counter-example: `git mv src/a.js docs/autonomous/evidence/a.js`
+  // used to show up as one checkpoint path and let done complete the old commit.
+  for (const dest of ['docs/autonomous/evidence/a.js', 'docs/autonomous/OWNER_DECISIONS-copy.md']) {
+    const ctx = setup();
+    const { dir, g, f } = ctx;
+    const R = toReview(ctx);
+    assert.equal(f(['review', 'DM-001', '--run', R, '--verdict', 'PASS', '--summary', 'ok']).code, 0);
+    g('mv', 'src/a.js', dest); g('commit', '-q', '-m', `move to ${dest}`);
+    fillEvidence(dir);
+    const d = f(['done', 'DM-001', '--run', R]);
+    assert.notEqual(d.code, 0, `${dest}: done must refuse`);
+    assert.match(d.out, /is not the reviewed commit/);
+  }
+});
+
+test('gate scope sees both sides of a move (out-of-scope file moved into an allowed folder)', () => {
+  const ctx = setup();
+  const { g, w, f, gate } = ctx;
+  w('lib/secret.js', 'export const s = 1;\n'); g('add', 'lib/secret.js'); g('commit', '-q', '-m', 'outside scope, before the task');
+  const R = /RUN_ID=(\S+)/.exec(f(['preflight']).out)[1];
+  assert.equal(f(['start', 'DM-001', '--run', R]).code, 0);
+  fs.mkdirSync(path.join(ctx.dir, 'src'), { recursive: true });
+  g('mv', 'lib/secret.js', 'src/secret.js'); g('commit', '-q', '-m', 'DM-001: move a file into scope');
+  const r = gate(['--task', 'DM-001', '--run', R]);
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAIL\s+scope[\s\S]*lib\/secret\.js/);
+});
+
 test('resubmit: builder repair after a PASS review goes through gate + submit + a new review, and costs a repair', () => {
   const ctx = setup();
   const { dir, g, w, f, gate } = ctx;

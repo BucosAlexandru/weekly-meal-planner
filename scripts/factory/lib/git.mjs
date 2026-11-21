@@ -45,8 +45,10 @@ export function statusEntries(cwd) {
   return entries;
 }
 
+// --no-renames: a move must list BOTH paths, otherwise moving an out-of-scope
+// (or reviewed) file into an allowed folder shows up as one allowed path.
 export function changedFilesSince(base, cwd) {
-  const out = git(['diff', '--name-only', '-z', `${base}..HEAD`], cwd);
+  const out = git(['diff', '--name-only', '--no-renames', '--no-ext-diff', '-z', `${base}..HEAD`], cwd);
   return out ? out.split('\0').filter(Boolean) : [];
 }
 
@@ -55,7 +57,7 @@ export function isAncestor(ancestor, descendant, cwd) {
 }
 
 export function changedFilesBetween(from, to, cwd) {
-  const out = git(['diff', '--name-only', '-z', `${from}..${to}`], cwd);
+  const out = git(['diff', '--name-only', '--no-renames', '--no-ext-diff', '-z', `${from}..${to}`], cwd);
   return out ? out.split('\0').filter(Boolean) : [];
 }
 
