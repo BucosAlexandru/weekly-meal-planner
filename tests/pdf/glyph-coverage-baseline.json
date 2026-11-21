@@ -1,0 +1,57 @@
+{
+  "_comment": "PDF-005 ratchet: code points that MealPlanDocument prints but neither the locale font nor the Helvetica fallback covers (they vanish or print as boxes). This list may only shrink: fix the data or the fonts, then remove the entry. Regenerate the report with: node scripts/pdf/glyph-coverage.mjs --write",
+  "ro": [],
+  "en": [],
+  "es": [],
+  "fr": [],
+  "de": [],
+  "pt": [],
+  "ru": [],
+  "ar": [
+    "U+01B0 ư",
+    "U+05D5 ו",
+    "U+05D7 ח",
+    "U+05DF ן",
+    "U+05E0 נ",
+    "U+1EA5 ấ",
+    "U+1EDB ớ"
+  ],
+  "zh": [
+    "U+0142 ł",
+    "U+015F ş",
+    "U+0219 ș",
+    "U+021B ț",
+    "U+AC00 가",
+    "U+ACE0 고",
+    "U+B450 두",
+    "U+B8E8 루",
+    "U+BD80 부",
+    "U+C21C 순",
+    "U+CD94 추"
+  ],
+  "ja": [
+    "U+0219 ș",
+    "U+021B ț"
+  ],
+  "hi": [
+    "U+0103 ă",
+    "U+01B0 ư",
+    "U+0219 ș",
+    "U+021B ț",
+    "U+0997 গ",
+    "U+09A8 ন",
+    "U+09BF ি",
+    "U+09C1 ু",
+    "U+09C7 ে",
+    "U+1EA5 ấ",
+    "U+1EDB ớ"
+  ],
+  "tr": [
+    "U+0307 ̇"
+  ],
+  "it": [],
+  "ko": [
+    "U+0219 ș",
+    "U+021B ț"
+  ]
+}

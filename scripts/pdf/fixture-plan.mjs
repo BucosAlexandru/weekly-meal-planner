@@ -138,15 +138,24 @@ export function fixtureRecipeNames(lang, { days = 7 } = {}) {
  */
 export function buildFixturePlan(lang, { days: nDays = 7 } = {}) {
   if (!PDF_LOCALES.includes(lang)) throw new Error(`fixture-plan: unsupported locale "${lang}"`);
+  return buildPlanForMenu(lang, FIXTURE_MENU.slice(0, nDays).map(([l, d]) => [fixtureRecipe(l), fixtureRecipe(d)]));
+}
+
+/**
+ * Same payload shape for an arbitrary menu of recipe OBJECTS (used by the
+ * PDF-005 glyph audit to push every recipe of both corpora through the real
+ * document). `menu` = array of [lunchRecipe, dinnerRecipe], 1..7 days.
+ * Recipes may come from recipes.js or recipes-budget.js; time/costRon are
+ * taken from the object as given.
+ */
+export function buildPlanForMenu(lang, menu) {
   const lcStrings = i18n[lang] || i18n.en || {};
   const fullDays = Array.isArray(lcStrings.weekdays) && lcStrings.weekdays.length === 7
     ? lcStrings.weekdays : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const localizedDays = DAY_ABBREV[lang] || fullDays.map(s => String(s || '').trim().slice(0, 3));
 
-  const menu = FIXTURE_MENU.slice(0, nDays);
   let weekCostRon = 0;
-  const days = menu.map(([lunchId, dinnerId], i) => {
-    const lunch = fixtureRecipe(lunchId), dinner = fixtureRecipe(dinnerId);
+  const days = menu.map(([lunch, dinner], i) => {
     const dayRon = (lunch.costRon || 0) + (dinner.costRon || 0);
     weekCostRon += dayRon;
     return {
@@ -158,8 +167,7 @@ export function buildFixturePlan(lang, { days: nDays = 7 } = {}) {
   });
 
   const ingredientPairs = [];
-  menu.flat().forEach(id => {
-    const r = fixtureRecipe(id);
+  menu.flat().forEach(r => {
     const enArr = r.ingredients?.en || r.ingredients?.ro || [];
     const locArr = r.ingredients?.[lang] || enArr;
     enArr.forEach((en, i) => ingredientPairs.push({ en, loc: locArr[i] != null ? locArr[i] : en }));
