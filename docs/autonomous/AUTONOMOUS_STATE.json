@@ -2326,8 +2326,8 @@
       "branch": "factory/v3",
       "head": "5401158e5941b13f8d506d4b5f65ec41dfe96ac6",
       "startedAt": "2026-11-22T00:42:00.862Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-22T00:46:56.582Z",
+      "outcome": "HH-001 DONE (gate quick PASS, review PASS)",
       "tasks": [
         "HH-001"
       ],
