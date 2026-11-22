@@ -1688,23 +1688,34 @@
       ]
     },
     "PDF-002": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "BLOCKED",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
+      "runId": "r-20261122-003954-aa43",
+      "baseCommit": "55cea99bdcf5b922ef7fa46e5ed2bb47925454ea",
       "commit": null,
       "lastGate": null,
       "lastReview": null,
-      "blockedReason": null,
-      "startedAt": null,
+      "blockedReason": "APPROVAL REQUIRED: dependency upgrade @react-pdf/renderer@4.9.0 (brings @react-pdf/layout 5.2.0 + @react-pdf/textkit 7.0.1, whose rewritten bidi reorderLine removes the path that crashes on every Arabic run in textkit 6.3.0; 117/358 ar strings crash today)",
+      "startedAt": "2026-11-22T00:39:56.776Z",
       "completedAt": null,
       "history": [
         {
           "at": "2026-10-14T14:40:50.249Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-22T00:39:56.776Z",
+          "event": "start",
+          "runId": "r-20261122-003954-aa43",
+          "baseCommit": "55cea99bdcf5b922ef7fa46e5ed2bb47925454ea"
+        },
+        {
+          "at": "2026-11-22T00:41:43.432Z",
+          "event": "blocked",
+          "reason": "APPROVAL REQUIRED: dependency upgrade @react-pdf/renderer@4.9.0 (brings @react-pdf/layout 5.2.0 + @react-pdf/textkit 7.0.1, whose rewritten bidi reorderLine removes the path that crashes on every Arabic run in textkit 6.3.0; 117/358 ar strings crash today)"
         }
       ]
     },
@@ -2249,6 +2260,19 @@
       "outcome": "PDF-003 DONE (full gate PASS incl. PDF regression, review PASS)",
       "tasks": [
         "PDF-003"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261122-003954-aa43",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "55cea99bdcf5b922ef7fa46e5ed2bb47925454ea",
+      "startedAt": "2026-11-22T00:39:54.656Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "PDF-002"
       ],
       "notes": []
     }
