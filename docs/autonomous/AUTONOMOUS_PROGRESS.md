@@ -146,3 +146,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-22T00:28Z · r-20261122-001900-0d57 · PDF-003 · **REVIEW** · submitted 54b8e8b3be
 - 2026-11-22T00:37Z · r-20261122-001900-0d57 · PDF-003 · **REVIEW PASS** · 4/4 AC met; reviewer inspected all 14 crops; 2 low notes (hero image added to evidence)
 - 2026-11-22T00:37Z · r-20261122-001900-0d57 · PDF-003 · **DONE** · commit 54b8e8b3be, gate full PASS, review PASS
+- 2026-11-22T00:37Z · r-20261122-001900-0d57 · — · **RUN END** · PDF-003 DONE (full gate PASS incl. PDF regression, review PASS); tasks: PDF-003
