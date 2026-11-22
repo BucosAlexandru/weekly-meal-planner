@@ -2269,8 +2269,8 @@
       "branch": "factory/v3",
       "head": "55cea99bdcf5b922ef7fa46e5ed2bb47925454ea",
       "startedAt": "2026-11-22T00:39:54.656Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-22T00:41:49.740Z",
+      "outcome": "PDF-002 BLOCKED: APPROVAL REQUIRED dependency upgrade @react-pdf/renderer@4.9.0 (textkit 7.0.1 fixes the Arabic bidi crash)",
       "tasks": [
         "PDF-002"
       ],
