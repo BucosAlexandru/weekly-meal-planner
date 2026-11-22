@@ -1,0 +1,23 @@
+{
+  "task": "PDF-004",
+  "head": "0eaa4ecfa049db30765100e0376cf6d7f4552bfb",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "scripts/pdf/regression.mjs checkLocale() runs render, pages 3–6, fonts (FONT_FOR_LOCALE family in embedded /BaseFont), glyphs (lostGlyphs over the document tree), headings (weekAtGlance/dayByDay/sectionShop in pdftotext), no-steps, clamp (gatePlanForAccess(plan,false): no shopping groups, 2 days, no shopping heading in the free PDF text); `node scripts/pdf/regression.mjs` → all 8 checks pass (4 pages each) for the 13 non-ar locales; ar via the builder in an isolated child process fails at render (allowed by the expected-failure list). 'Body text uses it' covered indirectly (embedding + per-node family in the glyph audit)." },
+    { "ac": 2, "met": true, "evidence": "13 snapshots committed in tests/pdf/snapshots/<lc>.txt (date masked as <DATE>, en.txt:97); mismatch sets snapshot=fail and the test prints lineDiff; snapshots rewritten only under the explicit --update branch; evidence records the update note." },
+    { "ac": 3, "met": true, "evidence": "tests/pdf/regression-expected-failures.json lists only {ar:[\"render\"]}; regression.test.mjs fails when a listed check now passes ('remove … (ratchet)') and on unknown locales/checks; 'never add' is by convention, as in I18N-001's baseline." },
+    { "ac": 4, "met": true, "evidence": "scripts/factory/gate.mjs:151-158 — at full level, when the task diff since baseCommit touches api/generate-pdf.js, public/js/shopping-list.js or public/js/i18n.js it runs `node --test tests/pdf/regression.test.mjs`; also inside npm test via the tests/**/*.test.mjs glob; runtime ~15–20 s documented (measured 18.9 s)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/pdf/regression.mjs", "line": 0, "description": "Snapshot check is skipped, not enforced, in CI until the snapshots are regenerated with CI's poppler (made with xpdf pdftotext 4.06); disclosed in the evidence as an owner follow-up.", "reproduction": "checkLocale: `if (made && running && made !== running) set('snapshot', null, …)`; header 'poppler 4.06' vs local xpdf 4.06." },
+    { "severity": "low", "verified": true, "file": "scripts/pdf/regression.mjs", "line": 0, "description": "--update labels the extractor 'poppler <version>' even when it is xpdf; version-only matching cannot tell xpdf 4.06 from a hypothetical poppler 4.06.", "reproduction": "tests/pdf/snapshots/en.txt:1 '· poppler 4.06' vs xpdf 4.06 locally." },
+    { "severity": "low", "verified": false, "file": "scripts/pdf/regression.mjs", "line": 0, "description": "Headings/clamp text checks never exercised under poppler's pdftotext (CI); Hindi skeleton matching or text splitting could differ there.", "reproduction": "Not reproduced (no poppler locally)." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PDF-004.md", "line": 9, "description": "Evidence file untracked, ACs still ⏳ (bookkeeping).", "reproduction": "git status → '?? docs/autonomous/evidence/PDF-004.md'" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/pdf/regression.test.mjs", "exit": 0 },
+    { "command": "node scripts/pdf/regression.mjs", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (factory worktree)", "exit": 0 }
+  ],
+  "notes": "All 17 changed files in scope; no app/recipe/API/secret change; full gate passes at HEAD. A first gate run by mistake in the reviewer's own worktree (unruffled-babbage) failed and restored its build-touched files — irrelevant to PDF-004 (builder confirmed that worktree is clean). Main residual gap: snapshot equality not enforced in CI until regenerated with CI's poppler."
+}

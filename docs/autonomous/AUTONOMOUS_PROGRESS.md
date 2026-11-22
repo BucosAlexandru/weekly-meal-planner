@@ -132,3 +132,10 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **REVIEW PASS** · round 2: 8/8 AC met; round-1 low (とりだし trap) fixed and pinned; no regression
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · SF-005 · **DONE** · commit 21a5689be6, gate full PASS, review PASS
 - 2026-11-21T21:30Z · r-20261121-213017-bdd1 · — · **RUN END** · SF-005 DONE (closed with the reviewed factory fix: checkpoint-only commits tolerated); tasks: none
+- 2026-11-21T21:33Z · r-20261121-213259-84b2 · — · **RUN START** · clean start
+- 2026-11-21T21:33Z · r-20261121-213259-84b2 · PDF-004 · **START** · attempt 1, base 74c056d541
+- 2026-11-22T00:06Z · r-20261121-213259-84b2 · PDF-004 · **GATE PASS** · full
+- 2026-11-22T00:10Z · r-20261121-213259-84b2 · PDF-004 · **GATE PASS** · full
+- 2026-11-22T00:11Z · r-20261121-213259-84b2 · PDF-004 · **REVIEW** · submitted 0eaa4ecfa0
+- 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **REVIEW PASS** · 4/4 AC met; 4 low notes (CI snapshot enforcement pending poppler regeneration; extractor label)
+- 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **DONE** · commit 0eaa4ecfa0, gate full PASS, review PASS
