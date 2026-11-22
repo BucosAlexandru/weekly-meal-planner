@@ -31,6 +31,7 @@ for (const r of results) {
     const fixed = [...allowed].filter(k => r.checks[k] === 'pass');
     assert.deepEqual(fixed, [], `${r.lang}: listed as expected failure but now passes — remove from regression-expected-failures.json (ratchet)`);
     if (r.details.headings && r.checks.headings === 'pass') t.diagnostic(r.details.headings);
+    if (r.checks.snapshot === 'skip') t.diagnostic(`snapshot not compared: ${r.details.snapshot}`);
   });
 }
 

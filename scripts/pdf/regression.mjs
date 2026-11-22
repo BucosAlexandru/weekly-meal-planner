@@ -185,9 +185,18 @@ export async function checkLocale(lc, { text = pdftotextVersion() != null } = {}
   const snapFile = path.join(SNAP_DIR, `${lc}.txt`);
   if (!fs.existsSync(snapFile)) set('snapshot', false, `no snapshot ${path.relative(ROOT, snapFile)} — create with --update`);
   else {
-    const snap = fs.readFileSync(snapFile, 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
-    const same = snap.join('') === lines.join('');
-    set('snapshot', same, same ? null : lineDiff(snap, lines).slice(0, 40).join('\n'));
+    const all = fs.readFileSync(snapFile, 'utf8').split(/\r?\n/);
+    // Snapshots are only comparable with the extractor that made them (xpdf and
+    // poppler pdftotext, or two poppler majors, split and order text differently).
+    const made = /· poppler (\S+)/.exec(all[0] || '')?.[1];
+    const running = pdftotextVersion();
+    if (made && running && made !== running) {
+      set('snapshot', null, `snapshot made with pdftotext ${made}, this machine has ${running} — not comparable; regenerate with --update on this toolchain to enforce it here`);
+    } else {
+      const snap = all.filter(l => l && !l.startsWith('#'));
+      const same = snap.join('') === lines.join('');
+      set('snapshot', same, same ? null : lineDiff(snap, lines).slice(0, 40).join('\n'));
+    }
   }
   return res;
 }
