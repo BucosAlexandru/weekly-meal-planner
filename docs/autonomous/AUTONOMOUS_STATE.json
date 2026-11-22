@@ -2188,8 +2188,8 @@
       "branch": "factory/v3",
       "head": "74c056d5416a3403e509eb0615bd20522bcf8171",
       "startedAt": "2026-11-21T21:33:00.178Z",
-      "endedAt": null,
-      "outcome": null,
+      "endedAt": "2026-11-22T00:18:38.502Z",
+      "outcome": "PDF-004 DONE (full gate PASS, review PASS)",
       "tasks": [
         "PDF-004"
       ],

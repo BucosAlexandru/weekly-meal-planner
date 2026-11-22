@@ -139,3 +139,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-22T00:11Z · r-20261121-213259-84b2 · PDF-004 · **REVIEW** · submitted 0eaa4ecfa0
 - 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **REVIEW PASS** · 4/4 AC met; 4 low notes (CI snapshot enforcement pending poppler regeneration; extractor label)
 - 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **DONE** · commit 0eaa4ecfa0, gate full PASS, review PASS
+- 2026-11-22T00:18Z · r-20261121-213259-84b2 · — · **RUN END** · PDF-004 DONE (full gate PASS, review PASS); tasks: PDF-004
