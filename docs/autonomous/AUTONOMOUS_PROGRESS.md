@@ -140,3 +140,9 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **REVIEW PASS** · 4/4 AC met; 4 low notes (CI snapshot enforcement pending poppler regeneration; extractor label)
 - 2026-11-22T00:18Z · r-20261121-213259-84b2 · PDF-004 · **DONE** · commit 0eaa4ecfa0, gate full PASS, review PASS
 - 2026-11-22T00:18Z · r-20261121-213259-84b2 · — · **RUN END** · PDF-004 DONE (full gate PASS, review PASS); tasks: PDF-004
+- 2026-11-22T00:19Z · r-20261122-001900-0d57 · — · **RUN START** · clean start
+- 2026-11-22T00:19Z · r-20261122-001900-0d57 · PDF-003 · **START** · attempt 1, base f1bce1193b
+- 2026-11-22T00:27Z · r-20261122-001900-0d57 · PDF-003 · **GATE PASS** · full
+- 2026-11-22T00:28Z · r-20261122-001900-0d57 · PDF-003 · **REVIEW** · submitted 54b8e8b3be
+- 2026-11-22T00:37Z · r-20261122-001900-0d57 · PDF-003 · **REVIEW PASS** · 4/4 AC met; reviewer inspected all 14 crops; 2 low notes (hero image added to evidence)
+- 2026-11-22T00:37Z · r-20261122-001900-0d57 · PDF-003 · **DONE** · commit 54b8e8b3be, gate full PASS, review PASS

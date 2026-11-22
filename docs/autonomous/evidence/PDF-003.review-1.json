@@ -1,0 +1,22 @@
+{
+  "task": "PDF-003",
+  "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "14 probe words (साप्ताहिक, क्रीम, स्वाद, सामग्री, कच्चे, दिन, रिसोट्टो, कार्बोनारा, पत्ती, टुकड़ों, में, क्रेमिनी, गज़्पाचो, स्पानाकोपिटा) asserted printed in the hi PDF; cover क्र, स्व, ग्र, च्च, ि-matra, reph, half forms, nasal marks. Reviewer opened all 14 crop PNGs in docs/autonomous/evidence/PDF-003/: every word renders correctly (conjuncts, pre-base ि placement, reph over बो in कार्बोनारा, nukta half form ज़् in गज़्पाचो). pdftotext round trip recorded per word (7 pass / 7 fail — text-layer ordering, not visual) and pinned as a ratchet in tests/pdf/hindi.test.mjs; reproduced diagnostics match the evidence table." },
+    { "ac": 2, "met": true, "evidence": "api/generate-pdf.js registers a Roboto-hi alias (ROBOTO_LOCALES) used only for the hero stat number when lang==='hi' (HERO_NUMBER_FONT); hi snapshot changes '~€-'/'61' → '~€61'; test 'hero cost is one unbroken token' passes; scratch re-render: weekCost ~€61." },
+    { "ac": 3, "met": true, "evidence": "Shaping visually correct (crops); round-trip limitation documented as a renderer text-layer issue (visual glyph order, no ActualText); test 'every Devanagari text node uses NotoSansDevanagari (never a Latin font) and nothing is lost' passes; Roboto-hi only on the hero number string (no Devanagari)." },
+    { "ac": 4, "met": true, "evidence": "Only tests/pdf/snapshots/hi.txt changed (git diff --name-only); regression-expected-failures.json unchanged; node --test tests/pdf/regression.test.mjs 17/17, all other snapshots match, ar keeps its expected render failure; hindi test asserts en/ro/zh/ja/ko/ru hero numbers do not use Roboto-hi." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PDF-003.md", "line": 9, "description": "Evidence file untracked at HEAD and AC lines still ⏳ (bookkeeping handled by done).", "reproduction": "git status → '?? docs/autonomous/evidence/PDF-003.md'" },
+    { "severity": "low", "verified": false, "file": "docs/autonomous/evidence/PDF-003.md", "line": 39, "description": "Evidence says 'page-PNG inspection' but uses single-word crops; the reviewer could not image-inspect the hero after the fix (no pdftoppm), so AC2 rests on text extraction + the font-family test.", "reproduction": "pdftoppm → command not found" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/pdf/hindi.test.mjs", "exit": 0 },
+    { "command": "node --test tests/pdf/regression.test.mjs", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (factory worktree)", "exit": 0 },
+    { "command": "node scratch_phase2/review/render-hi.mjs", "exit": 0 }
+  ],
+  "notes": "All changed files in scope (api/generate-pdf.js, scripts/pdf/**, tests/pdf/**, evidence); fix confined to hi's hero number, per-locale font isolation untouched. A first gate run started in the reviewer's own worktree (read-only, restored, verified clean) and was redone correctly in the factory worktree: PASS."
+}

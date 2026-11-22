@@ -1709,23 +1709,67 @@
       ]
     },
     "PDF-003": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261122-001900-0d57",
+      "baseCommit": "f1bce1193b76abfd2fec678d2be4fb9fa7be3178",
+      "commit": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+      "lastGate": {
+        "result": "PASS",
+        "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+        "level": "full",
+        "runId": "r-20261122-001900-0d57",
+        "at": "2026-11-22T00:27:59.026Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+        "summary": "4/4 AC met; reviewer inspected all 14 crops; 2 low notes (hero image added to evidence)",
+        "at": "2026-11-22T00:37:49.007Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-22T00:19:02.747Z",
+      "completedAt": "2026-11-22T00:37:49.875Z",
       "history": [
         {
           "at": "2026-10-14T14:40:50.249Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-22T00:19:02.747Z",
+          "event": "start",
+          "runId": "r-20261122-001900-0d57",
+          "baseCommit": "f1bce1193b76abfd2fec678d2be4fb9fa7be3178"
+        },
+        {
+          "at": "2026-11-22T00:27:59.026Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+          "level": "full",
+          "failed": []
+        },
+        {
+          "at": "2026-11-22T00:28:26.071Z",
+          "event": "submit",
+          "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7"
+        },
+        {
+          "at": "2026-11-22T00:37:49.007Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+          "summary": "4/4 AC met; reviewer inspected all 14 crops; 2 low notes (hero image added to evidence)"
+        },
+        {
+          "at": "2026-11-22T00:37:49.875Z",
+          "event": "done",
+          "head": "54b8e8b3be2559e5ae0b5cce870366c7ad4afed7",
+          "evidence": "docs/autonomous/evidence/PDF-003.md"
         }
       ]
     },
@@ -2192,6 +2236,19 @@
       "outcome": "PDF-004 DONE (full gate PASS, review PASS)",
       "tasks": [
         "PDF-004"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261122-001900-0d57",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "f1bce1193b76abfd2fec678d2be4fb9fa7be3178",
+      "startedAt": "2026-11-22T00:19:00.684Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "PDF-003"
       ],
       "notes": []
     }
