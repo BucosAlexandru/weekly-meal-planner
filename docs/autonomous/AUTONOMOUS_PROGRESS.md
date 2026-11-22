@@ -151,3 +151,9 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-22T00:39Z · r-20261122-003954-aa43 · PDF-002 · **START** · attempt 1, base 55cea99bdc
 - 2026-11-22T00:41Z · r-20261122-003954-aa43 · PDF-002 · **BLOCKED** · APPROVAL REQUIRED: dependency upgrade @react-pdf/renderer@4.9.0 (brings @react-pdf/layout 5.2.0 + @react-pdf/textkit 7.0.1, whose rewritten bidi reorderLine removes the path that crashes on every Arabic run in textkit 6.3.0; 117/358 ar strings crash today)
 - 2026-11-22T00:41Z · r-20261122-003954-aa43 · — · **RUN END** · PDF-002 BLOCKED: APPROVAL REQUIRED dependency upgrade @react-pdf/renderer@4.9.0 (textkit 7.0.1 fixes the Arabic bidi crash); tasks: PDF-002
+- 2026-11-22T00:42Z · r-20261122-004200-fabc · — · **RUN START** · clean start
+- 2026-11-22T00:42Z · r-20261122-004200-fabc · HH-001 · **START** · attempt 1, base 5401158e59
+- 2026-11-22T00:44Z · r-20261122-004200-fabc · HH-001 · **GATE PASS** · quick
+- 2026-11-22T00:44Z · r-20261122-004200-fabc · HH-001 · **REVIEW** · submitted 6c0a3b907c
+- 2026-11-22T00:46Z · r-20261122-004200-fabc · HH-001 · **REVIEW PASS** · 3/3 AC met; no defects
+- 2026-11-22T00:46Z · r-20261122-004200-fabc · HH-001 · **DONE** · commit 6c0a3b907c, gate quick PASS, review PASS

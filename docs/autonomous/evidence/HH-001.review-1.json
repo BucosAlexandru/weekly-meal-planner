@@ -1,0 +1,19 @@
+{
+  "task": "HH-001",
+  "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "tests/content/servings.test.mjs: fixture test (9-ingredient recipe without servings flagged; servings:4 not; 8-ingredient only 'missing') + real-corpus ratchet with empty BASELINE and stale-baseline check; 2/2 pass; 0 violations today so an empty baseline is correct; recipes.js has 701 literal `servings:` and recipes-budget.js:151 sets servings from source, so hasOwnProperty is not vacuous." },
+    { "ac": 2, "met": true, "evidence": "servings-audit.mjs --write → docs/autonomous/reports/HH-001-servings-audit.md with distribution, recipes without explicit servings, invalid values and outliers; committed report matches the live --json output (main 4:656, 6:23, 8:12, 12:4, 2:6; budget 2:35; 0 violations/missing/invalid; outliers 93, 198, 234, 237)." },
+    { "ac": 3, "met": true, "evidence": "git diff --stat 5401158e59..HEAD: only scripts/audit/servings-audit.mjs, tests/content/servings.test.mjs and the report; no recipe/data file; the script writes only the report and only with --write." }
+  ],
+  "defects": [],
+  "tests_run": [
+    { "command": "node --test tests/content/servings.test.mjs", "exit": 0 },
+    { "command": "node scripts/audit/servings-audit.mjs --json", "exit": 0 },
+    { "command": "node scripts/audit/servings-audit.mjs", "exit": 0 },
+    { "command": "npm --prefix C:/meal-planner/weekly-meal-planner-factory test", "exit": 0 },
+    { "command": "node C:/meal-planner/weekly-meal-planner-factory/scripts/factory/gate.mjs --level quick (ran in the reviewer's own checkout by mistake — not the factory worktree; ignore)", "exit": 1 }
+  ],
+  "notes": "All changed files in scope; npm test green in the factory worktree. The standalone quick-gate exit 1 came from the wrong checkout (head 5fa6dbb438), not from HH-001. Evidence implementation notes match the observations (701 literal servings, 0 violations, 4 batch outliers)."
+}

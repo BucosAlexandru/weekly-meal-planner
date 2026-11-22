@@ -939,23 +939,67 @@
       ]
     },
     "HH-001": {
-      "status": "READY",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
-      "runId": null,
-      "baseCommit": null,
-      "commit": null,
-      "lastGate": null,
-      "lastReview": null,
+      "runId": "r-20261122-004200-fabc",
+      "baseCommit": "5401158e5941b13f8d506d4b5f65ec41dfe96ac6",
+      "commit": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+      "lastGate": {
+        "result": "PASS",
+        "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+        "level": "quick",
+        "runId": "r-20261122-004200-fabc",
+        "at": "2026-11-22T00:44:14.355Z",
+        "failed": []
+      },
+      "lastReview": {
+        "verdict": "PASS",
+        "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+        "summary": "3/3 AC met; no defects",
+        "at": "2026-11-22T00:46:54.191Z"
+      },
       "blockedReason": null,
-      "startedAt": null,
-      "completedAt": null,
+      "startedAt": "2026-11-22T00:42:02.958Z",
+      "completedAt": "2026-11-22T00:46:55.112Z",
       "history": [
         {
           "at": "2026-10-14T12:16:55.873Z",
           "event": "created",
           "status": "READY"
+        },
+        {
+          "at": "2026-11-22T00:42:02.958Z",
+          "event": "start",
+          "runId": "r-20261122-004200-fabc",
+          "baseCommit": "5401158e5941b13f8d506d4b5f65ec41dfe96ac6"
+        },
+        {
+          "at": "2026-11-22T00:44:14.355Z",
+          "event": "gate",
+          "result": "PASS",
+          "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+          "level": "quick",
+          "failed": []
+        },
+        {
+          "at": "2026-11-22T00:44:15.213Z",
+          "event": "submit",
+          "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279"
+        },
+        {
+          "at": "2026-11-22T00:46:54.191Z",
+          "event": "review",
+          "verdict": "PASS",
+          "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+          "summary": "3/3 AC met; no defects"
+        },
+        {
+          "at": "2026-11-22T00:46:55.112Z",
+          "event": "done",
+          "head": "6c0a3b907c32b4656c5c8bdfd0dbe9dc32cea279",
+          "evidence": "docs/autonomous/evidence/HH-001.md"
         }
       ]
     },
@@ -2273,6 +2317,19 @@
       "outcome": "PDF-002 BLOCKED: APPROVAL REQUIRED dependency upgrade @react-pdf/renderer@4.9.0 (textkit 7.0.1 fixes the Arabic bidi crash)",
       "tasks": [
         "PDF-002"
+      ],
+      "notes": []
+    },
+    {
+      "runId": "r-20261122-004200-fabc",
+      "worker": "supervised",
+      "branch": "factory/v3",
+      "head": "5401158e5941b13f8d506d4b5f65ec41dfe96ac6",
+      "startedAt": "2026-11-22T00:42:00.862Z",
+      "endedAt": null,
+      "outcome": null,
+      "tasks": [
+        "HH-001"
       ],
       "notes": []
     }
