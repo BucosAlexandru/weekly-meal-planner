@@ -102,7 +102,13 @@ Font.register({
 // "simplify" these back into one shared Roboto family.
 // 'Roboto' (no suffix) stays registered as the fallback for unknown locales
 // (fontFor() falls back to it) — same files, one more isolated object.
-const ROBOTO_LOCALES = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'ru', ''];
+// 'hi' gets its own alias too, used ONLY for the hero stat numbers (PDF-003):
+// NotoSansDevanagari has no '~' or '€', so "~€61" was drawn as Helvetica '~€'
+// + Devanagari '61' — two font runs, too wide for the stat column, and the
+// line breaker split it as "~€-" / "61". Hindi TEXT never uses Roboto.
+const ROBOTO_LOCALES = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'ru', 'hi', ''];
+// Locales whose body font lacks the symbols used in the hero numbers (~ € ').
+const HERO_NUMBER_FONT = { hi: 'Roboto-hi' };
 for (const lc of ROBOTO_LOCALES) {
   Font.register({
     family: lc ? `Roboto-${lc}` : 'Roboto',
@@ -824,7 +830,7 @@ export function MealPlanDocument(plan) {
     if (i) heroStats.push(h(View, { key: `d${i}`, style: styles.heroStatDivider }));
     heroStats.push(
       h(View, { key: `s${i}`, style: styles.heroStat },
-        h(Text, { style: styles.heroStatNum }, num),
+        h(Text, { style: HERO_NUMBER_FONT[plan.lang] ? [styles.heroStatNum, { fontFamily: HERO_NUMBER_FONT[plan.lang] }] : styles.heroStatNum }, num),
         h(Text, { style: styles.heroStatLabel }, label),
       ),
     );

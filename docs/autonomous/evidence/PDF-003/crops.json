@@ -1,0 +1,203 @@
+[
+ {
+  "n": 1,
+  "word": "साप्ताहिक",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   463.6,
+   24.0,
+   504.7,
+   37.0
+  ],
+  "textLayer": "साप्तािहक",
+  "png": "docs/autonomous/evidence/PDF-003/01-साप्ताहिक.png"
+ },
+ {
+  "n": 2,
+  "word": "क्रीम",
+  "found": true,
+  "page": 2,
+  "bbox": [
+   77.0,
+   174.2,
+   89.2,
+   184.0
+  ],
+  "textLayer": "क्रीम",
+  "png": "docs/autonomous/evidence/PDF-003/02-क्रीम.png"
+ },
+ {
+  "n": 3,
+  "word": "स्वाद",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   499.0,
+   653.5,
+   512.0,
+   663.3
+  ],
+  "textLayer": "स्वाद",
+  "png": "docs/autonomous/evidence/PDF-003/03-स्वाद.png"
+ },
+ {
+  "n": 4,
+  "word": "सामग्री",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   32.0,
+   409.1,
+   51.3,
+   416.4
+  ],
+  "textLayer": "सामग्री",
+  "png": "docs/autonomous/evidence/PDF-003/04-सामग्री.png"
+ },
+ {
+  "n": 5,
+  "word": "कच्चे",
+  "found": true,
+  "page": 2,
+  "bbox": [
+   59.0,
+   570.1,
+   72.3,
+   579.9
+  ],
+  "textLayer": "कच्चे",
+  "png": "docs/autonomous/evidence/PDF-003/05-कच्चे.png"
+ },
+ {
+  "n": 6,
+  "word": "दिन",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   353.7,
+   108.4,
+   365.7,
+   116.7
+  ],
+  "textLayer": "िदन",
+  "png": "docs/autonomous/evidence/PDF-003/06-दिन.png"
+ },
+ {
+  "n": 7,
+  "word": "रिसोट्टो",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   66.0,
+   237.5,
+   87.2,
+   248.2
+  ],
+  "textLayer": "िरसोट्टो",
+  "png": "docs/autonomous/evidence/PDF-003/07-रिसोट्टो.png"
+ },
+ {
+  "n": 8,
+  "word": "कार्बोनारा",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   88.6,
+   183.8,
+   118.7,
+   194.5
+  ],
+  "textLayer": "काबार्नारा",
+  "png": "docs/autonomous/evidence/PDF-003/08-कार्बोनारा.png"
+ },
+ {
+  "n": 9,
+  "word": "मिर्च",
+  "found": false
+ },
+ {
+  "n": 10,
+  "word": "पत्ती",
+  "found": true,
+  "page": 2,
+  "bbox": [
+   324.5,
+   427.8,
+   335.9,
+   437.6
+  ],
+  "textLayer": "पत्ती",
+  "png": "docs/autonomous/evidence/PDF-003/10-पत्ती.png"
+ },
+ {
+  "n": 11,
+  "word": "टुकड़ों",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   309.9,
+   434.0,
+   325.4,
+   443.8
+  ],
+  "textLayer": "टुकड़ाें",
+  "png": "docs/autonomous/evidence/PDF-003/11-टुकड़ों.png"
+ },
+ {
+  "n": 12,
+  "word": "में",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   102.0,
+   156.2,
+   110.5,
+   173.1
+  ],
+  "textLayer": "में",
+  "png": "docs/autonomous/evidence/PDF-003/12-में.png"
+ },
+ {
+  "n": 13,
+  "word": "क्रेमिनी",
+  "found": true,
+  "page": 2,
+  "bbox": [
+   467.0,
+   590.6,
+   485.3,
+   600.4
+  ],
+  "textLayer": "क्रेिमनी",
+  "png": "docs/autonomous/evidence/PDF-003/13-क्रेमिनी.png"
+ },
+ {
+  "n": 14,
+  "word": "गज़्पाचो",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   66.0,
+   201.7,
+   91.6,
+   212.4
+  ],
+  "textLayer": "गज़्पाचो",
+  "png": "docs/autonomous/evidence/PDF-003/14-गज़्पाचो.png"
+ },
+ {
+  "n": 15,
+  "word": "स्पानाकोपिटा",
+  "found": true,
+  "page": 1,
+  "bbox": [
+   314.6,
+   273.3,
+   356.5,
+   284.0
+  ],
+  "textLayer": "स्पानाकोिपटा",
+  "png": "docs/autonomous/evidence/PDF-003/15-स्पानाकोपिटा.png"
+ }
+]
