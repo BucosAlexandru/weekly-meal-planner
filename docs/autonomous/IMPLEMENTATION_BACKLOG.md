@@ -903,7 +903,8 @@ _Delivered on `main` outside the factory (2026-11-21, PR #40 / `060a43f`) as `sc
 ### PDF-002 — Arabic / RTL export: reproduce, diagnose and fix behind the existing guard
 
 **Meta:** area=X · priority=P1 · risk=medium · deps=PDF-001 · gate=full · autonomy=auto
-**Scope:** `api/generate-pdf.js`, `scripts/pdf/**`, `tests/pdf/**`
+**Scope:** `api/generate-pdf.js`, `scripts/pdf/**`, `tests/pdf/**`, `package.json`, `package-lock.json`
+_Owner 2026-11-22: approved the dependency upgrade `@react-pdf/renderer@4.9.0` (→ @react-pdf/layout 5.2.0, @react-pdf/textkit 7.0.1); scope widened to the two npm manifests for it (OWNER_DECISIONS.md)._
 
 **Goal.** Arabic PDF export is commercially blocked (server 422 in `api/generate-pdf.js` + disabled button + native message, validated in production) because of an upstream `@react-pdf` bidi bug; PRODUCT_RELEASE_CHECKLIST §4.1 says: on fix, remove the guards and re-audit the PDF completely.
 

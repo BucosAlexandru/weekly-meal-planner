@@ -1732,7 +1732,7 @@
       ]
     },
     "PDF-002": {
-      "status": "BLOCKED",
+      "status": "READY",
       "attempts": 1,
       "repairs": 0,
       "interruptions": 0,
@@ -1741,7 +1741,7 @@
       "commit": null,
       "lastGate": null,
       "lastReview": null,
-      "blockedReason": "APPROVAL REQUIRED: dependency upgrade @react-pdf/renderer@4.9.0 (brings @react-pdf/layout 5.2.0 + @react-pdf/textkit 7.0.1, whose rewritten bidi reorderLine removes the path that crashes on every Arabic run in textkit 6.3.0; 117/358 ar strings crash today)",
+      "blockedReason": null,
       "startedAt": "2026-11-22T00:39:56.776Z",
       "completedAt": null,
       "history": [
@@ -1760,6 +1760,13 @@
           "at": "2026-11-22T00:41:43.432Z",
           "event": "blocked",
           "reason": "APPROVAL REQUIRED: dependency upgrade @react-pdf/renderer@4.9.0 (brings @react-pdf/layout 5.2.0 + @react-pdf/textkit 7.0.1, whose rewritten bidi reorderLine removes the path that crashes on every Arabic run in textkit 6.3.0; 117/358 ar strings crash today)"
+        },
+        {
+          "at": "2026-11-22T08:19:37.547Z",
+          "event": "unblocked",
+          "note": "owner 2026-11-22: dependency upgrade @react-pdf/renderer@4.9.0 approved; scope widened to package.json, package-lock.json",
+          "keepBudget": false,
+          "repairs": 0
         }
       ]
     },

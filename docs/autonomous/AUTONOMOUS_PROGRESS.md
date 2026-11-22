@@ -158,3 +158,4 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-11-22T00:46Z · r-20261122-004200-fabc · HH-001 · **REVIEW PASS** · 3/3 AC met; no defects
 - 2026-11-22T00:46Z · r-20261122-004200-fabc · HH-001 · **DONE** · commit 6c0a3b907c, gate quick PASS, review PASS
 - 2026-11-22T00:46Z · r-20261122-004200-fabc · — · **RUN END** · HH-001 DONE (gate quick PASS, review PASS); tasks: HH-001
+- 2026-11-22T08:19Z · human · PDF-002 · **UNBLOCKED** · owner 2026-11-22: dependency upgrade @react-pdf/renderer@4.9.0 approved; scope widened to package.json, package-lock.json
