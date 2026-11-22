@@ -1,0 +1,4 @@
+{
+  "_comment": "PDF-004 ratchet: checks that are allowed to fail today, per locale. The list may only shrink — when a check passes, remove it (the test fails until you do). ar: @react-pdf textkit crashes laying out Arabic (bidi bug) — fixed or guarded in PDF-002; with the render failing, its other checks are skipped, not failed. Hindi shaping defects are tracked by PDF-003 (none of these checks fails for hi today; headings match through the Devanagari skeleton fallback and are reported as weak).",
+  "ar": ["render"]
+}

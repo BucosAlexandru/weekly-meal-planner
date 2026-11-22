@@ -148,6 +148,14 @@ if (level === 'full') {
   check('verify-corpus-counts', () => { const r = sh('node scripts/verify-corpus-counts.mjs'); return { ok: r.ok, detail: tail(r.out) }; });
   check('validate:budget', () => { const r = sh('npm run validate:budget'); return { ok: r.ok, detail: tail(r.out) }; });
   check('smoke-analytics', () => { const r = sh('node scripts/smoke-analytics.mjs'); return { ok: r.ok, detail: tail(r.out) }; });
+  // PDF-004: a diff that touches a PDF input re-runs the 14-language PDF
+  // regression suite explicitly (≈ 15–20 s; it also runs inside npm test).
+  const PDF_INPUTS = ['api/generate-pdf.js', 'public/js/shopping-list.js', 'public/js/i18n.js'];
+  const taskFiles = task && ctx.state.tasks[task.id]?.baseCommit ? changedFilesSince(ctx.state.tasks[task.id].baseCommit, ctx.root) : [];
+  const pdfTouched = taskFiles.filter(f => PDF_INPUTS.includes(f));
+  if (pdfTouched.length) {
+    check(`PDF regression suite (diff touches ${pdfTouched.join(', ')})`, () => { const r = sh('node --test tests/pdf/regression.test.mjs'); return { ok: r.ok, detail: tail(r.out) }; });
+  }
   check('generated output in sync with sources', () => {
     const after = statusEntries(ctx.root).filter(e => !before.has(e.file) && !BOOKKEEPING.includes(e.file) && !e.file.startsWith('docs/autonomous/'));
     const drift = after.filter(e => {
