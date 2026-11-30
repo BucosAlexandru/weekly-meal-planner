@@ -59,7 +59,7 @@
       "permanent": true
     },
     {
-      "source": "/ro/bucatarie",
+      "source": "/ro/bucatarie(/?)",
       "destination": "/ro/retete/",
       "permanent": true
     },
@@ -69,7 +69,7 @@
       "permanent": true
     },
     {
-      "source": "/en/cuisine",
+      "source": "/en/cuisine(/?)",
       "destination": "/en/recipes/",
       "permanent": true
     },
@@ -79,7 +79,7 @@
       "permanent": true
     },
     {
-      "source": "/es/cocina",
+      "source": "/es/cocina(/?)",
       "destination": "/es/recetas/",
       "permanent": true
     },
@@ -89,7 +89,7 @@
       "permanent": true
     },
     {
-      "source": "/fr/cuisine",
+      "source": "/fr/cuisine(/?)",
       "destination": "/fr/recettes/",
       "permanent": true
     },
@@ -99,7 +99,7 @@
       "permanent": true
     },
     {
-      "source": "/de/kueche",
+      "source": "/de/kueche(/?)",
       "destination": "/de/rezepte/",
       "permanent": true
     },
@@ -109,7 +109,7 @@
       "permanent": true
     },
     {
-      "source": "/pt/cozinha",
+      "source": "/pt/cozinha(/?)",
       "destination": "/pt/receitas/",
       "permanent": true
     },
@@ -119,7 +119,7 @@
       "permanent": true
     },
     {
-      "source": "/ru/kuhnya",
+      "source": "/ru/kuhnya(/?)",
       "destination": "/ru/retsepty/",
       "permanent": true
     },
@@ -129,7 +129,7 @@
       "permanent": true
     },
     {
-      "source": "/ar/matbakh",
+      "source": "/ar/matbakh(/?)",
       "destination": "/ar/wasafat/",
       "permanent": true
     },
@@ -139,7 +139,7 @@
       "permanent": true
     },
     {
-      "source": "/zh/caixi",
+      "source": "/zh/caixi(/?)",
       "destination": "/zh/shipu/",
       "permanent": true
     },
@@ -149,7 +149,7 @@
       "permanent": true
     },
     {
-      "source": "/ja/ryori",
+      "source": "/ja/ryori(/?)",
       "destination": "/ja/reshipi/",
       "permanent": true
     },
@@ -159,7 +159,7 @@
       "permanent": true
     },
     {
-      "source": "/hi/vyanjan",
+      "source": "/hi/vyanjan(/?)",
       "destination": "/hi/recipes/",
       "permanent": true
     },
@@ -169,7 +169,7 @@
       "permanent": true
     },
     {
-      "source": "/tr/mutfak",
+      "source": "/tr/mutfak(/?)",
       "destination": "/tr/tarifler/",
       "permanent": true
     },
@@ -179,7 +179,7 @@
       "permanent": true
     },
     {
-      "source": "/it/cucina",
+      "source": "/it/cucina(/?)",
       "destination": "/it/ricette/",
       "permanent": true
     },
@@ -189,7 +189,7 @@
       "permanent": true
     },
     {
-      "source": "/ko/yori",
+      "source": "/ko/yori(/?)",
       "destination": "/ko/recipes/",
       "permanent": true
     },
@@ -1879,7 +1879,7 @@
       "permanent": true
     },
     {
-      "source": "/en/meniu-saptamanal",
+      "source": "/en/meniu-saptamanal(/?)",
       "destination": "/en/weekly-meal-plan/",
       "permanent": true
     },
@@ -1889,7 +1889,7 @@
       "permanent": true
     },
     {
-      "source": "/es/meniu-saptamanal",
+      "source": "/es/meniu-saptamanal(/?)",
       "destination": "/es/plan-semanal/",
       "permanent": true
     },
@@ -1899,7 +1899,7 @@
       "permanent": true
     },
     {
-      "source": "/fr/meniu-saptamanal",
+      "source": "/fr/meniu-saptamanal(/?)",
       "destination": "/fr/plan-semaine/",
       "permanent": true
     },
@@ -1909,7 +1909,7 @@
       "permanent": true
     },
     {
-      "source": "/de/meniu-saptamanal",
+      "source": "/de/meniu-saptamanal(/?)",
       "destination": "/de/wochenplan/",
       "permanent": true
     },
@@ -1919,7 +1919,7 @@
       "permanent": true
     },
     {
-      "source": "/pt/meniu-saptamanal",
+      "source": "/pt/meniu-saptamanal(/?)",
       "destination": "/pt/plano-semanal/",
       "permanent": true
     },
@@ -1929,7 +1929,7 @@
       "permanent": true
     },
     {
-      "source": "/ru/meniu-saptamanal",
+      "source": "/ru/meniu-saptamanal(/?)",
       "destination": "/ru/nedelnoe-menyu/",
       "permanent": true
     },
@@ -1939,7 +1939,7 @@
       "permanent": true
     },
     {
-      "source": "/ar/meniu-saptamanal",
+      "source": "/ar/meniu-saptamanal(/?)",
       "destination": "/ar/khitat-usbuiya/",
       "permanent": true
     },
@@ -1949,7 +1949,7 @@
       "permanent": true
     },
     {
-      "source": "/zh/meniu-saptamanal",
+      "source": "/zh/meniu-saptamanal(/?)",
       "destination": "/zh/zhoujicaidan/",
       "permanent": true
     },
@@ -1959,7 +1959,7 @@
       "permanent": true
     },
     {
-      "source": "/ja/meniu-saptamanal",
+      "source": "/ja/meniu-saptamanal(/?)",
       "destination": "/ja/weekly-menu/",
       "permanent": true
     },
@@ -1969,7 +1969,7 @@
       "permanent": true
     },
     {
-      "source": "/hi/meniu-saptamanal",
+      "source": "/hi/meniu-saptamanal(/?)",
       "destination": "/hi/weekly-plan/",
       "permanent": true
     },
@@ -1979,7 +1979,7 @@
       "permanent": true
     },
     {
-      "source": "/tr/meniu-saptamanal",
+      "source": "/tr/meniu-saptamanal(/?)",
       "destination": "/tr/haftalik-menu/",
       "permanent": true
     },
@@ -1989,7 +1989,7 @@
       "permanent": true
     },
     {
-      "source": "/it/meniu-saptamanal",
+      "source": "/it/meniu-saptamanal(/?)",
       "destination": "/it/piano-settimanale/",
       "permanent": true
     },
@@ -1999,7 +1999,7 @@
       "permanent": true
     },
     {
-      "source": "/ko/meniu-saptamanal",
+      "source": "/ko/meniu-saptamanal(/?)",
       "destination": "/ko/jugan-menu/",
       "permanent": true
     },
