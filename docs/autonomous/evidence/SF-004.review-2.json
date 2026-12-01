@@ -1,0 +1,21 @@
+{
+  "task": "SF-004",
+  "head": "wt:986ea2d09f9999bbd497527a13ff5b18dce6bee5015ac32b22f1b1c1a4e09e96",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "getGenerationPool() ends with hardFilter(filterMainMeals(...)) in public/js/app.js. That pool feeds generate (week, day and meal modes), reroll, the replace recommendations and the browse list. Favourites go through passesHardConstraints. The picker (pwPickItem) runs confirmExplicitPick before setSlotValue. The review-1 defect is fixed: the homepage featured CTA (app.js:4782-4783) calls window.mpConfirmExplicitPick before writing the slot, and a missing gate means nothing is inserted. The plan-cart pour skips non-compliant recipes and leaves them in the cart. An acorn scope check shows renderFeaturedRecipe, markSlotRecipe and confirmExplicitPick are all in the same DOMContentLoaded closure (line 357), so the CTA's calls resolve. Every slot write in app.js is accounted for (grep of .value =): voice transcript (user's own input), saved-plan restore and ?meal=/?autoplan= deep links (page load, filter chips are not persisted: _activeFilters is set only in memory, app.js:2390/2913-2929). No other JS file writes plan slots. Property test: 14 single + 91 pair allergen combos plus the diets, 20 seeds x 300 synthetic recipes, checked against an independent oracle. Also 500 real-corpus vegetarian weeks. node --test tests/planner/sf004-hard-constraints.test.mjs: 25/25 pass." },
+    { "ac": 2, "met": true, "evidence": "CONSTRAINT_NOTE in app.js has all 14 locales. Romanian is the owner's text verbatim. Every locale says the results do not guarantee the absence of allergens, to check labels, about cross-contamination, and not to rely only on the filters. No positive safety claim (pinned by the 'warning text' test). Status is recorded as approved by the owner, provisionally, without legal review. Allergen chips stay hidden and verifiedOf returns null, so unverified data is never treated as allergen-free (SB-05). Shortage notices tell the user that restrictions are never relaxed." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/diet-filter.js", "line": 1, "description": "The whole file's line endings changed (CRLF/LF), so the factory diff shows a full rewrite. The real change is append-only and the existing exports are unchanged.", "reproduction": "git diff --ignore-cr-at-eol --stat -- public/js/diet-filter.js -> 332 insertions(+), 0 deletions" },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 17, "description": "The task diff for app.js also contains earlier DONE tasks' uncommitted work: PL-006/PL-009 slot identity, PL-008 Arabic day names, SEC-003 POST check-access, SF-006 displayTags. app.js is carried and owner-granted, so the factory diffs it against HEAD and attributes all of it to SF-004. This is an attribution artifact, not an SF-004 regression. An SF-004-only commit, or a restore of SF-004, would bundle or revert that work. Already noted in the evidence file.", "reproduction": "AUTONOMOUS_STATE.json tasks['SF-004'].baseline: carried=[app.js, diet-filter.js, test], granted=[public/js/app.js]. The factory diff shows the SEC-003 fetch POST hunk and the PL-006 markSlotRecipe hunks." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SF-004 --json (fingerprint wt:986ea2d0... = submitted; 3 files, none FOREIGN, all in scope)", "exit": 0 },
+    { "command": "node --test tests/planner/sf004-hard-constraints.test.mjs (25/25)", "exit": 0 },
+    { "command": "npm test (all suites green)", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (GATE PASS, 13 checks; WARN only for the CI node --check list missing api/chat.js, check-token.js, coach.js)", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf004-scope.mjs (acorn: all relevant functions enclosed by the same DOMContentLoaded closure at line 357)", "exit": 0 }
+  ],
+  "notes": "The review-1 medium defect (featured CTA bypass) is fixed and pinned by tests, including an inventory of all 17 slot-write call sites. Both ACs are met and the full gate passes. The evidence file's claims about tests, gates and the repair were confirmed; I did not repeat its browser checks or mutation checks."
+}

@@ -2168,12 +2168,20 @@ function combineItems(items, canonical) {
   // items: [{ qty, unit, name, raw }, ...] — already filtered by same canonical
   let totalGrams = 0, totalMl = 0;
   let countPieces = 0;
+  let loose = false; // PL-014: some pieces came from a unit-less count
   let sizeCount = { large: 0, medium: 0, small: 0 };
   let hasUntyped = false;
   const isHerb = !!(canonical && FRESH_HERB.test(canonical));
+  // HH-002: a scaled count is rounded UP to whole units (3 eggs, not 2.5);
+  // unscaled sums keep the historical rounding.
+  const scaled = items.some(it => it.scaled);
+  const whole = n => (scaled ? Math.ceil(n - 1e-9) : n);
 
   for (const it of items) {
-    if (!it.qty || !it.unit) { hasUntyped = true; continue; }
+    if (!it.qty) { hasUntyped = true; continue; }
+    // PL-014: a counted item without a unit ("3 eggs", "2 carrots") is a piece
+    // count — it used to be dropped, so the list showed no quantity at all
+    if (!it.unit) { countPieces += it.qty; loose = true; continue; }
     const u = it.unit.toLowerCase();
     if (UNIT_GROUPS.mass[u] != null) totalGrams += it.qty * UNIT_GROUPS.mass[u];
     else if (UNIT_GROUPS.volume[u] != null) totalMl += it.qty * UNIT_GROUPS.volume[u];
@@ -2196,10 +2204,12 @@ function combineItems(items, canonical) {
     if (sizeCount.large > 0 || sizeCount.medium > 0 || sizeCount.small > 0) {
       const sizes = ['large', 'medium', 'small']
         .filter(s => sizeCount[s] > 0)
-        .map(s => `${sizeCount[s]} ${s}`).join(' + ');
+        .map(s => `${whole(sizeCount[s])} ${s}`).join(' + ');
       if (sizes) parts.push(sizes);
     } else {
-      parts.push(`${Math.round(countPieces)}`);
+      // PL-014 review-1: unit-less counts are things you buy whole ("1/4 white
+      // cabbage" → 1 cabbage, never "0"), so they always round up
+      parts.push(`${scaled || loose ? Math.ceil(countPieces - 1e-9) : Math.round(countPieces)}`);
     }
   }
   return parts.join(' · ');
@@ -2434,9 +2444,27 @@ function _pickRepresentative(labels) {
    (hybrid-B path). In both cases the EN side drives aggregation, categorization
    and quantity math; the loc side, when present, supplies the localized
    display label. Returns the same grouped output as buildShoppingListV2. */
-export function buildShoppingFromRawIngredients(rawIngredients, langCode) {
-  return _groupAndRender(rawIngredients || [], langCode);
+// opts.pantry (PS-002): a Set of canonical names the user already has; those
+// items move to a final "check if you still have" group instead of being
+// dropped. Without it the output is exactly as before.
+export function buildShoppingFromRawIngredients(rawIngredients, langCode, opts) {
+  return _groupAndRender(rawIngredients || [], langCode, opts);
 }
+
+// PS-002: the planner (browser) registers the user's ticked staples here, so
+// its existing list/PDF calls need no new argument. Node scripts never call
+// it, so generated pages are unaffected.
+let _defaultPantry = null;
+export function setShoppingPantry(set) {
+  _defaultPantry = set instanceof Set && set.size ? new Set(set) : null;
+}
+
+const HAVE_LABEL = {
+  ro: 'Verifică dacă mai ai', en: 'Check if you still have', es: 'Comprueba si aún tienes', fr: 'Vérifiez s’il vous en reste',
+  de: 'Prüfe, ob du noch hast', pt: 'Verifica se ainda tens', ru: 'Проверьте, есть ли дома', ar: 'تحقق مما إذا كان لا يزال لديك',
+  zh: '看看家里是否还有', ja: '家にまだあるか確認', hi: 'देखें कि घर में अभी है या नहीं', tr: 'Evde hâlâ var mı kontrol et',
+  it: 'Controlla se ne hai ancora', ko: '집에 아직 있는지 확인',
+};
 
 export function buildShoppingListV2(plan, langCode, allRecipes, budgetRecipes) {
   const src = plan.isBudget ? budgetRecipes : allRecipes;
@@ -2477,7 +2505,8 @@ export function buildShoppingListV2(plan, langCode, allRecipes, budgetRecipes) {
   return _groupAndRender(allIngr, langCode);
 }
 
-function _groupAndRender(allIngr, langCode) {
+function _groupAndRender(allIngr, langCode, opts) {
+  const pantry = opts && opts.pantry instanceof Set ? (opts.pantry.size ? opts.pantry : null) : _defaultPantry; // PS-002
 
   // 2. Parse + canonicalize.
   // Each entry is either a raw EN string (legacy callers) or an aligned
@@ -2491,6 +2520,10 @@ function _groupAndRender(allIngr, langCode) {
     const locRaw = typeof entry === 'string' ? null  : (entry && entry.loc);
     const p = parseIngredient(enRaw);
     if (!p) continue;
+    // HH-002: optional per-entry household factor (people / recipe servings).
+    // Absent or 1 → the quantity stays exactly as parsed (default unchanged).
+    const factor = typeof entry === 'object' && entry && Number.isFinite(entry.factor) && entry.factor > 0 ? entry.factor : 1;
+    if (factor !== 1 && p.qty) { p.qty *= factor; p.scaled = true; }
     p.canonical = canonicalName(p.name);
     p.category = categoryFor(p.canonical);
     // Aligned localized label, derived from the recipe's own localized
@@ -2510,6 +2543,7 @@ function _groupAndRender(allIngr, langCode) {
   // 4. Build output items per category
   const categoryItems = {};
   for (const cat of CATEGORY_ORDER) categoryItems[cat] = [];
+  categoryItems.have = []; // PS-002: items the user already has
 
   // Names that are obviously orphans of bad parsing — they're a unit, an
   // adjective or fragment with no real noun. Filter them out entirely.
@@ -2544,28 +2578,29 @@ function _groupAndRender(allIngr, langCode) {
       // curated ITEM_LABELS entry is preferred here; localized recipe text
       // and the English title-case back it up.
       const label = labelMap[canonical] || localized || titleCase;
-      categoryItems.pantry.push({ name: label });
+      if (pantry && pantry.has(canonical)) categoryItems.have.push({ name: label, qty: combineItems(items, canonical) }); // with its quantity
+      else categoryItems.pantry.push({ name: label });
     } else {
       // Everything else prefers the recipe's own localized wording so the
       // shopping list scales with content (no per-ingredient dictionary
       // upkeep). ITEM_LABELS / title-case only cover the no-alignment path.
       const label = localized || labelMap[canonical] || titleCase;
-      categoryItems[cat].push({ name: label, qty: combineItems(items, canonical) });
+      categoryItems[pantry && pantry.has(canonical) ? 'have' : cat].push({ name: label, qty: combineItems(items, canonical) });
     }
   }
 
   // 5. Sort items alphabetically within each category
-  for (const cat of CATEGORY_ORDER) {
+  for (const cat of [...CATEGORY_ORDER, 'have']) {
     categoryItems[cat].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   // 6. Filter empty categories, return in CATEGORY_ORDER
   const labels = CATEGORY_LABELS[langCode] || CATEGORY_LABELS.en;
-  return CATEGORY_ORDER
+  return [...CATEGORY_ORDER, 'have']
     .filter(cat => categoryItems[cat].length > 0)
     .map(cat => ({
       id: cat,
-      label: labels[cat] || CATEGORY_LABELS.en[cat],
+      label: cat === 'have' ? (HAVE_LABEL[langCode] || HAVE_LABEL.en) : (labels[cat] || CATEGORY_LABELS.en[cat]),
       items: categoryItems[cat],
     }));
 }

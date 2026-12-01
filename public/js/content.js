@@ -303,7 +303,7 @@
   try { hintEmail = localStorage.getItem('mp:lastEmail'); } catch (_) {}
   if (!hintEmail) return; // stays locked — no known verified email yet
 
-  fetch(`/api/check-access?email=${encodeURIComponent(hintEmail)}`)
+  fetch('/api/check-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: hintEmail }) })
     .then(r => r.json())
     .then(({ active }) => { if (active) unlock(); })
     .catch(() => {}); // network error → stays locked, no crash

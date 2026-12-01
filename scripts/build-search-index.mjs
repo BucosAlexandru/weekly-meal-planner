@@ -23,6 +23,7 @@ import { fileURLToPath } from 'url';
 import { recipes } from '../public/js/recipes.js';
 import { recipesMeta } from '../public/js/recipes-meta.js';
 import { pwNorm } from '../public/js/recipe-search.js';
+import { displayTags } from '../public/js/recipe-lookup.js';
 
 import { ALIAS_LOCALES, INGREDIENTS } from './taxonomy/ingredients.mjs';
 import { MEAL_TYPE_LABELS } from './taxonomy/meal-types.mjs';
@@ -76,7 +77,8 @@ export function buildIndex({ write = true } = {}) {
         cuisine: tax.cuisineId,
         meal: tax.mealType,
         time: typeof meta.time === 'number' ? meta.time : null,
-        tags: Array.isArray(meta.tags) ? meta.tags : [],
+        // SF-007: only tags that may be shown (no unverified "vegan" label)
+        tags: displayTags(meta.tags),
       });
     }
     entries.sort((a, b) => a.id - b.id);

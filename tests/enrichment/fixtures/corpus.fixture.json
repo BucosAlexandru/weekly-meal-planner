@@ -1,0 +1,154 @@
+{
+  "note": "Synthetic corpus for tests — not real recipes.",
+  "recipes": [
+    {
+      "id": 999999,
+      "ingredients": {
+        "ro": [
+          "fixture line 1 (ro)",
+          "fixture line 2 (ro)",
+          "fixture line 3 (ro)"
+        ],
+        "en": [
+          "fixture line 1 (en)",
+          "fixture line 2 (en)",
+          "fixture line 3 (en)"
+        ],
+        "es": [
+          "fixture line 1 (es)",
+          "fixture line 2 (es)",
+          "fixture line 3 (es)"
+        ],
+        "fr": [
+          "fixture line 1 (fr)",
+          "fixture line 2 (fr)",
+          "fixture line 3 (fr)"
+        ],
+        "de": [
+          "fixture line 1 (de)",
+          "fixture line 2 (de)",
+          "fixture line 3 (de)"
+        ],
+        "pt": [
+          "fixture line 1 (pt)",
+          "fixture line 2 (pt)",
+          "fixture line 3 (pt)"
+        ],
+        "ru": [
+          "fixture line 1 (ru)",
+          "fixture line 2 (ru)",
+          "fixture line 3 (ru)"
+        ],
+        "ar": [
+          "fixture line 1 (ar)",
+          "fixture line 2 (ar)",
+          "fixture line 3 (ar)"
+        ],
+        "zh": [
+          "fixture line 1 (zh)",
+          "fixture line 2 (zh)",
+          "fixture line 3 (zh)"
+        ],
+        "ja": [
+          "fixture line 1 (ja)",
+          "fixture line 2 (ja)",
+          "fixture line 3 (ja)"
+        ],
+        "hi": [
+          "fixture line 1 (hi)",
+          "fixture line 2 (hi)",
+          "fixture line 3 (hi)"
+        ],
+        "tr": [
+          "fixture line 1 (tr)",
+          "fixture line 2 (tr)",
+          "fixture line 3 (tr)"
+        ],
+        "it": [
+          "fixture line 1 (it)",
+          "fixture line 2 (it)",
+          "fixture line 3 (it)"
+        ],
+        "ko": [
+          "fixture line 1 (ko)",
+          "fixture line 2 (ko)",
+          "fixture line 3 (ko)"
+        ]
+      }
+    },
+    {
+      "id": 999998,
+      "ingredients": {
+        "ro": [
+          "fixture line 1 (ro)",
+          "fixture line 2 (ro)",
+          "fixture line 3 (ro)"
+        ],
+        "en": [
+          "fixture line 1 (en)",
+          "fixture line 2 (en)",
+          "fixture line 3 (en)"
+        ],
+        "es": [
+          "fixture line 1 (es)",
+          "fixture line 2 (es)",
+          "fixture line 3 (es)"
+        ],
+        "fr": [
+          "fixture line 1 (fr)",
+          "fixture line 2 (fr)",
+          "fixture line 3 (fr)"
+        ],
+        "de": [
+          "fixture line 1 (de)",
+          "fixture line 2 (de)",
+          "fixture line 3 (de)"
+        ],
+        "pt": [
+          "fixture line 1 (pt)",
+          "fixture line 2 (pt)",
+          "fixture line 3 (pt)"
+        ],
+        "ru": [
+          "fixture line 1 (ru)",
+          "fixture line 2 (ru)",
+          "fixture line 3 (ru)"
+        ],
+        "ar": [
+          "fixture line 1 (ar)",
+          "fixture line 2 (ar)",
+          "fixture line 3 (ar)"
+        ],
+        "zh": [
+          "fixture line 1 (zh)",
+          "fixture line 2 (zh)",
+          "fixture line 3 (zh)"
+        ],
+        "ja": [
+          "fixture line 1 (ja)",
+          "fixture line 2 (ja)",
+          "fixture line 3 (ja)"
+        ],
+        "hi": [
+          "fixture line 1 (hi)",
+          "fixture line 2 (hi)"
+        ],
+        "tr": [
+          "fixture line 1 (tr)",
+          "fixture line 2 (tr)",
+          "fixture line 3 (tr)"
+        ],
+        "it": [
+          "fixture line 1 (it)",
+          "fixture line 2 (it)",
+          "fixture line 3 (it)"
+        ],
+        "ko": [
+          "fixture line 1 (ko)",
+          "fixture line 2 (ko)",
+          "fixture line 3 (ko)"
+        ]
+      }
+    }
+  ]
+}

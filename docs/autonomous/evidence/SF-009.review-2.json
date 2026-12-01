@@ -1,0 +1,30 @@
+{
+  "task": "SF-009",
+  "head": "wt:946bd769202be36861fbd113342b4845b404bf0a438569cd91b4b8bf198afbdc",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "scripts/allergens/lib.mjs:16-18 imports EU14_ALLERGENS, ALLERGEN_STATES, PRECLASSIFY_RULES_VERSION and preclassifyAllergens from public/js/diet-filter.js. It does not copy the rules; the test asserts no term lists. `node scripts/allergens/preclassify.mjs --check` exits 0 ('recipes 736 ...'). preclassification.json stores the rules version and, per non-UNKNOWN allergen, the state plus hits (line index, term, level). review-sheet.csv has 736x14 rows, with UNKNOWN rows included." },
+    { "ac": 2, "met": true, "evidence": "data/allergens/verifications.jsonl has a comment header that documents the schema and contains no entries. The required fields are validated at lib.mjs:149-150. ingredientsHash covers all 14 locales (lib.mjs:45-49). The last valid entry wins and history is kept (effectiveDecisions, lib.mjs:186-206). The field is named `recipe` (\"main:<id>\") rather than `recipeId` (low defect below)." },
+    { "ac": 3, "met": true, "evidence": "validateVerifications (lib.mjs:141-180) refuses: missing source, reviewer or date; an automated reviewer or source (AUTOMATED_RE); ABSENT against CONFIRMED; ABSENT on POSSIBLE; a POSSIBLE resolved without a source or with an Annex II source. A hash mismatch goes to `stale` and never to valid. Test 'validator refuses…' (19 cases) and test 'stale' pass." },
+    { "ac": 4, "met": true, "evidence": "lib.mjs:197 requires two distinct reviewers for absence decisions unless policy.secondReviewerForAbsent === false, so the default is required. policy.json sets false, as the owner decided. The test covers on, off and a missing key." },
+    { "ac": 5, "met": true, "evidence": "Repaired after review-1. localeConsistency (lib.mjs:70-102) blocks a missing locale or a different line count. It also flags a conflict when a locale names allergen X on a line where EN has no X signal; such ABSENT decisions are excluded (lib.mjs:174-176). My reproduction of the review-1 case (scratch_phase2/review/sf009-r2.mjs): DE Butter / FR oeufs vs EN olive oil -> valid [], excluded [milk, eggs]. Conflicts are listed in docs/autonomous/reports/allergens/locale-conflicts.md and in the review-sheet column. One gap: the reverse direction is not detected (low defect below)." },
+    { "ac": 6, "met": true, "evidence": "buildVerifiedRecords (lib.mjs:211-229) creates a record only when all 14 allergens have an effective valid decision. Record shape: { allergens: { verified: true, ref, list, resolved } }. The test feeds these records to SF-004 isHardEligible. verified-records.json has records {}. No public/ file references it." },
+    { "ac": 7, "met": true, "evidence": "coverage.md gives, per allergen for main meals: CONFIRMED / POSSIBLE / UNKNOWN, decided ABSENT / PRESENT, POSSIBLE pending and locale conflicts. Stale and structurally inconsistent counts appear only as totals, not per allergen (minor)." },
+    { "ac": 8, "met": true, "evidence": "tests/allergens/*.test.mjs use synthetic recipes (ids 1-11) and reviewer ids 'owner' and 'rev-b'. There are no real names." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/allergens/lib.mjs", "line": 95, "description": "The locale-conflict check runs in one direction only. If EN names an allergen (butter) and a locale omits it (DE Olivenöl), no conflict is raised and the recipe can be fully verified. AC5 says 'cannot be verified until fixed'. The impact is conservative: the record lists the allergen, so the planner excludes the recipe.", "reproduction": "node scratch_phase2/review/sf009-r2.mjs -> case2 conflicts {\"consistent\":true,...,\"conflicts\":{}}; case2 records {\"verified\":true,...,\"list\":[\"milk\"],\"resolved\":{}}" },
+    { "severity": "low", "verified": true, "file": "scripts/allergens/lib.mjs", "line": 31, "description": "AUTOMATED_RE uses \\b word boundaries, so tool names followed by digits are not caught in sourceRef (for example 'claude3', 'gpt4o'). The reviewer field is still protected by the policy reviewer allow-list.", "reproduction": "node scratch_phase2/review/sf009-r2.mjs -> re claude3 output false; re gpt4o false" },
+    { "severity": "low", "verified": true, "file": "data/allergens/verifications.jsonl", "line": 3, "description": "The schema uses the field `recipe` (\"main:<id>\" / \"budget:<id>\") where AC2 names it `recipeId`. Coverage.md line 7 labels `excluded` as 'locale-inconsistent recipe', but that count also includes locale conflicts.", "reproduction": "lib.mjs:149 requires 'recipe'; coverage.md:7" }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SF-009 --json (fingerprint matches HEAD; 13 added files, all in scope, none FOREIGN)", "exit": 0 },
+    { "command": "node --test tests/allergens/ (15/15)", "exit": 0 },
+    { "command": "node --test tests/planner/sf004-hard-constraints.test.mjs (25/25)", "exit": 0 },
+    { "command": "node scripts/allergens/preclassify.mjs --check", "exit": 0 },
+    { "command": "npm test (all suites green)", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (GATE PASS, 13 checks; pre-existing WARN: api/chat.js, check-token.js, coach.js missing from the CI node --check list)", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf009-r2.mjs", "exit": 0 }
+  ],
+  "notes": "The review-1 high defect (AC5) is fixed: a locale naming an allergen that EN lacks now blocks ABSENT. The remaining findings are low severity and conservative. The task relies on SF-004 exports in public/js/diet-filter.js that exist only as uncommitted working-tree changes; at HEAD 31dde5cc they are absent (git grep finds nothing), so SF-009 must land together with or after SF-004. The evidence file's claims match what I observed."
+}

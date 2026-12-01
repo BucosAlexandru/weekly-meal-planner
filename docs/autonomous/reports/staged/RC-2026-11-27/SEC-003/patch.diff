@@ -1,0 +1,100 @@
+--- a/api/check-access.js
++++ b/api/check-access.js
+@@ -5,6 +5,13 @@
+ // 'active' — true means premium is valid right now
+ // 'until'  — highest expiry timestamp in milliseconds (null = lifetime)
+ //
++// PRIVACY (SEC-003): the email travels in a POST JSON body, never in the URL.
++// URLs end up in Vercel request logs, CDN logs, browser history and Referer
++// headers; a body does not. `GET ?email=` is still answered for tabs that
++// loaded the old app.js before a deploy (compat for one release, see
++// docs/autonomous/reports/staged/RC-2026-11-27/SEC-003/README.md); the shipped client never
++// sends it. `GET ?session_id=` (a Stripe id, not personal data) stays.
++//
+ import { createClient } from '@supabase/supabase-js';
+ 
+ const supabase = createClient(
+@@ -13,12 +20,18 @@
+ );
+ 
+ export default async function handler(req, res) {
+-  let { email } = req.query;
++  res.setHeader('Cache-Control', 'no-store');
++  if (req.method !== 'GET' && req.method !== 'POST') {
++    res.setHeader('Allow', 'GET, POST');
++    return res.status(405).json({ error: 'Method Not Allowed' });
++  }
++  const input = req.method === 'POST' ? (req.body && typeof req.body === 'object' ? req.body : {}) : (req.query || {});
++  let { email } = input;
+   // Case-insensitive: a user who checked out as "John@Gmail.com" but later
+   // types "john@gmail.com" (or vice versa) must still match. Every write
+   // path (stripe-webhook.js) lowercases too, so stored rows always agree.
+   if (typeof email === 'string') email = email.trim().toLowerCase() || undefined;
+-  const { session_id: sessionId } = req.query;
++  const { session_id: sessionId } = input;
+ 
+   // P1 (session_id propagation): right after Stripe redirects back, the buyer
+   // has a session_id in the URL but has never typed their email ON THE SITE
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -5912,7 +5912,8 @@
+   let hintEmail = null;
+   try { hintEmail = localStorage.getItem('mp:lastEmail'); } catch (_) {}
+   if (!hintEmail) return;
+-  fetch(`/api/check-access?email=${encodeURIComponent(hintEmail)}`)
++  // SEC-003: email in a POST body, never in the URL (logs, history, Referer)
++  fetch('/api/check-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: hintEmail }) })
+     .then(r => r.json())
+     .then(({ active }) => {
+       if (!active) {
+@@ -5966,7 +5967,7 @@
+     // Server validates subscription — no direct Supabase query from browser
+     let accessData;
+     try {
+-      const r = await fetch(`/api/check-access?email=${encodeURIComponent(email)}`);
++      const r = await fetch('/api/check-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+       accessData = await r.json();
+     } catch (e) {
+       window.hasUnlimited = false;
+--- a/public/js/content.js
++++ b/public/js/content.js
+@@ -303,7 +303,7 @@
+   try { hintEmail = localStorage.getItem('mp:lastEmail'); } catch (_) {}
+   if (!hintEmail) return; // stays locked — no known verified email yet
+ 
+-  fetch(`/api/check-access?email=${encodeURIComponent(hintEmail)}`)
++  fetch('/api/check-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: hintEmail }) })
+     .then(r => r.json())
+     .then(({ active }) => { if (active) unlock(); })
+     .catch(() => {}); // network error → stays locked, no crash
+--- a/cypress/e2e/08-user-flows.cy.js
++++ b/cypress/e2e/08-user-flows.cy.js
+@@ -97,12 +97,17 @@
+ 
+ describe('Premium (mocked check-access)', () => {
+   it('an active subscription unlocks the 7-day PDF payload', () => {
+-    cy.intercept('GET', '**/api/check-access*', { statusCode: 200, body: { active: true, found: true, until: Date.now() + 30 * 864e5 } }).as('access');
++    cy.intercept('POST', '**/api/check-access*', { statusCode: 200, body: { active: true, found: true, until: Date.now() + 30 * 864e5 } }).as('access');
+     cy.intercept('POST', '**/api/generate-pdf', { statusCode: 418, body: { error: 'stubbed-by-cypress' } }).as('pdf');
+     cy.visit('/en/');
+     cy.get('#emailInput').type('premium.user@example.com', { force: true });
+     cy.get('#verifyBtn').click({ force: true });
+-    cy.wait('@access');
++    // SEC-003: the email travels in the POST body, never in the URL
++    cy.wait('@access').then(({ request }) => {
++      expect(request.url, 'no email in the URL').not.to.match(/email=|premium\.user/i);
++      const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
++      expect(body.email).to.equal('premium.user@example.com');
++    });
+     cy.window().its('hasUnlimited').should('equal', true);
+     cy.get('#auto-menu-btn').click();
+     cy.get(MEALS, { timeout: 20000 }).should($i => expect([...$i].every(i => i.value.trim())).to.equal(true));
+@@ -115,7 +120,7 @@
+   });
+ 
+   it('an inactive email keeps the free tier', () => {
+-    cy.intercept('GET', '**/api/check-access*', { statusCode: 200, body: { active: false, found: true, until: Date.now() - 864e5 } }).as('access');
++    cy.intercept('POST', '**/api/check-access*', { statusCode: 200, body: { active: false, found: true, until: Date.now() - 864e5 } }).as('access');
+     cy.visit('/en/');
+     cy.get('#emailInput').type('expired.user@example.com', { force: true });
+     cy.get('#verifyBtn').click({ force: true });

@@ -1,0 +1,20 @@
+{
+  "task": "PS-003",
+  "head": "wt:b6b8a35ae3",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "data/enrichment/substitutions.json 17 entries each with id/from/to/ratio/use/allergenNote/state/source{title,url,publisher}; scripts/enrichment/validate-substitutions.mjs:24-38 rejects missing fields (24,30), unknown states (25), duplicate from→to pairs case-insensitive (34-37). Test 'AC1: the validator rejects missing fields, unknown states and duplicate pairs' passes on mutated copies." },
+    { "ac": 2, "met": true, "evidence": "All entries state 'source-cited' and cite https://extension.colostate.edu/resource/ingredient-substitutions or https://pubs.nmsu.edu/_e/E131/. Fetched both pages: all 17 swaps/amounts appear on the cited page. allergenNote set on the 7 swaps that add/change an allergen (soy/almond milk, flour, crackers, oats, cornstarch-for-egg, margarine, egg replacer), null elsewhere." },
+    { "ac": 3, "met": true, "evidence": "factory diff PS-003 → 3 added files, all in Scope, none FOREIGN; fingerprint matches HEAD (wt:b6b8a35ae3efc4…). No public/ or app.js change. Test runs the validator via CLI and function. Quick gate: GATE PASS." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "data/enrichment/substitutions.json", "line": 14, "description": "heavycream-milk-butter 'use' says 'will not whip'; the cited NMSU E-131 page only says 'for use in cooking and baking' — the entry adds an uncited claim.", "reproduction": "Fetched https://pubs.nmsu.edu/_e/E131/: heavy cream row reads '3/4 cup milk and 1/3 cup butter or margarine (for use in cooking and baking)', no whip caveat." },
+    { "severity": "low", "verified": true, "file": "data/enrichment/substitutions.json", "line": 3, "description": "Top-level 'note' says the seed is 'taken word-for-word' from the sources, but entries are lightly reworded (e.g. 'let stand' vs 'allow to stand', the added 'will not whip'). Amounts match; the verbatim claim is overstated.", "reproduction": "Compared with fetched source text: NMSU '(allow to stand 5–10 minutes)' vs entry 'let stand 5-10 minutes'." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/enrichment/ps003-substitutions.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 }
+  ],
+  "notes": "All ACs met; both cited sources support all 17 swaps/amounts; only two low wording defects. Gate WARN (api/chat.js, check-token.js, coach.js missing from CI node --check list) is pre-existing. Evidence claims held, except the '38 pass' count for all of tests/enrichment/ was not re-run."
+}

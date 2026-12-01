@@ -1,0 +1,25 @@
+{
+  "task": "SEC-005",
+  "head": "wt:1c91a02d24",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "api/stripe-webhook.js:99-103 currentSubscription() takes readAt = Date.now() immediately before stripe.subscriptions.retrieve; guardedUpdate/guardedInsert write stripe_synced_at and add .or(stripe_synced_at.is.null,stripe_synced_at.lte.<readAt>) on every subscription write: syncSubscription update+insert (192-197, 222), checkout update/legacy-email merge/insert (332-350), invoice update (440-446). SEC-002 guards intact: TERMINAL, targetFilter notShorter/RELEASED, invoice notCanceled/notShorter. Test 'writes record stripe_synced_at on every subscription write path' passes." },
+    { "ac": 2, "met": true, "evidence": "readAt derives only from server clock at read time; event.created and receipt time are never used. Tests 'receipt time / event time are not the change time ...' (asserts synced in read window and != created*1000) and 'replay of an old event (same event id, much later) after a cancellation does not restore access' pass. R1 up/down tests verify both revoke/restore directions." },
+    { "ac": 3, "met": true, "evidence": "tests/security/stripe-webhook-read-order.test.mjs (15 tests, offline fake PostgREST on 127.0.0.1 + fake node:https Stripe, placeholder keys) covers duplicate, late, reordered (both ways), cancel, reactivation, renewal, late payment, replay. Mutant with only the guard filter removed (scratch_phase2/review/mut/stripe-webhook.js via WEBHOOK_UNDER_TEST): both R1 tests FAIL ('stale active read restored access', 'stale unpaid read revoked a paid subscription'), other 13 pass; original 15/15. Control tests prove the race occurs without the column." },
+    { "ac": 4, "met": true, "evidence": "missingSyncedColumn (PGRST204/42703 mentioning stripe_synced_at) retries the identical write without guard for update and insert (insertRow now propagates error as cause). Fake defaults to no column with real PostgREST codes; all 79 pre-existing SEC-002 tests pass on that fallback path, plus test 'before the migration (no stripe_synced_at column) ...'." },
+    { "ac": 5, "met": true, "evidence": "docs/autonomous/reports/staged/SEC-005/: 01-precheck-readonly.sql (catalog SELECTs + count only), 02-migration.sql (nullable bigint, ADD COLUMN IF NOT EXISTS, in a transaction), 03-postcheck-readonly.sql, 04-rollback.sql (DROP COLUMN IF EXISTS), README.md with order migration -> postcheck -> deploy and rollback order. No Supabase connection anywhere in the diff." },
+    { "ac": 6, "met": true, "evidence": "node --test tests/security/: 94/94 pass. No pre-existing test file modified; only the shared fake _lib/offline-backends.mjs extended (setSyncedColumn, column-missing errors)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "api/stripe-webhook.js", "line": 440, "description": "Invoice path advances stripe_synced_at but writes only expires_at/current_period_end, not subscription_status, so a row can carry a newer synced_at than its status column; a later subscription.updated whose read occurred between them is rejected and its status update lost. Access (expires_at) still follows the newest read, so only a stale status label is at risk.", "reproduction": "Reasoning only; not reproduced." },
+    { "severity": "low", "verified": false, "file": "api/stripe-webhook.js", "line": 336, "description": "When the guard rejects a stale checkout write, execution falls into the 'no row' branch (email merge, own-row lookup, insert). Safe today only because every guarded write also sets stripe_subscription_id so the own-row lookup finds the row; implicit coupling a future edit could break.", "reproduction": "Reasoning only; current tests pass." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SEC-005 --json (fingerprint matches HEAD wt:1c91a02d24..., no FOREIGN, all files in scope or granted)", "exit": 0 },
+    { "command": "node --test tests/security/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (GATE PASS, 13 checks; WARN pre-existing CI list missing api/chat.js, check-token.js, coach.js)", "exit": 0 },
+    { "command": "WEBHOOK_UNDER_TEST=scratch_phase2/review/mut/stripe-webhook.js node --test tests/security/stripe-webhook-read-order.test.mjs (guard-removed mutant)", "exit": 1 }
+  ],
+  "notes": "All ACs met with gate full and npm test green. The guard-removed mutant fails exactly the two R1 race tests, proving they exercise the new guard (other held-read tests pass because SEC-002 guards already cover them). Evidence file claims match observations; M2/M3 mutation counts not independently re-run."
+}

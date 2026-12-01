@@ -1,4 +1,6 @@
 {
-  "_comment": "PDF-004 ratchet: checks that are allowed to fail today, per locale. The list may only shrink — when a check passes, remove it (the test fails until you do). ar: @react-pdf textkit crashes laying out Arabic (bidi bug) — fixed or guarded in PDF-002; with the render failing, its other checks are skipped, not failed. Hindi shaping defects are tracked by PDF-003 (none of these checks fails for hi today; headings match through the Devanagari skeleton fallback and are reported as weak).",
-  "ar": ["render"]
+  "_comment": "PDF-004 ratchet: checks that are allowed to fail today, per locale. The list may only shrink — when a check passes, remove it (the test fails until you do). ar (since PDF-002, @react-pdf/renderer 4.9.0): renders; the headings check fails because the Arabic text layer is written in visual order without ActualText (pdftotext/PyMuPDF extract reversed or split words — copy/search broken), a renderer limitation recorded in PDF-002. The production 422 guard stays.",
+  "ar": [
+    "headings"
+  ]
 }

@@ -364,7 +364,7 @@ Cremini250g
 Cucumber200g
 Dill25g
 Eggplants2kg
-Garliccloves
+Garliccloves35
 Greenmoroccanolives150g
 Juiceof1lemon
 Onion850g
@@ -375,7 +375,7 @@ Redbellpepper200g
 Rosemary1
 Shallot1large
 Spinach1kg
-Springonions
+Springonions4
 Thyme1
 Tomatoes1.6kg
 PANTRYSTAPLES

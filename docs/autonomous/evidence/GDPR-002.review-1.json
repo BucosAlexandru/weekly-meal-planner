@@ -1,0 +1,21 @@
+{
+  "task": "GDPR-002",
+  "head": "wt:ca4c1cd5fd",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "api/delete-my-data.js:129 returns 400 confirmation_required when no step; :134-139 verifyOtp + verified user email must equal requested address; only after that do deletions occur (:153, :167, :170). Tests pass: 'the old single-step deletion is gone', 'wrong, missing or reused code deletes nothing', 'someone else's code cannot delete my data', 'a verified session for a DIFFERENT address never deletes this one'." },
+    { "ac": 2, "met": true, "evidence": "409 when isActive (active or null expires_at lifetime) at :146-150; signInWithOtp error → 503 (:120-124); rate limits per IP 10/h (:117), per email 3 requests/h (:118), 5 confirms/h (:131); identical {sent:true}/{deleted:true} for known/unknown emails (:126, :177); logs only error.message and email hash. Tests pass: active/lifetime 409, fails closed 503, rate limits, anti-spam per IP, no account probing, no plaintext email in any log line." },
+    { "ac": 3, "met": true, "evidence": "tokens delete filtered .eq('email', verified email) (:153); events deleted by email_hash with neq AUDIT (:167); anon_id rows only where email_hash is null or equals this hash (:170); audit row insert stores only email_hash (:62). Tests pass: shared-browser (B's row survives), 'leaves every other account's token rows untouched', audit row survives deletion." },
+    { "ac": 4, "met": true, "evidence": "Synthetic fixtures: user<n>@example.com, 203.0.113.9 / 10.0.x, Supabase at 127.0.0.1:9, placeholder key; fetch fake refuses non-local origins and the 'retention' test asserts only 127.0.0.1:9 was contacted. node --test tests/security/ → 79/79 pass; npm test → 'all suites green' (exit 0)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/GDPR-002.md", "line": 9, "description": "All four AC lines still marked ⏳ rather than ✅ with proof pointers; `done` will refuse until filled per the file's own instructions.", "reproduction": "Read docs/autonomous/evidence/GDPR-002.md lines 9-12: each line begins 'AC<n> ⏳'." },
+    { "severity": "low", "verified": false, "file": "api/delete-my-data.js", "line": 119, "description": "signInWithOtp uses shouldCreateUser: true, so any request (even never confirmed) leaves a Supabase Auth user for that address; only the confirm path removes it. Bounded by rate limits and listed in evidence as an owner action (cleanup), but it is PII accumulation outside this task's deletion path.", "reproduction": "Reasoning from :119 and :147/:174 — removeAuthUser only runs after a successful verifyOtp." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/security/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 }
+  ],
+  "notes": "factory diff GDPR-002 --json fingerprint matches HEAD with no foreign files; all changed files in scope (offline-backends.mjs covered by grant). The full gate's WARN (api/chat.js, check-token.js, coach.js missing from CI node --check list) is pre-existing and unrelated; api/delete-my-data.js is already listed in build-check.yml:79. No frontend code in public/js calls the endpoint, so the API contract change breaks no UI."
+}

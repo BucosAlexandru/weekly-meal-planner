@@ -1,0 +1,25 @@
+{
+  "task": "PL-012",
+  "head": "wt:4958c18fe8",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "app.js:631-637 .pw-tools-centred: big .pw-cta-generate.pw-cta-main 'pw.regenAll' (data-act=generate → existing auto-menu-btn flow, app.js:678); .pw-tools-row with undo (hidden while disabled, style.css:2983), history (hidden while disabled, style.css:3023), clear (pw-hidden toggled by existing logic). All ⋯ markup/JS/CSS removed. History counts past weeks only (app.js:3039, 3057), per the owner's quote." },
+    { "ac": 2, "met": true, "evidence": "app.js:625 <strong class=\"pw-es-filter\">; updatePwFilterLabel (~776) reads #filter-chip-row .filter-chip.active labels via textContent; called from updatePlanState, refreshChipStates (3381), after chip render (3383) and on chip clicks; pw.emptyLead reworded in 14 languages ending with a colon; pl012 AC2 test passes." },
+    { "ac": 3, "met": true, "evidence": "closePwHistory (~3100) focuses the history button when visible, else the empty-state [data-act=\"history\"] link; no reference to the removed pw-more-btn." },
+    { "ac": 4, "met": true, "evidence": "Persons under the cost and #pw-next-step unchanged (pl012 AC4, pl011 AC2 pass); tool pills min-height 44px under 699px (style.css:3029), min-width 44px from .pw-tools rule (style.css:2953); primary full width, min-height 54px; other click routing unchanged." },
+    { "ac": 5, "met": true, "evidence": "pl011-planner-states.test.mjs changed only in AC2 (⋯ menu assertions) and AC4 (aria-label list and 44px rules for removed buttons); new pl012-tools-in-view.test.mjs (4 tests); node --test tests/planner/ 121/121; full gate passes except verify-corpus-counts (Windows wc), passing via bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 759, "description": "Stale comments still mention the removed ⋯ menu: line 759 ('ready → tools (… ⋯ menu)') and line 3043 ('updatePlanState(); // PL-011: ⋯ menu visibility follows the history').", "reproduction": "Grep '⋯' in public/js/app.js → lines 759 and 3043." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 3039, "description": "Excluding the current week from history: after generating, clearing and reloading (undo gone) the user can no longer restore this week's saved entry. Follows the owner's quote but narrower than AC1's 'when the local history has a week'.", "reproduction": "recordPlanHistory saves the current weekKey; updatePwHistoryBtn/openPwHistory filter it out." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 634, "description": "AC1 writes '↶ Anulează (n)'; the code keeps the PL-004 count badge without parentheses (notation difference).", "reproduction": "app.js:634 pw-undo-count span; style.css:2623 badge." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff PL-012 --json", "exit": 0 },
+    { "command": "node --test tests/planner/pl012-tools-in-view.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs (cwd factory)", "exit": 0 }
+  ],
+  "notes": "Diff in scope only (style.css, style.min.css, app.js, i18n.js, the two planner tests); fingerprint matches HEAD; no recipe, API or secret changes. Only gate failure is the known Windows wc issue, passing under bash; the CI-list WARN concerns pre-existing api files."
+}

@@ -1,0 +1,7 @@
+// SF-009 — human allergen decisions, append-only (a later line for the same recipe + allergen supersedes the earlier one; never delete lines).
+// One JSON object per line. Written by the owner only; pre-classification output must never be copied here.
+// Fields: recipe ("main:<id>" | "budget:<id>"), allergen (EU-14 id), decision (PRESENT | ABSENT | POSSIBLE_RESOLVED_ABSENT | POSSIBLE_RESOLVED_PRESENT),
+//         sourceType (accepted by data/allergens/policy.json), sourceRef, reviewer (id from policy.json), reviewedAt (YYYY-MM-DD),
+//         ingredientsHash (copy from data/allergens/review-sheet.csv), note (optional).
+// Example (not a real decision):
+// {"recipe":"main:1","allergen":"eggs","decision":"PRESENT","sourceType":"annex-ii-definition","sourceRef":"Reg. (EU) 1169/2011 Annex II pt 3: eggs; line 3 '4 large egg yolks'","reviewer":"owner","reviewedAt":"2026-11-28","ingredientsHash":"sha256:…"}

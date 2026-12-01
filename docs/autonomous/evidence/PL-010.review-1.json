@@ -1,0 +1,25 @@
+{
+  "task": "PL-010",
+  "head": "wt:39dc33f547",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "style.css:2888-2909 .auto-menu-bar button#auto-menu-btn: display:flex, min-height 56px, brand background, #fff, 700, margin-inline auto; width 100% at max-width 699px; in style.min.css; id/data-i18n/onclick unchanged (app.js:3315-3340); specificity (0,1,2) beats button#auto-menu-btn (style.css:1387)." },
+    { "ac": 2, "met": true, "evidence": "app.js:618-624 .pw-plan-header.pw-tools: undo → history → #pw-hh-slot → spacer → clear, all three with aria-labels; ghost CSS; existing :focus-visible kept; under 700px .pw-tool-label visually hidden and tools ≥44×44; household ± 30px (mouse) / 44px (coarse); .hh-reset min-height 44px coarse." },
+    { "ac": 3, "met": true, "evidence": "renderHouseholdControl (app.js:482-527) targets #pw-hh-slot || #auto-menu-bar, reuses the single #hh-control and moves it; one creation site; called after every renderTable (app.js:474); .auto-menu-bar > .hh-control own row in meal/day." },
+    { "ac": 4, "met": true, "evidence": "app.js:650 cancelPwSwap(false) after re-render (clears pw-swapping, pw-swap-src, aria-pressed, banner); import is { swapWrites, swapAction }; no slotPosition in app.js." },
+    { "ac": 5, "met": true, "evidence": "vs HH-002 done checkpoint only app.js (+16/-8) and CSS changed + new tests/planner/pl010-toolbar.test.mjs; no existing test changed; node --test tests/planner/ 118/118; full gate passes with the Git Bash re-run of the count step." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "public/css/style.css", "line": 2926, "description": "Household ± in the week tools bar are 30×30 unless pointer is coarse; narrow mouse windows stay under 44px.", "reasoning": ".pw-tools .hh-btn 30px, 44px only in @media (pointer: coarse)." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 411, "description": "A swap pending when switching to O masă/O zi is only cleared on the next week render; _pwSwapFrom stays set while in meal/day (no visible effect; same as before).", "reasoning": "Non-week branch of renderTable empties cardsEl without cancelPwSwap." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl010-toolbar.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash re-run)", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff PL-010 --json", "exit": 0 }
+  ],
+  "notes": "Fingerprint wt:39dc33f547 matches HEAD before and after the gate; all changed files in scope. Browser measurements in the evidence not reproduced by the reviewer. Reviewer-caused side effect: a first gate attempt with an unsupported --cwd flag ran npm run build in the session worktree (not the factory tree); the builder restored it afterwards with the owner's approval."
+}

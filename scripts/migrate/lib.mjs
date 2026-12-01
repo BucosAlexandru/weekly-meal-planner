@@ -67,10 +67,15 @@ export function normalizeEn(line) {
   s = s.replace(/[0-9]+([.,/][0-9]+)?/g, ' '); // numbers
   s = s.replace(/[–—\-]/g, ' ');          // dashes/ranges
   s = s.replace(UNIT_RE, ' ');
-  // Prep usually follows the first comma: keep the head phrase.
-  s = s.split(',')[0];
-  s = s.replace(/[^a-zÀ-ɏ\s]/gi, ' ').replace(/\s+/g, ' ').trim();
-  const rawTokens = s.split(' ').filter(Boolean);
+  // Prep usually follows the first comma: keep the head phrase. FD-007: when
+  // the head holds only descriptors ("bone-in, skin-on chicken thighs …",
+  // "fresh, chopped parsley") the noun phrase sits in a later segment — take
+  // the first segment with a non-filler token. A head that has one is used
+  // exactly as before, so prep after the comma is still never read.
+  const clean = seg => seg.replace(/[^a-zÀ-ɏ\s]/gi, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const segs = s.split(',').map(clean);
+  const pick = segs.find(toks => toks.some(t => !FILLER.has(t))) || segs[0];
+  const rawTokens = pick;
   const coreTokens = rawTokens.filter(t => !FILLER.has(t));
   const stems = new Set(coreTokens.map(stem));
   return { core: coreTokens.join(' '), coreTokens, stems, allStems: new Set(rawTokens.map(stem)) };

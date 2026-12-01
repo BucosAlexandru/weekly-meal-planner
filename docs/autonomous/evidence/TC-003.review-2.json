@@ -1,0 +1,22 @@
+{
+  "task": "TC-003",
+  "head": "wt:73f299714b",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/leftovers.js pure, no DOM; leftoverLunchFor d1c→d2l … d6c→d7l, d7c/non-dinner → null; tc003 AC1 test passes (7/7). Pairs stored in mp:leftovers alongside mp:plan; review-1 high defect fixed (prunePairs + _pwRestorePending guard, app.js:866). Browser /ro/: double d3c → reload, wait 3.5s → stored [\"d3c\"], badge true." },
+    { "ac": 2, "met": true, "evidence": "Browser /ro/: 6 .pw-double buttons (none on Sunday); click d3c → d4l = same recipe (Yakitori), pw-is-leftover badge, stored [\"d3c\"]. Double d1c then one Undo → d2l back to Khorovats, stored []. Remove d3c → stored [], badge false. Clear plan → []. cookDouble does a single setSlotValue copying the dinner's own recipe + one undo step via showChangeToast({bulk})." },
+    { "ac": 3, "met": true, "evidence": "No dedupe in either shopping path (app.js:2357-2368 PDF payload, 2914-2928 list): each slot pushes its own ingredients with hhFactor and adds hhCost, so a linked pair sums to the recipe at ×2 × household factor. scratch_phase2/review/tc003-twice.mjs: counted-twice == once at factor 2 for every recipe in en and ro: 1402 ok, 0 bad." },
+    { "ac": 4, "met": true, "evidence": "4 tc.* keys in all 14 locales (test AC4). node --test tests/planner/ 151 pass; full gate PASS (npm test, build, verify-corpus-counts, generated sync). Only existing-test change: SF-004 slot-write inventory 19→20 with written reason (allowed by AC4). New test asserts cookDouble calls no picker (getGenerationPool/smartPick/findRecipeByStoredRef)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 866, "description": "Undo of a slot clear does not restore the leftover link: removing the doubled dinner drops the pair; Undo brings back both meals but they are no longer marked as leftovers. AC2 still holds (clearing drops the link); minor UX rough edge.", "reproduction": "Browser /ro/: double d3c (stored [\"d3c\"]) → remove d3c → stored [] → Undo → d3c=d4l=Yakitori, stored [], badge false." },
+    { "severity": "low", "verified": false, "file": "public/js/leftovers.js", "line": 360, "description": "prunePairs keeps a pair whose dinner and lunch are both empty (to survive an empty grid before restore). If a user clears only both slots of a pair while others are filled, the stale id stays stored; it would re-mark only if the same recipe is later placed in both slots. Code-read only.", "reproduction": "Reasoning: branch `a == null && b == null → keep` at leftovers.js:360." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/tc003-leftovers.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (includes npm test)", "exit": 0 },
+    { "command": "node scratch_phase2/review/tc003-twice.mjs", "exit": 0 }
+  ],
+  "notes": "Fingerprint wt:73f299714b matched the submitted one before and after the gate; no FOREIGN files; all changed files in scope. Both review-1 defects fixed: high (reload erase) confirmed fixed in browser, toggle now works. The gate's only WARN (api/chat.js, check-token.js, coach.js missing from build-check.yml) predates this task and is unrelated."
+}

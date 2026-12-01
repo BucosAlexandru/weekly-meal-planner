@@ -1,0 +1,411 @@
+{
+  "target": "local",
+  "baseUrl": "http://127.0.0.1:4173",
+  "at": "2026-11-23T21:14:23.418Z",
+  "totals": {
+    "tests": 66,
+    "passed": 66,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+  },
+  "message": null,
+  "tests": [
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /ro/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /en/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /es/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /fr/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /de/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /pt/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /ru/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /ar/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /zh/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /ja/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /hi/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /tr/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /it/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › /ko/ loads cleanly",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › root / redirects to a language homepage",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › language switcher navigates to the chosen locale",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "01-homepages.cy.js",
+      "title": "Homepages (14 locales) › mobile viewport: no horizontal overflow on the planner",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (en) › random menu fills every slot with a known recipe, no desserts",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (en) › shopping list is built from the menu",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (en) › \"Generate PDF\" posts the plan (stubbed, no server render)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ro) › random menu fills every slot with a known recipe, no desserts",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ro) › shopping list is built from the menu",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ro) › \"Generate PDF\" posts the plan (stubbed, no server render)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ar) › random menu fills every slot with a known recipe, no desserts",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ar) › shopping list is built from the menu",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (ar) › \"Generate PDF\" posts the plan (stubbed, no server render)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (hi) › random menu fills every slot with a known recipe, no desserts",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (hi) › shopping list is built from the menu",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "02-planner.cy.js",
+      "title": "Planner (hi) › \"Generate PDF\" posts the plan (stubbed, no server render)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /ro/retete/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /en/recipes/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /es/recetas/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /fr/recettes/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /de/rezepte/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /pt/receitas/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /ru/retsepty/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /ar/wasafat/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /zh/shipu/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /ja/reshipi/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /hi/recipes/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /tr/tarifler/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /it/ricette/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "03-recipes.cy.js",
+      "title": "Recipe pages (14 locales) › /ko/recipes/ratatouille/",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "04-explorer.cy.js",
+      "title": "Recipe explorer (en) › search finds recipes",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "04-explorer.cy.js",
+      "title": "Recipe explorer (en) › a nonsense query yields no results",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "04-explorer.cy.js",
+      "title": "Recipe explorer (en) › cuisine filter narrows the results",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "Weekly plans › /en/weekly-meal-plan/ lists the themed plans",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "Weekly plans › /ar/khitat-usbuiya/ lists the themed plans",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "Weekly plans › /hi/weekly-plan/ lists the themed plans",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "Weekly plans › vegetarian plan page opens in the app with 14 meal ids",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "SEO plumbing (HTTP only) › sitemap.xml and robots.txt are served",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "SEO plumbing (HTTP only) › old slug /ro/retete/karjalanpaisti redirects permanently to the new one",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "SEO plumbing (HTTP only) › old slug /ro/retete/karjalanpaisti/ redirects permanently to the new one",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "05-plans-seo.cy.js",
+      "title": "SEO plumbing (HTTP only) › unknown page returns 404",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "06-diet-safety.cy.js",
+      "title": "Diet labels (V2: SF-003) › known meat dishes are not labelled vegetarian/vegan",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "06-diet-safety.cy.js",
+      "title": "Diet labels (V2: SF-003) › vegetarian plan page lists only labelled recipes",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a legacy name-only slot \"Mercimek Çorbası\" restores as Mercimek Çorbası, not Lentil Soup",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a slot with recipeId restores that recipe even if the stored name points elsewhere",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › an edited slot is re-saved with its recipeId",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Unverified vegan label is not shown in the planner › a vegan-tagged recipe (Gazpacho, id 4) shows no \"Vegan\" chip",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › tr: 329 Mercimek Çorbası stays 329 (95 has the same tr name)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › tr: 95 stays 95",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › ar: 179 شكشوكة stays 179 (44 has the same ar name)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › ar: 44 stays 44",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity of a recipe whose corpus is not loaded › budget_007 (budget toggle off) keeps its id and saved text, never re-saved as 231",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Generated menu slots carry their identity › every slot filled by the generator has data-recipe-id matching its text",
+      "state": "passed",
+      "error": null
+    }
+  ]
+}

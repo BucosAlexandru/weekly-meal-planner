@@ -1,0 +1,152 @@
+--- a/api/stripe-webhook.js
++++ b/api/stripe-webhook.js
+@@ -1,3 +1,4 @@
++// STAGED — NOT APPLIED. Proposed replacement for api/stripe-webhook.js (SEC-001, 2026-11-26).
+ // /api/stripe-webhook.js
+ import Stripe from 'stripe';
+ import { createClient } from '@supabase/supabase-js';
+@@ -29,6 +30,31 @@
+   return unixSeconds * 1000;
+ }
+ 
++// SEC-001 (staged): Stripe API >= 2025-03-31 ("basil"; stripe-node 18 pins
++// 2025-06-30.basil) moved current_period_start/end from the subscription to its
++// items, and invoice.subscription to invoice.parent.subscription_details.
++// Reading only the legacy fields yields undefined → expires_at null, which
++// check-access / requirePremium treat as LIFETIME. Read both shapes and never
++// write a null expiry for a subscription.
++function periodEndSec(sub) {
++  if (!sub) return null;
++  const ends = (sub.items?.data || []).map(i => i?.current_period_end).filter(Number.isFinite);
++  if (ends.length) return Math.max(...ends);
++  return Number.isFinite(sub.current_period_end) ? sub.current_period_end : null;
++}
++function periodStartSec(sub) {
++  if (!sub) return null;
++  const starts = (sub.items?.data || []).map(i => i?.current_period_start).filter(Number.isFinite);
++  if (starts.length) return Math.min(...starts);
++  return Number.isFinite(sub.current_period_start) ? sub.current_period_start : null;
++}
++const isoOrNull = sec => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString() : null);
++const invoiceSubId = inv => inv?.subscription || inv?.parent?.subscription_details?.subscription || null;
++// Statuses that must not keep premium access (Stripe subscription lifecycle).
++const REVOKE_NOW = new Set(['canceled', 'unpaid', 'incomplete_expired']);
++// First payment not completed yet: never extend access on these.
++const NO_EXTEND = new Set(['incomplete', 'paused']);
++
+ export default async function handler(req, res) {
+   if (req.method !== 'POST') {
+     res.setHeader('Allow', 'POST');
+@@ -87,7 +113,7 @@
+         if (subId) {
+           try {
+             const sub = await stripe.subscriptions.retrieve(subId);
+-            expiresAt = toMs(sub.current_period_end); // milliseconds
++            expiresAt = toMs(periodEndSec(sub)); // milliseconds (basil + legacy)
+           } catch (e) {
+             console.warn('Could not fetch subscription:', e.message);
+           }
+@@ -183,18 +209,27 @@
+         const sub  = event.data.object;
+         const item = sub.items?.data?.[0] || null;
+ 
++        const endSec = periodEndSec(sub);
+         const payload = {
+           stripe_subscription_id: sub.id,
+           subscription_status:    sub.status,
+-          // expires_at = end of current billing period (ms)
+-          expires_at:             toMs(sub.current_period_end),
+-          current_period_start:   sub.current_period_start ? new Date(sub.current_period_start * 1000).toISOString() : null,
+-          current_period_end:     sub.current_period_end   ? new Date(sub.current_period_end   * 1000).toISOString() : null,
++          current_period_start:   isoOrNull(periodStartSec(sub)),
++          current_period_end:     isoOrNull(endSec),
+           cancel_at_period_end:   !!sub.cancel_at_period_end,
+           canceled_at:            sub.canceled_at ? new Date(sub.canceled_at * 1000).toISOString() : null,
+           price_id:               item?.price?.id   || null,
+           product_id:             item?.price?.product || null,
+         };
++        // expires_at: never null for a subscription (null = lifetime).
++        if (REVOKE_NOW.has(sub.status)) {
++          payload.expires_at = Date.now();
++        } else if (NO_EXTEND.has(sub.status)) {
++          // leave the stored expires_at as is
++        } else if (endSec) {
++          payload.expires_at = endSec * 1000;
++        } else {
++          console.error('[webhook] subscription without a period end — expires_at left unchanged', sub.id);
++        }
+ 
+         const { data: updated } = await supabase
+           .from('tokens')
+@@ -209,7 +244,7 @@
+             if (!c.deleted) {
+               const email = c.email ? c.email.trim().toLowerCase() : null;
+               await supabase.from('tokens').upsert(
+-                { email, stripe_customer_id: sub.customer, ...payload },
++                { email, stripe_customer_id: sub.customer, ...payload, expires_at: payload.expires_at ?? Date.now() },
+                 { onConflict: 'stripe_customer_id' }
+               );
+             }
+@@ -227,11 +262,10 @@
+       case 'customer.subscription.deleted': {
+         const sub = event.data.object;
+ 
+-        // If cancel_at_period_end was true, current_period_end is the correct cutoff.
+-        // Otherwise revoke now.
+-        const expiresAt = sub.current_period_end
+-          ? toMs(sub.current_period_end)
+-          : Date.now();
++        // Stripe sends .deleted when the subscription has ENDED: at period end
++        // for cancel_at_period_end, or immediately (refund, fraud, dashboard
++        // "cancel now"). Either way access ends now (ended_at when given).
++        const expiresAt = Math.min(toMs(sub.ended_at) || Date.now(), Date.now());
+ 
+         await supabase
+           .from('tokens')
+@@ -253,21 +287,37 @@
+         const invoice = event.data.object;
+         if (invoice.billing_reason !== 'subscription_cycle') break;
+ 
+-        const subId = invoice.subscription;
++        const subId = invoiceSubId(invoice);
+         if (!subId) break;
+ 
+         try {
+-          const sub = await stripe.subscriptions.retrieve(subId);
++          // The paid invoice line carries the new period; fall back to the
++          // subscription (both API shapes). Never write a null expiry.
++          // Only recurring subscription-item lines (no prorations, no
++          // merchant invoice items with custom periods) define the paid period.
++          const isSubLine = l =>
++            (l?.parent?.type === 'subscription_item_details' && !l.parent.subscription_item_details?.proration) ||
++            (l?.type === 'subscription' && !l.proration);
++          const lineEnds = (invoice.lines?.data || []).filter(isSubLine).map(l => l?.period?.end).filter(Number.isFinite);
++          let endSec = lineEnds.length ? Math.max(...lineEnds) : null;
++          const update = {};
++          if (!endSec) {
++            const sub = await stripe.subscriptions.retrieve(subId);
++            if (REVOKE_NOW.has(sub.status) || NO_EXTEND.has(sub.status)) break;
++            endSec = periodEndSec(sub);
++            update.subscription_status = sub.status;
++          }
++          if (!endSec) { console.error('[webhook] renewal without a period end — unchanged', subId); break; }
++          update.expires_at = endSec * 1000;
++          update.current_period_end = isoOrNull(endSec);
++          // A late / re-delivered invoice event must not re-grant a canceled row.
+           await supabase
+             .from('tokens')
+-            .update({
+-              expires_at:           toMs(sub.current_period_end),
+-              current_period_end:   new Date(sub.current_period_end * 1000).toISOString(),
+-              subscription_status:  sub.status,
+-            })
+-            .eq('stripe_customer_id', invoice.customer);
++            .update(update)
++            .eq('stripe_customer_id', invoice.customer)
++            .or('subscription_status.is.null,subscription_status.neq.canceled');
+ 
+-          console.log(`invoice.payment_succeeded (renewal) → new expires_at=${toMs(sub.current_period_end)}`);
++          console.log(`invoice.payment_succeeded (renewal) → new expires_at=${endSec * 1000}`);
+         } catch (e) {
+           console.warn('invoice renewal update failed:', e.message);
+         }

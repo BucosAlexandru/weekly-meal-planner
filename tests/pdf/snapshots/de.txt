@@ -393,7 +393,7 @@ Frischepetersilie20g
 Frischerdill25g
 Frischerkorianderundglattepetersilie25g
 Frischerspinat1kg
-Frühlingszwiebeln
+Frühlingszwiebeln4
 Getrockneterthymian1
 Grosseauberginen2kg
 Großeschalotte1large
@@ -401,7 +401,7 @@ Großezwiebel850g
 Grünemarokkanischeoliven150g
 Karotten250g
 Kleinerbundglattepetersilie1small
-Knoblauchzehen
+Knoblauchzehen35
 Mittelgroßezucchini400g
 Mittleregurke200g
 Perlzwiebeln250g

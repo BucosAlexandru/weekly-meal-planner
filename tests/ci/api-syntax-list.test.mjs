@@ -20,9 +20,12 @@ export function syntaxCheckList(yaml) {
   return loop[1].split(/\\?\s+/).map(s => s.trim()).filter(Boolean);
 }
 
+// The API files as they are in the working tree: tracked + new untracked ones
+// (a handler not yet committed must be listed too), minus tracked files whose
+// deletion is pending commit (SEC-004 removed api/check-token.js).
 function apiFiles() {
-  return execFileSync('git', ['ls-files', 'api/*.js', 'api/_lib/*.js'], { cwd: ROOT, encoding: 'utf8' })
-    .split('\n').filter(Boolean);
+  return [...new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'api/*.js', 'api/_lib/*.js'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(Boolean))].filter(f => fs.existsSync(path.join(ROOT, f)));
 }
 
 test('every tracked api/*.js and api/_lib/*.js is syntax-checked in CI', () => {
@@ -37,7 +40,11 @@ test('the list contains no stale entries', () => {
 });
 
 test('parser detects a missing file', () => {
-  const yaml = fs.readFileSync(WORKFLOW, 'utf8').replace(/\n\s*api\/check-token\.js \\/, '');
-  assert.ok(!syntaxCheckList(yaml).includes('api/check-token.js'));
+  // SEC-004 removed api/check-token.js from the list: the control now drops a
+  // file that is really listed, and first proves it was there.
+  const full = fs.readFileSync(WORKFLOW, 'utf8');
+  assert.ok(syntaxCheckList(full).includes('api/event.js'));
+  const yaml = full.replace(/\n\s*api\/event\.js \\/, '');
+  assert.ok(!syntaxCheckList(yaml).includes('api/event.js'));
   assert.ok(syntaxCheckList(yaml).includes('api/check-access.js'));
 });

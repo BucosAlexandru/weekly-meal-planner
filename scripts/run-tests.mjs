@@ -39,8 +39,16 @@ const run = (label, args) => {
   if (!ok) console.log(`${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-25).map(l => `     ${l}`).join('\n'));
 };
 
-const unit = findTests(path.join(ROOT, 'tests')).map(p => path.relative(ROOT, p)).sort();
-if (unit.length) run(`node --test (${unit.length} files)`, ['--test', '--test-reporter=dot', ...unit]);
+const unit = findTests(path.join(ROOT, 'tests')).map(p => path.relative(ROOT, p).split(path.sep).join('/')).sort();
+const UNIT_ARGS = ['--test', '--test-reporter=dot'];
+const RUN_ARGS = [...UNIT_ARGS, ...unit]; // exactly what is executed below
+// QA-006: `--list` prints what npm test would run (no execution), so the CI
+// guard tests/ci/security-suite-wired.test.mjs can check the real discovery.
+if (process.argv.includes('--list')) {
+  console.log(JSON.stringify({ unit, unitArgs: UNIT_ARGS, runArgs: RUN_ARGS, legacy: LEGACY }));
+  process.exit(0);
+}
+if (unit.length) run(`node --test (${unit.length} files)`, RUN_ARGS);
 for (const f of LEGACY) run(f, [f]);
 
 console.log(failed ? `\n${failed} suite(s) failed` : '\nall suites green');

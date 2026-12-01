@@ -70,18 +70,17 @@ jobs:
         run: |
           for file in \
             api/check-access.js \
-            api/check-token.js \
             api/event.js \
-            api/chat.js \
-            api/coach.js \
             api/generate-pdf.js \
             api/generate-token.js \
             api/stripe-webhook.js \
             api/create-checkout-session.js \
             api/create-portal-session.js \
             api/delete-my-data.js \
+            api/verify-access.js \
             api/_lib/rateLimiter.js \
-            api/_lib/requirePremium.js; do
+            api/_lib/requirePremium.js \
+            api/_lib/verifiedIdentity.js; do
             if [ -f "$file" ]; then
               node --check "$file" && echo "OK: $file" || { echo "SYNTAX ERROR: $file"; exit 1; }
             fi

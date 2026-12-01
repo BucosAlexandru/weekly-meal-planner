@@ -1,0 +1,27 @@
+{
+  "task": "SF-009",
+  "head": "wt:ac9e4131d2cde57cae664902a14b37946515aa7ef6f107467bd160f305a0c8b1",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "scripts/allergens/lib.mjs:15-17 imports preclassifyAllergens/PRECLASSIFY_RULES_VERSION/EU14_ALLERGENS from public/js/diet-filter.js. There is no copy of the term lists (the test asserts this). preclassification.json has 736 recipes (701 main + 35 budget) with line index, term, level and rules version, and review-sheet.csv has 736x14 rows. `preclassify.mjs --check` passes inside the tests. UNKNOWN states are left out of the JSON (absent key means UNKNOWN) but appear in the CSV. That is acceptable." },
+    { "ac": 2, "met": true, "evidence": "data/allergens/verifications.jsonl has a comment header that documents the schema. lib.mjs:123-160 validates all the required fields. lib.mjs:44-48 hashes the ingredient lists of all 14 locales (sha256). effectiveDecisions (lib.mjs:166-186) lets the last valid line win and deletes nothing. Small point: the file contains // comment lines, so it is not strict JSONL. The parser skips them." },
+    { "ac": 3, "met": true, "evidence": "validateVerifications rejects: missing fields, AI/automated reviewer or sourceRef (AUTOMATED_RE), ABSENT on a CONFIRMED signal, POSSIBLE_RESOLVED without a source or on a non-POSSIBLE signal, and a hash mismatch (sent to `stale`, never valid). The test 'validator refuses…' (19 cases) passes." },
+    { "ac": 4, "met": true, "evidence": "lib.mjs:177 requires two distinct reviewers for absence decisions unless policy.secondReviewerForAbsent === false, so the default is 'required'. policy.json sets false, as the owner decided. The test covers on, off and a missing key." },
+    { "ac": 5, "met": false, "evidence": "localeConsistency (lib.mjs:67-84) only blocks a missing locale or a line count that differs from EN. It never compares allergen-relevant ingredients across locales, and the pre-classification reads EN text only. Reproduced with scratch_phase2/review/sf009-ac5.mjs: EN 'olive oil' vs DE 'Butter', and FR '2 oeufs' vs EN 'olive oil', gives consistent:true, and ABSENT decisions for milk and eggs are accepted as valid (excluded 0, errors []). Also, coverage.md gives only a count of inconsistent recipes, not a list (the list is only in preclassification.json localeProblems)." },
+    { "ac": 6, "met": true, "evidence": "buildVerifiedRecords (lib.mjs:191-209) emits records only when all 14 allergens have an effective decision, in the shape { allergens: { verified: true, ref, list, resolved } }. A test feeds them into SF-004 isHardEligible and gets the expected results. verified-records.json is {}. Nothing in public/ imports it." },
+    { "ac": 7, "met": true, "evidence": "docs/autonomous/reports/allergens/coverage.md has, per allergen for main meals: CONFIRMED/POSSIBLE/UNKNOWN, decided ABSENT/PRESENT and POSSIBLE pending. Stale and inconsistent figures are given as totals only, not per allergen. That is mostly met." },
+    { "ac": 8, "met": true, "evidence": "tests/allergens/sf009-process.test.mjs uses made-up recipes (ids 1-11) and reviewer ids 'owner' and 'rev-b'. No real names." }
+  ],
+  "defects": [
+    { "severity": "high", "verified": true, "file": "scripts/allergens/lib.mjs", "line": 67, "description": "AC5 is not implemented as specified. The locale consistency check compares only line counts and locale presence, so a recipe whose German or French list contains an allergen (butter, eggs) that the English list lacks counts as consistent. A human ABSENT decision based on the EN-only review sheet is then accepted and can produce a verified:true record. Blocking exactly this case is the safety property AC5 requires.", "reproduction": "node scratch_phase2/review/sf009-ac5.mjs -> consistency {\"consistent\":true,\"problems\":[],\"warnings\":[\"fr: line 2 quantities written differently\"]} / valid [ 'milk', 'eggs' ] excluded 0 errors []" },
+    { "severity": "low", "verified": true, "file": "scripts/allergens/lib.mjs", "line": 274, "description": "AC5 says 'the report lists them', but the coverage report gives only a count of locale-inconsistent recipes. The recipe ids appear only in preclassification.json (localeProblems). Today the count is 0.", "reproduction": "docs/autonomous/reports/allergens/coverage.md:8 shows only 'Locale-inconsistent recipes …: 0.'" }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SF-009 --json (fingerprint matches HEAD, no FOREIGN files, all files in scope)", "exit": 0 },
+    { "command": "node --test tests/allergens/", "exit": 0 },
+    { "command": "node --test tests/planner/sf004-hard-constraints.test.mjs", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (includes npm test; GATE PASS, 13 checks; pre-existing WARN for CI node --check list)", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf009-ac5.mjs", "exit": 0 }
+  ],
+  "notes": "All 10 changed files are within scope, the fingerprint matches, and the tests and full gate pass. No recipe data changed, no secrets were added and nothing is wired into the planner. The evidence file's AC5 claim is overstated: the builder deliberately reduced the cross-locale check to line structure, which does not detect a locale that disagrees on an allergen-relevant ingredient."
+}

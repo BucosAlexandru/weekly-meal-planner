@@ -1,0 +1,25 @@
+{
+  "task": "PL-004",
+  "head": "wt:7bf8e7b377",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/plan-undo.js:11-28 createUndoStack caps at 10 (UNDO_MAX_STEPS), drops the oldest on overflow (line 20), pop() is LIFO, clear(), empty-entries step returns false (line 18); tests/planner/pl004-undo-stack.test.mjs 8/8 pass." },
+    { "ac": 2, "met": true, "evidence": "showChangeToast/pushUndoStep used for reroll (pw.reroll), remove (pw.remove), clear plan (pw.clearPlan), picker replace+add (pw.actPick ×2) and cart pour; Generate (app.js:1751-1755) pushes changedEntries(pwSnapshot, pwSlotState()) when any slot changed, including silently on an empty plan; undoLastStep (app.js ~1100) restores via setSlotValue(input, prevValue, prevRecipeId, pendingOf(raw,en)); snapshot entries carry prevRecipeId/Raw/En (app.js:1137)." },
+    { "ac": 3, "met": true, "evidence": "#pw-undo.pw-undo-btn in plan header, disabled by default, with .pw-undo-count; updatePwUndoBtn sets disabled when n===0, title 'Anulează: <label>', aria-label '<label> (n)'; style.css .pw-undo-btn min-height/min-width 44px under @media (pointer: coarse) (36px on fine pointer, same pattern as existing pw-clear-plan); toast button calls undoLastStep() popping same stack; no redo (test asserts no pw-redo/redoLastStep)." },
+    { "ac": 4, "met": true, "evidence": "keydown handler in app.js returns early if stack empty, !isUndoShortcut(e) (Ctrl/Meta+Z, excludes Shift/Alt), isTextEditingTarget(e.target) (INPUT/TEXTAREA/SELECT/contentEditable), or _pwPicker truthy; _pwPicker set on open (app.js:1339) and nulled on close (app.js:1357)." },
+    { "ac": 5, "met": true, "evidence": "Stack is a closure variable (app.js ~370), never written to localStorage (test asserts); renderTable() calls _pwUndoStack.clear() (app.js ~384); renderTable invoked on mode switch (app.js:2864) and language switch (app.js:5795)." },
+    { "ac": 6, "met": true, "evidence": "pw.actPick and pw.actGenerate added to all 14 locale blocks in i18n.js (git diff --ignore-cr-at-eol); test 'new strings exist in all 14 languages' passes; node --test tests/planner/ 87/87; only new test file under tests/ changed. Full gate: all checks PASS except verify-corpus-counts which failed only for environmental reasons (script shells out to POSIX `find | wc`; under PowerShell 'wc' is not recognized); re-run under Git Bash it PASSES (10767 pages / 10766 URLs)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/css/style.css", "line": 1, "description": "Working-tree line endings changed for LF-in-index files: style.css now CRLF and i18n.js mixed (git ls-files --eol: i/lf w/crlf and w/mixed), making the factory diff show a whole-file rewrite. core.autocrlf=true normalizes on commit, so content diff is only +32 CSS lines and +28 i18n lines.", "reproduction": "git ls-files --eol -- public/css/style.css public/js/i18n.js -> 'i/lf w/crlf' and 'i/lf w/mixed'; git config core.autocrlf -> true" },
+    { "severity": "low", "verified": false, "file": "public/css/style.css", "line": 2610, "description": "On fine-pointer (non-touch) devices the undo button is min-height 36px; 44px applies only under pointer: coarse. Arguably meets 'touch target' wording and mirrors existing pw-clear-plan pattern.", "reproduction": "reasoning from CSS diff" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl004-undo-stack.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash)", "exit": 0 }
+  ],
+  "notes": "Only gate failure was verify-corpus-counts due to `wc` missing under PowerShell, not this task; it passes under Git Bash. Fingerprint after the gate still matches wt:7bf8e7b377, all changed files are in scope with no FOREIGN files, and evidence claims match code; browser checks claimed by the builder were not re-run by the reviewer."
+}

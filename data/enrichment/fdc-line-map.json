@@ -1,0 +1,108 @@
+{
+  "note": "FD-005 hand-curated mapping: pilot recipe line -> USDA FoodData Central SR Legacy (2018-04) food. Quantities come from data/enrichment/pilot.overlay.json; 'grams' overrides only where the recipe text itself states the weight. Lines listed under 'excluded' are left out of the totals, with the reason.",
+  "source": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy (April 2018). fdc.nal.usda.gov. CC0 1.0.",
+  "recipes": {
+    "15": {
+      "lines": {
+        "0": {
+          "fdcId": 168894,
+          "why": "plain flour = wheat flour, white, all-purpose, enriched"
+        },
+        "1": {
+          "fdcId": 172803,
+          "why": "baking powder, double-acting (sodium aluminum sulfate type; the phosphate type differs only in minerals)"
+        },
+        "2": {
+          "fdcId": 169655,
+          "why": "sugar = granulated sugar"
+        },
+        "3": {
+          "fdcId": 173468,
+          "why": "table salt"
+        },
+        "4": {
+          "fdcId": 171265,
+          "why": "whole milk 3.25%"
+        },
+        "5": {
+          "fdcId": 171287,
+          "why": "egg, whole, raw; unit 'large' from the line"
+        },
+        "6": {
+          "fdcId": 173430,
+          "why": "butter (unsalted)"
+        },
+        "7": {
+          "fdcId": 173471,
+          "why": "vanilla extract"
+        }
+      },
+      "excluded": {}
+    },
+    "25": {
+      "lines": {
+        "0": {
+          "fdcId": 170416,
+          "why": "parsley, fresh"
+        },
+        "1": {
+          "fdcId": 170688,
+          "why": "bulgur, dry (weighed before soaking)"
+        },
+        "2": {
+          "fdcId": 170457,
+          "why": "tomatoes, red, ripe, raw",
+          "grams": 300,
+          "gramsFrom": "recipe text: '3 ripe tomatoes (about 300g)'"
+        },
+        "3": {
+          "fdcId": 170005,
+          "why": "spring onions; unsized count -> FDC 'medium' portion (method assumption)"
+        },
+        "4": {
+          "fdcId": 173475,
+          "why": "fresh mint = spearmint, fresh"
+        },
+        "6": {
+          "fdcId": 171413,
+          "why": "extra-virgin olive oil = oil, olive"
+        }
+      },
+      "excluded": {
+        "5": "juice of 2 lemons (about 80ml): quantity not resolved in the pilot overlay (~20 kcal for the whole recipe)"
+      }
+    },
+    "30": {
+      "lines": {
+        "0": {
+          "fdcId": 171304,
+          "why": "Greek yogurt, plain, whole milk"
+        },
+        "1": {
+          "fdcId": 168409,
+          "why": "cucumber with peel, raw",
+          "grams": 300,
+          "gramsFrom": "recipe text: '1 large cucumber (about 300g)'"
+        },
+        "2": {
+          "fdcId": 169230,
+          "why": "garlic, raw; unit clove"
+        },
+        "3": {
+          "fdcId": 171413,
+          "why": "extra-virgin olive oil = oil, olive"
+        }
+      },
+      "excluded": {
+        "4": "1 tbsp fresh dill: SR Legacy has only a \"cup, sprigs\" portion, no tbsp/chopped weight; not converted rather than guessed (contribution < 1 kcal)",
+        "5": "juice of half a lemon: quantity not resolved in the pilot overlay (~4 kcal)",
+        "6": "salt to taste: no quantity"
+      }
+    }
+  },
+  "notComputed": {
+    "9": "Chicken Curry: 800 g is a bone-in weight and the dataset has no edible-portion factor; garam masala has no SR Legacy entry",
+    "202": "Tiramisu: SR Legacy has no mascarpone entry; Marsala/rum is an optional alternative",
+    "other": "the remaining 15 pilot recipes have at least one caloric line whose quantity or ingredient is unresolved in the pilot overlay (FD-004)"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "task": "GDPR-003",
+  "head": "wt:09b1fdba6a",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "POLITICA lines 28-35 and 52: every D10 retention and Brevo only as propunere D10 ... [DE VALIDAT JURIDIC]; P:30 AC-003 row matches verify-access.js:8-11,102-103 and delete-my-data.js:98; code limits P:76-79 match verify-access.js:38-40; AC-003 statements state the legacy unverified path still grants Premium (P:40, P:79) and carry [LA LANSARE AC-003]; T section 2 allergen/vegan wording matches diet-filter.js:75-84; no invented company data, bases or periods."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "31 questions A-G; deletion form D20, lifetime 409 D18 (delete-my-data.js:21,149); reviewer trace script: 44 marker lines, 44 traced, 0 unmapped, no stale rows, all referenced questions exist."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "README:13-28 changes, :30-32 owner inputs, :34-42 order incl. step 0 integration; diff only 4 files under staged/GDPR-003/, nothing in public/."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "docs/autonomous/reports/staged/GDPR-003/POLITICA_CONFIDENTIALITATE_DRAFT_RO.md",
+      "line": 36,
+      "description": "Non-standard markers [DE CONFIRMAT] (P:36, P:43) and [DE VERIFICAT] (T:32) besides the three AC1 kinds; all still traced (B14, A7, A5).",
+      "reproduction": "node scratch_phase2/review/gdpr003_trace.mjs marker kinds."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node scripts/factory/factory.mjs diff GDPR-003 --json",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scratch_phase2/review/gdpr003_trace.mjs",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches; docs-only, in scope; review-2 defects fixed. Pre-existing CI node --check WARN unrelated."
+}

@@ -14,6 +14,9 @@ import { i18n }                       from '../public/js/i18n.js';
 import { recipeImages }               from '../public/js/recipe-images.js';
 import { budgetImages }               from '../public/js/budget-images.js';
 import { recipesMeta, TAG_LABELS, READY_IN } from '../public/js/recipes-meta.js';
+// SF-007 (owner 2026-11-23): tags that need a verified record ("vegan") are
+// never printed — same rule as the planner (public/js/recipe-lookup.js).
+import { displayTags }                from '../public/js/recipe-lookup.js';
 import { buildShoppingListV2 }        from '../public/js/shopping-list.js';
 import { CUISINE_INTRO }              from './cuisine-intros.mjs';
 import { REGION_FLAVOURS, CUISINE_HUB_PROSE } from './cuisine-hub-prose.mjs';
@@ -3936,7 +3939,7 @@ function recipePage(recipe, rl) {
   //  - keywords reuses recipesMeta[id].tags through the exact TAG_LABELS
   //    translation already established for recipe tiles (see the tags
   //    line in recipeTile(), ~L4454) — same tags, same lookup table.
-  const recipeTags = recipesMeta[recipe.id]?.tags || [];
+  const recipeTags = displayTags(recipesMeta[recipe.id]?.tags || []); // SF-007
   // Fallback for recipes whose meta carries an explicitly empty tag list
   // (Search Console flagged "Missing field keywords"): category + cuisine.
   const keywords = (recipeTags.length
@@ -3955,7 +3958,10 @@ function recipePage(recipe, rl) {
     "prepTime":meta.isoPrepTime,
     "totalTime":meta.isoTotalTime,
     "recipeYield":`${meta.servings}`,
-    "nutrition":{"@type":"NutritionInformation","calories":`${nutri.cal} kcal`},
+    // FD-006 / SB-01 (owner 2026-11-22): only curated per-recipe nutrition goes into
+    // structured data; the heuristic estimate stays visible on the page (labelled
+    // "estimated") but is never claimed to search engines.
+    ...(overrides.nutrition ? { "nutrition":{"@type":"NutritionInformation","calories":`${nutri.cal} kcal`} } : {}),
     "author":{"@type":"Organization","name":"Meal-Planner.ro"},
     "url":pageUrl,
     ...(keywords ? { "keywords": keywords } : {})
@@ -4406,7 +4412,7 @@ function cuisineTileData(recipe, lc_code, recipeBaseDir) {
             || tileExcerpt(recipe.originText?.[lc_code])
             || tileExcerpt(recipe.originText?.en)
             || '';
-  const tags = (meta.tags || []).slice(0, 2)
+  const tags = displayTags(meta.tags || []).slice(0, 2) // SF-007
     .map(t => TAG_LABELS[t]?.[lc_code] || TAG_LABELS[t]?.en || t);
   const readyFn = READY_IN[lc_code] || READY_IN.en;
   const readyIn = meta.time ? readyFn(meta.time) : '';

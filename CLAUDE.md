@@ -88,7 +88,7 @@ The Supabase anon key in client JS is intentionally public. The `SUPABASE_SERVIC
 
 ### AI endpoints
 
-`api/chat.js` and `api/coach.js` both call OpenAI and both gate access with `requirePremium`. `api/_lib/rateLimiter.js` provides the rate limit (per-email, in-memory — survives only as long as the Vercel function instance does).
+None in production. `api/chat.js` and `api/coach.js` (OpenAI, premium-gated, no UI ever called them) were removed by PR-002; restore them with `git show 31dde5c:api/chat.js` / `git show 31dde5c:api/coach.js` if a Pro/AI feature is approved (SB-11). `api/_lib/rateLimiter.js` (per-key, in-memory, lives only as long as the Vercel function instance) and `api/_lib/requirePremium.js` stay: other handlers still use them.
 
 ### Deployment
 

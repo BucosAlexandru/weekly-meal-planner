@@ -7,6 +7,7 @@
 //   if (!email) return; // requirePremium already sent 401 or 403
 //
 import { createClient } from '@supabase/supabase-js';
+import { requestIdentity } from './verifiedIdentity.js';
 
 // The Supabase client is created LAZILY, on the first premium check — not at
 // import time. Importing this module must never throw: offline tooling (the
@@ -47,7 +48,17 @@ export async function requirePremium(req, res) {
   // case-insensitive in practice and users don't remember what casing they
   // used. Every write path (stripe-webhook.js) normalizes the same way, so
   // stored rows and lookups always agree.
-  const email = req.body?.email?.trim().toLowerCase() || null;
+  //
+  // AC-003 (C-lite): `Authorization: Bearer <session>` from /api/verify-access
+  // → the VERIFIED email decides and the body email is ignored; a bad or
+  // expired token is refused (401) without falling back to the body (fails
+  // closed). No header → the legacy body-email path, unchanged.
+  const identity = await requestIdentity(req);
+  if (identity.mode === 'refused') {
+    res.status(401).json({ error: 'Invalid or expired session. Verify your email again.' });
+    return null;
+  }
+  const email = identity.mode === 'verified' ? identity.email : (req.body?.email?.trim().toLowerCase() || null);
   if (!email) {
     res.status(401).json({ error: 'Missing email. Premium access required.' });
     return null;

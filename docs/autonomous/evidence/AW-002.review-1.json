@@ -1,0 +1,24 @@
+{
+  "task": "AW-002",
+  "head": "wt:ec6b56497d",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/taste.js pure (no DOM, no fetch); TASTE_KEY='mp:taste'; parseTaste ignores malformed (null, '', 'x', '[]'), dedupes, like wins over dislike; app.js rateTaste writes only localStorage (test asserts no fetch). node --test tests/planner/aw002-taste.test.mjs → 5/5 pass." },
+    { "ac": 2, "met": true, "evidence": "app.js:644 adds .pw-taste 👍/👎 buttons (aria-pressed), shown only on .pw-meal.pw-filled (style.css:3092); picker marks liked recipes with 👍 (app.js ~1860). getGenerationPool() (app.js:1157) drops 👎 recipes before filterMainMeals/hardFilter; both generateRandomMenu (app.js:2125) and rerollMeal (app.js:1405) use that pool; SF-004 shortage notice unchanged. preferLiked deterministic (sorted ids, ≤2/week, respects slot max time), draws only from the hard-filtered pool. Browser localhost:4322/ro/: 5 generated weeks, disliked id 54 never appeared, liked id 496 placed at d7c every time." },
+    { "ac": 3, "met": true, "evidence": "preferLiked returns only the slots it actually replaced; app.js:2186 sets data-reasonLiked on exactly those and clears others; updateTasteMarks (app.js:930) shows .pw-liked-reason only while the slot still holds that id. Browser: 5 weeks, reason 'd7c:496', exactly 1 slot with the reason each time. Unit test: a liked recipe already picked randomly is not reported." },
+    { "ac": 4, "met": true, "evidence": "aw.like / aw.dislike / aw.because in all 14 languages; no i18n lines removed (diff 42 additions, 0 removals). node --test tests/planner/ → 156 pass, 0 fail. Diff adds only tests/planner/aw002-taste.test.mjs; no existing test changed. gate --level full → GATE PASS." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "public/js/taste.js", "line": 340, "description": "preferLiked swaps picks without re-checking smartPickWeek's soft diversity caps (country ≤2, pasta ≤3, heavy meat ≤4), so a liked recipe could push one of those counts over its cap. Hard constraints unaffected (pool is already hard-filtered).", "reproduction": "Reasoning: preferLiked only checks time + liked (taste.js:346-352); diversity checks live in smartPickWeek (planner-core.js:82-88)." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 2186, "description": "data-reasonLiked is set/cleared only in week mode; day/meal-mode Generate or manual picks don't clear it, so a slot later receiving the same recipe id by another route could show the reason without the preference being used.", "reproduction": "Reasoning: only writer is the week branch. Rare: reason lands on d7l/d7c and reroll excludes recipes already in plan." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 2181, "description": "With keepFilled (?meal= deep link), preferLiked's inPicks only covers the newly generated picks, so a liked recipe already pinned in a kept slot could be placed a second time (same pre-existing limitation as smartPickWeek).", "reproduction": "Reasoning: inPicks built from picks only (taste.js:343)." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/aw002-taste.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff AW-002 --json (fingerprint wt:ec6b56497d… matches submitted)", "exit": 0 }
+  ],
+  "notes": "All 6 changed files in scope, none foreign, fingerprint matches before and after the gate. The 4 pre-existing files carry an owner grant; full gate passes (only the pre-existing WARN about api/chat.js, check-token.js, coach.js missing from the CI node --check list). Evidence claims checked held, including reproduced browser checks."
+}

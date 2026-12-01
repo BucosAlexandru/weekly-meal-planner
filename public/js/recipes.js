@@ -152,6 +152,12 @@ export const recipes = [
         {e:'🍞', n:'ローズマリーのフォカッチャ'},
         {e:'🧀', n:'削りたてのペコリーノ・ロマーノ'},
       ],
+      hi: [
+        {e:'🍷', n:'सूखी सफेद वाइन (फ्रास्काटी या पिनो ग्रिजियो)'},
+        {e:'🥬', n:'नींबू और जैतून के तेल के साथ कड़वी हरी पत्तेदार सब्ज़ियाँ'},
+        {e:'🍞', n:'रोज़मेरी फोकाचा'},
+        {e:'🧀', n:'ताज़ा कसा हुआ पेकोरिनो रोमानो'},
+      ],
       tr: [
         {e:'🍷', n:'Kuru beyaz şarap (Frascati veya Pinot Grigio)'},
         {e:'🥬', n:'Limon ve zeytinyağlı acı yapraklı yeşillikler'},
@@ -214,6 +220,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -467,6 +474,12 @@ export const recipes = [
         {e:'🧄', n:'ムジデイ（ルーマニア風ガーリックソース）'},
         {e:'🍞', n:'サワードウパン'},
         {e:'🥛', n:'追加のサワークリーム'},
+      ],
+      hi: [
+        {e:'🌶️', n:'अचार वाली तीखी मिर्च'},
+        {e:'🧄', n:'मुजदेई — रोमानियाई लहसुन की चटनी'},
+        {e:'🍞', n:'कुरकुरी सावरडो ब्रेड'},
+        {e:'🥛', n:'साइड में अतिरिक्त खट्टी क्रीम'},
       ],
       tr: [
         {e:'🌶️', n:'Turşu acı biber'},
@@ -856,6 +869,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -1130,6 +1144,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -2130,6 +2145,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -2778,6 +2794,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -3331,6 +3348,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -3880,6 +3898,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -4704,6 +4723,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -4978,6 +4998,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -5249,6 +5270,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -5524,6 +5546,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -5801,6 +5824,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -8226,6 +8250,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -8327,6 +8352,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -8428,6 +8454,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -8529,6 +8556,7 @@ export const recipes = [
       ar: "فطور",
       zh: "早餐",
       ja: "朝食",
+      hi: "नाश्ता",
       tr: "Kahvaltı",
       it: "Colazione",
       ko: "아침"
@@ -8630,6 +8658,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -8732,6 +8761,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -8833,6 +8863,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -8934,6 +8965,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9035,6 +9067,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9136,6 +9169,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9237,6 +9271,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9338,6 +9373,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9439,6 +9475,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9540,6 +9577,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9641,6 +9679,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9829,6 +9868,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -9931,6 +9971,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -10032,6 +10073,7 @@ export const recipes = [
       ar: "فطور",
       zh: "早餐",
       ja: "朝食",
+      hi: "नाश्ता",
       tr: "Kahvaltı",
       it: "Colazione",
       ko: "아침"
@@ -10236,6 +10278,7 @@ export const recipes = [
       ar: "عشاء",
       zh: "晚餐",
       ja: "夕食",
+      hi: "रात का खाना",
       tr: "Akşam yemeği",
       it: "Cena",
       ko: "저녁"
@@ -15667,6 +15710,7 @@ export const recipes = [
       ar: "غداء",
       zh: "午餐",
       ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği",
       it: "Pranzo",
       ko: "점심"
@@ -22704,6 +22748,7 @@ export const recipes = [
     category: {
       ro: "Cină", en: "Dinner", es: "Cena", fr: "Dîner", de: "Abendessen",
       pt: "Jantar", ru: "Ужин", ar: "عشاء", zh: "晚餐", ja: "ディナー",
+      hi: "रात का खाना",
       tr: "Akşam yemeği", it: "Cena", ko: "저녁"
     },
     ingredients: {
@@ -22777,6 +22822,7 @@ export const recipes = [
     category: {
       ro: "Prânz", en: "Lunch", es: "Almuerzo", fr: "Déjeuner", de: "Mittagessen",
       pt: "Almoço", ru: "Обед", ar: "غداء", zh: "午餐", ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği", it: "Pranzo", ko: "점심"
     },
     ingredients: {
@@ -22849,6 +22895,7 @@ export const recipes = [
     category: {
       ro: "Prânz", en: "Lunch", es: "Almuerzo", fr: "Déjeuner", de: "Mittagessen",
       pt: "Almoço", ru: "Обед", ar: "غداء", zh: "午餐", ja: "ランチ",
+      hi: "दोपहर का खाना",
       tr: "Öğle yemeği", it: "Pranzo", ko: "점심"
     },
     ingredients: {

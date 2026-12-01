@@ -1,0 +1,24 @@
+{
+  "task": "AC-002",
+  "head": "wt:b64e8a11f2",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/plan-lang.js:7-21 pure; PLAN_LANG_KEY='mp:plan-lang'; parsePlanLang → one of 14 codes or null; malformed → null; only localStorage (app.js:268, setPlanLang); ac002 test 4/4." },
+    { "ac": 2, "met": false, "evidence": "Week mode met (select in every mode, text nodes, 'same as the site (X)' + 14 langNames; names, ingredients, desc/meta, picker, shopping list and PDF payload follow planLang(); t() and buttons/headings stay in the site language). Day and meal NOT met: choosing a plan language empties the slots — setPlanLang calls renderTable(), which rebuilds the cards (app.js:635), and only week mode restores (app.js:736); the evidence file admits it (line 16)." },
+    { "ac": 3, "met": true, "evidence": "setPlanLang saves before switching (recipeId via collectWeekSlots, app.js:3031), re-renders; restore resolves by findRecipeByStoredRef(strictId) (3208); name matching accepts site + plan language (176, 2868, 2888); no new slot-write site (SF-004/PL-003 inventory tests pass, 139/139); undo cleared on re-render (418) as on a site-language switch." },
+    { "ac": 4, "met": true, "evidence": "_planLang null → planLang() = lang, every changed site resolves as before; pl.label/pl.same in 14 languages; no existing test touched; node --test tests/planner/ 139/139; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing in bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "public/js/app.js", "line": 736, "description": "In 'O zi' and 'O masă' modes changing the plan language wipes the meals instead of re-localising them (AC2 requires all three modes); the undo stack is cleared at the same time (418), so they cannot be recovered.", "reproduction": "setPlanLang → savePlanToStorage returns outside week (2993) → renderTable → renderWeekCards replaces innerHTML with empty inputs (635) → restore only when pwMode==='week' (736)." },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 2937, "description": "Meta text mixes languages: descTxt from the plan language but the 'ready in N min' suffix uses READY_IN[lang]; tag labels (2915, 1691) stay in the site language.", "reproduction": "app.js:2927-2937." },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 2254, "description": "PDF built with lang = planLang() (2117) but the locked-days notice (t('pdf.locked.*'), 2254-2256) and the household title suffix (t('hh.summary'), 2444) use the site-language t().", "reproduction": "t() is bound to the outer site lang, not the shadowed local." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/ac002-plan-language.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs (cwd factory)", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches before and after the gate; no FOREIGN files; change vs checkpoint #1: app.js +66/-12, i18n +28, CSS +6, two new files. Only gate failure is the Windows wc issue. FAIL solely on AC2 day/meal re-localisation."
+}

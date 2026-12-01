@@ -1,0 +1,22 @@
+{
+  "task": "AC-002",
+  "head": "wt:edb87f163d",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/plan-lang.js pure; PLAN_LANG_KEY='mp:plan-lang'; parsePlanLang → 14 codes or null; app.js reads it only from localStorage (~266) and writes it only in setPlanLang; ac002 test 4/4." },
+    { "ac": 2, "met": true, "evidence": "renderPlanLangControl() from renderTable in every mode; options 'pl.same (site name)' + 14 langNames as text nodes; names, ingredients, desc/originText/howIsMade, READY_IN suffix, picker, shopping list and PDF payload follow planLang(); t() stays site-language. Repair confirmed: setPlanLang (~523-541) no longer calls renderTable; it syncSlotDisplay()s each filled slot, then updateAllRecipeMeta + updateShoppingList; day/meal use the same cards (PL-005), so their meals are no longer emptied." },
+    { "ac": 3, "met": true, "evidence": "setPlanLang writes neither input.value nor identity (no setSlotValue/markSlotRecipe, no save, no undo push); data-recipe-id, mp:plan and the undo stack unchanged. slotTextMatches (~2889-2896) trusts the identity recipe's own name in any of its 14 languages, case-sensitive. Restore uses findRecipeByStoredRef strictId. SF-004/PL-003/PL-002/PL-006 tests unchanged and pass (139/139)." },
+    { "ac": 4, "met": true, "evidence": "_planLang null → planLang() = lang, every changed site resolves as before; pl.label/pl.same in 14 languages; no existing test in the diff; node --test tests/planner/ 139/139; full gate passes except verify-corpus-counts (Windows wc), passing in Git Bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 2181, "description": "With lang shadowed to planLang() in buildPdfV2Payload, fmtCost picks the PDF currency from the plan language (ro site + en plan → ~€ in the PDF while on-page chips stay RON).", "reproduction": "app.js:2121 const lang = planLang(); app.js:2181 lang === 'ro' ? RON : €." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 2070, "description": "After a switch the hidden inputs keep the earlier-language text until rewritten (mixed-language data layer for deep links/history); display, PDF and shopping list resolve by id.", "reproduction": "setPlanLang only refreshes the display; collectMeals reads input.value." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/ac002-plan-language.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches before and after the gate; no FOREIGN files. Repair 1 resolves the review-1 medium defect; both review-1 low notes fixed. Only gate failure is the Windows wc issue."
+}

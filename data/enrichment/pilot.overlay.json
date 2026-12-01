@@ -1,0 +1,2716 @@
+{
+  "format": "meal-planner-enrichment/2",
+  "stage": "pilot",
+  "recipes": {
+    "1": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "spaghetti",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 400,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "guanciale",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "compound quantity (several items on one line)"
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "pecorino",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 80,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "parmesan",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 40,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 6,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "5": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "rice",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "cup"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "quantity": {
+            "value": {
+              "amount": 2.5,
+              "unit": "cup"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 2,
+          "quantity": {
+            "value": {
+              "amount": 60,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "concept \"vinegar\" is not one of the 69 taxonomy ids"
+        },
+        {
+          "line": 3,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 4,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "nori",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit word \"sheets\" is not directly after the quantity — not normalized"
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "salmon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "avocado",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 8,
+          "canonical": {
+            "value": "cucumber",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 9,
+          "canonical": {
+            "value": "soy_sauce",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 10,
+          "unresolved": "several ingredients or alternatives on one line (wasabi, ginger) — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "9": {
+      "ingredients": [
+        {
+          "line": 0,
+          "quantity": {
+            "value": {
+              "amount": 800,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (chicken, drumsticks) — no single canonical id"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "tomato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 400,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (review_required: derived product (paste) — base concept ginger suppressed)"
+        },
+        {
+          "line": 4,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (review_required: derived product (paste) — base concept garlic suppressed)"
+        },
+        {
+          "line": 5,
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "cumin",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "coriander",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 8,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (new_concept)"
+        },
+        {
+          "line": 9,
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "concept \"turmeric\" is not one of the 69 taxonomy ids"
+        },
+        {
+          "line": 10,
+          "canonical": {
+            "value": "chili",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 11,
+          "canonical": {
+            "value": "yogurt",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 12,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 13,
+          "canonical": {
+            "value": "coriander",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "13": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "avocado",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "lime",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "tomato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "counted noun \"roma\" is not the ingredient \"tomato\" itself — not guessed"
+        },
+        {
+          "line": 4,
+          "unresolved": "no single concept (new_concept); count without a unit and no confirmed ingredient — not guessed"
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "coriander",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 15,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        }
+      ]
+    },
+    "15": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "flour",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 2,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 3,
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "milk",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 240,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "butter",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 30,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        }
+      ]
+    },
+    "20": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "white_fish",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit word \"fillets\" is not directly after the quantity — not normalized"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "potato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "kg"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "flour",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 4,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 5,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 6,
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (lager, pale ale) — no single canonical id"
+        },
+        {
+          "line": 7,
+          "unresolved": "concept \"vinegar\" is not one of the 69 taxonomy ids; no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "23": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "rice",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "cup"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "beef",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "zucchini",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "carrot",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "spinach",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "bean_sprouts",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "mushroom",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "counted noun \"shiitake\" is not the ingredient \"mushroom\" itself — not guessed"
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 4,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 8,
+          "canonical": {
+            "value": "gochujang",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 4,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 9,
+          "canonical": {
+            "value": "sesame_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 10,
+          "canonical": {
+            "value": "soy_sauce",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 11,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 12,
+          "canonical": {
+            "value": "garlic",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "clove"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 13,
+          "unresolved": "no single concept (new_concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "24": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "chickpeas",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 400,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "tahini",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 80,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "lemon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "garlic",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "clove"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 5,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); quantity is a range"
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "olive_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        }
+      ]
+    },
+    "25": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "parsley",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "bulgur",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 50,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "tomato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "spring_onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 4,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "mint",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 20,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "lemon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "olive_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 4,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        }
+      ]
+    },
+    "30": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "yogurt",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 500,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "cucumber",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "garlic",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "clove"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "olive_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "dill",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "lemon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 6,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "32": {
+      "ingredients": [
+        {
+          "line": 0,
+          "quantity": {
+            "value": {
+              "amount": 700,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (beef, shin) — no single canonical id"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "potato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 400,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "bell_pepper",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "paprika",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "tomato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 400,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "l"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "concept \"stock\" is not one of the 69 taxonomy ids"
+        },
+        {
+          "line": 7,
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 8,
+          "unresolved": "no single concept (new_concept); quantity on a multi-item line without a confirmed ingredient — not attributed"
+        }
+      ]
+    },
+    "35": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "phyllo",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 500,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "butter",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "walnut",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "pistachio",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "cinnamon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 6,
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 7,
+          "unresolved": "several ingredients or alternatives on one line (lemon, honey) — no single canonical id; compound quantity (several items on one line)"
+        }
+      ]
+    },
+    "40": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "flour",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "compound quantity (several items on one line)"
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "potato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 500,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "white_cheese",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "butter",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 40,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "bacon",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "44": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "olive_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "bell_pepper",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "garlic",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 4,
+              "unit": "clove"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "cumin",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "paprika",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "paprika",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 0.5,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "chili",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 0.25,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 8,
+          "canonical": {
+            "value": "tomato",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "multiplied quantity (\"N x …\") — not normalized"
+        },
+        {
+          "line": 9,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 10,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 11,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 6,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 12,
+          "unresolved": "several ingredients or alternatives on one line (parsley, coriander) — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 13,
+          "unresolved": "several ingredients or alternatives on one line (bread, pita) — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "65": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "white_fish",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 700,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "lime",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 180,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "unresolved": "several ingredients or alternatives on one line (chili, jalapeño) — no single canonical id; quantity is a range"
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "garlic",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "clove"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "ginger",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "coriander",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 30,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 8,
+          "quantity": {
+            "value": {
+              "amount": 0.25,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 9,
+          "canonical": {
+            "value": "corn",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit \"ears\" is not in the contract's unit list"
+        },
+        {
+          "line": 10,
+          "unresolved": "\"potato\" word names a different ingredient here — needs review; count without a unit and no confirmed ingredient — not guessed"
+        }
+      ]
+    },
+    "112": {
+      "ingredients": [
+        {
+          "line": 0,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "l"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (chicken, stock) — no single canonical id"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "prawn",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "lemongrass",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit \"stalks\" is not in the contract's unit list"
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "galangal",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 30,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "unresolved": "\"lime\" word names a different ingredient here — needs review; unit word \"leaves\" is not directly after the quantity — not normalized"
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "chili",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "quantity is a range"
+        },
+        {
+          "line": 6,
+          "quantity": {
+            "value": {
+              "amount": 200,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (oyster, mushroom) — no single canonical id"
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "fish_sauce",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 8,
+          "canonical": {
+            "value": "lime",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 9,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 10,
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (new_concept)"
+        },
+        {
+          "line": 11,
+          "canonical": {
+            "value": "spring_onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit word \"stalk\" is not directly after the quantity — not normalized"
+        },
+        {
+          "line": 12,
+          "canonical": {
+            "value": "coriander",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "183": {
+      "ingredients": [
+        {
+          "line": 0,
+          "quantity": {
+            "value": {
+              "amount": 1.5,
+              "unit": "l"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (chicken, stock) — no single canonical id"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "miso",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "ramen_noodles",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "pork",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 150,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "corn",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 80,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 5,
+          "canonical": {
+            "value": "butter",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 6,
+          "unresolved": "no single concept (new_concept); quantity on a multi-item line without a confirmed ingredient — not attributed"
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "counted noun \"soft-boiled\" is not the ingredient \"egg\" itself — not guessed"
+        },
+        {
+          "line": 8,
+          "canonical": {
+            "value": "nori",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "unit \"sheets\" is not in the contract's unit list"
+        },
+        {
+          "line": 9,
+          "canonical": {
+            "value": "spring_onion",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 10,
+          "quantity": {
+            "value": {
+              "amount": 1,
+              "unit": "tsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (new_concept)"
+        },
+        {
+          "line": 11,
+          "canonical": {
+            "value": "bean_sprouts",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 80,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        }
+      ]
+    },
+    "187": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "chili",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "compound quantity (several items on one line)"
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "chili",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "compound quantity (several items on one line)"
+        },
+        {
+          "line": 2,
+          "unresolved": "several ingredients or alternatives on one line (almond, peanut) — no single canonical id; compound quantity (several items on one line)"
+        },
+        {
+          "line": 3,
+          "unresolved": "several ingredients or alternatives on one line (sesame seeds, raisins) — no single canonical id; compound quantity (several items on one line)"
+        },
+        {
+          "line": 4,
+          "unresolved": "several ingredients on one line (\";\"-separated) — no single canonical id; compound quantity (several items on one line)"
+        },
+        {
+          "line": 5,
+          "unresolved": "several ingredients or alternatives on one line (cinnamon, star_anise) — no single canonical id; compound quantity (several items on one line)"
+        },
+        {
+          "line": 6,
+          "canonical": {
+            "value": "tortilla",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "chocolate",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "compound quantity (several items on one line)"
+        },
+        {
+          "line": 8,
+          "quantity": {
+            "value": {
+              "amount": 1.2,
+              "unit": "l"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "concept \"stock\" is not one of the 69 taxonomy ids"
+        },
+        {
+          "line": 9,
+          "quantity": {
+            "value": {
+              "amount": 3,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 10,
+          "canonical": {
+            "value": "chicken",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "counted noun \"bone-in\" is not the ingredient \"chicken\" itself — not guessed"
+        },
+        {
+          "line": 11,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); compound quantity (several items on one line)"
+        },
+        {
+          "line": 12,
+          "unresolved": "several ingredients on one line (labelled list \"…: a, b, c\") — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "199": {
+      "ingredients": [
+        {
+          "line": 0,
+          "unresolved": "several ingredients on one line (labelled list \"…: a, b, c\") — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 1,
+          "unresolved": "several ingredients on one line (labelled list \"…: a, b, c\") — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "mozzarella",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "basil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 4,
+          "canonical": {
+            "value": "olive_oil",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 5,
+          "unresolved": "several ingredients or alternatives on one line (semolina, flour) — no single canonical id; no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    },
+    "202": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "mascarpone",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 500,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 1,
+          "canonical": {
+            "value": "egg",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 5,
+              "unit": "piece"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 2,
+          "quantity": {
+            "value": {
+              "amount": 100,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept)"
+        },
+        {
+          "line": 3,
+          "canonical": {
+            "value": "coffee",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "quantity": {
+            "value": {
+              "amount": 250,
+              "unit": "ml"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          }
+        },
+        {
+          "line": 4,
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "tbsp"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "several ingredients or alternatives on one line (marsala, rum) — no single canonical id"
+        },
+        {
+          "line": 5,
+          "quantity": {
+            "value": {
+              "amount": 300,
+              "unit": "g"
+            },
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no single concept (new_concept)"
+        },
+        {
+          "line": 6,
+          "unresolved": "concept \"cocoa\" is not one of the 69 taxonomy ids; no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 7,
+          "canonical": {
+            "value": "chocolate",
+            "source": "heuristic",
+            "verified": false,
+            "updatedAt": "2026-11-22"
+          },
+          "unresolved": "no leading quantity (e.g. \"to taste\" / garnish)"
+        },
+        {
+          "line": 8,
+          "unresolved": "no single concept (trivial: ubiquitous seasoning/liquid — intentionally not a concept); no leading quantity (e.g. \"to taste\" / garnish)"
+        }
+      ]
+    }
+  }
+}

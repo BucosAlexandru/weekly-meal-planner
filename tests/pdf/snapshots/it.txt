@@ -397,13 +397,13 @@ prezzemoloafogliapiatta,tritati
 grossolanamente
 03ListadellaSpesa
 VERDURE&ERBE
-Aglio
+Aglio35
 Anetofresco25g
 Carote250g
 Cetriolomedio200g
 Cipollagrande850g
 Cipollineborettane250g
-Cipollotti
+Cipollotti4
 Coriandolofrescoeprezzemoloafogliapiatta
 25g
 Costedisedano150g

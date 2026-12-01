@@ -1,0 +1,23 @@
+{
+  "task": "TC-003",
+  "head": "wt:d65e2fe92a",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": false, "evidence": "leftovers.js pure and tested (d1c→d2l … d6c→d7l, d7c→null; tc003 5/5), but the stored pairs (mp:leftovers) are erased on every page load, language switch and switch back to week mode — not kept 'with the plan' (high defect)." },
+    { "ac": 2, "met": true, "evidence": "Browser /ro/: 'Gătesc dublu' on d3c → d4l same recipe (Zereshk Polo), pw-is-leftover, mp:leftovers [\"d3c\"]; cookDouble (~873-889) one undo step via showChangeToast({bulk}); validPairs drops the link when the lunch changes; button only idx<6 in week mode (638)." },
+    { "ac": 3, "met": true, "evidence": "No code change; buildShoppingFromRawIngredients aggregates; test deepEquals twice vs once ×2 for one recipe; costs add twice. Only one recipe checked." },
+    { "ac": 4, "met": true, "evidence": "4 tc.* keys × 14 languages; node --test tests/planner/ 149/149; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing in bash; only existing test change = SF-004 inventory 19→20 with reason (allowed); new test checks cookDouble picks no new recipe." }
+  ],
+  "defects": [
+    { "severity": "high", "verified": true, "file": "public/js/app.js", "line": 695, "description": "The leftover link is erased whenever the week cards are drawn: renderWeekCards draws empty inputs and calls updateWeekOverview() (695) → updateLeftoverMarks() (795) → leftoverSlotState() sees empty slots → validPairs [] written to localStorage (~859-865) before restorePlanFromStorage() (757) refills them. Pairs would also be dropped by recalcs before packs load (getRecipeByInput null, 2980).", "reproduction": "Browser /ro/: generate, click .pw-double[data-input=d3c] → stored [\"d3c\"], badge true; reload, wait 3 s → stored [], badge false, doubled false (slots still restored)." },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 873, "description": "Once doubled, the button reads tc.doubleOn but clicking again does nothing (no un-double branch) — toggle-looking button that doesn't toggle.", "reproduction": "cookDouble has no un-double branch; setSlotValue writes the same value; changedEntries empty → no step/toast." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/tc003-leftovers.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches HEAD; no FOREIGN files; change vs checkpoint #1: app.js +55/-1, i18n +56, style.css +12, min.css, sf004 +1, new leftovers.js + test. Only gate failure is Windows wc. Structural tests and the evidence's browser check never reloaded the page."
+}

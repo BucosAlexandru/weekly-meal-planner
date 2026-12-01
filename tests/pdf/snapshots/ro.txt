@@ -369,7 +369,7 @@ Ardeigrasroșu200g
 Castravetemediu200g
 Ceapămare850g
 Ceapăperlată250g
-Cepeverzi
+Cepeverzi4
 Cimbruuscat1
 Ciupercicremini250g
 Coriandruproaspatsipatrunjelplat25g
@@ -386,7 +386,7 @@ Rozmarinproaspăt1
 Spanacproaspăt1kg
 Suculdela1lămâie
 Tulpinidețelină150g
-Usturoi
+Usturoi35
 Vinetemari2kg
 CĂMARĂ(PROBABILAVEȚI)
 Boia

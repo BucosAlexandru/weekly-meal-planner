@@ -1,0 +1,11 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -88,7 +88,7 @@
+ 
+ ### AI endpoints
+ 
+-`api/chat.js` and `api/coach.js` both call OpenAI and both gate access with `requirePremium`. `api/_lib/rateLimiter.js` provides the rate limit (per-email, in-memory — survives only as long as the Vercel function instance does).
++None in production. `api/chat.js` and `api/coach.js` (OpenAI, premium-gated, no UI ever called them) were removed by PR-002; restore them from git history if a Pro/AI feature is approved (SB-11). `api/_lib/rateLimiter.js` (per-key, in-memory, lives only as long as the Vercel function instance) is still used by `delete-my-data.js` and `event.js`; `requirePremium` by `generate-pdf.js`.
+ 
+ ### Deployment
+ 

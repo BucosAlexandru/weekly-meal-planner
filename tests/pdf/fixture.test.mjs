@@ -84,8 +84,22 @@ test('unsupported locale is rejected', () => {
 // with the article "ال", so the labels collapse to "ال" + one letter and
 // Wednesday (الأربعاء) / Sunday (الأحد) both become "الأ" — the same class of
 // bug as the Turkish P0 fixed with DAY_ABBREV.tr. Tracked for PDF-002 (needs a
-// DAY_ABBREV.ar entry in public/js/app.js). Flip to a normal test once fixed.
-test('ar weekday labels are unique', { todo: 'PDF-002: DAY_ABBREV.ar missing in app.js' }, () => {
+// DAY_ABBREV.ar entry in public/js/app.js). Fixed in PL-008 (full names).
+test('ar weekday labels are unique (PL-008: DAY_ABBREV.ar = full weekday names)', () => {
   const p = buildFixturePlan('ar');
   assert.equal(new Set(p.days.map(d => d.day)).size, 7, p.days.map(d => d.day).join(' | '));
+  assert.deepEqual(p.days.map(d => d.day), ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']);
+});
+
+test('PL-008: weekday labels of the other 13 locales are unchanged', () => {
+  const EXPECTED = {
+    ro: ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    tr: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+  };
+  for (const [lc, days] of Object.entries(EXPECTED)) assert.deepEqual(buildFixturePlan(lc).days.map(d => d.day), days, lc);
+  for (const lc of ['es', 'fr', 'de', 'pt', 'ru', 'zh', 'ja', 'hi', 'it', 'ko']) {
+    const d = buildFixturePlan(lc).days.map(x => x.day);
+    assert.equal(d.length, 7, lc);
+    assert.ok(d.every(x => [...x].length <= 3), `${lc} still uses the 3-character labels: ${d.join(' ')}`);
+  }
 });

@@ -172,8 +172,10 @@ Areas: 1 Food data/nutrition · 2 Account & planner language · 3 Safety & hard 
 
 ### FD-005 — Pilot nutrition values from the chosen source
 
-**Meta:** area=1 · priority=P2 · risk=medium · deps=FD-004 · gate=quick · autonomy=auto · blocker=SB-02
+**Meta:** area=1 · priority=P2 · risk=medium · deps=FD-004 · gate=quick · autonomy=auto
 **Scope:** `scripts/enrichment/**`, `tests/enrichment/**`, `data/enrichment/**`
+
+**Owner decision 2026-11-22 (SB-02):** source = USDA FoodData Central (public domain), computed at ingredient level on the FD-004 overlay; every value stays `verified: false` until a human verifies it; pilot on the 20 pilot recipes.
 
 **Goal.** Fill per-serving nutrition for the pilot overlay using the source and method the owner chooses in SB-02.
 
@@ -189,8 +191,10 @@ Areas: 1 Food data/nutrition · 2 Account & planner language · 3 Safety & hard 
 
 ### FD-006 — Apply the owner's decision on heuristic nutrition (pages + JSON-LD)
 
-**Meta:** area=1 · priority=P1 · risk=medium · deps=FD-001 · gate=full · autonomy=human · blocker=SB-01
-**Scope:** `scripts/generate-content.mjs`, `public/**/*.html`, `public/sitemap.xml`
+**Meta:** area=1 · priority=P1 · risk=medium · deps=FD-001 · gate=full · autonomy=auto
+**Scope:** `scripts/generate-content.mjs`, `public/**/*.html`, `public/sitemap.xml`, `scripts/sitemap-lastmod.json`, `public/hi/recipes/**`
+
+**Owner decision 2026-11-22 (SB-01; run approved):** remove heuristic nutrition from JSON-LD; keep it visible on the page labelled as estimated values. Supervised local run: full gate + independent review; no deploy.
 
 **Goal.** Implement whatever SB-01 decides for the 336 recipes whose nutrition is heuristic (keep/hide/drop from structured data). Touches the SEO generator (REPOSITORY_AUDIT §6: never change blindly) ⇒ human-supervised.
 
@@ -246,36 +250,44 @@ Areas: 1 Food data/nutrition · 2 Account & planner language · 3 Safety & hard 
 
 ### AC-002 — Independent planner language
 
-**Meta:** area=2 · priority=P2 · risk=medium · deps=AC-001 · gate=full · autonomy=human · blocker=SB-03,SB-04,SB-13
-**Scope:** `public/js/app.js`, `public/js/i18n.js`, `tests/planner/**`
+**Meta:** area=2 · priority=P2 · risk=medium · deps=AC-001 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/plan-lang.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** Implement the planner-language behaviour decided in SB-04 (heavy lane: planner).
-
-**Acceptance criteria:**
-1. Behaviour matches the SB-04 decision on every listed surface, in all 14 languages.
-2. Existing saved plans keep working (no loss of `mp:plan` data).
-3. PPS §10 quality checklist completed in evidence.
-
-**Test commands:**
-- `npm test`
-
-**Sources:** MASTER_SPEC SB-04.
-
-### AC-003 — Account V2 implementation
-
-**Meta:** area=2 · priority=P3 · risk=high · deps=AC-001 · gate=full · autonomy=human · blocker=SB-03,SB-12
-**Scope:** `api/**`, `public/js/**`, `supabase/**`
-
-**Goal.** Implement the account model chosen in SB-03. Involves auth, database schema and personal data ⇒ never autonomous; production migrations need explicit approval.
+**Goal.** Owner decision (SB-04 resolved by the 2026-12-01 approval): a "Limba planului" selector lets recipe names, ingredients, the shopping list and the PDF use another language than the site UI; stored only in this browser; default = site language.
 
 **Acceptance criteria:**
-1. Matches the SB-03 decision; RLS on every new table; no `.single()` on `tokens`.
-2. Migration files are additive and reviewed; nothing applied to production by an agent.
+1. `public/js/plan-lang.js` (pure, tested in `tests/planner/ac002-plan-language.test.mjs`): stored value is one of the 14 language codes or null (= site language); key `mp:plan-lang` in localStorage only; malformed values ignored.
+2. A "Limba planului" select in the planner (week, day and meal modes), listing the 14 languages by their own names, default "same as the site". Choosing a language re-localises recipe names in the slots, the meta text, the shopping list and the PDF payload (recipes and shopping list); site UI strings (buttons, headings) stay in the site language.
+3. Saved plans keep working: identity (PL-006 recipe id) is unchanged by a language switch; `mp:plan` data is not lost; undo/history/swap keep working.
+4. Default behaviour (no choice made) is exactly today's; new strings in all 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed.
 
 **Test commands:**
+- `node --test tests/planner/ac002-plan-language.test.mjs`
+
+**Sources:** MASTER_SPEC SB-04; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
+
+### AC-003 — Account V2 implementation (C-lite: verified email for Premium recovery)
+
+**Meta:** area=2 · priority=P3 · risk=high · deps=AC-001 · gate=full · autonomy=auto
+**Scope:** `api/**`, `public/js/**`, `supabase/**`, `tests/security/**`, `.github/workflows/build-check.yml`, `docs/autonomous/reports/staged/AC-003/**`
+
+_Owner decisions: D1 (2026-11-28) = C-lite — one-time code on email (Supabase Auth OTP) for sensitive actions; launch condition: a Pro buyer recovers the subscription on another device by verifying the email, without paying again; Premium tied to verified identity + Stripe subscription, not localStorage/device; the Free planner stays usable without an account; tests for code expiry, attempt limits, no reuse, no access to another user's subscription; full accounts, synced history and household profiles later. 2026-11-30: blanket approval to unblock and run ("le deblochez pe toate si tu le faci"). SB-03 is resolved by D1 for C-lite; SB-12 (privacy text) applies to full accounts (C), not to this step. **This task is backend only:** the recovery UI is a Premium UI change and needs its mockup first (SB-13, decision 2026-11-22) — separate follow-up. Switching off the legacy unverified email path is an owner decision after that UI ships._
+
+**Goal.** Make "Premium = verified email + Stripe subscription" possible on the server, without breaking current buyers and without any new secret, table or Vercel setting.
+
+**Acceptance criteria:**
+1. New route `api/verify-access.js`: `step: 'request'` sends a Supabase Auth one-time code **only** to an email that has a `tokens` row and answers `{ sent: true }` the same way otherwise (no account probing, no Auth user created for non-buyers); `step: 'confirm'` returns the access status (`active`, `found`, `until`) and the Supabase session (access + refresh token) only after `verifyOtp` succeeds for that same email; `step: 'refresh'` renews the session. Rate limits per email and per IP on request, per email on confirm. No `.single()` on `tokens`. Auth down → 503, fails closed.
+2. `api/_lib/verifiedIdentity.js` reads `Authorization: Bearer <access token>` and resolves the email via Supabase Auth. `api/check-access.js` and `api/_lib/requirePremium.js`: when a Bearer token is present the decision uses **only** the verified email (a different email in the body never grants another user's subscription); an invalid or expired token is refused (401) and never falls back to the body email. Without a Bearer token the current behaviour and response body are unchanged (existing tests compare the whole body); a verified answer carries `verified: true`.
+3. Offline tests (`tests/security/verify-access.test.mjs`, fake Supabase Auth + in-memory `tokens`, 127.0.0.1 only): Pro recovery on a second device with nothing in storage (email + code → active, no payment); Free user / unknown email (no code sent, same answer); code expiry; wrong code; attempt limit; code reuse rejected; token of user A + body email of user B → only A's status; expired/forged token → 401 without fallback; refresh; Auth down → 503; no plaintext email in logs; every DB call uses the service key, never the user's token.
+4. No new table and no migration (Supabase Auth + existing `tokens`), so no RLS change; this is stated in the evidence. If one turns out to be needed it is only staged in `docs/autonomous/reports/staged/AC-003/`, never applied.
+5. `api/verify-access.js` and `api/_lib/verifiedIdentity.js` are added to the `node --check` list in `.github/workflows/build-check.yml` (CLAUDE.md invariant 6).
+6. Existing security tests are unchanged and green; no UI file changes.
+
+**Test commands:**
+- `node --test tests/security/`
 - `npm test`
 
-**Sources:** MASTER_SPEC SB-03; SAAS_PLAN security rules.
+**Sources:** MASTER_SPEC SB-03; SAAS_PLAN security rules; DECIZII_PRODUS_V2 D1; api/delete-my-data.js (GDPR-002 OTP flow).
 
 ---
 
@@ -303,8 +315,10 @@ Areas: 1 Food data/nutrition · 2 Account & planner language · 3 Safety & hard 
 
 ### SF-002 — Allergen data model and verification workflow
 
-**Meta:** area=3 · priority=P2 · risk=medium · deps=FD-003 · gate=quick · autonomy=auto · blocker=SB-05
+**Meta:** area=3 · priority=P2 · risk=medium · deps=FD-003 · gate=quick · autonomy=auto
 **Scope:** `scripts/enrichment/**`, `tests/enrichment/**`, `docs/autonomous/reports/**`
+
+**Owner decision 2026-11-22 (SB-05):** EU-14 allergen groups (Regulation 1169/2011 Annex II) as the vocabulary; a value is shown/claimed only when verified by a human (`verified: true` + `ref`); unverified ≠ allergen-free; no "free from X" claim before verification; pilot on the 20 pilot recipes; user-facing wording "not a medical tool — check labels" (final liability text: lawyer).
 
 **Goal.** Once SB-05 fixes the allergen list and verification standard, add allergens to the enrichment contract with a verification state per recipe (unverified ≠ allergen-free).
 
@@ -343,10 +357,29 @@ _Scope note: `public/js/planner-core.js` added by owner decision 2026-10-15 (see
 
 **Sources:** SF-001 report and evidence; owner decision 2026-10-14 (P0, mandatory criteria); CULINARY_METADATA_VALIDATION ("a missing badge is better than a fake badge").
 
+### SF-006 — Vegan claims require verification (SB-05 extension)
+
+**Meta:** area=3 · priority=P1 · risk=low · deps=SF-002 · gate=quick · autonomy=auto
+**Scope:** `scripts/enrichment/**`, `tests/enrichment/**`
+
+**Owner decision 2026-11-22:** the vegan label is a claim that needs verification; no unverified label is shown to users.
+
+**Goal.** In the enrichment contract, `diet.vegan: true` is accepted only with a verified review record (same standard as allergen-free claims), and it must agree with a verified allergen list (no milk, eggs, fish, crustaceans, molluscs).
+
+**Acceptance criteria:**
+1. The validator refuses `diet.vegan: true` without `verified: true` + `ref` and a verified `allergens` list free of milk, eggs, fish, crustaceans and molluscs.
+2. Regression tests cover acceptance and every refusal path; FD-003/FD-004/SF-002/TC-002/FD-005 tests unchanged.
+3. Evidence states how vegan labels are shown on the live site today and what the owner must decide for them (no site change in this task).
+
+**Test commands:**
+- `node --test tests/enrichment/validate.test.mjs`
+
+**Sources:** owner decision 2026-11-22; SF-002 review 2 (vegan open question).
+
 ### SF-004 — Hard-constraint enforcement in the generator
 
-**Meta:** area=3 · priority=P2 · risk=high · deps=SF-002,SF-003 · gate=full · autonomy=human · blocker=SB-05,SB-13
-**Scope:** `public/js/app.js`, `tests/planner/**`
+**Meta:** area=3 · priority=P2 · risk=high · deps=SF-002,SF-003 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/diet-filter.js`, `tests/planner/**`
 
 **Goal.** Make exclusions (diet, allergens) hard constraints in `smartPickWeek()`/reroll/picker. Heavy lane + safety ⇒ human.
 
@@ -358,6 +391,77 @@ _Scope note: `public/js/planner-core.js` added by owner decision 2026-10-15 (see
 - `npm test`
 
 **Sources:** MASTER_SPEC SB-05.
+
+---
+
+### SF-009 — Allergen pre-classification and documented verification process
+
+**Meta:** area=3 · priority=P1 · risk=high · deps=SF-002,SF-004 · gate=full · autonomy=auto
+**Scope:** `scripts/allergens/**`, `data/allergens/**`, `tests/allergens/**`, `docs/autonomous/reports/allergens/**`
+_Registered 2026-11-28 at the owner's request ("Înregistrează SF-009"); draft: docs/ai/ALLERGEN_PRECLASSIFICATION_TASK.md (worktree). Owner decided 2026-11-28: single reviewer = the owner; second-reviewer rule OFF (AC4 switch). Accepted source: Annex II definition only (POSSIBLE signals therefore stay unresolved/excluded). Order: recipes with Search Console impressions first, then main meals, then the rest. Spec decisions complete; running still needs `approve-run` + a batch (owner)._
+
+**Goal.** An internal, verifiable allergen-classification process (owner, 2026-11-28): automatic pre-classification of every recipe (Regulation (EU) 1169/2011 Annex II groups, rules shared with SF-004), then human verification documented with source and history. No UI change; allergen chips stay hidden. Inferences never become verified:true.
+
+**Acceptance criteria:**
+1. `scripts/allergens/preclassify.mjs` writes, for all main + budget recipes, per allergen the state CONFIRMED / POSSIBLE / UNKNOWN with the matching lines, terms and the rules version (`PRECLASSIFY_RULES_VERSION`), importing the SF-004 rules from `public/js/diet-filter.js` (single source, no copy). Output `data/allergens/preclassification.json` + a review sheet (CSV).
+2. Verification record schema `data/allergens/verifications.jsonl` (append-only): recipeId, allergen, decision (PRESENT / ABSENT / POSSIBLE_RESOLVED_ABSENT / POSSIBLE_RESOLVED_PRESENT), sourceType (annex-ii-definition, product-label, manufacturer-spec, reference-recipe, other-documented), sourceRef, reviewer (human id), reviewedAt, ingredientsHash (EN lines + all 14 locales), note. A later decision supersedes an earlier one; nothing is deleted (history).
+3. Validator (`node --test tests/allergens/`) refuses: a decision without sourceType + sourceRef + reviewer + date; a reviewer or source naming an AI/automatic tool; an ABSENT decision contradicting a CONFIRMED pre-classification; a POSSIBLE resolved without a source; a decision whose ingredientsHash no longer matches the recipe (stale ⇒ treated as unverified).
+4. Second-reviewer rule for ABSENT decisions, switchable by the owner (default: required).
+5. Locale consistency check: a recipe whose 14 ingredient lists disagree on an allergen-relevant ingredient cannot be verified until fixed; the report lists them.
+6. Build step `data/allergens/verified-records.json` in the shape SF-004's `verifiedOf()` expects (`{ verified: true, ref, list, resolved }`), only from valid, current, human decisions. Not wired into the planner (that needs the launch decision + mockup).
+7. Coverage report per allergen in `docs/autonomous/reports/allergens/`: verified main recipes, POSSIBLE pending, stale, inconsistent.
+8. Synthetic fixtures only in tests; no real reviewer names in tests.
+
+**Test commands:**
+- `node --test tests/allergens/`
+- `node --test tests/planner/sf004-hard-constraints.test.mjs`
+
+**Sources:** OWNER_DECISIONS.md 2026-11-28; SF-002 contract; SF-004 engine; docs/ai/ALLERGEN_RISK_ASSESSMENT.md (worktree).
+
+---
+
+### SF-010 — English allergen rules: close the gaps found by the cross-locale check
+
+**Meta:** area=3 · priority=P1 · risk=medium · deps=SF-004,SF-009 · gate=full · autonomy=auto
+**Scope:** `public/js/diet-filter.js`, `tests/planner/**`, `tests/allergens/**`, `data/allergens/**`, `docs/autonomous/reports/allergens/**`
+_Registered 2026-11-29 at the owner's request ("Repar regulile EN", "Da, rulează tu"). **Spec corrected by the owner 2026-11-29 ("SF-010 — CORECȚIE DE SPECIFICAȚIE"):** the rule is no longer "only stricter" but "no regression that lets a recipe with a confirmed allergen pass"; documented, tested false-positive corrections are allowed. No UI change; allergen chips stay hidden._
+
+**Goal.** SF-009's locale conflicts (docs/autonomous/reports/allergens/locale-conflicts.md) show English ingredient words the SF-004 rules miss while 4+ locales name the allergen: gluten (dough, flatbread, baguette, ciabatta, lavash, pide, cornbread, batter, plural "breads" …), milk (Emmental, queso, crema, "buttered" …), fish (rockfish, rascasse, weever, wrasse and other species), soybeans (bean curd). Add them with the right level (CONFIRMED vs POSSIBLE), keep the masks, bump the rules version and regenerate SF-009's outputs.
+
+**Acceptance criteria:**
+1. Every EN line that 4+ locales flag for an allergen (gaps listed in the goal) is now CONFIRMED or POSSIBLE for it, unless documented as a locale false hit (e.g. glutinous rice flour, candlenuts, coconut cream); a test pins each added term and each documented exception.
+2. No regression that lets a recipe with a confirmed allergen pass the filter: no term is removed; a recipe × allergen state may go down (CONFIRMED→POSSIBLE/UNKNOWN, POSSIBLE→UNKNOWN) only through an entry of a documented, tested correction list (false positive, or ambiguity), and a masked phrase never hides another ingredient of the same allergen in the same recipe (tested). All SF-004 and SF-009 tests pass; whole-word guards still hold.
+3. Ambiguous ingredients are POSSIBLE or UNKNOWN, never CONFIRMED without evidence. Gluten: a dish or product name that usually contains wheat but has gluten-free versions (bread, pasta, flatbread, pizza dough, brioche, crackers …) is POSSIBLE; CONFIRMED only for the cereal itself or its direct derivatives (wheat, barley, rye, oats, spelt, semolina, bulgur, seitan, malt …) or a line that names it; "gluten-free" variants stay POSSIBLE.
+4. Milk: distinct tests for bean curd, tofu, soy milk, coconut milk, dairy milk, lactose-free milk (milk protein ⇒ milk CONFIRMED) and a recipe that combines tofu with dairy (milk still CONFIRMED).
+5. `PRECLASSIFY_RULES_VERSION` is bumped; `node scripts/allergens/preclassify.mjs --check` passes on the regenerated outputs; the report (docs/autonomous/reports/allergens/sf010-before-after.md) states before/after counts and, separately: false positives corrected, false negatives corrected, ambiguous classifications, conflicts between the 14 languages, limits of the corpus check.
+
+**Test commands:**
+- `node --test tests/planner/`
+- `node --test tests/allergens/`
+
+**Sources:** SF-009 review-2 + locale-conflicts.md (2026-11-28); OWNER_DECISIONS.md 2026-11-29.
+
+---
+
+### SF-011 — Locale allergen lexicon: remove the documented false hits
+
+**Meta:** area=3 · priority=P2 · risk=medium · deps=SF-009,SF-010 · gate=full · autonomy=auto
+**Scope:** `scripts/allergens/locale-lexicon.mjs`, `tests/allergens/**`, `data/allergens/**`, `docs/autonomous/reports/allergens/**`
+_Registered 2026-11-29 at the owner's request ("Repar vocabularul limbilor", "Da, rulează tu"). Same rule as SF-010 (owner spec correction 2026-11-29): no regression that lets a recipe with a confirmed allergen pass; corrections of false positives are allowed when documented and tested._
+
+**Goal.** SF-010's report (§4) lists the cross-locale conflicts that are locale false hits: gluten-free flours and starches read as "flour" (rice, glutinous rice, buckwheat, chickpea / gram, corn, masa harina, cornmeal / polenta, cassava / farofa, tapioca, potato), rice / glass noodles, garlic / chilli / ginger "paste" read as pasta / pâte, coconut milk / cream, cream of tartar, butter beans, butternut, beurre noisette, fish roe read as eggs, candlenuts. Remove them with locale masks so the conflict list shows real translation problems.
+
+**Acceptance criteria:**
+1. Each documented false-hit group is masked in the locales where it occurs; a test per group shows the masked phrase no longer hits in those locales, and a test shows the same allergen is still detected when a real allergen word appears on the same line (e.g. rice flour + wheat flour).
+2. No regression: no lexicon term removed; masks are phrase-level only; the review-1 reproduction (DE Butter / FR oeufs) still blocks ABSENT; recall floors (pair ≥ 70 %, allergen ≥ 85 %) still pass and no pair's recall drops by more than 2 points versus the 2026-11-29 measurement.
+3. Every locale-conflict row removed by this task is listed with its recipe, allergen, locale and phrase, and classified as a false hit; no removed row has an allergen word of the same allergen in that locale line after masking.
+4. Outputs regenerated, `node scripts/allergens/preclassify.mjs --check` passes; report `docs/autonomous/reports/allergens/sf011-locale-lexicon.md` gives before/after conflict counts per allergen and locale, the removed rows, ambiguous cases left as they are, and the limits of the check.
+
+**Test commands:**
+- `node --test tests/allergens/`
+- `node --test tests/planner/`
+
+**Sources:** docs/autonomous/reports/allergens/sf010-before-after.md §4; OWNER_DECISIONS.md 2026-11-29.
 
 ---
 
@@ -415,63 +519,191 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### PL-002 — "Use last week's plan" (plan history)
 
-**Meta:** area=4 · priority=P2 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-13
-**Scope:** `public/js/app.js`, `public/js/i18n.js`, `tests/planner/**`
+**Meta:** area=4 · priority=P2 · risk=medium · deps=PL-004 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/plan-history.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** BRAIN §9 item 1 — first planner feature after the deadline. Heavy lane: needs mockup + feedback.
+**Goal.** BRAIN §9 item 1. Owner decision D11 (2026-11-28): local history of the last 4 weeks; mockup `docs/mockups/v2-planner-mockups-2026-11-30.html` approved by the owner in chat on 2026-11-30 ("Aprob toate 4"), with the mockup's recommendation for its open question (button in week mode only).
 
 **Acceptance criteria:**
-1. Implements the approved mockup; history in localStorage; 14 languages; PPS §10 checklist.
+1. `public/js/plan-history.js` holds the pure history logic, tested in `tests/planner/pl002-plan-history.test.mjs`: one entry per calendar week (key = that week's Monday, local date), at most the 4 newest weeks, the oldest dropped, malformed or foreign storage data ignored without throwing. Storage key `mp:plan-history` (`{ v: 1, weeks: [...] }`) in localStorage only; nothing is sent to a server.
+2. A successful week-mode Generate creates or updates the current week's entry with the plan's slots (same slot shape as `mp:plan`, incl. the PL-006 recipe id). Later saves of a non-empty week plan update the current week's entry only if it already exists; clearing the plan never deletes history.
+3. A "Planuri anterioare" button in the week plan header (not in the O masă / O zi modes) opens a list: localized week date range, the first 3 recipe names in the active language, number of meals, and a "Folosește" button per week. With an empty history the button is disabled and explains "Generează un plan ca să apară aici". Under 700 px the list is a bottom sheet; Esc and a second click close it and focus returns to the button.
+4. "Folosește" replaces the current plan. Recipes resolve by stable identity (PL-006 `findRecipeByStoredRef`); recipes that no longer exist or fail the active hard constraints (SF-004) are left empty and the user is told how many. The reapply is one undo step (PL-004) and shows a short toast.
+5. Every new string exists in all 14 languages in `i18n.js`; `node --test tests/planner/` and the full gate pass; no existing test is changed, except the SF-004 slot-write inventory in `tests/planner/sf004-hard-constraints.test.mjs` (owner approval in chat, 2026-11-30): its count rises by exactly the one new write path (the history reapply), the reason is written next to it, and a new test in this task proves that path checks the active hard constraints.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/pl002-plan-history.test.mjs`
 
-**Sources:** PLANNER_BRAIN_SPEC §9.1.
+**Sources:** PLANNER_BRAIN_SPEC §9.1; OWNER_DECISIONS D11 + 2026-11-30 mockup approval.
 
 ### PL-003 — Click-swap between slots
 
-**Meta:** area=4 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-15,SB-13
-**Scope:** `public/js/app.js`, `tests/planner/**`
+**Meta:** area=4 · priority=P3 · risk=medium · deps=PL-004 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/plan-swap.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** BRAIN 1c: click-swap first; drag only on desktop, never on touch; priority only if ≥3 of 5 testers try to drag.
+**Goal.** BRAIN 1c. Owner decision D12 (2026-11-28): click-swap only, on every device; drag-and-drop stays gated by SB-15 (5-tester check) and is out of scope. Mockup approved in chat on 2026-11-30 ("Aprob toate 4"), with its recommendation: ⇄ always visible, also on phones.
 
 **Acceptance criteria:**
-1. Matches BRAIN 1c; no drag on touch devices.
+1. Every filled week slot has a ⇄ button next to 🎲 and ✕, always visible (no hover dependence), ≥44 px on touch, aria-label "<Schimbă> <rețeta> (<zi>, <masă>) …" in the active language.
+2. Step 1 (⇄) marks the source slot (highlight + `aria-pressed="true"`) and shows a banner "Alege unde muți <rețeta>" with a "Renunță" button. Step 2: clicking another slot swaps the two slots' values and recipe identities (PL-006); an empty target receives the meal (move). Clicking the source again, Esc or "Renunță" cancels without changes.
+3. The swap is one undo step (PL-004) and shows a toast naming both meals and slots; shopping list, cost and overview recalculate through `setSlotValue`.
+4. No drag-and-drop: no `draggable` attribute and no drag/drop event listener is added.
+5. The pure swap logic lives in `public/js/plan-swap.js`, tested in `tests/planner/pl003-click-swap.test.mjs`; new strings in all 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed, except the SF-004 slot-write inventory in `tests/planner/sf004-hard-constraints.test.mjs` (owner approval in chat, 2026-11-30): its count rises by exactly the one new write path (the click-swap), the reason is written next to it, and a new test in this task proves that path brings no new recipe into the plan (it only writes the two involved slots' own meals and identities), so there is nothing for SF-004 to filter.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/pl003-click-swap.test.mjs`
 
-**Sources:** PLANNER_BRAIN_SPEC §9.1c.
+**Sources:** PLANNER_BRAIN_SPEC §9.1c; OWNER_DECISIONS D12 + 2026-11-30 mockup approval.
 
 ### PL-004 — Multi-step undo
 
-**Meta:** area=4 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-13
-**Scope:** `public/js/app.js`, `tests/planner/**`
+**Meta:** area=4 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/plan-undo.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** BRAIN §9 item 8.
+**Goal.** BRAIN §9 item 8. Owner decision D13 (2026-11-28): up to 10 steps + Ctrl+Z. Mockup approved in chat on 2026-11-30 ("Aprob toate 4"), with its recommendation: undo only, no redo button in V2.
 
 **Acceptance criteria:**
-1. Undo stack covers generate, reroll, change, remove; PPS §10 checklist.
+1. `public/js/plan-undo.js` exports a pure undo stack, tested in `tests/planner/pl004-undo-stack.test.mjs`: at most 10 steps, last in first out, the oldest step dropped on the 11th push, `clear()`, and a step with no slot entries is ignored.
+2. Every planner change pushes exactly one step: Generate (also on an empty plan, when a slot changed), reroll, change or add through the picker, remove, and "Golește planul". Undoing a step restores the previous values and recipe identities (PL-006) through `setSlotValue`, so cost, shopping list and overview recalculate.
+3. An "Anulează" button in the week plan header shows the number of available steps (0–10), is disabled at 0, has a ≥44 px touch target and a tooltip/aria-label naming the action it undoes. The change toast's "Anulează" undoes the same top step. No redo button.
+4. Ctrl+Z / ⌘Z undoes one step; it is ignored while focus is in an input, textarea, select or contenteditable element, and while the recipe picker is open.
+5. The stack lives in page memory only (nothing stored) and is cleared when the planner re-renders (mode or language switch).
+6. Every new string exists in all 14 languages in `i18n.js`; `node --test tests/planner/` and the full gate pass; no existing test is changed.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/pl004-undo-stack.test.mjs`
 
-**Sources:** PLANNER_BRAIN_SPEC §9.8.
+**Sources:** PLANNER_BRAIN_SPEC §9.8; OWNER_DECISIONS D13 + 2026-11-30 mockup approval.
+
+### PL-010 — Planner bar: one primary action (owner's variant A)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-002,PL-003,PL-004,HH-002 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner feedback 2026-11-30 (screenshot): "Generează săptămâna" is not distinct enough; behaviour is fine, layout must be rethought. Owner chose variant A of `docs/mockups/v2-planner-toolbar-2026-11-30.html`.
+
+**Acceptance criteria:**
+1. `#auto-menu-btn` is the single primary action: solid brand background, white bold text, at least 56 px tall, alone on its row under the mode toggle; full width under 700 px. Its behaviour and text are unchanged.
+2. In week mode the plan header is a discreet tools bar: Anulează (with its count), Planuri anterioare and the household control, with Golește at the end. Tool buttons have no border until hover/focus. Under 700 px the tools show icons only; every tool keeps an aria-label naming it; touch targets are at least 44 px.
+3. The household control sits in the tools bar in week mode; in the O masă / O zi modes it is its own centered row under the primary button, never on the button's row. There is always exactly one `#hh-control`, also after mode and language switches.
+4. Review follow-ups: a planner re-render while a swap is pending clears the swap's visual state (PL-003 review low note); the unused `slotPosition` import is removed.
+5. No behaviour change; no existing test is changed; `tests/planner/pl010-toolbar.test.mjs` covers 1–4; `node --test tests/planner/` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/pl010-toolbar.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-11-30 (feedback + variant A); mockup v2-planner-toolbar-2026-11-30.
+
+### PL-011 — State-based planner (owner-approved "plannerul pe stări")
+
+**Meta:** area=4 · priority=P2 · risk=medium · deps=PL-010 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-11-30: rethink the planner bar "as professionally as possible" using outside sources; approved `docs/mockups/v2-planner-states-2026-11-30.html` ("Da, implementează"), with the correction that the primary next step is "📄 Descarcă planul (PDF)" (the on-page shopping list stays hidden; Premium offer unchanged). Replaces PL-010's variant A layout.
+
+**Acceptance criteria:**
+1. Week mode, empty plan: the plan card shows one big primary "✨ Generează săptămâna" (it runs the existing Generate button's flow), plus small links "alege tu fiecare masă" (reveals the empty day slots) and "folosește un plan anterior" (only when the local history has a week). No undo, history, clear, persons, overview or next-step controls are visible; the bar's own Generate button is hidden in week mode (O masă / O zi keep it as their single primary action).
+2. Week mode, plan ready: the card header holds "↶ Anulează (n)" only while there are steps (hidden at 0), a secondary "🔀 Generează alt plan" and a "⋯" menu with "Planuri anterioare" (when history exists) and "Golește planul"; the menu has aria-haspopup/aria-expanded, closes on Esc, outside click and after a choice. The household control sits under the estimated cost.
+3. Plan ready: a "Gata? Pasul următor" block with the primary "📄 Descarcă planul (PDF)", which runs the existing PDF button's flow (no change to Free/Premium). Under 700 px the same PDF button is in a fixed bottom bar while the plan is on screen, and the Premium sticky pill is hidden while that bar shows.
+4. Behaviour of every existing feature is unchanged (generate, undo, history, swap, household, PDF); under 700 px tools show icons with aria-labels and ≥44 px targets; new strings exist in all 14 languages.
+5. `tests/planner/pl011-planner-states.test.mjs` covers 1–4. It replaces `tests/planner/pl010-toolbar.test.mjs` (owner approval 2026-11-30: that test pinned the replaced variant-A layout; its still-valid checks are carried over). No other existing test changes; `node --test tests/planner/` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/pl011-planner-states.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-11-30; mockup v2-planner-states-2026-11-30 (NN/g progressive disclosure, Carbon/Polaris/Canva single primary action, Material snackbar undo, Wix/Smashing hidden vs disabled).
+
+### PL-012 — Planner tools in view, primary button centred (owner feedback on PL-011)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-011 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-01 (screenshots): the tools must not be hidden in a "⋯" menu. After generation the primary button stays big in the centre; the other buttons appear in view only when they make sense — Anulează only once there are steps, Planuri anterioare only when there are saved weeks, Golește planul always while a plan exists. The empty-state sentence "matching your filters" is unclear: it must name the active filter chips.
+
+**Acceptance criteria:**
+1. Plan ready (and manual): a big centred primary "🔀 Generează alt plan" (same style as the empty-state button, existing Generate flow); under it, a centred row of visible buttons: "↶ Anulează (n)" only while there are steps, "🕘 Planuri anterioare" only when the local history has a week, "⌫ Golește planul" whenever the plan has a meal. The "⋯" menu and its code are removed.
+2. The empty-state sentence names the active filter chip(s), e.g. "14 mese echilibrate cu filtrul ales mai sus: 🌍 Toate", and updates when the chips change; new wording in all 14 languages.
+3. Closing the history panel returns focus to a visible control (the history button, or the empty-state link) — PL-011 review-2 low note.
+4. Behaviour of every feature is unchanged; ≥44 px touch targets on phones; persons under the cost and the PDF next step stay as in PL-011.
+5. `tests/planner/pl011-planner-states.test.mjs` is updated only where it pinned the "⋯" menu (owner approval 2026-12-01); new `tests/planner/pl012-tools-in-view.test.mjs`; no other test changes; `node --test tests/planner/` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/pl012-tools-in-view.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01 (feedback with screenshots).
+
+### PL-013 — Persons between the buttons; back-to-top never hidden (owner feedback)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-012 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-01: the household control belongs between the primary "Generează alt plan" button and the other buttons, not in the cost card; the "back to top" arrow is hidden behind the "Get Premium" pill on the homepage.
+
+**Acceptance criteria:**
+1. Plan ready: the household control (label in view) sits between the primary button and the row of tools; the cost card no longer holds it. Still exactly one `#hh-control`; O masă / O zi keep it as their own row in the planner bar.
+2. The "back to top" button is never covered: while the Premium sticky pill or the phone PDF dock is shown, it moves above them.
+3. Stale comments about the removed ⋯ menu are corrected (PL-012 review low note).
+4. No behaviour change; ≥44 px touch targets on phones.
+5. The PL-011 and PL-012 tests are updated only in the assertion that pinned "persons under the cost" (owner approval 2026-12-01); new `tests/planner/pl013-persons-backtotop.test.mjs`; no other test changes; `node --test tests/planner/` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/pl013-persons-backtotop.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01.
+
+### PL-014 — Planner follow-up fixes (owner: "repară și follow-up-urile mici")
+
+**Meta:** area=4 · priority=P3 · risk=low · deps=PL-013 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/shopping-list.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`, `tests/pdf/snapshots/**`, `public/*/*/asian-fusion/index.html`, `public/*/*/budget/index.html`, `public/*/*/eastern-european/index.html`, `public/*/*/family-sunday/index.html`, `public/*/*/latin-american/index.html`, `public/*/*/mediterranean/index.html`, `public/*/*/quick-easy/index.html`, `public/*/*/summer-light/index.html`, `public/*/*/vegetarian/index.html`, `public/*/*/winter-comfort/index.html`, `public/*/*/world-tour/index.html`, `public/ro/meniu-saptamanal/*/index.html`, `public/sitemap.xml`, `scripts/sitemap-lastmod.json`
+
+**Goal.** Owner, 2026-12-01: fix the small follow-ups noted by the independent reviews of PL-002…PL-013.
+
+**Acceptance criteria:**
+1. Cleanup: the PL-011 state comment no longer says "persons under the cost"; the dead `.pw-ov-card-cost` CSS is removed (style.css + style.min.css).
+2. The undo toast is not squeezed on phones: it takes its content width up to the existing max width (no word-per-line wrapping at 375 px).
+3. The phone PDF dock re-evaluates when the viewport crosses 700 px (rotation/resize), via a media-query listener.
+4. The history "skipped" message also names recipes that are no longer available (all 14 languages, `{n}` kept).
+5. A swap pending when switching to O masă / O zi is cancelled at that moment (no stale `_pwSwapFrom`).
+6. Shopping list: a counted ingredient without a unit ("3 eggs", "2 carrots") shows its count, summed across recipes and scaled by the household factor (rounded up when scaled). It changes the PDF shopping list, so the PDF regression snapshots in `tests/pdf/snapshots/` are regenerated with `node scripts/pdf/regression.mjs --update` (owner approval 2026-12-01: "Activează și actualizează snapshot-urile"); every snapshot change is listed in the evidence and is only an added count on a unit-less item. The 11 themed weekly-plan pages in 14 languages show the same shopping list, so they (and the sitemap lastmod data) are regenerated with the content generator; only shopping-list counts change.
+7. No other behaviour change; no existing test is changed apart from the regenerated PDF snapshots of AC6; new `tests/planner/pl014-followups.test.mjs`; `node --test tests/planner/`, `npm test` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/pl014-followups.test.mjs`
+
+**Sources:** review notes in `evidence/PL-002…PL-013.review-*.json`; OWNER_DECISIONS 2026-12-01.
+
+### PL-015 — Sunday spans the full grid width (owner screenshot)
+
+**Meta:** area=4 · priority=P3 · risk=low · deps=PL-014 · gate=full · autonomy=auto
+**Scope:** `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-01: on the two-column week grid Sunday sits alone on the last row; it must be as wide as Friday + Saturday together.
+
+**Acceptance criteria:**
+1. ≥ 700 px: the last day card, when alone on its row, spans both columns and lays its lunch and dinner side by side (RTL-safe divider); one column below 700 px unchanged.
+2. CSS only; `tests/planner/pl015-sunday.test.mjs`; `node --test tests/planner/` and the full gate pass; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/pl015-sunday.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01.
 
 ### PL-005 — One Meal / One Day modes: unify or remove
 
-**Meta:** area=4 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-16
-**Scope:** `public/js/app.js`
+**Meta:** area=4 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`, `tests/analytics/**`
 
-**Goal.** Resolve the open question from PRODUCT_RELEASE_AUDIT 3.6 once decided.
+**Goal.** Owner decision (SB-16 resolved by the 2026-12-01 approval): no removal without data. Instrument the mode so D15 ("< 5 % of sessions → remove, else unify") can be applied on real data, and unify the O masă / O zi UI with the week planner.
 
 **Acceptance criteria:**
-1. Implements the SB-16 decision.
+1. The generator-button `plan_generated` carries `props.mode` ∈ {week, day, meal}. Deep-link `plan_generated` events keep their props unchanged (pinned by `scripts/smoke-analytics.mjs`); they always build a week plan, so their mode is "week" by construction. The analytics contract test (AN-001) and smoke-analytics still pass; a new test pins the prop.
+2. O masă / O zi show the same card layout as the week (day card with lunch/dinner slots, recipe-name buttons, ⇄/🎲/✕, picker) instead of the legacy table; undo, persons and the PDF next step work there too.
+3. The week planner, saved plans and every existing test keep working; `node --test tests/planner/` and the full gate pass; no existing test changed.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/pl005-modes.test.mjs`
 
-**Sources:** PRODUCT_RELEASE_AUDIT 3.6; PLANNER_IMPLEMENTATION_CHECKLIST Minor 2.
+**Sources:** PRODUCT_RELEASE_AUDIT 3.6; D15; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ---
 
@@ -497,18 +729,22 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### HH-002 — Household size and member model
 
-**Meta:** area=5 · priority=P3 · risk=medium · deps=HH-001 · gate=full · autonomy=human · blocker=SB-06,SB-13
-**Scope:** `public/js/app.js`, `public/js/shopping-list.js`, `tests/planner/**`
+**Meta:** area=5 · priority=P3 · risk=medium · deps=HH-001 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/shopping-list.js`, `public/js/household.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** Implement the household model decided in SB-06.
+**Goal.** Owner decision D3 (2026-11-28): household size only, a 1–8 people multiplier, no member profiles. Mockup approved in chat on 2026-11-30 ("Aprob toate 4"; household size in the PDF title). Owner answers 2026-11-30: free for everyone ("Gratuit pentru toți"); default "ca în rețetă" until the user picks a size ("„Ca în rețetă” până alege"), because today's list sums each recipe as written (656 of 701 recipes serve 4) — the mockup's "2 persoane today" was wrong.
 
 **Acceptance criteria:**
-1. Matches SB-06; shopping-list quantities scale correctly (regression tests).
+1. `public/js/household.js` holds the pure logic, tested in `tests/planner/hh002-household.test.mjs`: stored value 1–8 or null ("as in the recipe"), key `mp:household` in localStorage only; stepper from null only "+" acts (→ 4), limits 1 and 8; factor = people / that recipe's own servings (4 when missing), 1 while none is chosen; scaled cost rounded to whole RON.
+2. With no size chosen, the shopping list, costs and PDF are exactly as today (test on a real 14-recipe week: no factor, factor 1 and a junk factor give an identical list).
+3. With a size chosen, the on-page shopping list and the PDF shopping list scale every recipe's quantities by its factor; counted items round up to whole units (2.5 eggs → 3); masses and volumes use the existing formatting. Week overview, day costs, shopping cost summary, toast deltas and PDF meal/day costs use the scaled cost; the shopping summary and the PDF title show the household size.
+4. A "Gătesc pentru − N +" control in the planner bar (every mode), with a "ca în rețetă" button to go back; ≥44 px touch targets; aria-labels; no Premium check (free for everyone).
+5. Every new string exists in all 14 languages in `i18n.js`; `node --test tests/planner/` and the full gate pass (incl. the PDF regression and glyph-coverage suites); no existing test is changed; no member profiles or per-person data.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/hh002-household.test.mjs`
 
-**Sources:** MASTER_SPEC SB-06.
+**Sources:** MASTER_SPEC SB-06; OWNER_DECISIONS D3 + 2026-11-30 mockup approval and answers.
 
 ---
 
@@ -533,33 +769,38 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### PS-002 — Pantry ("you already have these?")
 
-**Meta:** area=6 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-07,SB-13
-**Scope:** `public/js/shopping-list.js`, `public/js/app.js`
+**Meta:** area=6 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=auto
+**Scope:** `public/js/shopping-list.js`, `public/js/app.js`, `public/js/i18n.js`, `public/js/pantry.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`, `tests/pdf/snapshots/**`
 
-**Goal.** PPS §5 deferred feature; requires interview evidence.
+**Goal.** Owner decision (SB-07 resolved by the 2026-12-01 approval): a local "Am deja acasă" list of staples; in the shopping list (PDF) those items are listed separately under "Verifică dacă mai ai", never silently dropped.
 
 **Acceptance criteria:**
-1. Implements the decision recorded in SB-07.
+1. `public/js/pantry.js` (pure, tested in `tests/planner/ps002-pantry.test.mjs`): a fixed list of common staples (canonical shopping-list names), the user's ticked set stored in `mp:pantry` (localStorage only), malformed data ignored.
+2. An "Am deja acasă" control near the planner tools opens a checklist of the staples; ticks persist.
+3. The PDF shopping list moves ticked items into a separate "Verifică dacă mai ai" group (with their quantities); with nothing ticked the list is exactly today's.
+4. New strings in all 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/ps002-pantry.test.mjs`
 
-**Sources:** PPS §5.
+**Sources:** PPS §5; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ### PS-003 — Validated substitutions
 
-**Meta:** area=6 · priority=P3 · risk=medium · deps=FD-003 · gate=quick · autonomy=human · blocker=SB-07
-**Scope:** `scripts/enrichment/**`, `data/enrichment/**`
+**Meta:** area=6 · priority=P3 · risk=medium · deps=FD-003 · gate=quick · autonomy=auto
+**Scope:** `scripts/enrichment/**`, `data/enrichment/**`, `tests/enrichment/**`
 
-**Goal.** Substitution data with validation source per SB-07.
+**Goal.** Owner decision (SB-07 resolved by the 2026-12-01 approval): substitution data + validator; every entry has a cited public source and a validation state; seeded with a small set from public sources marked "source-cited, not specialist-validated". Nothing is shown to users until a specialist validates it (allergy safety, SF-004).
 
 **Acceptance criteria:**
-1. Every substitution has a source and a validation state.
+1. `data/enrichment/substitutions.json` + `scripts/enrichment/validate-substitutions.mjs`: each entry has from, to, ratio, use context, source {title, url, publisher} and state ∈ {source-cited, specialist-validated}; the validator rejects missing fields, unknown states and duplicate pairs.
+2. Seed entries only from public sources (e.g. USDA / FDA / university extension pages), each with its URL, all in state "source-cited"; allergen-relevant swaps are flagged (`allergenNote`).
+3. No UI and no app.js change; `tests/enrichment/ps003-substitutions.test.mjs` runs the validator; quick gate passes.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/enrichment/ps003-substitutions.test.mjs`
 
-**Sources:** MASTER_SPEC SB-07.
+**Sources:** MASTER_SPEC SB-07; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ---
 
@@ -588,8 +829,10 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### TC-002 — Equipment data field
 
-**Meta:** area=7 · priority=P3 · risk=medium · deps=FD-003 · gate=quick · autonomy=auto · blocker=SB-08
+**Meta:** area=7 · priority=P3 · risk=medium · deps=FD-003 · gate=quick · autonomy=auto
 **Scope:** `scripts/enrichment/**`, `tests/enrichment/**`
+
+**Owner decision 2026-11-22 (SB-08, equipment part):** vocabulary = the `EQUIPMENT` list already in the FD-003 contract (`scripts/enrichment/schema.mjs`); leftovers and non-RO costs stay deferred (TC-003).
 
 **Goal.** Add equipment to the enrichment contract per SB-08 (roadmap LATER: Air Fryer/Thermomix filters need it).
 
@@ -603,18 +846,21 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### TC-003 — Leftovers planning
 
-**Meta:** area=7 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=human · blocker=SB-08,SB-13
-**Scope:** `public/js/app.js`
+**Meta:** area=7 · priority=P3 · risk=medium · deps=none · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/leftovers.js`, `public/js/shopping-list.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** Leftover semantics per SB-08.
+**Goal.** Owner decision (SB-08 resolved by the 2026-12-01 approval): "Gătesc dublu" on a dinner makes the next day's lunch "resturi" of the same recipe; the shopping list counts that recipe once at double portion; undoable.
 
 **Acceptance criteria:**
-1. Implements SB-08.
+1. `public/js/leftovers.js` (pure, tested in `tests/planner/tc003-leftovers.test.mjs`): pairs dinner d → lunch d+1 (Sunday dinner has no pair), stored with the plan.
+2. A "Gătesc dublu" action on a filled dinner (days 1–6) fills the next lunch with the same recipe marked "resturi"; the action is one undo step; clearing or replacing either slot removes the link.
+3. Shopping list and PDF list: a linked pair counts the recipe once with factor ×2 (× household factor), not twice with two separate lists; costs count it once ×2.
+4. New strings in 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed, except the SF-004 slot-write inventory in `tests/planner/sf004-hard-constraints.test.mjs` (+1: the leftover copy — it copies the dinner's own recipe, already in the plan, into the next lunch; owner autonomy grant 2026-12-01, same reasoning as the owner-approved PL-003 swap), with a new test proving the path picks no new recipe. Shopping list and costs need no change: a recipe counted twice equals once at double portion (proved by a test).
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/tc003-leftovers.test.mjs`
 
-**Sources:** MASTER_SPEC SB-08.
+**Sources:** MASTER_SPEC SB-08; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ---
 
@@ -640,18 +886,21 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### AW-002 — Taste memory and adaptive week
 
-**Meta:** area=8 · priority=P3 · risk=high · deps=AW-001 · gate=full · autonomy=human · blocker=SB-09,SB-13
-**Scope:** `public/js/app.js`
+**Meta:** area=8 · priority=P3 · risk=high · deps=AW-001 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/taste.js`, `public/js/planner-core.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** Per SB-09; respects "predictable, not intelligent" and BRAIN §4 labelling.
+**Goal.** Owner decision (SB-09 resolved by the 2026-12-01 approval): local 👍/👎 on recipes; the generator avoids 👎 recipes; when a pick actually used a 👍 the UI shows that real reason (BRAIN §2, "predictable, not intelligent").
 
 **Acceptance criteria:**
-1. Implements SB-09; every recommendation shows a reason that was actually used (BRAIN §2).
+1. `public/js/taste.js` (pure, tested in `tests/planner/aw002-taste.test.mjs`): likes/dislikes by stable recipe id in `mp:taste` (localStorage only); malformed data ignored; nothing sent to a server.
+2. 👍/👎 controls on filled slots, and liked recipes marked with 👍 in the picker; Generate and reroll never pick a 👎 recipe (shortage handled like SF-004: say so, never relax hard constraints); a 👍 recipe gets a deterministic preference.
+3. A meal chosen because of a 👍 shows "pentru că ți-a plăcut" only when that preference was actually used for that pick; no other invented reasons.
+4. New strings in 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/aw002-taste.test.mjs`
 
-**Sources:** PPS §1b.9; PLANNER_BRAIN_SPEC §2, §4.
+**Sources:** PPS §1b.9; PLANNER_BRAIN_SPEC §2, §4; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ---
 
@@ -676,18 +925,20 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### RD-002 — Ratings, reviews and community
 
-**Meta:** area=9 · priority=P3 · risk=high · deps=none · gate=full · autonomy=human · blocker=SB-10
-**Scope:** `public/**`, `api/**`
+**Meta:** area=9 · priority=P3 · risk=high · deps=none · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/ratings.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
 
-**Goal.** Banned until real data exists (BRAIN §9); requires SB-10.
+**Goal.** Owner decision (SB-10 resolved by the 2026-12-01 approval): personal ratings only — ★1–5 per recipe, visible only to the user, stored in this browser, optionally used for sorting in the picker. No public reviews or community (needs a live database, moderation and GDPR work; BRAIN §9).
 
 **Acceptance criteria:**
-1. Implements SB-10.
+1. `public/js/ratings.js` (pure, tested in `tests/planner/rd002-ratings.test.mjs`): ratings 1–5 by stable recipe id in `mp:ratings` (localStorage only), malformed data ignored.
+2. A ★ control (1–5) on filled slots; the picker shows my rating next to each recipe and can sort "My ratings first"; ratings are labelled as private ("doar tu vezi").
+3. No server call, no public display, no api/ change; new strings in 14 languages; `node --test tests/planner/` and the full gate pass; no existing test changed.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/planner/rd002-ratings.test.mjs`
 
-**Sources:** PLANNER_BRAIN_SPEC §9.
+**Sources:** PLANNER_BRAIN_SPEC §9; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ---
 
@@ -695,33 +946,42 @@ _Delivered on `main` outside the factory (2026-11-21, `bbc067f`): `public/js/mea
 
 ### PR-001 — Pro prototype (client → targets → 7 days → edit → PDF)
 
-**Meta:** area=10 · priority=P3 · risk=high · deps=FD-005,SF-002 · gate=full · autonomy=human · blocker=SB-11
-**Scope:** `public/**`, `api/**`
+**Meta:** area=10 · priority=P3 · risk=high · deps=FD-005,SF-002 · gate=full · autonomy=auto
+**Scope:** `public/pro/**`, `public/js/pro.js`, `public/css/pro.css`, `tests/pro/**`
 
-**Goal.** Roadmap Faza 7 minimal flow, only after a commercial signal.
+**Goal.** Owner decision (SB-11 resolved by the 2026-12-01 approval): an unlisted local prototype page `/pro/` (noindex, no link from the site): client → targets (kcal, protein) → 7 days generated from existing data → edit → PDF. No payment, no server-side client accounts, no marketing.
 
 **Acceptance criteria:**
-1. Per roadmap Faza 7 DoD.
+1. `public/pro/index.html` with `<meta name="robots" content="noindex,nofollow">`, not in the sitemap, not linked from any page; `public/js/pro.js` pure planning core tested in `tests/pro/pr001-pro.test.mjs`.
+2. Flow: client form (name, kcal target, protein target, diet chips reusing the SF-004 hard-constraint engine) → generate 7 days (lunch + dinner) choosing recipes whose nutrition best fits the targets → per-day totals vs targets → swap a meal → print/PDF via the browser print stylesheet (no API call).
+3. Client data stays in this browser (`mp:pro-clients`); no api/ or Stripe/Supabase code; sitemap URL count unchanged (the page is not in the generated sitemap); the HTML page count grows by exactly 1 (this unlisted page), within the verify-corpus-counts tolerance; full gate passes.
 
 **Test commands:**
-- `npm test`
+- `node --test tests/pro/pr001-pro.test.mjs`
 
-**Sources:** MASTER_ROADMAP §4 Faza 7; PPS §9 Stage 5.
+**Sources:** MASTER_ROADMAP §4 Faza 7; OWNER_DECISIONS 2026-12-01 (approval of docs/ai/APROBARE_CERINTE_BLOCATE_2026-12-01.md, "Aprob tot, cum e scris"; owner asked for full autonomy).
 
 ### PR-002 — Decide the fate of unused AI endpoints (coach/chat)
 
-**Meta:** area=10 · priority=P3 · risk=medium · deps=none · gate=quick · autonomy=human
-**Scope:** `api/coach.js`, `api/chat.js`, `.github/workflows/build-check.yml`
+**Meta:** area=10 · priority=P3 · risk=medium · deps=none · gate=quick · autonomy=auto
+**Scope:** `api/coach.js`, `api/chat.js`, `.github/workflows/build-check.yml`, `CLAUDE.md`
+
+**RC sprint 2026-11-27:** references verified (only the CI `node --check` list; `vercel.json` uses a generic rewrite; no frontend, test or script calls them). The removal is prepared in `docs/autonomous/reports/staged/RC-2026-11-27/PR-002/` (REMOVE.txt + CLAUDE.md + CI list); independent review PASS. Recoverable from git history.
 
 **Goal.** `api/coach.js` and `api/chat.js` are deployed, premium-gated, call OpenAI, and have no UI caller. Owner decides: keep for Pro, or remove the attack/cost surface.
 
+**Owner decision 2026-11-27:** remove, if really unused (owner message: prepare reversible local changes and regression tests; no irreversible deletion). Re-checked 2026-11-27: the only references are the CI `node --check` list and `CLAUDE.md`; `api/_lib/rateLimiter.js` and `requirePremium.js` are shared with other handlers and stay.
+
 **Acceptance criteria:**
-1. Implements the owner's decision; CI list updated accordingly.
+1. `api/chat.js` and `api/coach.js` removed from the working tree (no commit; recoverable with `git show 31dde5c:api/chat.js` / `api/coach.js`), their CI `node --check` entries removed, `CLAUDE.md` AI-endpoints section updated.
+2. Regression: `tests/ci/api-syntax-list.test.mjs` green (no stale CI entry, every remaining API file listed); `node --test tests/security/` green (Premium checks: check-access, requirePremium-based PDF, webhook untouched); no remaining code reference to `/api/chat` or `/api/coach`.
+3. Nothing else changes: `rateLimiter.js`, `requirePremium.js`, `package.json` (`openai` stays; removing it is a separate lockfile change).
 
 **Test commands:**
+- `node --test tests/ci/ tests/security/`
 - `npm test`
 
-**Sources:** MASTER_SPEC §3.10.
+**Sources:** MASTER_SPEC §3.10; staged RC-2026-11-27/PR-002/.
 
 ---
 
@@ -748,7 +1008,7 @@ _Note 2026-11-21: `main` CI now runs two suites explicitly (step 6c `tests/meal-
 ### I18N-002 — Close the 37 known `hi` gaps (35 categories, 2 pairings)
 
 **Meta:** area=X · priority=P2 · risk=low · deps=I18N-001 · gate=full · autonomy=auto
-**Scope:** `public/js/recipes.js`, `tests/content/i18n-baseline.json`, `public/**/*.html`, `public/sitemap.xml`, `public/data/**`, `public/js/*.generated.js`
+**Scope:** `public/js/recipes.js`, `tests/content/i18n-baseline.json`, `public/**/*.html`, `public/sitemap.xml`, `public/data/**`, `public/js/*.generated.js`, `public/js/recipe-packs/**`, `scripts/sitemap-lastmod.json`
 
 **Goal.** I18N-001 recorded 37 violations of CLAUDE.md invariant 3 in `tests/content/i18n-baseline.json`. Category labels are a small shared vocabulary, so most `hi` values already exist on other recipes with the same English category.
 
@@ -833,25 +1093,50 @@ _Note 2026-11-21: the factory moved to a Windows laptop. First re-check whether 
 
 **Sources:** FUNNEL §0, §8; `api/delete-my-data.js` header; QA_CHECKLIST red lines.
 
-### GDPR-002 — Privacy page and deletion confirmation flow
+### GDPR-002 — Deletion endpoint: identity confirmed by a one-time code (code only)
 
-**Meta:** area=X · priority=P2 · risk=high · deps=GDPR-001 · gate=full · autonomy=human · blocker=SB-12
-**Scope:** `api/delete-my-data.js`, `public/**`
+**Meta:** area=X · priority=P1 · risk=high · deps=GDPR-001 · gate=full · autonomy=auto
+**Scope:** `api/delete-my-data.js`, `tests/security/**`
 
-**Goal.** Implement SB-12 decisions (legal text, emailed confirmation before deletion).
+**Split 2026-11-27 (owner approved preparing GDPR-002):** the live `api/delete-my-data.js` deletes a non-subscriber's `tokens` rows and analytics trail for **whoever types the email** (no identity check). The code fix does not depend on SB-12's legal questions, so it is separated from the privacy page / legal text, which move to GDPR-003 (still blocked on SB-12). The identity provider is Supabase Auth OTP (already in the project, no new service). Prepared and reviewed in `docs/autonomous/reports/staged/RC-2026-11-27/GDPR-002/` (tests 13/13; RC mirror security+ci 90/90 on 2026-11-27). `tests/security/_lib/offline-backends.mjs` belongs to SEC-002 (DONE) → needs `grant`. Production activation needs owner Supabase Auth settings (email templates with `{{ .Token }}`) — until then the endpoint answers 503 and deletes nothing (fails closed).
 
 **Acceptance criteria:**
-1. Implements SB-12; deletion requires a confirmation the requester controls.
+1. Deletion happens only after `verifyOtp` proves the requester controls the mailbox; email alone deletes nothing; a code or session for another address never deletes this one (tests).
+2. Active or lifetime subscription → 409, nothing deleted; Auth email failure → 503, nothing deleted; per-email and per-IP rate limits; no account probing; no plaintext email in logs (tests).
+3. Only the requester's own rows are deleted (shared-browser `anon_id` guard); the `data_deletion_requested` audit row (email hash only) is kept (tests).
+4. Tests use only synthetic data and offline fakes; `npm test` and `node --test tests/security/` green.
+
+**Test commands:**
+- `node --test tests/security/`
+- `npm test`
+
+**Sources:** `api/delete-my-data.js`; MASTER_SPEC SB-12; staged RC-2026-11-27/GDPR-002/README.md.
+
+### GDPR-003 — Privacy page, terms and public deletion form (step 1: drafts for the lawyer)
+
+**Meta:** area=X · priority=P2 · risk=high · deps=GDPR-002 · gate=full · autonomy=auto
+**Scope:** `docs/autonomous/reports/staged/GDPR-003/**`
+
+_Owner decisions: D10 (2026-11-28) — Brevo (EU) as transactional email provider and the proposed retention periods go to a lawyer; draft texts may be prepared; publication only after legal sign-off and the owner's company data. 2026-11-30: blanket approval to unblock and run. **This step produces drafts only:** nothing under `public/`, no translation, no publication; step 2 (14 languages + public pages + form) stays blocked on SB-12 legal sign-off and company data._
+
+**Goal.** Bring the GDPR-002 Romanian drafts (`staged/RC-2026-11-27/GDPR-002/legal/*.md`) up to date with D10 and with what changed since (AC-003 verified-email recovery, SF-004 allergen wording), and give the owner one package to take to the lawyer.
+
+**Acceptance criteria:**
+1. `staged/GDPR-003/POLITICA_CONFIDENTIALITATE_DRAFT_RO.md` and `TERMENI_SI_CONDITII_DRAFT_RO.md` are updated drafts: D10 proposals appear only as **proposals for the lawyer** (never as legal bases or final periods); the AC-003 Supabase Auth users for buyers who recover Premium and the SF-004 allergen/diet limits are described from the code; every company datum, legal basis, retention period and legal choice stays a `[DE COMPLETAT]` / `[DE DECIS]` / `[DE VALIDAT JURIDIC]` marker — nothing invented.
+2. `staged/GDPR-003/INTREBARI_JURIST.md` lists every open legal question of the two drafts (each traced to its section), plus the deletion-form and lifetime-plan (409) questions.
+3. `staged/GDPR-003/README.md` states what changed against the GDPR-002 drafts, what the owner must supply, and the order: company data → lawyer → RO final → 13 translations → public pages + form (GDPR-002 two-step endpoint) → owner's Supabase Auth SMTP (Brevo) setup. Nothing under `public/` changes; nothing is published or sent.
 
 **Test commands:**
 - `npm test`
 
-**Sources:** `api/delete-my-data.js`; MASTER_SPEC SB-12.
+**Sources:** MASTER_SPEC SB-12; GDPR-002; DECIZII_PRODUS_V2 D10; AC-003; SF-004.
 
 ### SEC-001 — Security open items (priceId allowlist, webhook events, durable rate limit)
 
-**Meta:** area=X · priority=P1 · risk=high · deps=none · gate=quick · autonomy=human
-**Scope:** `api/create-checkout-session.js`, `api/stripe-webhook.js`, `api/_lib/rateLimiter.js`
+**Meta:** area=X · priority=P1 · risk=high · deps=none · gate=quick · autonomy=auto
+**Scope:** `api/create-checkout-session.js`, `api/stripe-webhook.js`, `api/_lib/rateLimiter.js`, `tests/security/**`
+
+**Owner 2026-11-22 (run approved via `factory approve-run`, supervised; risk stays high — local only, mocks / no live keys; integration still needs owner review):** no production services touched, no live Stripe keys. Items the code cannot close (Stripe dashboard webhook subscription, a durable rate-limit store) are documented for owner acceptance.
 
 **Goal.** Open items from SECURITY_FIX_PHASE_1 / PRODUCT_RELEASE_CHECKLIST §6. Billing code ⇒ explicit approval required.
 
@@ -865,13 +1150,16 @@ _Note 2026-11-21: the factory moved to a Windows laptop. First re-check whether 
 
 ### MOB-001 — Real-device mobile checks
 
-**Meta:** area=X · priority=P2 · risk=low · deps=none · gate=quick · autonomy=human
+**Meta:** area=X · priority=P2 · risk=low · deps=none · gate=quick · autonomy=auto
 **Scope:** `docs/autonomous/reports/**`
 
-**Goal.** RESP open manual tests: iOS Safari keyboard vs bottom sheet, real phones, physical print. Needs hardware ⇒ human.
+_Owner decision 2026-11-28 (MOB-001) + 2026-11-30 ("le deblochez pe toate si tu le faci"): the agent prepares a 10-minute real-device checklist; the owner runs it on real hardware. The agent never fills in device results._
+
+**Goal.** RESP open manual tests: iOS Safari keyboard vs bottom sheet, real phones, physical print. Needs hardware ⇒ the agent prepares, the owner executes.
 
 **Acceptance criteria:**
-1. Results recorded per device in a report.
+1. `docs/autonomous/reports/MOB-001-device-checklist.md` lists every open manual check from PLANNER_RESPONSIVE_SPEC §8 (each traced to its spec line), with exact steps, URL, expected result and a pass/fail/notes column per device (iOS Safari, Android Chrome, physical print), sized to about 10 minutes in total.
+2. The result columns are left empty for the owner; the report states that no device result was produced by the agent.
 
 **Test commands:**
 - `npm test`
@@ -904,6 +1192,8 @@ _Delivered on `main` outside the factory (2026-11-21, PR #40 / `060a43f`) as `sc
 
 **Meta:** area=X · priority=P1 · risk=medium · deps=PDF-001 · gate=full · autonomy=auto
 **Scope:** `api/generate-pdf.js`, `scripts/pdf/**`, `tests/pdf/**`, `package.json`, `package-lock.json`
+
+**Owner 2026-11-22:** investigate PDF generation through the browser engine (HTML → PDF, e.g. headless Chromium/Edge) for `ar`, with tests for glyphs, RTL, layout, copy, search and Unicode extraction; DONE only when the acceptance criteria are met. Scope widened to `public/pdf/**` only if a print template is needed there (none so far).
 _Owner 2026-11-22: approved the dependency upgrade `@react-pdf/renderer@4.9.0` (→ @react-pdf/layout 5.2.0, @react-pdf/textkit 7.0.1); scope widened to the two npm manifests for it (OWNER_DECISIONS.md)._
 
 **Goal.** Arabic PDF export is commercially blocked (server 422 in `api/generate-pdf.js` + disabled button + native message, validated in production) because of an upstream `@react-pdf` bidi bug; PRODUCT_RELEASE_CHECKLIST §4.1 says: on fix, remove the guards and re-audit the PDF completely.
@@ -975,3 +1265,256 @@ _Owner 2026-11-22: approved the dependency upgrade `@react-pdf/renderer@4.9.0` (
 
 **Sources:** PRODUCT_RELEASE_CHECKLIST §4.2 (per-language fonts); owner decision 2026-10-14 (P1).
 
+
+### PL-006 — Planner correctness fixes: saved-recipe identity, unverified vegan chip
+
+**Meta:** area=4 · priority=P1 · risk=medium · deps=SF-006,PDF-002 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/recipe-lookup.js`, `tests/planner/**`
+
+**Owner 2026-11-23 (overnight sprint, priority 2):** fix `DAY_ABBREV.ar`; fix the wrong restore of saved recipes (Mercimek Çorbası / Lentil Soup) with stable identifiers, not translated names; apply in V2 the rule that the vegan label is not shown without verification (planner part here; static pages/search in SF-007). One task because both change `public/js/app.js` (factory ownership: a DONE task keeps its files).
+_Split 2026-11-23 (agent, before the gate): the Arabic-weekday part changes the ar PDF snapshot owned by DONE PDF-002 and needs an owner grant → moved to PL-008. Scope reduced accordingly (no widening)._
+
+**Goal.**
+- **(a)** PDF day headers for `ar` are cut to ambiguous 3-letter fragments ("الا", "الأ" twice). Source: `app.js` DAY_ABBREV only overrides `tr`.
+- **(b)** `app.js` resolves stored favourites, plan slots and cart entries by matching the stored EN name against every locale. Four EN names collide with another recipe's localized name, so "Mercimek Çorbası" (329) is restored as Lentil Soup (95). The issue is documented in AW-001.
+- **(c)** The planner shows a "🌿 Vegan" chip from unverified tags. Per SF-006 and the owner, no unverified vegan label is shown.
+
+**Acceptance criteria:**
+1. Every stored-name lookup in `app.js` (favourites picker, plan restore, cart fill) uses one shared resolver: recipeId if present → exact EN (case-sensitive) → EN case-insensitive → any-locale fallback. A regression test covers all 4 ambiguous names (329 is no longer restored as 95) plus unambiguous names in several locales.
+2. The planner no longer renders a vegan chip/label while no verified vegan record exists. `vegan` still counts as vegetarian for the vegetarian filter (diet-filter unchanged). A test pins this.
+3. Full gate passes; `node --test tests/planner/ tests/pdf/` green; no change to recipe data.
+
+**Test commands:**
+- `node --test tests/planner/`
+
+**Sources:** owner 2026-11-23; AW-001 report §live bug; SF-006 evidence; PDF-002 evidence (DAY_ABBREV follow-up).
+
+### PL-008 — Arabic weekday labels in the PDF (DAY_ABBREV.ar)
+
+**Meta:** area=X · priority=P1 · risk=low · deps=PL-006 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `tests/pdf/fixture.test.mjs`, `tests/pdf/snapshots/ar.txt`
+
+**Owner 2026-11-23:** fix `DAY_ABBREV.ar` and check the Arabic weekdays (split from PL-006).
+
+**Goal.**
+- `app.js` builds PDF day headers with `slice(0,3)`. For `ar` this keeps only "ال" + one letter: "الا", "الث", and "الأ" twice (Wednesday and Sunday).
+- Fix: an `ar` override with the 7 full weekday names from `i18n.ar.weekdays`. Arabic has no standard 3-letter forms.
+- Verified locally (2026-11-23):
+  - the change is one line in `app.js`;
+  - the PDF-004 regression then fails only on the `ar` snapshot (day names), as intended;
+  - the other 13 locales are unchanged.
+
+**Acceptance criteria:**
+1. The `ar` payload has the 7 full, unique weekday names. The fixture todo test becomes a normal passing test, and the other 13 locales' labels and snapshots are unchanged.
+2. The `ar` snapshot is updated deliberately (`--update`), with the diff limited to the day headers.
+3. Full gate passes.
+
+**Test commands:**
+- `node --test tests/pdf/`
+
+**Note:**
+- `tests/pdf/snapshots/ar.txt` belongs to DONE PDF-002, and `public/js/app.js` to PL-006 once DONE. In no-commit mode this needs an owner `factory grant PL-008 --paths "public/js/app.js,tests/pdf/snapshots/ar.txt"`.
+- Until then: BLOCKED — APPROVAL REQUIRED: ownership grant.
+
+**Sources:** owner 2026-11-23; PDF-002 evidence; tests/pdf/fixture.test.mjs todo.
+
+### SF-007 — Unverified vegan label off the static site and search (V2)
+
+**Meta:** area=3 · priority=P1 · risk=medium · deps=SF-006 · gate=full · autonomy=auto
+**Scope:** `scripts/generate-content.mjs`, `public/**/*.html`, `public/sitemap.xml`, `scripts/sitemap-lastmod.json`, `public/data/**`, `scripts/build-search-index.mjs`, `scripts/build-full-index.mjs`, `tests/content/**`
+
+**Owner 2026-11-25:** scope extended with `scripts/build-full-index.mjs` (chat: "Yes, add to scope") — it builds the shipped `public/data/recipe-search-index.<lc>.json` read by the explorer.
+
+**Owner 2026-11-23:** apply in V2 the rule "no vegan label without verification", including tiles and search. Local only; production untouched.
+
+**Goal.**
+- Recipe tiles (first 2 tags) and Recipe JSON-LD `keywords` print the localized "Vegan" label for 37 recipes that have no verified record.
+- Search indexes may expose it too.
+- The fix is to stop printing the vegan label until a verified overlay record exists (SF-006 contract).
+
+**Acceptance criteria:**
+1. No generated page or search index shows the vegan label/keyword for a recipe without a verified vegan record (today: none). The vegetarian label is unaffected.
+2. Page and sitemap counts unchanged; full gate passes.
+3. Evidence: before/after for one vegan-tagged recipe (tile + JSON-LD keywords).
+
+**Test commands:**
+- `node scripts/verify-corpus-counts.mjs`
+
+**Note:**
+- Regenerated outputs overlap files owned by FD-006 and I18N-002 (DONE): `public/hi/recipes/**`, sitemap, lastmod, search indexes. In no-commit mode this needs an owner `factory grant` before it can pass the ownership gate.
+- Until then: BLOCKED — APPROVAL REQUIRED: ownership grant.
+
+**Sources:** owner 2026-11-23; SF-006 evidence (live vegan labels).
+
+### QA-005 — Cypress coverage of the main user flows (local V2, all APIs mocked)
+
+**Meta:** area=X · priority=P1 · risk=low · deps=PL-006 · gate=quick · autonomy=auto
+**Scope:** `cypress/**`
+
+**Owner 2026-11-23 (overnight sprint, priority 3):** extend Cypress for the important user flows. Test V2 locally; on meal-planner.ro only public, non-destructive, limited checks. A feature counts as tested only when its effect is asserted, not just that the page exists.
+
+**Goal.** The current suite (6 specs, 56 tests) covers homepages, planner basics, recipes, explorer, SEO plans and diet safety. Missing:
+- generator + diet restrictions end to end;
+- search/filters/ingredients results;
+- save/restore of a plan, including the PL-006 identity fix;
+- shopping list contents;
+- language switch + RTL;
+- PDF export request payload;
+- premium gating with mocked check-access;
+- checkout request (mocked `/api/create-checkout-session`: same-origin URLs, allowed priceId).
+
+**Acceptance criteria:**
+1. New specs assert observable results for each flow listed in Goal. All `/api/*` calls are stubbed: no network to Stripe, Supabase or OpenAI, and no real keys.
+2. `npm run cy:local` is green (all old and new tests). The summary JSON is saved as evidence.
+3. No spec writes to production. Any prod run is limited to read-only checks already allowed by the config.
+
+**Test commands:**
+- `node scripts/dev/run-cypress.mjs local`
+
+**Sources:** owner 2026-11-23; cypress.config.mjs; existing specs.
+
+### PL-009 — PDF payload and shopping list use the slot identity (PL-006 residual)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-006 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `tests/planner/**`, `cypress/**`
+
+**Found 2026-11-24** in QA-005 review 2 (confirmed read-only by the reviewer). PL-006 made planner slots carry `data-recipe-id`, but two paths still resolve the slot text by name only:
+- `buildPdfV2Payload` → `findRecipe` (~L1529);
+- the shopping-list ingredient builder in `updateShoppingList` (~L2186).
+
+For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شكشوكة" 44 / 179), the PDF or the shopping list can carry the twin recipe's ingredients and cost.
+
+**Acceptance criteria:**
+1. Both paths resolve each meal through the slot identity (same rule as `getRecipeByInput(val, el)`). For unambiguous names, behaviour is unchanged.
+2. Regression tests: unit tests plus Cypress (tr 329 vs 95: PDF payload and shopping list show 329's ingredients).
+3. Full gate passes; Cypress suite green.
+
+**Test commands:**
+- `node --test tests/planner/`
+
+**Note:**
+- `public/js/app.js` belongs to DONE PL-006 and `cypress/**` to DONE QA-005. This needs an owner `factory grant PL-009 --paths "public/js/app.js,cypress/e2e/**"`.
+- Until then: BLOCKED — APPROVAL REQUIRED: ownership grant.
+
+**Sources:** QA-005 evidence + review 2; PL-006 evidence.
+
+### SEC-002 — Stripe webhook: late, duplicate and out-of-order events (SEC-001 residual)
+
+**Meta:** area=X · priority=P1 · risk=high · deps=SEC-001 · gate=full · autonomy=auto
+**Scope:** `api/stripe-webhook.js`, `tests/security/**`
+
+**Owner 2026-11-26** (chat, "MEAL PLANNER V2 — CONTINUARE DUPĂ SEC-001", priority 1): investigate and fix locally the reviewer's observation that an old subscription event can restore access after cancellation. Handle duplicate, late and out-of-order events without revoking legitimately paid access. Do not treat the risk as accepted because it is LOW. Local, reversible; no Stripe/Vercel/Supabase/production change.
+
+**Reproduced 2026-11-26 (offline):** with the SEC-001 webhook, a late `customer.subscription.updated(active)` after `.deleted` and a re-delivered `checkout.session.completed` both restore access (`scratch_phase2/sec002-repro.mjs`). Staged suite: `tests/security/` 54/54 on the staged fix (ordering suite 24 cases), and 14/54 fail on the SEC-001 webhook.
+
+**Acceptance criteria:**
+1. Access is derived from the subscription's **current** state (re-read from Stripe), not from the event snapshot. Duplicates are idempotent, and any arrival order converges.
+2. An ended subscription never restores access: late `updated`, late or duplicate checkout, late renewal invoice. Events of an old subscription never touch a new subscription's row. A live new subscription may take over an ended row.
+3. Legitimately paid access is kept: a stale `past_due` after the recovery, renewal, cancel at period end.
+4. Failed payment (past_due keeps access while Stripe retries; unpaid revokes), incomplete (no access), incomplete → active (access) and reinstatement after `unpaid` → paid are all tested.
+5. Stripe unreachable: grant-type events answer 500 (Stripe retries) and write nothing. Checkout included, except a provisional (+35 days, never lifetime) row for a brand-new, paid customer. `.deleted` still revokes; a 404 subscription grants nothing. No subscription row ever gets a NULL expiry.
+5b. Concurrent deliveries: a stale read cannot resurrect a row of the same subscription that is already terminal (`canceled` / `incomplete_expired`) and cannot shorten a later expiry; a provisional row (`subscription_status = provisional`) may be corrected down. A second live subscription never takes over a live row. No reliance on a UNIQUE constraint the repo cannot prove (plain insert; 23505 = row exists).
+6. Existing security tests stay green with their assertions unchanged (only an offline Stripe-API stub is added to their harness). Full gate and an independent review pass.
+
+**Test commands:**
+- `node --test tests/security/`
+
+**Note:**
+- `api/stripe-webhook.js` and two test files belong to DONE SEC-001. This needs an owner `factory grant SEC-002 --paths "api/stripe-webhook.js,tests/security/stripe-webhook-basil.test.mjs,tests/security/stripe-webhook-insert-path.test.mjs"`.
+- risk=high needs `factory approve-run SEC-002`.
+- Prepared and reviewed in `docs/autonomous/reports/staged/SEC-002/`.
+
+**Sources:** SEC-001 review 3 (low: event order); owner 2026-11-26.
+
+### QA-006 — Security suite is a mandatory, non-removable part of the automated check
+
+**Meta:** area=X · priority=P1 · risk=low · deps=none · gate=quick · autonomy=auto
+**Scope:** `tests/ci/**`, `scripts/run-tests.mjs`
+
+**Owner 2026-11-26** (priority 2): every test in `tests/security/` must be part of the mandatory automated check, so that any security regression stops validation. Do not change or weaken existing tests.
+
+**Finding 2026-11-26:** `npm test` (`scripts/run-tests.mjs`) already discovers `tests/**/*.test.mjs` recursively, including the 5 `tests/security` files, and CI (`build-check.yml`) and the factory gate both run `npm test`. Proof: with the pre-SEC-001 webhook, `npm test` exits 1. What is missing is protection against the suite silently dropping out (deleted, renamed, skipped, wiring changed). QA-003 forbids running suites twice in CI, so the guard lives inside `npm test`.
+
+**Acceptance criteria:**
+1. `tests/ci/security-suite-wired.test.mjs` fails if:
+   - a required security file is missing;
+   - the suite has fewer than 30 test cases;
+   - any security test is skip / todo / only;
+   - `npm test` stops discovering `tests/security` recursively or stops failing on a failed suite;
+   - CI stops running `npm test` on push/PR or allows it to fail;
+   - the factory gate stops running `npm test`.
+2. `scripts/run-tests.mjs --list` prints the real discovery (no execution), and the guard checks it. Runner failure propagation is checked on a copy in a temp dir. Mutation evidence for each guard (12 mutations). `npm test` exits 1 when a security test fails.
+3. No existing test changed; `npm test` and the gate pass.
+
+**Test commands:**
+- `node --test tests/ci/`
+
+**Sources:** owner 2026-11-26; QA-003; SEC-001.
+
+### SEC-003 — Premium access end to end + email out of URLs and logs
+
+**Meta:** area=X · priority=P1 · risk=high · deps=SEC-002 · gate=full · autonomy=auto
+**Scope:** `api/check-access.js`, `public/js/app.js`, `public/js/content.js`, `cypress/e2e/08-user-flows.cy.js`, `tests/security/**`
+
+**Owner 2026-11-27** (RC sprint, phase 2): verify the full Premium flow locally with mocks; remove emails from URLs and logs, with tests against data leaks.
+
+**Finding 2026-11-27:** `check-access` and `requirePremium` (the Premium decision) had no test. The client sends `GET /api/check-access?email=…` in 3 places, so the email lands in Vercel/CDN logs, browser history and Referer headers. Server logs are already clean (SEC-001 hashes the webhook log).
+
+**Acceptance criteria:**
+1. `check-access` accepts `POST {email, session_id}`. `GET` stays answered for cached clients during one release. `Cache-Control: no-store`; other methods → 405.
+2. `app.js` and `content.js` never put an email in a URL (test).
+3. `tests/security/premium-access.test.mjs` covers, through both gates (`check-access`, `requirePremium`): buy → cancel → resubscribe; past_due/unpaid; seconds vs ms; lifetime; several rows; fail closed (missing email, DB down, forged session); no plaintext email in any log line.
+4. Cypress `08-user-flows` intercepts POST and asserts no email in the URL. No other test weakened.
+
+**Test commands:**
+- `node --test tests/security/`
+
+**Note:** prepared in `docs/autonomous/reports/staged/RC-2026-11-27/SEC-003/`; test 7/7; 6 of 7 fail on the current code. The files belong to DONE tasks (PL-006/PL-009/QA-005/SEC-001), so this needs owner `grant` + `approve-run`.
+
+### SEC-004 — Remove the legacy anon-key `tokens` reader (api/check-token.js)
+
+**Meta:** area=X · priority=P1 · risk=high · deps=none · gate=full · autonomy=auto
+**Scope:** `api/check-token.js`, `.github/workflows/build-check.yml`, `tests/ci/**`
+
+**Finding 2026-11-27:** `api/check-token.js` reads `tokens` with `SUPABASE_ANON_KEY`, which works only if RLS lets the anon role read `tokens`. An anon key is in the repository's git history under `public/`. If production RLS is permissive, customer emails are publicly readable. No page calls check-token; only a Cypress stub mentions it.
+
+**Acceptance criteria:**
+1. `api/check-token.js` removed together with its CI `node --check` entry; nothing else references it (CI tests green). The positive control in `tests/ci/api-syntax-list.test.mjs` (it removed check-token from the YAML) is rebuilt on a file that is really listed, so it does not become vacuous.
+2. The owner runs `staged/RC-2026-11-27/SUPABASE/01-readonly-schema-check.sql` §5–7. If anon can read `tokens`/`events`, `03-PROPOSAL-rls-lockdown.sql` is applied **after** this removal is deployed (owner-only, production).
+
+**Test commands:**
+- `node --test tests/ci/`
+
+### SEC-005 — Stripe read-time ordering column (closes R1 in both directions)
+
+**Meta:** area=X · priority=P2 · risk=high · deps=SEC-002 · gate=full · autonomy=auto
+**Scope:** `api/stripe-webhook.js`, `tests/security/**`, `docs/autonomous/reports/staged/SEC-005/**`
+
+**Owner decision (2026-11-28, "APROB SEC-005: cod local, migrația o execut eu ulterior"; run approved 2026-11-30, "Da, rulează tu"):** implement and test offline the protection against duplicate, late and reordered Stripe events; prepare the SQL for `tokens.stripe_synced_at` but do not run it; keep SEC-002 active. Production: the owner runs the migration, then the webhook is deployed (never the other way round).
+
+**Acceptance criteria:**
+1. Every subscription write records when its Stripe read started (`stripe_synced_at`, ms, taken immediately before `stripe.subscriptions.retrieve`) and is accepted only if that read is not older than the stored one; the existing SEC-002 guards (terminal states, not shorter, event de-duplication) stay active.
+2. Ordering never uses the webhook receipt time or the event's `created` time as the subscription's state: a late or replayed old event re-reads the current subscription from Stripe and can neither revoke nor restore access against a newer read (tested explicitly).
+3. Offline tests (fake Stripe + fake Supabase, no network, no keys) for: duplicate delivery, late delivery, reordered delivery in both directions (stale active after unpaid, stale unpaid after payment), cancellation, legitimate reactivation, renewal, late payment, replay of an old event; the race tests fail without the guard and pass with it.
+4. Before the migration exists the webhook keeps working (missing column tolerated, falls back to SEC-002 behaviour) — tested.
+5. `docs/autonomous/reports/staged/SEC-005/` holds the migration SQL, read-only pre-checks and post-checks, the rollback plan and the exact order migration → deploy (and rollback order); nothing is run against Supabase.
+6. The existing security tests stay green.
+
+**Test commands:**
+- `node --test tests/security/`
+
+### DOC-002 — RC documents: Supabase check result, applied RLS lockdown, SEC-004 closure
+
+**Meta:** area=X · priority=P1 · risk=low · deps=SEC-004 · gate=quick · autonomy=auto
+**Scope:** `docs/autonomous/reports/RC_V2_FINAL_REPORT_2026-11-27.md`, `docs/autonomous/reports/LAUNCH_PACKAGE_2026-11-27.md`, `docs/autonomous/reports/staged/RC-2026-11-27/SUPABASE/**`, `docs/autonomous/reports/staged/RC-2026-11-27/SEC-004/**`
+
+**Goal.** Docs written during SEC-004's REVIEW were set aside so `done` judged exactly the submitted tree; they are redone here as their own task. Owner-approved production change 2026-11-27: policy `Allow select for all` dropped on `tokens`, all privileges revoked from anon/authenticated on `tokens`/`events` (verified by catalog query; site check-access still answers).
+
+**Acceptance criteria:**
+1. `SUPABASE/01-RESULTS-2026-11-27.md` records the read-only check result and the applied lockdown with its verification; `03-PROPOSAL-rls-lockdown.sql` is marked as applied (targeted form) on 2026-11-27.
+2. `RC_V2_FINAL_REPORT` §9 records batch-13 results and SEC-004 DONE; `LAUNCH_PACKAGE` no longer treats the lockdown as conditional (applied) and lists anon-key rotation as an owner recommendation.
+3. The staged SEC-004 copy of `tests/ci/api-syntax-list.test.mjs` matches the factory version.
+4. No code outside `docs/` changes.
+
+**Test commands:**
+- `node -e "const fs=require('fs');const r='docs/autonomous/reports/';const a=fs.readFileSync(r+'staged/RC-2026-11-27/SUPABASE/01-RESULTS-2026-11-27.md','utf8');const l=fs.readFileSync(r+'LAUNCH_PACKAGE_2026-11-27.md','utf8');const f=fs.readFileSync(r+'RC_V2_FINAL_REPORT_2026-11-27.md','utf8');const n=s=>s.replace(/\r/g,'');if(!/APLICAT/.test(a)||!/APLICAT/.test(l)||!/SEC-004.*DONE/.test(f)||n(fs.readFileSync('tests/ci/api-syntax-list.test.mjs','utf8'))!==n(fs.readFileSync(r+'staged/RC-2026-11-27/SEC-004/files/tests/ci/api-syntax-list.test.mjs','utf8')))process.exit(1)"`

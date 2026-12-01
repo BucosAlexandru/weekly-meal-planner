@@ -1,0 +1,56 @@
+{
+  "platform": "win32 10.0.26300 x64",
+  "node": "v26.13.1",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "browserVersion": "Microsoft Edge 158.0.4370.33",
+  "pdfBytes": 284942,
+  "pages": null,
+  "embeddedFonts": [],
+  "extraction": {
+    "wordsFound": 461,
+    "wordsTotal": 466,
+    "missing": [
+      {
+        "w": "إجمالا",
+        "cps": "625 62c 645 627 644 627"
+      },
+      {
+        "w": "أخرى",
+        "cps": "623 62e 631 649"
+      },
+      {
+        "w": "صفحة",
+        "cps": "635 641 62d 629"
+      },
+      {
+        "w": "مقشرة",
+        "cps": "645 642 634 631 629"
+      },
+      {
+        "w": "المقشرة",
+        "cps": "627 644 645 642 634 631 629"
+      }
+    ],
+    "recipeNamesFound": 14,
+    "recipeNamesTotal": 14,
+    "titleLogicalOrder": true,
+    "presentationForms": 0,
+    "replacementChars": 0
+  },
+  "layout": {
+    "dir": "rtl",
+    "direction": "rtl",
+    "textBoxes": 397,
+    "overlaps": [],
+    "overflow": [],
+    "headingAlign": [
+      "start"
+    ],
+    "shop": {
+      "items": 81,
+      "withoutCheckbox": 0,
+      "notSameLine": 0,
+      "maxGapPx": 11
+    }
+  }
+}

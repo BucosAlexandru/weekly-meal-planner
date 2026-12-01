@@ -1,0 +1,16 @@
+--- a/tests/ci/api-syntax-list.test.mjs
++++ b/tests/ci/api-syntax-list.test.mjs
+@@ -37,7 +37,11 @@
+ });
+ 
+ test('parser detects a missing file', () => {
+-  const yaml = fs.readFileSync(WORKFLOW, 'utf8').replace(/\n\s*api\/check-token\.js \\/, '');
+-  assert.ok(!syntaxCheckList(yaml).includes('api/check-token.js'));
++  // SEC-004 removed api/check-token.js from the list: the control now drops a
++  // file that is really listed, and first proves it was there.
++  const full = fs.readFileSync(WORKFLOW, 'utf8');
++  assert.ok(syntaxCheckList(full).includes('api/event.js'));
++  const yaml = full.replace(/\n\s*api\/event\.js \\/, '');
++  assert.ok(!syntaxCheckList(yaml).includes('api/event.js'));
+   assert.ok(syntaxCheckList(yaml).includes('api/check-access.js'));
+ });

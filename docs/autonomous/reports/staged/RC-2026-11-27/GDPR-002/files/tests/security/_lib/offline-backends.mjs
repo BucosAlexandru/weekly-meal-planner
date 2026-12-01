@@ -1,0 +1,131 @@
+// Offline test backends for api/stripe-webhook.js (SEC-002). Not a test file.
+//
+//  - fakeTokens: an in-memory `tokens` table behind globalThis.fetch that speaks
+//    the PostgREST subset the webhook uses (select / update / insert / upsert,
+//    filters eq, neq, is, in, or(...)). Any non-local URL is refused.
+//  - fakeStripe: replaces node:https.request so stripe-node never leaves the
+//    machine; serves GET /v1/subscriptions/:id and /v1/customers/:id from maps,
+//    and can be told to fail.
+// Must be imported BEFORE the webhook module (it builds its clients at import).
+import https from 'node:https';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+
+export const LOCAL_SUPABASE = 'http://127.0.0.1:9';
+
+// ── PostgREST subset ────────────────────────────────────────────────────────
+const splitTop = s => { const out = []; let depth = 0, cur = '';
+  for (const ch of s) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch; }
+  if (cur) out.push(cur); return out; };
+const val = v => (v === 'null' ? null : v);
+function cond(row, col, op, arg) {
+  // SQL: NULL NOT IN (...) / NULL <> x are not true
+  if (op === 'not') { if (row[col] == null) return false; const i = arg.indexOf('.'); return !cond(row, col, arg.slice(0, i), arg.slice(i + 1)); }
+  const x = row[col] == null ? null : String(row[col]);
+  switch (op) {
+    case 'eq': return x !== null && x === arg;
+    case 'neq': return x !== null && x !== arg; // SQL: NULL <> 'a' is not true
+    case 'is': return arg === 'null' ? x === null : String(x) === arg;
+    case 'in': return x !== null && arg.replace(/^\(|\)$/g, '').split(',').includes(x);
+    case 'lt': return x !== null && Number(x) < Number(arg);
+    case 'lte': return x !== null && Number(x) <= Number(arg);
+    case 'gt': return x !== null && Number(x) > Number(arg);
+    case 'gte': return x !== null && Number(x) >= Number(arg);
+    default: throw new Error('fake PostgREST: unsupported op ' + op);
+  }
+}
+// One logic-tree term: and(...), or(...), col.op.value, col.not.op.value
+function term(row, t) {
+  const m = /^(and|or)\((.*)\)$/.exec(t);
+  if (m) { const parts = splitTop(m[2]); return m[1] === 'and' ? parts.every(p => term(row, p)) : parts.some(p => term(row, p)); }
+  const [col, op, ...rest] = t.split('.');
+  return cond(row, col, op, rest.join('.'));
+}
+function matches(row, params) {
+  for (const [k, v] of params) {
+    if (['select', 'on_conflict', 'order', 'limit', 'columns'].includes(k)) continue;
+    if (k === 'or' || k === 'and') { if (!term(row, `${k}${v}`)) return false; continue; }
+    const i = v.indexOf('.');
+    if (!cond(row, k, v.slice(0, i), v.slice(i + 1))) return false;
+  }
+  return true;
+}
+const header = (h, name) => (h instanceof Headers ? h.get(name) : (h?.[name] ?? h?.[name.toLowerCase()])) || '';
+
+export function fakeTokens() {
+  const tables = { tokens: [], events: [] };
+  let nextId = 1;
+  const log = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(String(url));
+    if (u.origin !== LOCAL_SUPABASE) throw new Error('blocked non-local fetch: ' + u.origin);
+    const table = u.pathname.split('/').pop();
+    const rows = tables[table] || (tables[table] = []);
+    const method = (init.method || 'GET').toUpperCase();
+    const params = [...u.searchParams.entries()];
+    const body = init.body ? JSON.parse(init.body) : null;
+    const prefer = header(init.headers, 'Prefer');
+    log.push({ method, table, query: decodeURIComponent(u.search), body });
+    let out = [];
+    if (method === 'GET') out = rows.filter(r => matches(r, params));
+    else if (method === 'PATCH') { out = rows.filter(r => matches(r, params)); out.forEach(r => Object.assign(r, body)); }
+    else if (method === 'DELETE') { out = rows.filter(r => matches(r, params)); for (const r of out) rows.splice(rows.indexOf(r), 1); }
+    else if (method === 'POST') {
+      const conflict = u.searchParams.get('on_conflict');
+      for (const b of [].concat(body)) {
+        const hit = conflict && rows.find(r => r[conflict] != null && r[conflict] === b[conflict]);
+        if (hit) { if (/merge-duplicates/.test(prefer)) { Object.assign(hit, b); out.push(hit); } continue; }
+        const r = { id: nextId++, ...b }; rows.push(r); out.push(r);
+      }
+    } else throw new Error('fake PostgREST: unsupported method ' + method);
+    return new Response(JSON.stringify(out.map(r => ({ ...r }))), { status: method === 'POST' ? 201 : 200, headers: { 'content-type': 'application/json' } });
+  };
+  return { tables, log, row: cust => tables.tokens.find(r => r.stripe_customer_id === cust) };
+}
+
+// ── Stripe API subset ───────────────────────────────────────────────────────
+export function fakeStripe() {
+  const subs = new Map(), customers = new Map();
+  const calls = [];
+  let fail = false;
+  let hold = null;      // next response: READ when the request is sent, DELIVERED when the gate opens
+  let unread = false;   // a hold is armed and its object has not been read yet
+  function respond(p) {
+    const m = /^\/v1\/(subscriptions|customers)\/([^/?]+)/.exec(p || '');
+    const obj = m && (m[1] === 'subscriptions' ? subs : customers).get(decodeURIComponent(m[2]));
+    if (fail) return { status: 500, payload: { error: { type: 'api_error', message: 'offline fake: failure' } } };
+    if (!obj) return { status: 404, payload: { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'offline fake: no such object' } } };
+    return { status: 200, payload: JSON.parse(JSON.stringify(obj)) };
+  }
+  https.request = (opts, cb) => {
+    const p = typeof opts === 'string' ? new URL(opts).pathname : opts.path;
+    calls.push(p);
+    const req = new EventEmitter();
+    req.setTimeout = () => {}; req.write = () => {}; req.setHeader = () => {}; req.destroy = () => {};
+    const deliver = ({ status, payload }) => {
+      const res = new PassThrough();
+      res.statusCode = status;
+      res.headers = { 'request-id': 'req_offline', 'stripe-should-retry': 'false' };
+      req.emit('response', res);
+      res.end(JSON.stringify(payload));
+    };
+    const h = hold; hold = null;
+    req.end = () => {
+      if (h) { const snap = respond(p); unread = false; h.then(() => deliver(snap)); }
+      else setImmediate(() => deliver(respond(p)));
+    };
+    setImmediate(() => req.emit('socket', { connecting: false }));
+    return req;
+  };
+  return {
+    subs, customers, calls,
+    setFail: v => { fail = v; },
+    // Race simulation: the next Stripe request reads the object now, but its
+    // response arrives only when the returned release() is called.
+    // The snapshot is taken when stripe-node sends the request (req.end), so
+    // callers must wait for holdPending() to turn false BEFORE changing state.
+    holdNext: () => { let release; hold = new Promise(r => { release = r; }); unread = true; return release; },
+    holdPending: () => unread,          // true = the held request has not READ its object yet
+    clearHold: () => { hold = null; unread = false; },
+  };
+}

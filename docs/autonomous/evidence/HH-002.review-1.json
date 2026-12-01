@@ -1,0 +1,25 @@
+{
+  "task": "HH-002",
+  "head": "wt:356ff1be76",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/household.js (54 lines): HOUSEHOLD_KEY='mp:household', parseHousehold 1..8|null, stepHousehold/canStep (from null only + acts → 4; clamped 1..8), recipeFactor p/servings (4 if missing/invalid; 1 when null), scaledCost (Math.round when factor≠1). app.js only reads/writes localStorage (setHousehold). Tests 8/8." },
+    { "ac": 2, "met": true, "evidence": "Test 'no factor (or 1) gives exactly today's list, for a whole real week' deepEquals 14 real recipes with no factor / 1 / 'x'; shopping-list.js:2500-2501 only touches qty when factor !== 1; scaledCost returns costRon unchanged at factor 1; hhCost/costRonOf equivalent to old paths; PDF title and summary suffixes only when _household != null." },
+    { "ac": 3, "met": true, "evidence": "factor on both ingredientPairs pushes (on-page ~2662, PDF ~2104); hhCost in overview/day (~706), shopping total (~2659), toast deltas (1155, 1177, 1746, 1760), PDF meal cost (2032) and day cost via costRonOf (2048-2050); hh.summary in costSummary (2686) and PDF title (2313); combineItems ceil-rounds scaled counts (shopping-list.js:2176-2206). Probe: factor 0.5 → 3 large eggs → 2 large, 5 cloves garlic → 3; 1.5 → 5 large; engine output stable (no mutation)." },
+    { "ac": 4, "met": true, "evidence": "renderHouseholdControl() called at end of renderTable() for every mode (app.js:474), appends #hh-control to #auto-menu-bar; −/+ stepper, value, hh-reset once chosen; role=group + aria-labels; text nodes only; no premium check (test asserts). .hh-btn/.hh-reset 44px under pointer:coarse; style.min.css contains the rule." },
+    { "ac": 5, "met": true, "evidence": "7 hh.* keys × 14 locales with {n} (test); node --test tests/planner/ 113/113; full gate passes except verify-corpus-counts (PowerShell wc issue) — Git Bash rerun 'Corpus counts OK' 10767/10766; PDF regression 17/17; one new test file only, no existing test changed; only a single integer stored." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/shopping-list.js", "line": 2180, "description": "Unit-less count lines ('3 eggs', '2 carrots', '1 lemon') parse with unit=null and are skipped as untyped by combineItems, so they never display a quantity (scaled or not); the AC's '2.5 eggs → 3' only materializes for unit-bearing counts (large/medium/small, cloves). Pre-existing behaviour, not a regression.", "reproduction": "node scratch_phase2/review/hh002-probe.mjs → parseIngredient('3 eggs') = {qty:3,unit:null}; factor 1 and 0.5 both give empty qty for Carrots/Lemon." },
+    { "severity": "low", "verified": true, "file": "public/css/style.css", "line": 2895, "description": ".hh-btn is 36×36 px on fine-pointer devices; 44 px only under pointer:coarse (same pattern as .pw-swap-cancel). Meets the touch-target AC; desktop targets below 44 px.", "reproduction": "style.css diff: .hh-btn 36px + @media (pointer: coarse) 44px." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/hh002-household.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash rerun)", "exit": 0 },
+    { "command": "node --test tests/pdf/regression.test.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/hh002-probe.mjs", "exit": 0 }
+  ],
+  "notes": "factory diff HH-002 --json fingerprint matches HEAD (wt:356ff1be76…), 7 changed files all in scope, no FOREIGN. Gate WARN about api/chat.js, check-token.js, coach.js missing from the CI list is unrelated (task touches no api files). Browser observations in the evidence (costs, screenshot) were not reproduced by the reviewer; all code and test claims were confirmed."
+}

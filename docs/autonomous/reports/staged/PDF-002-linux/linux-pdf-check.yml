@@ -1,0 +1,22 @@
+# STAGED — NOT ADDED. Owner action: copy to .github/workflows/ only if you want
+# GitHub to run the Linux check. Manual trigger only (workflow_dispatch); no
+# secrets, no deploy. GitHub-hosted ubuntu runners ship Google Chrome.
+name: pdf-linux-check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux-pdf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: bash docs/autonomous/reports/staged/PDF-002-linux/run-linux-check.sh /tmp/pdf002-linux
+        env: { CHROME_PATH: /usr/bin/google-chrome }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pdf002-linux, path: /tmp/pdf002-linux }

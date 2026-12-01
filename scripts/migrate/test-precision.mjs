@@ -60,6 +60,19 @@ const notInto = (r, id) => !r.suggestedIds.includes(id);
   expect('lemons → lemon, not lime', matched(a, 'lemon') && notInto(a, 'lime'), JSON.stringify(a));
   expect('lime juice → lime, not lemon', matched(b, 'lime') && notInto(b, 'lemon'), JSON.stringify(b)); }
 
+// ── FD-007: descriptor-only head before the first comma ──────────────────────
+// Recipe 134 (Chicken Paprikash): the head phrase "bone-in" is all filler, the
+// noun phrase follows the comma — it must still resolve to chicken.
+{ const a = s('1.5 kg bone-in, skin-on chicken thighs and drumsticks (about 8 pieces)');
+  expect('FD-007: "bone-in, skin-on chicken thighs" → chicken', matched(a, 'chicken'), JSON.stringify(a));
+  const b = s('Fresh, chopped parsley');
+  expect('FD-007: "Fresh, chopped parsley" → parsley', matched(b, 'parsley'), JSON.stringify(b));
+  // a meaningful head still wins: prep after the comma is never read
+  const c = s('2 large onions (about 400 g), finely diced');
+  expect('FD-007: head with a noun keeps the head ("onions, finely diced" → onion only)', matched(c, 'onion') && c.suggestedIds.length === 1, JSON.stringify(c));
+  const d = s('1 tsp salt, plus more to taste');
+  expect('FD-007: "salt, plus more to taste" stays trivial (no concept from the tail)', d.status === 'trivial', JSON.stringify(d)); }
+
 // ── alias-gap closures ───────────────────────────────────────────────────────
 expect('aubergine → eggplant', matched(s('1 large aubergine, cut into cubes'), 'eggplant'), JSON.stringify(s('1 large aubergine, cut into cubes')));
 expect('courgette → zucchini', matched(s('1 medium courgette, julienned'), 'zucchini'), JSON.stringify(s('1 medium courgette, julienned')));

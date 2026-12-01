@@ -1,0 +1,59 @@
+{
+  "task": "GDPR-003",
+  "head": "wt:adf5f195bb",
+  "verdict": "FAIL",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": false,
+      "evidence": "D10 values correctly marked as proposals (POLITICA:26-33,:50); recovery Auth-user row matches verify-access.js:102-103 / delete-my-data.js:98; SF-004 wording matches diet-filter.js. But POLITICA:74 and :38 state verified-only Premium recovery as current fact while api/check-access.js:50-117 legacy path still grants active for a typed email (evidence/AC-003.md:25); recovery session in localStorage (POLITICA:67,:86) has no client code."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "30 questions A-G incl. D20 deletion form, D18 lifetime 409; reviewer script: 0 untraced of 41 marker lines; B8/B12/B14 present."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "README:13-28 changes, :30-32 owner inputs, :34-41 order; diff only 4 files under staged/GDPR-003/; nothing in public/."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "verified": true,
+      "file": "docs/autonomous/reports/staged/GDPR-003/POLITICA_CONFIDENTIALITATE_DRAFT_RO.md",
+      "line": 74,
+      "description": "States as current fact (no marker/qualifier) that Premium on a new device is granted only after email-code confirmation; line 38 likewise. Legacy unverified body-email path still grants Premium.",
+      "reproduction": "api/check-access.js:50-117 without Bearer returns active from tokens rows for any typed email; evidence/AC-003.md:25."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "docs/autonomous/reports/staged/GDPR-003/POLITICA_CONFIDENTIALITATE_DRAFT_RO.md",
+      "line": 86,
+      "description": "localStorage list (also line 67) includes recovery session as current behaviour; no client code exists.",
+      "reproduction": "grep verify-access / refresh_token in public/**/*.js: no matches."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node scripts/factory/factory.mjs diff GDPR-003 --json",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scratch_phase2/review/gdpr003-markers.mjs",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches; docs-only, in scope; review-1 defects fixed. Remaining blocker: AC-003 security claims in POLITICA describe the planned verified-only state as current fact."
+}

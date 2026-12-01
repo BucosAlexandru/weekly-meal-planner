@@ -1,0 +1,27 @@
+{
+  "task": "PL-014",
+  "head": "wt:58ecc2fc02",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "vs checkpoint #1: app.js comment reads 'persons between the primary button and the tools (PL-013)'; all .pw-ov-card-cost rules and the orphan comment removed; grep → 0 matches; AC1 test passes." },
+    { "ac": 2, "met": true, "evidence": ".pw-toast gains 'width: max-content', keeps 'max-width: min(92vw, 480px)' in style.css and style.min.css; body:has(.pw-toast-show) .mp-back-to-top only affects the toast case. Not browser-checked by the reviewer." },
+    { "ac": 3, "met": true, "evidence": "ensurePwDock (~812-814) matchMedia('(max-width: 699px)').addEventListener('change', () => updatePlanState()); round-1 low note fixed." },
+    { "ac": 4, "met": true, "evidence": "All 14 pw.historySkipped strings cover 'no longer available' and keep {n}." },
+    { "ac": 5, "met": true, "evidence": "app.js:404-405 if (mode !== 'week') cancelPwSwap(false); cancelPwSwap nulls _pwSwapFrom (918-926); _pwSwapFrom declared at 376 before renderTable (394) / first call (6217) — no TDZ." },
+    { "ac": 6, "met": true, "evidence": "combineItems: unit-less qty → countPieces + loose=true; loose or scaled counts Math.ceil. Round-1 medium defect fixed ('1/4 white cabbage' → 1; en quick-easy shows 'White cabbage 1'). Over 154 regenerated plan pages (baseline git 31dde5ccaf): same names/order, 1357 added counts + 70 numeric increases, 0 decreases, 0 non-numeric changes, 0 '0' quantities. Sitemap + lastmod: exactly 154 lastmod changes each. PDF snapshots: 2 lines per language (garlic 35, spring onions 4); regression check mode passes." },
+    { "ac": 7, "met": true, "evidence": "Only tests/pdf/snapshots/*.txt changed among existing tests; new pl014-followups test; node --test tests/planner/ 130/130; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing in Git Bash (10767/10766); fingerprint unchanged; all files in scope." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/shopping-list.js", "line": 2184, "description": "A length is now read as a piece count: '2 cm piece of ginger' → 'Piece of ginger 2' (previously hidden); same path gives 'Pinch sugar 1'. Appears on a few plan pages (en asian-fusion 'Piece of ginger 2'); never a '0'.", "reproduction": "buildShoppingFromRawIngredients([{en:'2 cm piece of ginger',loc:'2 cm piece of ginger'}],'en') → [{\"name\":\"Piece of ginger\",\"qty\":\"2\"}]." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl014-followups.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs", "exit": 0 },
+    { "command": "node scripts/pdf/regression.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/pages.mjs; node scratch_phase2/review/qtychg.mjs", "exit": 0 }
+  ],
+  "notes": "All round-1 findings repaired; no plan page shows a '0' quantity. Only gate failure is the known Windows wc issue, passing in Git Bash. In the PDF regression run ar shows 'headings:fail' but exits 0 with a passing snapshot; not checked whether that pre-dates this task."
+}

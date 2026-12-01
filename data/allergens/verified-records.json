@@ -1,0 +1,16 @@
+{
+ "generatedFrom": "data/allergens/verifications.jsonl",
+ "policy": {
+  "decidedBy": "owner",
+  "decidedAt": "2026-11-28",
+  "reviewers": [
+   "owner"
+  ],
+  "secondReviewerForAbsent": false,
+  "acceptedSourceTypes": [
+   "annex-ii-definition"
+  ],
+  "order": "search-console-impressions, then main meals, then the rest"
+ },
+ "records": {}
+}

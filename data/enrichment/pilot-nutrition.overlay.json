@@ -1,0 +1,57 @@
+{
+  "format": "meal-planner-enrichment/2",
+  "stage": "nutrition-draft",
+  "recipes": {
+    "15": {
+      "nutritionPerServing": {
+        "value": {
+          "kcal": 326,
+          "protein_g": 10.3,
+          "carbs_g": 45.2,
+          "fat_g": 11,
+          "fiber_g": 1.4,
+          "sugar_g": 6.6,
+          "salt_g": 1.5
+        },
+        "source": "database",
+        "verified": false,
+        "updatedAt": "2026-11-22",
+        "ref": "USDA FoodData Central SR Legacy 2018-04, fdcId 168894, 172803, 169655, 173468, 171265, 171287, 173430, 173471; method: scripts/enrichment/build-nutrition.mjs"
+      }
+    },
+    "25": {
+      "nutritionPerServing": {
+        "value": {
+          "kcal": 201,
+          "protein_g": 4.1,
+          "carbs_g": 17.1,
+          "fat_g": 14.3,
+          "fiber_g": 4.8,
+          "sugar_g": 2.8,
+          "salt_g": 0.1
+        },
+        "source": "database",
+        "verified": false,
+        "updatedAt": "2026-11-22",
+        "ref": "USDA FoodData Central SR Legacy 2018-04, fdcId 170416, 170688, 170457, 170005, 173475, 171413; method: scripts/enrichment/build-nutrition.mjs"
+      }
+    },
+    "30": {
+      "nutritionPerServing": {
+        "value": {
+          "kcal": 194,
+          "protein_g": 11.8,
+          "carbs_g": 8.2,
+          "fat_g": 13.1,
+          "fiber_g": 0.4,
+          "sugar_g": 6.3,
+          "salt_g": 0.1
+        },
+        "source": "database",
+        "verified": false,
+        "updatedAt": "2026-11-22",
+        "ref": "USDA FoodData Central SR Legacy 2018-04, fdcId 171304, 168409, 169230, 171413; method: scripts/enrichment/build-nutrition.mjs"
+      }
+    }
+  }
+}

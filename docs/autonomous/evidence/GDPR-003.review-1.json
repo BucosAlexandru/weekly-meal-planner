@@ -1,0 +1,20 @@
+{
+  "task": "GDPR-003",
+  "head": "wt:828ee234a1",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "Drafts in staged/GDPR-003/: POLITICA section 2 lines 26-33 give every D10 retention only as 'propunere D10 ... [DE VALIDAT JURIDIC]'; line 28 AC-003 Auth-user row matches api/verify-access.js:8-11,102-103; Brevo proposal section 3 line 50; section 5 lines 74-76 code limits match verify-access.js:38-40; TERMENI section 2 lines 21-27 match diet-filter.js. No invented company data, legal basis or period." },
+    { "ac": 2, "met": false, "evidence": "INTREBARI_JURIST.md 26 questions A-G incl. deletion form (Q16) and lifetime/409 (Q14), but misses open markers: DPO required? (POLITICA:18), legal basis of the HMAC email hash (POLITICA:32), IP-retention commitment (POLITICA:34)." },
+    { "ac": 3, "met": true, "evidence": "README lines 13-28 changes vs GDPR-002, line 32 owner inputs, lines 36-41 order incl. GDPR-002 endpoint and Brevo SMTP; diff --stat 4 added files under staged/GDPR-003/; nothing in public/." }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "docs/autonomous/reports/staged/GDPR-003/INTREBARI_JURIST.md", "line": 6, "description": "Question list incomplete (AC2 'every open legal question'): no question for DPO (art. 37, P section 1), HMAC email hash legal basis (P section 2), IP-retention commitment (P section 2).", "reproduction": "POLITICA:18, :32, :34 markers vs the 26 questions; Q10 covers only IP legal basis." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/staged/GDPR-003/POLITICA_CONFIDENTIALITATE_DRAFT_RO.md", "line": 28, "description": "Says the recovery Auth user stays 'while the subscription exists'; code keeps it indefinitely until a deletion request (delete-my-data.js:98).", "reproduction": "verify-access.js:103 creates; only removal path delete-my-data.js:98." }
+  ],
+  "tests_run": [
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff GDPR-003 --json", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches; docs-only, in scope, full gate passes. AC2 not met because three open markers lack a question."
+}

@@ -1,0 +1,46 @@
+/* PR-001: unlisted /pro/ prototype. Print stylesheet = the PDF. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f7f8f5; line-height: 1.45; }
+.pro-head { padding: 20px 24px 8px; max-width: 1100px; margin: 0 auto; }
+.pro-head h1 { margin: 0; font-size: 1.5rem; color: #24712A; }
+.pro-badge { font-size: .75rem; background: #fff3e0; color: #7a4a0c; border-radius: 999px; padding: 2px 10px; vertical-align: middle; }
+.pro-note { margin: 6px 0 0; font-size: .85rem; color: #6b7280; }
+.pro-main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 40px; display: grid; gap: 16px; }
+.pro-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; }
+.pro-card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+#pro-form { display: grid; gap: 10px; max-width: 520px; }
+#pro-form label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+#pro-form input, #pro-form select { font: inherit; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+.pro-diets { border: 1px solid #e5e7eb; border-radius: 10px; display: flex; gap: 16px; flex-wrap: wrap; }
+.pro-diets label { display: flex !important; align-items: center; gap: 6px; font-weight: 500 !important; }
+.pro-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pro-primary { background: #24712A; color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+.pro-link { background: none; border: 0; color: #24712A; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; padding: 4px; }
+.pro-primary:focus-visible, .pro-link:focus-visible, .pro-swap-item:focus-visible { outline: 2px solid #24712A; outline-offset: 2px; }
+.pro-error { color: #b04a2f; font-size: .9rem; margin: 0; }
+.pro-plan-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pro-targets { margin: 4px 0 8px; font-weight: 600; }
+.pro-hint, .pro-foot { font-size: .8rem; color: #6b7280; }
+.pro-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.pro-day { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; break-inside: avoid; }
+.pro-day h3 { margin: 0 0 8px; font-size: 1rem; color: #24712A; }
+.pro-meal { display: grid; gap: 2px; padding: 6px 0; border-top: 1px dashed #e5e7eb; }
+.pro-meal-kind { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; }
+.pro-meal-name { font-weight: 600; }
+.pro-meal-nut { font-size: .8rem; color: #374151; }
+.pro-empty { color: #9ca3af; }
+.pro-total { margin: 8px 0 0; font-size: .85rem; }
+.pro-swap { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; padding: 16px; }
+.pro-swap[hidden] { display: none; }
+.pro-swap-box { background: #fff; border-radius: 14px; padding: 16px; width: min(440px, 100%); max-height: 80vh; overflow: auto; }
+.pro-swap-box h3 { margin: 0 0 10px; }
+.pro-swap-item { display: grid; width: 100%; text-align: left; gap: 2px; padding: 10px; margin-bottom: 6px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.pro-swap-item small { color: #6b7280; }
+@media (pointer: coarse) { .pro-link { min-height: 44px; } .pro-swap-item { min-height: 48px; } }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .pro-card { border: 0; padding: 0; }
+  .pro-days { grid-template-columns: repeat(2, 1fr); }
+  .pro-note { display: none; }
+}

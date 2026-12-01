@@ -1,0 +1,25 @@
+{
+  "task": "PL-013",
+  "head": "wt:5513d3a68c",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "app.js:633 <div id=\"pw-hh-slot\" class=\"pw-hh-slot pw-hh-centre\"> between .pw-cta-main and .pw-tools-row; cost card plain ${ovCard('pw-ov-cost','pw.ovCost')} (app.js:645); one pw-hh-slot; renderHouseholdControl still moves the single #hh-control into it or falls back to #auto-menu-bar in meal/day (app.js:494-507); label visible: style.css:3036 (0,3,0) later than the hiding rule at 2943 (0,3,0)." },
+    { "ac": 2, "met": true, "evidence": "style.css:3041-3042 body:has(.hp-sticky-upgrade--show) / body:has(.pw-dock-show) .mp-back-to-top (0,2,1) beat the base rule at 3648; arrow bottom ≈86px vs pill top ≈74px and dock height ≈70px + inset; both rules in style.min.css." },
+    { "ac": 3, "met": true, "evidence": "Both ⋯ comments rewritten (app.js:760, ~3044); no ⋯ left in app.js (pl013 AC3 passes)." },
+    { "ac": 4, "met": true, "evidence": "Markup placement + CSS only; no id/handler changes; .pw-tools .hh-btn 44×44 under pointer:coarse (style.css:2941) still applies inside .pw-hh-centre; phone tool pills min-height 44px (3029)." },
+    { "ac": 5, "met": true, "evidence": "pl011 and pl012 diffs each change only the persons-position regex plus a comment; new pl013 test 3/3; node --test tests/planner/ 124/124; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing via bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 761, "description": "The PL-011 state comment still says 'persons under the cost', now untrue; the evidence's 'stale comments corrected' covers only the ⋯ ones.", "reproduction": "app.js:760-761." },
+    { "severity": "low", "verified": true, "file": "public/css/style.css", "line": 2984, "description": ".pw-ov-card-cost rules (style.css:2984-2992, also in style.min.css) are dead code — no element carries the class any more.", "reproduction": "pl013 test asserts CARD has no pw-ov-card-cost; style.min.css still has 8 such selectors." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff PL-013 --json", "exit": 0 },
+    { "command": "node --test tests/planner/pl013-persons-backtotop.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs (cwd factory)", "exit": 0 }
+  ],
+  "notes": "All 6 changed files in scope; fingerprint matches HEAD. Only gate failure is the known Windows wc issue, passing via bash; the CI-list WARN is pre-existing."
+}

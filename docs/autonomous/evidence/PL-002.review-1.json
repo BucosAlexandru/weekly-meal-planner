@@ -1,0 +1,24 @@
+{
+  "task": "PL-002",
+  "head": "wt:5821e0c78f",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/plan-history.js pure, no DOM; weekKey local Monday (lines 18-23); normalize keeps one entry per week, slices to HISTORY_MAX_WEEKS=4 newest-first (54-65); parseHistory returns [] for malformed/foreign/non-v1, never throws (69-74). HISTORY_KEY='mp:plan-history', shape {v:1,weeks}. app.js writes history only via localStorage.setItem(HISTORY_KEY, …) (line 2769); no fetch touches it. tests/planner/pl002-plan-history.test.mjs 8/8 pass." },
+    { "ac": 2, "met": true, "evidence": "app.js:1769 recordPlanHistory({create:true}) when mode==='week' && filledCount>0; savePlanToStorage (2727) calls recordPlanHistory({create:false, slots}) only in the non-empty branch → updateWeekIfPresent (never creates); empty branch only removes mp:plan. Slots from collectWeekSlots() (2734-2753), same shape as mp:plan; refactor preserves behaviour." },
+    { "ac": 3, "met": true, "evidence": "#pw-history-btn only in renderWeekCards (app.js:543); updatePwHistoryBtn (2779-2786) disabled when empty with title pw.historyEmpty; openPwHistory (2794-2834) text-node list (Intl range, first 3 localized names, 'Mese: {n}', Folosește); togglePwHistory closes on second click; Esc handler 2842-2844; closePwHistory(true) returns focus (2835-2841); style.css max-width:699px fixed bottom sheet. Browser checks claimed in evidence not re-run by the reviewer." },
+    { "ac": 4, "met": true, "evidence": "applyHistoryWeek (app.js:2849-2880): findRecipeByStoredRef(strictId) → written only if passesHardConstraints(rec), else value '' and skipped++; free text only without hard constraints; one bulk undo step via showChangeToast({bulk: changed, label: t('pw.actHistory'), text}) → pushUndoStep; toast includes historySkipped count." },
+    { "ac": 5, "met": true, "evidence": "i18n.js +140 lines (10 keys × 14 languages) vs PL-004 done checkpoint; test asserts presence + placeholders. node --test tests/planner/ 95/95, npm test green, gate --level full PASS. Only existing test changed: sf004-hard-constraints.test.mjs inventory 17→18 with reason comment, single hunk, matches exactly one new write site; new pl002 structural test asserts check → free-text rule → write order." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 2873, "description": "Each setSlotValue in applyHistoryWeek triggers savePlanToStorage → recordPlanHistory({create:false}), so reapplying an older week overwrites the CURRENT week's history entry with the reapplied (possibly constraint-filtered) content; the current week's own generated plan is then lost from history (recoverable only via page-memory undo). Matches the literal AC2 wording, so not an AC failure, but may surprise users.", "reproduction": "app.js:2873 setSlotValue → input listener → updateShoppingList (2488 savePlanToStorage) → 2727 recordPlanHistory({create:false, slots}) → updateWeekIfPresent overwrites weekKey(new Date())." },
+    { "severity": "low", "verified": false, "file": "public/js/i18n.js", "line": 42, "description": "pw.historySkipped says meals 'no longer fit your filter' but also counts recipes that no longer exist in the corpus.", "reproduction": "app.js:2867 increments skipped both when rec is null and when the constraint check fails." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 2784, "description": "Empty-history explanation is only a title attribute on a disabled button; not shown on touch devices and by some browsers on disabled buttons.", "reproduction": "Reasoning only." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl002-plan-history.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 }
+  ],
+  "notes": "factory diff PL-002 --json fingerprint matches HEAD (wt:5821e0c78f…), no FOREIGN files, all changes in Scope. PL-002's own change isolated against the PL-004 done checkpoint: app.js +164/-15, i18n.js +140, style.css +57/-5. Browser checks from the evidence (375px bottom sheet, toast text, undo) were not re-run by the reviewer."
+}

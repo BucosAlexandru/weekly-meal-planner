@@ -1,0 +1,75 @@
+{
+  "target": "local",
+  "baseUrl": "http://127.0.0.1:4173",
+  "at": "2026-11-23T21:03:27.202Z",
+  "totals": {
+    "tests": 10,
+    "passed": 10,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+  },
+  "message": null,
+  "tests": [
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a legacy name-only slot \"Mercimek Çorbası\" restores as Mercimek Çorbası, not Lentil Soup",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a slot with recipeId restores that recipe even if the stored name points elsewhere",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › an edited slot is re-saved with its recipeId",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Unverified vegan label is not shown in the planner › a vegan-tagged recipe (Gazpacho, id 4) shows no \"Vegan\" chip",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › tr: 329 Mercimek Çorbası stays 329 (95 has the same tr name)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › tr: 95 stays 95",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › ar: 179 شكشوكة stays 179 (44 has the same ar name)",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity survives identical display names (save → restore → save) › ar: 44 stays 44",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Identity of a recipe whose corpus is not loaded › budget_007 (budget toggle off) keeps its id and saved text, never re-saved as 231",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07b-identity-roundtrip.cy.js",
+      "title": "Generated menu slots carry their identity › every slot filled by the generator has data-recipe-id matching its text",
+      "state": "passed",
+      "error": null
+    }
+  ]
+}

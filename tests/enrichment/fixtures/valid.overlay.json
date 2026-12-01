@@ -1,0 +1,81 @@
+{
+  "format": "meal-planner-enrichment/2",
+  "recipes": {
+    "999999": {
+      "ingredients": [
+        {
+          "line": 0,
+          "canonical": {
+            "value": "egg",
+            "source": "fixture",
+            "verified": false,
+            "updatedAt": "2026-01-01"
+          },
+          "quantity": {
+            "value": {
+              "amount": 2,
+              "unit": "piece"
+            },
+            "source": "fixture",
+            "verified": false,
+            "updatedAt": "2026-01-01"
+          }
+        },
+        {
+          "line": 2,
+          "canonical": {
+            "value": "butter",
+            "source": "fixture",
+            "verified": false,
+            "updatedAt": "2026-01-01"
+          }
+        }
+      ],
+      "nutritionPerServing": {
+        "value": {
+          "kcal": 111,
+          "protein_g": 11,
+          "carbs_g": 11,
+          "fat_g": 1.1
+        },
+        "source": "fixture",
+        "verified": false,
+        "updatedAt": "2026-01-01"
+      },
+      "allergens": {
+        "value": [
+          "eggs",
+          "milk"
+        ],
+        "source": "fixture",
+        "verified": false,
+        "updatedAt": "2026-01-01"
+      },
+      "diet": {
+        "value": {
+          "vegetarian": true,
+          "vegan": false
+        },
+        "source": "fixture",
+        "verified": false,
+        "updatedAt": "2026-01-01"
+      },
+      "equipment": {
+        "value": [
+          "stovetop"
+        ],
+        "source": "fixture",
+        "verified": false,
+        "updatedAt": "2026-01-01"
+      },
+      "method": {
+        "value": [
+          "fry"
+        ],
+        "source": "fixture",
+        "verified": false,
+        "updatedAt": "2026-01-01"
+      }
+    }
+  }
+}

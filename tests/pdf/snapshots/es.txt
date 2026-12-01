@@ -396,13 +396,13 @@ plana,picadosgroseramente
 03ListadeCompras
 VERDURASYHIERBAS
 Aceitunasverdesmarroquíes150g
-Ajo
+Ajo35
 Apio150g
 Berenjenamediana2kg
 Calabacinesmedianos400g
 Cebollagrande850g
 Cebollasperla250g
-Cebolletas
+Cebolletas4
 Chalotagrande1large
 Champiñonescremini250g
 Cilantrofrescoyperejildehojaplana25g

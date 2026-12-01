@@ -1,0 +1,23 @@
+{
+  "task": "PL-005",
+  "head": "wt:091f65ddb6",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "app.js:3415 generator_button plan_generated carries mode: window._planMode || 'week'; deep-link calls (6824, 6858, 6893) keep { source }; _planMode defaults to 'week' (370) and the meal deep link forces it (6887). smoke-analytics 116/0; tests/analytics pass; pl005 AC1 test pins the prop." },
+    { "ac": 2, "met": true, "evidence": "renderTable (417-438) hides .table-wrap in every mode and always calls renderWeekCards; renderWeekCards (529-636) builds one 'today' card; day = lunch+dinner with swap/reroll/remove; meal = one slot labelled mode.col.meal, no swap; name/empty-slot buttons, undo, persons slot and PDF next step kept; CSS hides the bar button in card mode and overview/history outside week; pw.emptyLeadDay/Meal in 14 languages. Code-only check." },
+    { "ac": 3, "met": true, "evidence": "Save guarded to week (2939), history writing week-only (2993), restore week-only (687), consumePlanCart week-only (6910) — day/meal cannot overwrite the saved week. node --test tests/planner/ 135/135; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing in bash (10767/10766). No existing test changed." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 1567, "description": "openPwPicker builds its title from week day names + lunch/dinner: in day/meal mode it reads 'Luni · Prânz' instead of 'Azi', and in meal mode 'Prânz' instead of mode.col.meal.", "reproduction": "app.js:1565-1569 uses i18n[lang].weekdays[day-1] and t('pw.lunch'/'pw.dinner') without checking _planMode." },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 793, "description": "The phone PDF dock still shows only in week mode; in day/meal on phones the PDF step is only the in-card button.", "reproduction": "app.js:793 show = … && (window._planMode || 'week') === 'week'." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl005-modes.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/smoke-analytics.mjs", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches before and after the gate; nothing outside scope. Only gate failure is the known Windows wc issue. The new test is structural; browser claims in the evidence were not reproduced by the reviewer."
+}

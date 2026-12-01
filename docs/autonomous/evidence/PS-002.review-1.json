@@ -1,0 +1,23 @@
+{
+  "task": "PS-002",
+  "head": "wt:3773f63670",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/pantry.js new, pure: PANTRY_KEY='mp:pantry', 20 STAPLES keyed by engine canonicals, 14-language labels; parsePantry ignores invalid JSON, non-arrays, unknown keys, non-strings; AC1 tests pass incl. one line per staple landing in 'have'." },
+    { "ac": 2, "met": true, "evidence": "#pw-pantry-btn in .pw-tools-row next to history + #pw-pantry-panel; openPwPantry builds checkboxes with text nodes; change → localStorage.setItem(PANTRY_KEY, serializePantry(_pantry)); load → parsePantry(localStorage.getItem(PANTRY_KEY)); count badge; Esc/close button close." },
+    { "ac": 3, "met": true, "evidence": "_groupAndRender moves ticked canonicals to a final 'have' group with qty (combineItems), label HAVE_LABEL[lang]; moved, not dropped; planner registers via setShoppingPantry at load and on every tick → PDF call (app.js:2306) uses it; nothing ticked / no opts → deepEqual to today on a real 14-recipe week; generate-pdf renders groups generically." },
+    { "ac": 4, "met": true, "evidence": "pw.pantry/pw.pantryTitle in 14 blocks; node --test tests/planner/ 144/144; only a new test file in the diff; full gate passes except verify-corpus-counts (Windows wc), passing in Git Bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 2863, "description": "setShoppingPantry is a module-global default, so the (hidden) on-page shopping list also shows the 'have' group, not only the PDF; acknowledged in evidence; harmless.", "reproduction": "_groupAndRender falls back to _defaultPantry when opts is not given." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 146, "description": "Open-panel labels use planLang() at open time and are not re-rendered on a language switch while open; global Escape listener is a no-op when hidden. Cosmetic.", "reproduction": "openPwPantry/closePwPantry code reading." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/ps002-pantry.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "(Git Bash) node scripts/verify-corpus-counts.mjs", "exit": 0 }
+  ],
+  "notes": "Only gate failure: verify-corpus-counts on Windows (wc), passing in Git Bash. Fingerprint unchanged before/after the gate; no FOREIGN files; evidence claims checked held."
+}

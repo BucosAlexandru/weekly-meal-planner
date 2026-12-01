@@ -1,0 +1,26 @@
+{
+  "task": "AC-003",
+  "head": "wt:99c4a03e92",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "api/verify-access.js: request looks up tokens (no .single()), signInWithOtp only if rows exist, {sent:true} either way; confirm verifyOtp + email equality before returning status+session; refresh; rate limits 10/IP + 3/email on request, 5/email on confirm; Auth down on request -> 503. Tests 'Free user / unknown email', 'launch condition', 'attempt limit', 'request limits', 'refresh', 'Auth down -> 503 on request'." },
+    { "ac": 2, "met": true, "evidence": "api/_lib/verifiedIdentity.js requestIdentity -> legacy|verified|refused; check-access.js and requirePremium.js: refused -> 401, verified -> only token email, body email/session_id ignored; no header -> unchanged, no 'verified' key. Tests 'token of A + body email of B', 'expired, forged or malformed session -> 401', 'legacy path unchanged'; existing premium-access tests pass." },
+    { "ac": 3, "met": true, "evidence": "tests/security/verify-access.test.mjs 18 tests, all pass offline (fake Auth + tokens on 127.0.0.1:9, asserted only host seen); covers every listed scenario." },
+    { "ac": 4, "met": true, "evidence": "Diff touches 6 files, none under supabase/; no migration, no staged SQL; evidence AC4 states it." },
+    { "ac": 5, "met": true, "evidence": "build-check.yml adds api/verify-access.js and api/_lib/verifiedIdentity.js to the node --check loop; gate WARN lists only pre-existing missing chat.js, check-token.js, coach.js." },
+    { "ac": 6, "met": true, "evidence": "node --test tests/security/ 112/112 (94 + 18); no existing test file in diff; no public/ or UI change; diff --json fingerprint matches HEAD, no FOREIGN files." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "api/_lib/requirePremium.js", "line": 1, "description": "Line endings changed LF -> CRLF, whole file appears rewritten in the diff (real change ~10 lines); other api files are LF.", "reproduction": "base crlf 0 / 119 lines; new crlf 129 / 130 lines." },
+    { "severity": "low", "verified": true, "file": "api/verify-access.js", "line": 506, "description": "Auth outage during confirm returns 400 invalid_code (not 503) and counts toward the attempt limit; fail-closed, same pattern as delete-my-data.js:134-138.", "reproduction": "Test 'Auth down -> 503 on request' asserts confirm returns 400 while auth.down." },
+    { "severity": "low", "verified": true, "file": "api/check-access.js", "line": 381, "description": "Cosmetic: 'const input =req.method' missing a space.", "reproduction": "factory diff output." },
+    { "severity": "low", "verified": false, "file": "api/verify-access.js", "line": 493, "description": "Possible timing side channel: buyers trigger an extra signInWithOtp round trip; body identical.", "reproduction": "Reasoning only." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff AC-003 --json", "exit": 0 },
+    { "command": "node --test tests/security/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 }
+  ],
+  "notes": "All ACs met, full gate passes, fingerprint matches. Only low defects (CRLF churn in requirePremium.js, 400 vs 503 on confirm during Auth outage, formatting). Evidence claims confirmed except M1-M5 not re-run."
+}

@@ -19,6 +19,7 @@ import { recipesMeta } from '../public/js/recipes-meta.js';
 import { ALIAS_LOCALES } from './taxonomy/ingredients.mjs';
 import { MEAL_TYPE_LABELS } from './taxonomy/meal-types.mjs';
 import { pwNorm } from '../public/js/recipe-search.js';
+import { displayTags } from '../public/js/recipe-lookup.js';
 import { buildTaxonomy } from './migrate/build-taxonomy.mjs';
 import { recipeImages } from '../public/js/recipe-images.js';
 
@@ -91,7 +92,8 @@ export function buildFullIndex({ write = true } = {}) {
         phrases: [...new Set(phrases)].filter(Boolean),
         cuisine: tax.cuisineId, meal: tax.mealType,
         time: typeof meta.time === 'number' ? meta.time : null,
-        tags: Array.isArray(meta.tags) ? meta.tags : [],
+        // SF-007 (owner 2026-11-25): only tags that may be shown — no unverified "vegan"
+        tags: displayTags(meta.tags),
       });
     }
     entries.sort((a, b) => a.id - b.id);

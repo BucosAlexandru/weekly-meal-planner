@@ -1,0 +1,27 @@
+{
+  "task": "SF-011",
+  "head": "wt:efb28aac8d93f98d65831eb116f5e12ae5c23934044258e2243c50ea1c765000",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": false, "evidence": "Masking works. My probes (scratch_phase2/review/sf011-probe2.mjs) gave null for chickpea, cornmeal, cassava and tapioca flours in fr/hi/es/de/it/pt/ar. A real word on the same line is still detected in all 61 GROUPS pairs, and 'node --test tests/allergens/' passes 20/20. But the AC asks for 'a test per group', and tests/allergens/sf011-locale-masks.test.mjs has no probe for four of the groups the Goal names: chickpea/gram flour, cornmeal/polenta (semoule de maïs, Maisgrieß), cassava/farofa flour (manioc, mandioca, دقيق الكسافا) and tapioca. A Grep of tests/allergens for chiche|चने|garbanzo|manioc|mandioca|tapioc|semoule de maïs|polenta|كسافا finds none of them. The only cassava probe is the ja fish/サバ case." },
+    { "ac": 2, "met": true, "evidence": "The factory diff of scripts/allergens/locale-lexicon.mjs only adds phrase masks (SF011_MASKS, _R1, _R2), merged into MASK; LEXICON is unchanged. The test 'no lexicon term removed, no SF-009 mask removed…' passes. The review-1 test (DE Butter / FR oeufs ⇒ ABSENT excluded) passes. The recall floor test and the 'no pair drops more than 2 points' test both pass; the only change is milk|ro 94.8→94.7. No allergen state line changed in preclassification.json (Grep of the diff for changed \"state\" lines: 0)." },
+    { "ac": 3, "met": true, "evidence": "Report §2 details table: 704 rows (recipe, allergen, locale:line, matched word, mask). I re-checked them independently with node scratch_phase2/review/sf011-probe.mjs, which parses every row, loads the current locale line and calls localeHit: {n:704, still:0, missing:0}, so no removed row still has a word of the same allergen after masking." },
+    { "ac": 4, "met": true, "evidence": "'node scripts/allergens/preclassify.mjs --check' exits 0. The full gate passes, including 'generated output in sync with sources'. The report has before/after counts per allergen and per locale (945→241 entries), the removed rows (§2), the ambiguous cases left (§3) and the limits (§4)." }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "tests/allergens/sf011-locale-masks.test.mjs", "line": 30, "description": "AC1 asks for a test per documented group. GROUPS has no masked/unmasked pair for chickpea/gram flour, cornmeal/polenta, cassava/farofa flour or tapioca. The inventory test does not protect these masks, because it compares MASK with SF011_MASKS: delete 'farine de pois chiche' from SF011_MASKS and the test stays green while the false hit comes back.", "reproduction": "Grep of tests/allergens/*.mjs for 'chiche|चने|garbanzo|manioc|mandioca|tapioc|semoule de maïs|polenta|كسافا' finds only the unrelated 'Kichererbsen — Hülsenfrüchte' mustard probe. The masks themselves work: probe2 prints null for 'farine de pois chiches', 'चने का आटा', 'semoule de maïs', 'Maisgrieß', 'farinha de mandioca', 'دقيق الكسافا', 'harina de tapioca'." },
+    { "severity": "low", "verified": true, "file": "scripts/allergens/locale-lexicon.mjs", "line": 242, "description": "Some generic paste masks also hide real pastry that the report's owner rule 3 says must stay visible. 'formare una pasta' hides 'pasta frolla', 'hasta formar una pasta' hides 'pasta quebrada', and fr 'en pâte fine' hides a following 'feuilletée'. None of these phrasings is in the corpus today. The evidence claim that 'pasta frolla … stay detected' holds only for the tested phrasing 'avvolto in pasta frolla'.", "reproduction": "node scratch_phase2/review/sf011-probe.mjs → gluten it 'formare una pasta frolla' => null; es 'hasta formar una pasta quebrada' => null; fr 'étaler en pâte fine feuilletée' => null." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/allergens/sf011-locale-lexicon.md", "line": 94, "description": "Wrong reason in the report. 'mantequilla de maní' is labelled 'butter beans (lima beans)', but it is peanut butter. There is also an inconsistency: the same line, main:536:6 'achiote powder or paste', is masked in it ('o in pasta', line 258) but kept as an owner-rule-3 ambiguity in es/fr (§3 lines 1028-1029).", "reproduction": "Read report lines 94, 258, 862, 1028-1029. The it line is '1 cucchiaino di achiote (annatto) in polvere o in pasta'." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SF-011 --json (fingerprint matches HEAD, no FOREIGN files, all in scope)", "exit": 0 },
+    { "command": "node --test tests/allergens/", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/allergens/preclassify.mjs --check", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-probe.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-probe2.mjs", "exit": 0 }
+  ],
+  "notes": "The fingerprint matches, every file is in scope, the masks are additive and phrase-level, all 704 removed rows are confirmed false hits, and the tests and full gate pass. FAIL only on the letter of AC1: four documented flour groups (chickpea, cornmeal, cassava, tapioca) have no test of their own. The fix is cheap: add four GROUPS probe pairs."
+}

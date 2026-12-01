@@ -1,0 +1,24 @@
+{
+  "task": "PL-011",
+  "head": "wt:2033981b4b",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "#pw-empty-state CTA data-act=generate → cancelPwSwap + #auto-menu-btn.click() (app.js:686); manual link → _pwManual → pw-state-manual + focus first empty slot; .pw-es-hist hidden unless history (app.js:3054); pw-state-empty hides tools/overview(persons)/days/next-step; pw-bar-week only in week mode hides the bar button (specificity 1,2,1 > 1,1,1)." },
+    { "ac": 2, "met": true, "evidence": "Header undo → spacer → .pw-regen-btn → ⋯ (aria-haspopup/expanded/controls) with role=menu history + clear; undo hidden at 0 steps; history hidden when disabled; menu closes on Esc, outside click, after a choice; #pw-hh-slot inside .pw-ov-card-cost." },
+    { "ac": 3, "met": true, "evidence": "#pw-next-step 'Gata? Pasul următor:' + data-act=pdf; pwDownloadPdf only clicks #generate-btn (or scrolls to .export-section), no premium/fetch logic; syncPwDock ≤699px + ready + week + intersecting; sets _stickyState.dockVisible → refreshStickyUpgrade hides the Premium pill (~app.js:5602)." },
+    { "ac": 4, "met": true, "evidence": "Existing ids/handlers kept; pl002/pl003/pl004/hh002 suites unchanged, node --test tests/planner/ 117/117; labels visually hidden under 700px with aria-labels; regen and ⋯ 44px on phones; 8 new keys in 14 languages." },
+    { "ac": 5, "met": true, "evidence": "pl011-planner-states.test.mjs (4 tests) added, pl010-toolbar.test.mjs deleted (owner-approved) with still-valid checks carried over; no other test in the diff; full gate passes except verify-corpus-counts (Windows wc), passing via Git Bash (10767/10766)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 3115, "description": "Empty state: history panel opened from the 'folosește un plan anterior' link; on close (Esc/✕) closePwHistory falls back to #pw-more-btn, which is inside the hidden .pw-tools, so focus is lost to <body> instead of returning to the link.", "reproduction": "btn.offsetParent null (history-btn in hidden menu) → else branch focuses #pw-more-btn, not displayed in pw-state-empty → focus() no-op." },
+    { "severity": "low", "verified": false, "file": "public/js/app.js", "line": 828, "description": "Dock phone check (matchMedia) only re-evaluated on state/intersection changes; no media-query listener, so rotation/resizing across 700px updates the dock only on the next change.", "reproduction": "Code reading only." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl011-planner-states.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (PowerShell, cwd=factory)", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash, cwd=factory)", "exit": 0 }
+  ],
+  "notes": "Fingerprint matches the factory diff and was unchanged after the gate; 6 changed files all in scope. Both round-1 repairs present (⋯ hidden unless plan or history; menu items start-aligned on phones). Evidence browser claims not reproduced (static + tests); only gate failure was the known Windows wc issue."
+}

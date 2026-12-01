@@ -1,0 +1,21 @@
+{
+  "task": "PS-003",
+  "head": "wt:eb80a1f46b",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "17 entries with id/from/to/ratio/use/allergenNote/state/source{title,url,publisher}; validate-substitutions.mjs rejects missing fields (24,30), unknown states (25; STATES line 12), duplicate from→to pairs case-insensitive (34-38), duplicate ids (33). CLI 'OK 17 substitutions (17 source-cited, 0 specialist-validated)' exit 0; test checks each rejection on a mutated copy." },
+    { "ac": 2, "met": true, "evidence": "All 17 'source-cited', citing only CSU Extension or NMSU E-131. Fetched both: every swap/amount appears exactly (buttermilk 1 cup − 1 Tbsp milk + 1 Tbsp acid, 5-10 min; heavy cream 3/4 cup milk + 1/3 cup butter; honey 1 1/4 cup sugar + 1/4 cup liquid; bread crumbs 2/3 cup oats; egg 1-in-3 → 1 Tbsp cornstarch in baking). The 7 allergen-changing swaps carry allergenNote; the rest dairy↔dairy or allergen-neutral with null." },
+    { "ac": 3, "met": true, "evidence": "factory diff PS-003 --json → 3 added files in Scope, none FOREIGN, fingerprint wt:eb80a1f46b8e… = HEAD. No public/ or app.js change. Test runs validator as function and CLI, 4/4. Quick gate PASS." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "data/enrichment/substitutions.json", "line": 5, "description": "The 'use' values of most entries are builder inferences not stated on the cited pages, so the note's 'no claims beyond the cited page' is inaccurate. Only heavycream-milk-butter ('for use in cooking and baking', NMSU) and the two egg entries ('in baking', CSU) have a stated context; cornstarch 'for thickening' also added to 'from'. Swaps and amounts all correct; nothing user-facing.", "reproduction": "Read-only WebFetch of both URLs: CSU gives no per-row use context (only 'a finished product similar to the original'); NMSU headers are 'Ingredient | Amount | Substitutes', only the heavy cream row says '(for use in cooking and baking)'." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/enrichment/ps003-substitutions.test.mjs", "exit": 0 },
+    { "command": "node scripts/enrichment/validate-substitutions.mjs", "exit": 0 },
+    { "command": "node --test tests/enrichment/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level quick", "exit": 0 }
+  ],
+  "notes": "All ACs met; both sources support every swap and amount. One low defect: most 'use' values are not on the cited pages, contradicting the file note; suggested fix 'not specified by source' or reword the note. Gate WARN is pre-existing; review-1 repairs are in place."
+}

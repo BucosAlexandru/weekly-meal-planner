@@ -30,7 +30,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as fontkit from 'fontkit';
-import PDFDocument from '@react-pdf/pdfkit';
+// @react-pdf/font loads the standard-14 fonts through pdfkit (the upstream
+// package since @react-pdf/renderer 4.9 / @react-pdf/font 4.1; the fork
+// @react-pdf/pdfkit before) — use the same one so Helvetica coverage matches.
+import PDFDocument from 'pdfkit';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PDF_SRC_PATH = path.join(ROOT, 'api', 'generate-pdf.js');

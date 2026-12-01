@@ -1,0 +1,26 @@
+{
+  "task": "SF-011",
+  "head": "wt:416e2ae105bfe5ecaf1c389ff59f4bea006fca47f6e592442d8be0247a82c6e5",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "Every documented false-hit group is masked in the locales where it occurs. tests/allergens/sf011-locale-masks.test.mjs has four checks for this: (a) a per-phrase test runs every SF011_MASKS phrase (more than 200) and checks it gives no hit for its allergen; (b) 17 flour pairs covering chickpea/gram, cornmeal/polenta, cassava/farofa and tapioca, the four groups review-3 found untested; (c) 61 GROUPS pairs, each a masked line plus the same line with a real allergen word that must still hit; (d) owner-rule-3 pastry probes. `node --test tests/allergens/` passes 22/22. With the previous reviewer's probe script, the review-3 pastry cases are now detected: 'formare una pasta frolla' gives frolla, 'hasta formar una pasta quebrada' gives quebrada, 'étaler en pâte fine feuilletée' gives feuilletee." },
+    { "ac": 2, "met": true, "evidence": "The inventory test checks that no LEXICON term or SF-009 mask was removed, and that new masks and new terms are exactly SF011_MASKS and SF011_TERMS. Every mask is a phrase. The review-1 test (DE Butter / FR oeufs ⇒ ABSENT excluded) passes. The recall floor test and the 'no pair drops more than 2 points' test pass. My own comparison of old and new lexicons on aligned EN-detected lines (scratch sf011-r4-recall.mjs): only one EN-CONFIRMED line loses its locale hit, main:209 ro 'smântână de cocos' (milk|ro 94.8 → 94.7). The added pastry terms gain 11 hits (es hojaldre ×10, it frolla)." },
+    { "ac": 3, "met": true, "evidence": "I recomputed the conflict entries with localeConsistency in two configurations: the SF-009 fixture lexicon and masks give 945, the current lexicon gives 239. Entries removed: 706; entries added: 0. The 706 rows in report §2 match the removed set exactly (scratch sf011-r4-rows.mjs: none missing, none extra). Re-running localeHit on every listed row: {n:706, still:0, missing:0}." },
+    { "ac": 4, "met": true, "evidence": "`node scripts/allergens/preclassify.mjs --check` exits 0. The full gate passes, including 'generated output in sync with sources'. locale-conflicts.md has 177 rows, matching the report's 503 → 177. The report has before/after tables per allergen and per locale (945 → 239), §2 removed rows with reasons, §3 the 21 ambiguous entries left, and §4 limits." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/allergens/sf011-locale-lexicon.md", "line": 1046, "description": "§4 says that two locale lines lose a hit English still has (main:209 ro, main:553 ar). This is only true for EN-CONFIRMED lines. Counting EN-POSSIBLE lines too, 11 lines lose their locale hit: main:553 cassava flour in ro/es/fr/de/pt/it/tr/ar, main:69 ar 'شعيرية أرز', main:251 zh '鱿鱼' (fish POSSIBLE), and main:209 ro. All of these are correct false-hit corrections, and none changes a conflict, because conflicts need EN UNKNOWN. Only the wording of the report is wrong.", "reproduction": "node scratch_phase2/review/sf011-r4-recall.mjs old / new, then compare sets: 'lost' lists 11 entries, 10 of them at POSSIBLE level." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff SF-011 --json (fingerprint = HEAD, 9 files, all in scope, no FOREIGN)", "exit": 0 },
+    { "command": "node --test tests/allergens/", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "node scripts/allergens/preclassify.mjs --check", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (includes npm test)", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-probe.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-r4-count.mjs old|oldmask|new (945 / 945 / 239)", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-r4-rows.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/sf011-r4-recall.mjs old|new", "exit": 0 }
+  ],
+  "notes": "The review-3 medium defect is fixed: there are flour probes and a per-phrase test, and adding pastry terms closes the low issue that paste masks could hide real pastry. The 'before' state rests on the builder-made SF-009 fixture, because these files were never committed. That fixture reproduces exactly the 945 entries the report claims. The full gate's only WARN (the CI node --check list misses api/chat.js, check-token.js and coach.js) predates this task and is outside its scope."
+}

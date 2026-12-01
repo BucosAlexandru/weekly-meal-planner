@@ -1,6 +1,7 @@
 # CUISINE_CANONICAL_MAP
 
 **Status:** Phase 8A — Data Hygiene
+**Last updated:** 2026-11-22 (DOC-001) — §1 lists every origin in `ORIGIN_TO_CUISINE` (94) with its taxonomy cuisine id; stale statements in §1, §2 and §5 corrected.
 **Scope:** Source of truth for cuisine naming in `public/js/recipes.js → recipe.origin.en`.
 **Enforcement:** Manual at edit time + the slug-collision guard in `scripts/generate-content.mjs` (lines ~3612-3625). The English origin key is the only field that drives URL slugs and hub eligibility, so it must be a real country (or recognized polity).
 
@@ -12,96 +13,103 @@ URL pattern: `/<lc>/<recipe-prefix>/<slug(origin.en)>/` (e.g. `/en/recipes/unite
 
 Use the exact spelling in the left column for `origin.en`. Diacritics-free, English short-form name. If a recipe legitimately belongs to two cuisines (e.g. Levantine staples shared by Lebanon and Syria), pick the most defensible single claim — do not split a recipe across two hubs.
 
-| Canonical `origin.en` | URL slug | Notes |
-|---|---|---|
-| Algeria | algeria | |
-| Argentina | argentina | |
-| Armenia | armenia | |
-| Australia | australia | |
-| Belgium | belgium | |
-| Bosnia and Herzegovina | bosnia-and-herzegovina | |
-| Brazil | brazil | |
-| Cambodia | cambodia | |
-| Canada | canada | |
-| Cape Verde | cape-verde | |
-| Chile | chile | |
-| China | china | Sub-styles (Sichuan, Cantonese, …) stay under China — do not split into per-province hubs. |
-| Colombia | colombia | |
-| Croatia | croatia | |
-| Cuba | cuba | |
-| Cyprus | cyprus | |
-| Czech Republic | czech-republic | |
-| Denmark | denmark | |
-| Dominican Republic | dominican-republic | |
-| Ecuador | ecuador | |
-| Egypt | egypt | |
-| El Salvador | el-salvador | |
-| Estonia | estonia | |
-| Ethiopia | ethiopia | |
-| Finland | finland | |
-| France | france | |
-| Georgia | georgia | |
-| Germany | germany | Includes Austrian-origin dishes the German diaspora popularized (Schnitzel sits here). |
-| Ghana | ghana | |
-| Greece | greece | |
-| Guatemala | guatemala | |
-| Hungary | hungary | |
-| India | india | Sub-regions (Punjabi, South Indian, Bengali) stay under India. |
-| Indonesia | indonesia | |
-| Iran | iran | |
-| Iraq | iraq | |
-| Israel | israel | |
-| Italy | italy | |
-| Jamaica | jamaica | |
-| Japan | japan | |
-| Kuwait | kuwait | |
-| Kyrgyzstan | kyrgyzstan | |
-| Latvia | latvia | |
-| Lebanon | lebanon | Phase 8A: promoted to hub via Lentil Soup reassignment. |
-| Lithuania | lithuania | |
-| Malaysia | malaysia | |
-| Mexico | mexico | |
-| Moldova | moldova | |
-| Mongolia | mongolia | |
-| Morocco | morocco | |
-| Nepal | nepal | |
-| Netherlands | netherlands | |
-| New Zealand | new-zealand | |
-| Nigeria | nigeria | |
-| North Korea | north-korea | |
-| Norway | norway | |
-| Pakistan | pakistan | |
-| Peru | peru | |
-| Philippines | philippines | |
-| Poland | poland | |
-| Portugal | portugal | |
-| Republic of the Congo | republic-of-the-congo | |
-| Romania | romania | |
-| Russia | russia | |
-| Samoa | samoa | |
-| Scotland | scotland | Sub-national, but UK has separate culinary identities; keep as standalone for Cullen Skink etc. |
-| Serbia | serbia | |
-| Singapore | singapore | |
-| Slovenia | slovenia | |
-| South Africa | south-africa | |
-| South Korea | south-korea | |
-| Spain | spain | |
-| Sri Lanka | sri-lanka | |
-| Sudan | sudan | |
-| Sweden | sweden | |
-| Switzerland | switzerland | |
-| Syria | syria | |
-| Thailand | thailand | Phase 8A: Coconut Rice reassigned here (was "Asia"). |
-| Tunisia | tunisia | |
-| Turkey | turkey | |
-| Turkmenistan | turkmenistan | |
-| Ukraine | ukraine | |
-| United Kingdom | united-kingdom | Phase 8A: canonical spelling. **NEVER use "UK"** as `origin.en`. |
-| Uruguay | uruguay | Reserved (no recipes yet). |
-| USA | usa | |
-| Uzbekistan | uzbekistan | |
-| Venezuela | venezuela | |
-| Vietnam | vietnam | |
+| Canonical `origin.en` | URL slug | Cuisine id (`scripts/taxonomy/cuisines.mjs`) | Recipes | Notes |
+|---|---|---|---|---|
+| Algeria | algeria | `algeria` | 1 |  |
+| Argentina | argentina | `argentina` | 12 |  |
+| Armenia | armenia | `armenia` | 1 |  |
+| Australia | australia | `australia` | 10 |  |
+| Austria | austria | `austria` | 10 | Added 2026-11-22 (was missing; the doc said Austrian dishes sit under Germany). Wiener Schnitzel (id=409), Tafelspitz, Kaiserschmarrn, Apfelstrudel, Semmelknödel, Sachertorte. |
+| Bangladesh | bangladesh | `bangladesh` | 5 | Added 2026-11-22; previously marked "reserved — no recipes yet" (§2). |
+| Belgium | belgium | `belgium` | 10 |  |
+| Bosnia and Herzegovina | bosnia-and-herzegovina | `bosnia_and_herzegovina` | 1 |  |
+| Brazil | brazil | `brazil` | 12 |  |
+| Bulgaria | bulgaria | `bulgaria` | 5 | Added 2026-11-22 (was missing). |
+| Cambodia | cambodia | `cambodia` | 10 |  |
+| Canada | canada | `canada` | 1 |  |
+| Cape Verde | cape-verde | `cape_verde` | 1 |  |
+| Chile | chile | `chile` | 1 |  |
+| China | china | `china` | 20 | Sub-styles (Sichuan, Cantonese, …) stay under China — do not split into per-province hubs. |
+| Colombia | colombia | `colombia` | 1 |  |
+| Croatia | croatia | `croatia` | 10 |  |
+| Cuba | cuba | `cuba` | 13 |  |
+| Cyprus | cyprus | `cyprus` | 1 |  |
+| Czech Republic | czech-republic | `czech_republic` | 1 |  |
+| Denmark | denmark | `denmark` | 1 |  |
+| Dominican Republic | dominican-republic | `dominican_republic` | 1 |  |
+| Ecuador | ecuador | `ecuador` | 12 |  |
+| Egypt | egypt | `egypt` | 11 |  |
+| El Salvador | el-salvador | `el_salvador` | 1 |  |
+| Estonia | estonia | `estonia` | 1 |  |
+| Ethiopia | ethiopia | `ethiopia` | 11 |  |
+| Finland | finland | `finland` | 10 |  |
+| France | france | `france` | 23 |  |
+| Georgia | georgia | `georgia` | 14 |  |
+| Germany | germany | `germany` | 12 | German dishes. Schnitzel (id=17) stays here; Austrian dishes have their own `Austria` hub since 2026 (see Austria). |
+| Ghana | ghana | `ghana` | 1 |  |
+| Greece | greece | `greece` | 16 |  |
+| Guatemala | guatemala | `guatemala` | 1 |  |
+| Hungary | hungary | `hungary` | 13 |  |
+| India | india | `india` | 14 | Sub-regions (Punjabi, South Indian, Bengali) stay under India. |
+| Indonesia | indonesia | `indonesia` | 14 |  |
+| International | international | `international` | 1 | Pseudo-origin used by one recipe (id=214); mapped to cuisine `international`; below the hub threshold (§8). Not a country — do not use for new recipes. |
+| Iran | iran | `iran` | 12 |  |
+| Iraq | iraq | `iraq` | 1 |  |
+| Israel | israel | `israel` | 10 |  |
+| Italy | italy | `italy` | 22 |  |
+| Jamaica | jamaica | `jamaica` | 1 |  |
+| Japan | japan | `japan` | 20 |  |
+| Kenya | kenya | `kenya` | 5 | Added 2026-11-22 (was missing). |
+| Kuwait | kuwait | `kuwait` | 1 |  |
+| Kyrgyzstan | kyrgyzstan | `kyrgyzstan` | 1 |  |
+| Latvia | latvia | `latvia` | 1 |  |
+| Lebanon | lebanon | `lebanon` | 12 | Phase 8A: promoted to hub via Lentil Soup reassignment. |
+| Lithuania | lithuania | `lithuania` | 1 |  |
+| Malaysia | malaysia | `malaysia` | 12 |  |
+| Mediterranean | mediterranean | `mediterranean` | 1 | Regional pseudo-origin used by one recipe (id=227); mapped to cuisine `mediterranean`; below the hub threshold (§8). Prefer a country for new recipes. |
+| Mexico | mexico | `mexico` | 15 |  |
+| Moldova | moldova | `moldova` | 1 |  |
+| Mongolia | mongolia | `mongolia` | 1 |  |
+| Morocco | morocco | `morocco` | 13 |  |
+| Myanmar | myanmar | `myanmar` | 5 | Added 2026-11-22; previously marked "reserved — no recipes yet" (§2). |
+| Nepal | nepal | `nepal` | 1 |  |
+| Netherlands | netherlands | `netherlands` | 12 |  |
+| New Zealand | new-zealand | `new_zealand` | 1 |  |
+| Nigeria | nigeria | `nigeria` | 12 |  |
+| North Korea | north-korea | `north_korea` | 1 |  |
+| Norway | norway | `norway` | 1 |  |
+| Pakistan | pakistan | `pakistan` | 12 |  |
+| Peru | peru | `peru` | 14 |  |
+| Philippines | philippines | `philippines` | 10 |  |
+| Poland | poland | `poland` | 10 |  |
+| Portugal | portugal | `portugal` | 12 |  |
+| Republic of the Congo | republic-of-the-congo | `republic_of_the_congo` | 1 |  |
+| Romania | romania | `romania` | 22 |  |
+| Russia | russia | `russia` | 10 |  |
+| Samoa | samoa | `samoa` | 1 |  |
+| Scotland | scotland | `scotland` | 1 | Sub-national, but UK has separate culinary identities; keep as standalone for Cullen Skink etc. |
+| Serbia | serbia | `serbia` | 1 |  |
+| Singapore | singapore | `singapore` | 1 |  |
+| Slovenia | slovenia | `slovenia` | 1 |  |
+| South Africa | south-africa | `south_africa` | 1 |  |
+| South Korea | south-korea | `south_korea` | 25 |  |
+| Spain | spain | `spain` | 12 |  |
+| Sri Lanka | sri-lanka | `sri_lanka` | 1 |  |
+| Sudan | sudan | `sudan` | 1 |  |
+| Sweden | sweden | `sweden` | 10 |  |
+| Switzerland | switzerland | `switzerland` | 10 |  |
+| Syria | syria | `syria` | 13 |  |
+| Thailand | thailand | `thailand` | 14 | Phase 8A: Coconut Rice reassigned here (was "Asia"). |
+| Tunisia | tunisia | `tunisia` | 12 |  |
+| Turkey | turkey | `turkey` | 12 |  |
+| Turkmenistan | turkmenistan | `turkmenistan` | 1 |  |
+| Ukraine | ukraine | `ukraine` | 1 |  |
+| United Kingdom | united-kingdom | `united_kingdom` | 10 | Phase 8A: canonical spelling. **NEVER use "UK"** as `origin.en`. |
+| USA | usa | `usa` | 10 |  |
+| Uzbekistan | uzbekistan | `uzbekistan` | 10 |  |
+| Venezuela | venezuela | `venezuela` | 1 |  |
+| Vietnam | vietnam | `vietnam` | 15 |  |
+| Uruguay | uruguay | — (not in `ORIGIN_TO_CUISINE`) | 0 | Reserved (no recipes yet); add it to the taxonomy together with its first recipe. |
 
 ---
 
@@ -116,10 +124,10 @@ These labels existed in the corpus before Phase 8A and must always be rewritten:
 | `England` | `United Kingdom` (or `Scotland` if a Scottish dish like Cullen Skink). | England is not a separate hub today. |
 | `Holland` | `Netherlands` | |
 | `Persia` | `Iran` | |
-| `Burma` | `Myanmar` (reserved — no recipes yet). | |
+| `Burma` | `Myanmar` | Myanmar has recipes since 2026 (corrected 2026-11-22; was "reserved"). |
 | `Czechia` | `Czech Republic` | |
 | `North Macedonia` | (reserved — no recipes yet). | |
-| `Bangladesh` | `Bangladesh` (reserved — no recipes yet). | |
+| `Bangladesh` | `Bangladesh` | Has recipes since 2026 (corrected 2026-11-22; was "reserved"). |
 
 ---
 
@@ -137,12 +145,14 @@ These MUST NOT appear as canonical origins. They are too vague or too broad to s
 | `Scandinavia` / `Nordic` | Region. | Pick `Sweden` / `Norway` / `Finland` / `Denmark` / `Iceland`. |
 | `Balkans` | Region. | Pick `Croatia` / `Serbia` / `Slovenia` / `Bosnia and Herzegovina`. |
 | `Caucasus` | Region. | Pick `Georgia` / `Armenia` / `Azerbaijan`. |
-| `Mediterranean` | Marketing region. | Pick the country. |
-| `International` / `Fusion` / `Global` | Non-cuisine. | Pick the dominant origin or reject the recipe. |
+| `Mediterranean` | Marketing region. | Pick the country. *Legacy exception (2026-11-22): recipe id=227 still uses it — see below.* |
+| `International` / `Fusion` / `Global` | Non-cuisine. | Pick the dominant origin or reject the recipe. *Legacy exception (2026-11-22): recipe id=214 still uses `International` — see below.* |
 | `Worldwide` / `Various` | Same. | Same. |
 | Continent + adjective (e.g. `East Asian`, `Southeast Asian`) | Region. | Country only. |
 
 **Single exception** — the `Middle East` and `Asia` labels remained in the data only because two specific recipes used them. Phase 8A clears both. Any future reintroduction of a regional bucket is a build-time error in disguise: the recipe is misclassified.
+
+**Still in the data (checked 2026-11-22):** two recipes kept a forbidden value: id=214 Lamb Stew (`International`) and id=227 Grilled Sea Bream (`Mediterranean`). `scripts/taxonomy/cuisines.mjs` maps them to the pseudo-cuisines `international` / `mediterranean` so they stay indexed (both are single-recipe, below the hub threshold, so they produce no hub URL). They are listed in §1 for completeness, **not** as allowed values. Reassigning them to a country is an open content decision (it changes their cuisine filter; no URL changes because neither has a hub).
 
 ---
 
@@ -181,7 +191,7 @@ Some dishes have legitimate parallel claims from multiple countries. Rule: **one
 | Borscht / Borsch / Barszcz | Russia, Ukraine, Poland each may have their own variant — different `name.en` + clear cultural framing required. |
 | Biryani | `Pakistan` (existing id=61). If India gets a biryani, use `Hyderabadi Biryani` (distinct name) — never `Biryani` alone. |
 | Ceviche | `Peru` (existing id=65). Ecuador has `Shrimp Ceviche` (id=103) — disambiguated by adjective. Mexico/Chile additions must follow the same pattern (`Ceviche Mexicano`, `Ceviche Verde`). |
-| Schnitzel | `Germany` (existing id=17). Polish kotlet schabowy must use the Polish name; never `Pork Schnitzel`. |
+| Schnitzel | `Germany` (existing id=17); Wiener Schnitzel (id=409) is `Austria`. Polish kotlet schabowy must use the Polish name; never `Pork Schnitzel`. |
 | Empanada | `Argentina` (existing id=8). Latin variants must use the country-modifier (`Empanadas Chilenas`, `Empanadas de Pino`). |
 | Tamales | `Mexico` (existing id=29). Guatemalan/Honduran/Salvadoran variants need a modifier. |
 | Couscous | `Morocco` (planned) or `Tunisia` (Couscous Tunisien). Both can coexist with distinct names. |
@@ -225,7 +235,7 @@ When adding a new recipe, the `origin.en` must:
 5. Never use any value from §3 (forbidden list).
 6. If the dish has cross-cuisine parallel claims, follow §5 — single canonical hub + disambiguating English `name.en` on any sibling variant.
 
-These rules are checked by hand at PR-review time; there is no automated enforcement yet. A future improvement would be a build-time check in `generate-content.mjs` that throws on any `origin.en` not in the canonical list.
+These rules are checked by hand at PR-review time. Partial automation (2026-11-22): `scripts/taxonomy/validate.mjs` (check 8) fails when a **pilot** recipe's `origin.en` has no mapping in `ORIGIN_TO_CUISINE` or contradicts its curated cuisine id; it does not cover the full corpus and does not reject the §3 values that are mapped as pseudo-cuisines. A future improvement would be a build-time check in `generate-content.mjs` that throws on any `origin.en` not in the canonical list.
 
 ---
 

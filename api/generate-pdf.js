@@ -106,9 +106,9 @@ Font.register({
 // NotoSansDevanagari has no '~' or '€', so "~€61" was drawn as Helvetica '~€'
 // + Devanagari '61' — two font runs, too wide for the stat column, and the
 // line breaker split it as "~€-" / "61". Hindi TEXT never uses Roboto.
-const ROBOTO_LOCALES = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'ru', 'hi', ''];
+const ROBOTO_LOCALES = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'it', 'tr', 'ru', 'hi', 'ar', ''];
 // Locales whose body font lacks the symbols used in the hero numbers (~ € ').
-const HERO_NUMBER_FONT = { hi: 'Roboto-hi' };
+const HERO_NUMBER_FONT = { hi: 'Roboto-hi', ar: 'Roboto-ar' };
 for (const lc of ROBOTO_LOCALES) {
   Font.register({
     family: lc ? `Roboto-${lc}` : 'Roboto',
@@ -979,7 +979,46 @@ export function MealPlanDocument(plan) {
     footerEl,
   );
 
-  return h(Document, { title: plan.title || 'Weekly meal plan', author: 'Meal-Planner.ro' }, pageEl);
+  const doc = h(Document, { title: plan.title || 'Weekly meal plan', author: 'Meal-Planner.ro' }, pageEl);
+  return RTL_LANGS.has(plan.lang) ? mirrorForRtl(doc) : doc;
+}
+
+// ── Right-to-left documents (PDF-002) ──────────────────────────────────────
+// Applied ONLY to RTL locales (ar), after the tree is built, so the other 13
+// locales' documents are untouched.
+//   - rows are mirrored (row → row-reverse) so labels, stats and columns read
+//     right to left;
+//   - text containing Arabic starts with RIGHT-TO-LEFT MARK (U+200F), so the
+//     bidi algorithm resolves the line as an RTL paragraph and numbers/Latin
+//     land on the correct side ("2 ملعقة …", "4 حصص"), and is right-aligned.
+//     NOT style direction:'rtl': in @react-pdf/textkit 7 that makes any
+//     intrinsic-width text inside a row measure as 0 and vanish (section
+//     titles, day headers, pills — verified on renders);
+//   - no letter spacing: tracking breaks Arabic cursive joining.
+// Pure numbers / Latin ("~€61", "45 min", "MEAL-PLANNER.RO") stay LTR runs.
+const RTL_LANGS = new Set(['ar']);
+const flatStyle = s => Object.assign({}, ...[].concat(s || []).filter(Boolean).map(x => (Array.isArray(x) ? flatStyle(x) : x)));
+const ARABIC_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+const textOfChildren = c => (c == null || typeof c === 'boolean' ? '' : typeof c === 'string' || typeof c === 'number' ? String(c)
+  : Array.isArray(c) ? c.map(textOfChildren).join('') : c.props ? textOfChildren(c.props.children) : '');
+const RLM = '‏';
+function mirrorForRtl(node) {
+  if (node == null || typeof node !== 'object' || !node.props) return node;
+  const kids = node.props.children;
+  let children = Array.isArray(kids) ? kids.map(mirrorForRtl) : mirrorForRtl(kids);
+  const extra = {};
+  if (node.type === Text) {
+    extra.letterSpacing = 0;
+    if (ARABIC_RE.test(textOfChildren(kids))) {
+      if (typeof children === 'string') children = RLM + children;
+      else if (Array.isArray(children) && typeof children[0] === 'string') children = [RLM + children[0], ...children.slice(1)];
+      if (flatStyle(node.props.style).textAlign !== 'center') extra.textAlign = 'right';
+    }
+  } else if (node.type === View && flatStyle(node.props.style).flexDirection === 'row') {
+    extra.flexDirection = 'row-reverse';
+  }
+  const style = Object.keys(extra).length ? [...[].concat(node.props.style || []), extra] : node.props.style;
+  return React.cloneElement(node, { style, children });
 }
 
 // ── Language guard (pure) ──────────────────────────────────────────────────

@@ -1,0 +1,25 @@
+{
+  "task": "PL-003",
+  "head": "wt:8d47a8cfb4",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "app.js:520 renders ⇄ (.pw-btn pw-btn-swap, data-act=swap, aria-pressed=false) first in .pw-actions alongside reroll/remove; syncSlotDisplay (~708-714) sets aria-label/title from pw.swapWith. style.css:2807 .pw-btn 44x44, only (hover:hover) and (pointer:fine) shrinks to 30px; desktop opacity .55, always visible. Actions hidden only on empty slots (style.css:2806), consistent with AC (filled slots)." },
+    { "ac": 2, "met": true, "evidence": "startPwSwap adds .pw-swap-src, aria-pressed='true', shows #pw-swap-banner with pw.swapPick + 'Renunță'; click handler routes pw-swap-cancel → cancelPwSwap, any slot control with data-input → finishPwSwap; swapAction 'cancel' for the source; Escape keydown cancels. swapWrites exchanges value + recipeId/recipeRaw/recipeEn; empty target → move. pl003 tests cover these." },
+    { "ac": 3, "met": true, "evidence": "finishPwSwap: before = pwSnapshotPlan(), writes only through setSlotValue, then showChangeToast({ bulk: changedEntries(before, pwSlotState()), label: pw.actSwap, text }) → one undo step (app.js:1268-1272); undoLastStep restores value+identity; toast names both meals and slots." },
+    { "ac": 4, "met": true, "evidence": "Isolated diff vs PL-002 done checkpoint adds no draggable and no drag/drop listeners; test 'no drag-and-drop anywhere in the planner (SB-15)' passes." },
+    { "ac": 5, "met": true, "evidence": "public/js/plan-swap.js pure (46 lines); tests/planner/pl003-click-swap.test.mjs 10/10; 7 keys × 14 locales (+98 i18n lines); node --test tests/planner/ 105/105; only existing test change is the sf004 inventory 18→19 with reason comment; new test 'the swap path brings no new recipe into the plan'. Full gate passes once verify-corpus-counts is re-run under Git Bash (Windows wc issue)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 577, "description": "If the cards re-render while a swap is pending, renderWeekCards nulls _pwSwapFrom but does not remove the pw-swapping class from the persistent #plan-cards container, so dashed target outlines linger until the next swap/cancel. Fix: call cancelPwSwap(false) instead.", "reproduction": "ensurePlanCardsContainer reuses #plan-cards (app.js:474-481); only cancelPwSwap removes 'pw-swapping' (~747); render path at 577 only nulls the variable." },
+    { "severity": "low", "verified": true, "file": "public/js/app.js", "line": 19, "description": "slotPosition is imported from plan-swap.js but never used in app.js.", "reproduction": "Only occurrence of 'slotPosition' in app.js is the import on line 19." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PL-003.md", "line": 13, "description": "Evidence states the PL-003 test file has '11 tests'; it has 10.", "reproduction": "node --test tests/planner/pl003-click-swap.test.mjs → 'ℹ tests 10, pass 10'" }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl003-click-swap.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (PowerShell)", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash; 10767 pages / 10766 URLs OK)", "exit": 0 }
+  ],
+  "notes": "Full gate failed only at verify-corpus-counts due to the Windows 'wc' issue; all other checks passed and the Git Bash re-run passed. factory diff fingerprint matches HEAD, no FOREIGN files. PL-003 change isolated vs PL-002 done checkpoint: app.js +89, i18n +98, CSS +46, min.css regenerated, sf004 count 18→19."
+}

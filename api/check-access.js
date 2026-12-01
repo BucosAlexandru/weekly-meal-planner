@@ -5,7 +5,15 @@
 // 'active' — true means premium is valid right now
 // 'until'  — highest expiry timestamp in milliseconds (null = lifetime)
 //
+// PRIVACY (SEC-003): the email travels in a POST JSON body, never in the URL.
+// URLs end up in Vercel request logs, CDN logs, browser history and Referer
+// headers; a body does not. `GET ?email=` is still answered for tabs that
+// loaded the old app.js before a deploy (compat for one release, see
+// docs/autonomous/reports/staged/RC-2026-11-27/SEC-003/README.md); the shipped client never
+// sends it. `GET ?session_id=` (a Stripe id, not personal data) stays.
+//
 import { createClient } from '@supabase/supabase-js';
+import { requestIdentity, accessFromRows } from './_lib/verifiedIdentity.js';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -13,12 +21,39 @@ const supabase = createClient(
 );
 
 export default async function handler(req, res) {
-  let { email } = req.query;
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  // AC-003 (C-lite): with `Authorization: Bearer <session>` from
+  // /api/verify-access the answer is about the VERIFIED email only. Any email
+  // or session_id in the request is ignored, and a bad/expired token is refused
+  // without falling back to them (fails closed). Without the header the legacy
+  // path below is unchanged (owner decision before it is switched off).
+  const identity = await requestIdentity(req);
+  if (identity.mode === 'refused') return res.status(401).json({ error: 'invalid_session' });
+  if (identity.mode === 'verified') {
+    const { data: vrows, error: verr } = await supabase
+      .from('tokens')
+      .select('expires_at')
+      .eq('email', identity.email)
+      .order('expires_at', { ascending: false });
+    if (verr) {
+      console.error('[check-access] Supabase error:', verr.message);
+      return res.status(500).json({ error: 'Database error' });
+    }
+    return res.status(200).json({ ...accessFromRows(vrows), verified: true });
+  }
+
+  const input =req.method === 'POST' ? (req.body && typeof req.body === 'object' ? req.body : {}) : (req.query || {});
+  let { email } = input;
   // Case-insensitive: a user who checked out as "John@Gmail.com" but later
   // types "john@gmail.com" (or vice versa) must still match. Every write
   // path (stripe-webhook.js) lowercases too, so stored rows always agree.
   if (typeof email === 'string') email = email.trim().toLowerCase() || undefined;
-  const { session_id: sessionId } = req.query;
+  const { session_id: sessionId } = input;
 
   // P1 (session_id propagation): right after Stripe redirects back, the buyer
   // has a session_id in the URL but has never typed their email ON THE SITE

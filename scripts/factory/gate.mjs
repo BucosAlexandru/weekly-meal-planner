@@ -21,6 +21,7 @@ import {
   loadContext, saveState, appendProgress, appendEvidence, dirtyWork, now,
   ALWAYS_IN_SCOPE, BOOKKEEPING, PROTECTED_BRANCHES,
 } from './lib/context.mjs';
+import { isNoCommit, taskChanges, writeCheckpoint, snapshotBuffers, restoreBuffers, dirtyPaths, shortFp } from './lib/nocommit.mjs';
 
 const args = process.argv.slice(2);
 const flag = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
@@ -34,6 +35,11 @@ if (taskId && (!runId || runId === true)) { console.error('--run <RUN_ID> requir
 const level = flag('level') || task?.gate || 'quick';
 if (!['quick', 'full'].includes(level)) { console.error(`bad --level ${level}`); process.exit(2); }
 
+// No-commit mode: the gate judges the task's uncommitted change set (vs its
+// start baseline) and records its fingerprint instead of HEAD.
+const nc = isNoCommit(ctx.state);
+const ncTs = task && nc ? ctx.state.tasks[task.id] : null;
+const ncStart = ncTs?.baseline ? taskChanges(ctx, ncTs) : null;
 const startedAt = now();
 const logDir = path.join(lockPaths(ctx.common).logs, runId && runId !== true ? runId : 'manual');
 fs.mkdirSync(logDir, { recursive: true });
@@ -70,7 +76,7 @@ function menuWeek() {
   return Math.floor((day - Date.UTC(2024, 0, 1)) / (7 * 86400000));
 }
 
-console.log(`gate level=${level}${task ? ` task=${task.id}` : ''} head=${head(ctx.root).slice(0, 10)} log=${logFile}`);
+console.log(`gate level=${level}${task ? ` task=${task.id}` : ''} head=${head(ctx.root).slice(0, 10)}${ncStart ? ` no-commit fingerprint=${shortFp(ncStart.fingerprint)} (${ncStart.files.length} file(s))` : ''} log=${logFile}`);
 
 // ── structural ───────────────────────────────────────────────────────────────
 check('factory state valid', () => {
@@ -91,13 +97,23 @@ if (task) {
     ok: ['RUNNING', 'REVIEW'].includes(ts.status) && ts.runId === runId,
     detail: `status ${ts.status}, owner ${ts.runId}`,
   }));
-  check('clean tree (gate checks committed HEAD)', () => {
-    const d = dirtyWork(ctx);
-    return { ok: !d.length, detail: `uncommitted: ${d.map(e => e.file).join(', ')}` };
-  });
-  check('has commits since task start', () => ({ ok: !!ts.baseCommit && ts.baseCommit !== head(ctx.root), detail: 'no commit since task start' }));
+  if (nc) {
+    check('no-commit baseline recorded at task start', () => ({ ok: !!ncStart, detail: 'task was not started in no-commit mode' }));
+    check('HEAD unchanged since task start (no commits in no-commit mode)', () => ({ ok: !!ncStart && !ncStart.headMoved, detail: ncStart ? `HEAD ${ncStart.headNow.slice(0, 10)} ≠ baseline ${ts.baseline.head.slice(0, 10)}` : 'no baseline' }));
+    check('task has uncommitted changes since start', () => ({ ok: !!ncStart?.files.length, detail: 'no file differs from the task baseline' }));
+    check('ownership: no edits to files that were already modified at task start', () => ({
+      ok: !!ncStart && !ncStart.foreign.length,
+      detail: `belong to other work (dirty before ${task.id} started): ${(ncStart?.foreign || []).join(', ')}`,
+    }));
+  } else {
+    check('clean tree (gate checks committed HEAD)', () => {
+      const d = dirtyWork(ctx);
+      return { ok: !d.length, detail: `uncommitted: ${d.map(e => e.file).join(', ')}` };
+    });
+    check('has commits since task start', () => ({ ok: !!ts.baseCommit && ts.baseCommit !== head(ctx.root), detail: 'no commit since task start' }));
+  }
   check('scope', () => {
-    const files = ts.baseCommit ? changedFilesSince(ts.baseCommit, ctx.root) : [];
+    const files = nc ? (ncStart?.files || []) : ts.baseCommit ? changedFilesSince(ts.baseCommit, ctx.root) : [];
     const out = files.filter(f => !matchesAny(f, [...task.scope, ...ALWAYS_IN_SCOPE]));
     return { ok: !out.length, detail: `outside scope [${task.scope.join(', ')}]: ${out.slice(0, 20).join(', ')}${out.length > 20 ? ` …(+${out.length - 20})` : ''}` };
   });
@@ -111,7 +127,8 @@ check('no curly quotes in public/js/recipes.js', () => {
 });
 
 check('node --check api/**/*.js + factory scripts', () => {
-  const files = git(['ls-files', 'api/*.js', 'api/**/*.js', 'scripts/factory/*.mjs', 'scripts/factory/**/*.mjs'], ctx.root).split('\n').filter(Boolean);
+  const files = git(['ls-files', ...(nc ? ['--cached', '--others', '--exclude-standard'] : []), 'api/*.js', 'api/**/*.js', 'scripts/factory/*.mjs', 'scripts/factory/**/*.mjs'], ctx.root).split('\n').filter(Boolean)
+    .filter(f => fs.existsSync(ctx.abs(f)));
   const bad = [];
   for (const f of [...new Set(files)]) { const r = sh(`node --check "${f}"`); if (!r.ok) bad.push(`${f}: ${tail(r.out)}`); }
   return { ok: !bad.length, detail: bad.join('\n') };
@@ -125,8 +142,9 @@ check('CI node --check list covers every api file (CLAUDE.md invariant 6)', () =
 }, { warnOnly: true });
 
 check('no secrets committed', () => {
-  const live = gitTry(['grep', '-n', '-I', '-E', 'sk_live_[A-Za-z0-9]{8,}', '--', '.', ':(exclude)node_modules'], ctx.root);
-  const svc = gitTry(['grep', '-n', '-I', '-E', 'SUPABASE_SERVICE_ROLE_KEY\\s*=', '--', '*.js', '*.mjs', '*.cjs', '*.json', '*.env'], ctx.root);
+  const ut = nc ? ['--untracked'] : []; // no-commit: uncommitted new files are scanned too
+  const live = gitTry(['grep', ...ut, '-n', '-I', '-E', 'sk_live_[A-Za-z0-9]{8,}', '--', '.', ':(exclude)node_modules'], ctx.root);
+  const svc = gitTry(['grep', ...ut, '-n', '-I', '-E', 'SUPABASE_SERVICE_ROLE_KEY\\s*=', '--', '*.js', '*.mjs', '*.cjs', '*.json', '*.env'], ctx.root);
   const svcBad = svc.out.split('\n').filter(l => l && !/process\.env/.test(l));
   const envFiles = git(['ls-files'], ctx.root).split('\n').filter(f => /(^|\/)\.env(\.|$)/.test(f) && !/\.example$/.test(f));
   const problems = [...(live.ok ? live.out.split('\n') : []), ...svcBad, ...envFiles.map(f => `tracked env file: ${f}`)];
@@ -142,6 +160,8 @@ if (task) {
 // ── full: real build must be reproducible from committed sources ────────────
 if (level === 'full') {
   const before = new Set(statusEntries(ctx.root).map(e => e.file));
+  // no-commit: pre-existing uncommitted files are compared and restored by content
+  const beforeBufs = nc ? snapshotBuffers(ctx, dirtyPaths(ctx)) : null;
   const week = menuWeek();
   check(`build (MENU_WEEK=${week})`, () => { const r = sh('npm run build', { MENU_WEEK: String(week) }); return { ok: r.ok, detail: tail(r.out) }; });
   check('npm run validate:plans', () => { const r = sh('npm run validate:plans'); return { ok: r.ok, detail: tail(r.out) }; });
@@ -151,7 +171,7 @@ if (level === 'full') {
   // PDF-004: a diff that touches a PDF input re-runs the 14-language PDF
   // regression suite explicitly (≈ 15–20 s; it also runs inside npm test).
   const PDF_INPUTS = ['api/generate-pdf.js', 'public/js/shopping-list.js', 'public/js/i18n.js'];
-  const taskFiles = task && ctx.state.tasks[task.id]?.baseCommit ? changedFilesSince(ctx.state.tasks[task.id].baseCommit, ctx.root) : [];
+  const taskFiles = nc ? (ncStart?.files || []) : task && ctx.state.tasks[task.id]?.baseCommit ? changedFilesSince(ctx.state.tasks[task.id].baseCommit, ctx.root) : [];
   const pdfTouched = taskFiles.filter(f => PDF_INPUTS.includes(f));
   if (pdfTouched.length) {
     check(`PDF regression suite (diff touches ${pdfTouched.join(', ')})`, () => { const r = sh('node --test tests/pdf/regression.test.mjs'); return { ok: r.ok, detail: tail(r.out) }; });
@@ -164,14 +184,21 @@ if (level === 'full') {
       const d = git(['diff', '-U0', '--', e.file], ctx.root).split('\n').filter(l => /^[-+](?![-+])/.test(l) && !/<lastmod>/.test(l));
       return d.length > 0;
     });
-    return { ok: !drift.length, detail: `build changed ${drift.length} file(s) — regenerate and commit them: ${drift.slice(0, 15).map(e => e.file).join(', ')}` };
+    const changedDirty = beforeBufs ? [...beforeBufs].filter(([f, buf]) => {
+      if (BOOKKEEPING.includes(f) || f.startsWith('docs/autonomous/')) return false;
+      let cur = null; try { cur = fs.readFileSync(ctx.abs(f)); } catch { /* deleted */ }
+      return buf === null ? cur !== null : (cur === null || !cur.equals(buf));
+    }).map(([f]) => f) : [];
+    const all = [...drift.map(e => e.file), ...changedDirty];
+    return { ok: !all.length, detail: `build changed ${all.length} file(s) — regenerate ${nc ? 'them' : 'and commit them'}: ${all.slice(0, 15).join(', ')}` };
   });
   // Restore everything the build touched (tracked → checkout, new → delete).
   const touched = statusEntries(ctx.root).filter(e => !before.has(e.file) && !BOOKKEEPING.includes(e.file) && !e.file.startsWith('docs/autonomous/'));
   const tracked = touched.filter(e => e.code !== '??').map(e => e.file);
   for (let i = 0; i < tracked.length; i += 200) git(['checkout', '--', ...tracked.slice(i, i + 200)], ctx.root);
   for (const e of touched.filter(e => e.code === '??')) fs.rmSync(ctx.abs(e.file), { force: true });
-  if (touched.length) console.log(`restored ${touched.length} build-touched file(s)`);
+  const restoredDirty = beforeBufs ? restoreBuffers(ctx, new Map([...beforeBufs].filter(([f]) => !BOOKKEEPING.includes(f) && !f.startsWith('docs/autonomous/')))) : [];
+  if (touched.length || restoredDirty.length) console.log(`restored ${touched.length + restoredDirty.length} build-touched file(s)`);
 }
 
 // ── verdict ──────────────────────────────────────────────────────────────────
@@ -182,13 +209,29 @@ console.log(`\nGATE ${verdict} (${level}, ${results.length} checks, ${secs}s)${f
 
 if (task) {
   const fresh = loadContext(); // re-read: nothing above may have rewritten state, but be safe
-  const h = head(fresh.root);
-  recordGate(fresh.state, task.id, { result: verdict, head: h, level, runId, failed, now: now().toISOString() });
+  let h = head(fresh.root);
+  if (nc && ncStart) {
+    // The gate vouches only for content it saw for the whole run.
+    const end = taskChanges(fresh, fresh.state.tasks[task.id]);
+    if (end.fingerprint !== ncStart.fingerprint) {
+      results.push({ name: 'task files unchanged during the gate', status: 'FAIL', ms: 0, detail: `${shortFp(ncStart.fingerprint)} → ${shortFp(end.fingerprint)}` });
+      failed.push('task files unchanged during the gate');
+      console.log(`FAIL task files unchanged during the gate (${shortFp(ncStart.fingerprint)} → ${shortFp(end.fingerprint)})`);
+    }
+    h = end.fingerprint;
+  }
+  const v2 = failed.length ? 'FAIL' : 'PASS';
+  recordGate(fresh.state, task.id, { result: v2, head: h, level, runId, failed, now: now().toISOString() });
   saveState(fresh);
   const rows = results.map(r => `| ${r.status === 'PASS' ? '✅' : r.status === 'WARN' ? '⚠️' : '❌'} ${r.status} | ${r.name.replace(/\|/g, '\\|')} | ${(r.ms / 1000).toFixed(1)}s |`);
-  appendEvidence(fresh, task.id, `\n### Gate ${now().toISOString()} — ${verdict} (${level}) @ ${h.slice(0, 10)}\n\n| result | check | time |\n|---|---|---|\n${rows.join('\n')}\n`);
-  appendProgress(fresh, { runId, task: task.id, event: `GATE ${verdict}`, detail: `${level}${failed.length ? `; failed: ${failed.join('; ')}` : ''}` });
+  appendEvidence(fresh, task.id, `\n### Gate ${now().toISOString()} — ${v2} (${level}) @ ${shortFp(h)}\n\n| result | check | time |\n|---|---|---|\n${rows.join('\n')}\n`);
+  appendProgress(fresh, { runId, task: task.id, event: `GATE ${v2}`, detail: `${level}${failed.length ? `; failed: ${failed.join('; ')}` : ''}` });
   const ts = fresh.state.tasks[task.id];
   if (ts.status === 'BLOCKED') console.log(`TASK BLOCKED: ${ts.blockedReason}`);
+  if (nc && ts.baseline) {
+    const cp = writeCheckpoint(fresh, task.id, ts, { label: `gate-${v2.toLowerCase()}`, runId });
+    console.log(`no-commit checkpoint #${cp.seq} (${cp.changes.files.length} file(s), ${shortFp(cp.changes.fingerprint)})`);
+  }
+  process.exit(v2 === 'PASS' ? 0 : 1);
 }
 process.exit(verdict === 'PASS' ? 0 : 1);

@@ -1,0 +1,403 @@
+// /api/stripe-webhook.js
+import Stripe from 'stripe';
+import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+// Funnel analytics: pseudonymous, deterministic email id so subscription_active
+// rows can join the anonymous client funnel without ever storing the raw email.
+function hashEmail(email) {
+  if (!email) return null;
+  const salt = process.env.ANALYTICS_HASH_SALT || '';
+  return crypto.createHmac('sha256', salt).update(String(email).trim().toLowerCase()).digest('hex');
+}
+
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+// Converts a Unix timestamp (seconds) to milliseconds for expires_at column
+function toMs(unixSeconds) {
+  if (!unixSeconds) return null;
+  return unixSeconds * 1000;
+}
+
+// SEC-001: Stripe API >= 2025-03-31 ("basil"; stripe-node 18 pins
+// 2025-06-30.basil) moved current_period_start/end from the subscription to its
+// items, and invoice.subscription to invoice.parent.subscription_details.
+// Read both shapes; never write a null expiry for a subscription (null = LIFETIME
+// in check-access / requirePremium).
+function periodEndSec(sub) {
+  if (!sub) return null;
+  const ends = (sub.items?.data || []).map(i => i?.current_period_end).filter(Number.isFinite);
+  if (ends.length) return Math.max(...ends);
+  return Number.isFinite(sub.current_period_end) ? sub.current_period_end : null;
+}
+function periodStartSec(sub) {
+  if (!sub) return null;
+  const starts = (sub.items?.data || []).map(i => i?.current_period_start).filter(Number.isFinite);
+  if (starts.length) return Math.min(...starts);
+  return Number.isFinite(sub.current_period_start) ? sub.current_period_start : null;
+}
+const isoOrNull = sec => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString() : null);
+const invoiceSubId = inv => inv?.subscription || inv?.parent?.subscription_details?.subscription || null;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEC-002: event ORDER is not trusted.
+// Stripe does not guarantee delivery order and re-delivers events (retries,
+// duplicates). A payload is a snapshot from when the event was created, so a
+// late customer.subscription.updated(active) or a duplicate
+// checkout.session.completed could restore access after a cancellation.
+// Rule: every event is only a trigger. The access we write is derived from the
+// subscription's CURRENT state, fetched from Stripe (strongly consistent).
+// Applying the current state is idempotent, so duplicates and any arrival order
+// converge on the same row. If Stripe cannot be reached, a grant is not written
+// and the handler answers 500 so Stripe retries later; a revocation from a
+// .deleted payload is still applied (revoking is always safe).
+// ─────────────────────────────────────────────────────────────────────────────
+// No premium access in these states (Stripe subscription lifecycle):
+//   canceled / incomplete_expired: terminal, a subscription never comes back;
+//   unpaid: dunning exhausted; incomplete: first payment not made;
+//   paused: trial ended without a payment method.
+const NO_ACCESS = new Set(['canceled', 'unpaid', 'incomplete_expired', 'incomplete', 'paused']);
+// States from which another (new) subscription of the same customer may take
+// over the customer's row. A row tied to a LIVE subscription is never taken
+// over by events of another subscription.
+const RELEASED = [...NO_ACCESS];
+// Terminal for a given subscription id: Stripe never reactivates it. A row in
+// one of these states is never written back to "live" by events of the SAME
+// subscription — this also closes the race where a slow delivery read
+// "active" before a concurrent .deleted wrote "canceled".
+const TERMINAL = ['canceled', 'incomplete_expired'];
+
+async function currentSubscription(subId) {
+  return stripe.subscriptions.retrieve(subId);
+}
+const isMissing = e => e?.code === 'resource_missing' || e?.statusCode === 404;
+
+// Access implied by a subscription's current state.
+//   expiresAt: ms to write; undefined = leave the stored value (active
+//   subscription without a readable period end: never guess, never null).
+function accessFor(sub) {
+  if (NO_ACCESS.has(sub.status)) return { live: false, expiresAt: Date.now() };
+  const endSec = periodEndSec(sub);
+  // active, trialing, past_due (Stripe is retrying the payment; the dunning
+  // setting "cancel / mark unpaid" ends it, see the SEC-002 checklist).
+  return { live: true, expiresAt: endSec ? endSec * 1000 : undefined };
+}
+
+function rowFor(sub, access) {
+  const item = sub.items?.data?.[0] || null;
+  const row = {
+    stripe_subscription_id: sub.id,
+    subscription_status:    sub.status,
+    current_period_start:   isoOrNull(periodStartSec(sub)),
+    current_period_end:     isoOrNull(periodEndSec(sub)),
+    cancel_at_period_end:   !!sub.cancel_at_period_end,
+    canceled_at:            sub.canceled_at ? new Date(sub.canceled_at * 1000).toISOString() : null,
+    price_id:               item?.price?.id   || null,
+    product_id:             item?.price?.product || null,
+  };
+  if (access.expiresAt !== undefined) row.expires_at = access.expiresAt;
+  else console.error('[webhook] subscription without a period end — expires_at left unchanged', sub.id);
+  return row;
+}
+
+// Which rows of this customer an event about `subId` may write:
+//   always the row already tied to this subscription (or an unlinked row);
+//   a LIVE subscription may also take over a row whose subscription ended
+//   (re-subscribe). An ended subscription never touches another one's row.
+//   A live write never resurrects a row of the same subscription that is
+//   already terminal (canceled / incomplete_expired).
+//   A live write of the same subscription never shortens a later expiry
+//   (a slow delivery that read the old period around a renewal).
+function targetFilter(subId, live, expiresAt) {
+  if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;
+  // (a provisional row, written while Stripe was unreachable, may be corrected down)
+  const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional)` : '';
+  return [
+    'stripe_subscription_id.is.null',
+    `and(stripe_subscription_id.eq.${subId},or(subscription_status.is.null,subscription_status.not.in.(${TERMINAL.join(',')}))${notShorter})`,
+    `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')}))`,
+  ].join(',');
+}
+
+// Insert a new row for this customer/subscription. Plain insert (no reliance on
+// a UNIQUE constraint on stripe_customer_id, which the repo cannot prove); if
+// such a constraint exists and a row is already there, 23505 = nothing to do.
+async function insertRow(row) {
+  const { error } = await supabase.from('tokens').insert(row);
+  if (error && error.code !== '23505') throw new Error('tokens insert failed: ' + error.message);
+}
+
+// Write the current state of `sub` to the customer's row (idempotent).
+async function syncSubscription(sub) {
+  const access = accessFor(sub);
+  const row = rowFor(sub, access);
+  const { data: updated, error } = await supabase
+    .from('tokens')
+    .update(row)
+    .eq('stripe_customer_id', sub.customer)
+    .or(targetFilter(sub.id, access.live, access.expiresAt))
+    .select('id');
+  if (error) throw new Error('tokens update failed: ' + error.message);
+
+  if (!updated?.length) {
+    // No row we may write: either the customer has no row yet (event before
+    // checkout) or their row belongs to another subscription that is still
+    // live / to this subscription after it ended. Never overwrite it — add a
+    // separate row for this subscription (readers take the best row per email).
+    // An ended subscription has nothing to create.
+    if (TERMINAL.includes(sub.status)) return access;
+    // A row of THIS subscription that the update could not write (terminal,
+    // guarded above) must not be duplicated into a live one.
+    const { data: own, error: selErr } = await supabase.from('tokens').select('id')
+      .eq('stripe_customer_id', sub.customer).eq('stripe_subscription_id', sub.id);
+    if (selErr) throw new Error('tokens lookup failed: ' + selErr.message);
+    if (own?.length) return access;
+    let email = null;
+    try {
+      const c = await stripe.customers.retrieve(sub.customer);
+      if (c.deleted) return access;
+      email = c.email ? c.email.trim().toLowerCase() : null;
+    } catch (e) {
+      if (!isMissing(e)) throw e;
+      return access;
+    }
+    await insertRow({ email, stripe_customer_id: sub.customer, ...row, expires_at: row.expires_at ?? Date.now() });
+  }
+  return access;
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).end('Method Not Allowed');
+  }
+
+  const sig   = req.headers['stripe-signature'];
+  const whsec = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!sig || !whsec) return res.status(400).send('Missing signature or secret');
+
+  let event;
+  try {
+    const raw = await readRawBody(req);
+    event = stripe.webhooks.constructEvent(raw, sig, whsec);
+  } catch (err) {
+    console.error('❌ Webhook signature failed:', err?.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  console.log('✅ Stripe event:', event.type);
+
+  try {
+    switch (event.type) {
+
+      // ─────────────────────────────────────────────────────────────
+      // 1. Checkout completed → link the customer row, access from the
+      //    subscription's CURRENT state (a duplicate / late delivery of an
+      //    old checkout cannot restore an ended subscription).
+      // ─────────────────────────────────────────────────────────────
+      case 'checkout.session.completed': {
+        const session    = event.data.object;
+        const customerId = session.customer || null;
+        // Anonymous funnel id set by create-checkout-session.js (no PII) — lets
+        // the subscription_active row below join the client-side funnel.
+        const anonId     = session.client_reference_id || null;
+
+        let email =
+          session.customer_email ||
+          session?.customer_details?.email ||
+          null;
+
+        if (!email && customerId) {
+          try {
+            const c = await stripe.customers.retrieve(customerId);
+            if (!c.deleted) email = c.email || null;
+          } catch {}
+        }
+        // Normalize once here so every row this handler writes/matches is
+        // lowercase — check-access.js and requirePremium.js lowercase their
+        // incoming lookups the same way, so a buyer who typed "John@Gmail.com"
+        // in Stripe's checkout still matches later as "john@gmail.com".
+        if (email) email = email.trim().toLowerCase();
+
+        const subId = session.subscription || null;
+        let expiresAt = null;   // one-time payment (no subscription): lifetime, unchanged
+        let status    = 'active';
+
+        if (!customerId) {
+          console.warn('checkout.session.completed: missing customerId');
+        } else if (!subId) {
+          // One-time payment: unchanged behaviour (lifetime row).
+          const linkRow = { email, stripe_subscription_id: null, subscription_status: status, expires_at: null };
+          const { data: existing } = await supabase.from('tokens').update(linkRow).eq('stripe_customer_id', customerId).select('id');
+          if (!existing?.length) {
+            let merged = false;
+            if (email) {
+              const { data: byEmail } = await supabase.from('tokens')
+                .update({ stripe_customer_id: customerId, ...linkRow })
+                .eq('email', email).is('stripe_customer_id', null).select('id');
+              merged = !!(byEmail?.length);
+            }
+            if (!merged) await insertRow({ stripe_customer_id: customerId, ...linkRow });
+          }
+        } else {
+          let sub = null;
+          try {
+            sub = await currentSubscription(subId);
+          } catch (e) {
+            if (isMissing(e)) {
+              // also withdraw a provisional row written for it during an outage
+              await supabase.from('tokens').update({ expires_at: Date.now(), subscription_status: 'incomplete_expired' })
+                .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId).eq('subscription_status', 'provisional');
+              console.error(`[webhook] checkout: subscription ${subId} not found — nothing granted`);
+              break;
+            }
+            // Stripe unreachable. REVENUE GUARD (F1, 2026-07-10; null = LIFETIME):
+            // only a brand-new, PAID customer gets a provisional month + grace
+            // row; an existing row (e.g. canceled) is never touched from a
+            // snapshot. Then answer 500 so Stripe retries and writes the exact state.
+            const { data: anyRow, error: selErr } = await supabase.from('tokens').select('id').eq('stripe_customer_id', customerId);
+            if (!selErr && !anyRow?.length && session.payment_status === 'paid') {
+              await insertRow({ email, stripe_customer_id: customerId, stripe_subscription_id: subId,
+                subscription_status: 'provisional', expires_at: Date.now() + 35 * 24 * 60 * 60 * 1000 });
+              console.error('[webhook] provisional +35d row for a new paid customer; Stripe will retry this event');
+            }
+            throw new Error('checkout: subscription fetch failed — retry: ' + e.message);
+          }
+          const access = accessFor(sub);
+          const row = { email, ...rowFor(sub, access) };
+          status    = sub.status;
+          expiresAt = row.expires_at ?? null;
+          // Same targeting as the subscription events: a live purchase links an
+          // unlinked / ended row; an ended subscription (late or duplicate
+          // delivery) only touches its own row and never resurrects it.
+          const { data: existing, error: upErr } = await supabase.from('tokens').update(row)
+            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt)).select('id');
+          if (upErr) throw new Error('tokens update failed: ' + upErr.message);
+
+          if (!existing?.length) {
+            // Legacy row created by hand for this email, not linked to Stripe yet
+            let merged = false;
+            if (email && access.live) {
+              const { data: byEmail } = await supabase.from('tokens')
+                .update({ stripe_customer_id: customerId, ...row })
+                .eq('email', email).is('stripe_customer_id', null).select('id');
+              merged = !!(byEmail?.length);
+            }
+            if (!merged && !TERMINAL.includes(sub.status)) {
+              const { data: own } = await supabase.from('tokens').select('id')
+                .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
+              if (!own?.length) {
+                await insertRow({ stripe_customer_id: customerId, ...row,
+                  expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) });
+              }
+            }
+          }
+        }
+        if (customerId) console.log(`checkout.session.completed → email_hash=${(hashEmail(email) || '').slice(0, 12)}, expires_at=${expiresAt}, status=${status}`);
+
+        // Funnel analytics — final step. Recorded server-side (no raw email).
+        // Wrapped so a telemetry failure can never break billing. Dedupe in
+        // queries via props.stripeEventId if Stripe re-delivers the event.
+        try {
+          await supabase.from('events').insert({
+            event: 'subscription_active',
+            anon_id: anonId ? String(anonId).slice(0, 64) : null,
+            email_hash: hashEmail(email),
+            props: {
+              plan: 'subscription',
+              amount: session.amount_total ?? null,
+              currency: session.currency ?? null,
+              expiresAt: expiresAt,
+              stripeEventId: event.id,
+            },
+          });
+        } catch (e) {
+          console.warn('analytics subscription_active insert failed:', e?.message);
+        }
+        break;
+      }
+
+      // ─────────────────────────────────────────────────────────────
+      // 2. Subscription created / updated / deleted, invoice paid / failed
+      //    → re-read the subscription and write its CURRENT state.
+      // ─────────────────────────────────────────────────────────────
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted': {
+        const snapshot = event.data.object;
+        let sub;
+        try {
+          sub = await currentSubscription(snapshot.id);
+        } catch (e) {
+          if (event.type === 'customer.subscription.deleted') {
+            // Revoking is always safe: apply the ended snapshot.
+            sub = { ...snapshot, status: 'canceled' };
+          } else if (isMissing(e)) {
+            console.error(`[webhook] ${event.type}: subscription ${snapshot.id} not found — ignored`);
+            break;
+          } else {
+            throw e; // 500 → Stripe retries; nothing granted from a stale snapshot
+          }
+        }
+        if (event.type === 'customer.subscription.deleted' && !NO_ACCESS.has(sub.status)) {
+          console.warn(`[webhook] .deleted but ${sub.id} is ${sub.status} now — current state applied`);
+        }
+        const access = await syncSubscription(sub);
+        console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+        break;
+      }
+
+      case 'invoice.payment_succeeded':
+      case 'invoice.payment_failed': {
+        const invoice = event.data.object;
+        const subId = invoiceSubId(invoice);
+        if (!subId) break; // one-off invoice, not a subscription
+
+        let sub;
+        try {
+          sub = await currentSubscription(subId);
+        } catch (e) {
+          if (isMissing(e)) { console.error(`[webhook] ${event.type}: subscription ${subId} not found — ignored`); break; }
+          throw e; // 500 → Stripe retries
+        }
+        // The invoice is only a trigger. It moves the EXPIRY of the row already
+        // tied to this subscription to what the current subscription implies
+        // (new period after a renewal or a recovery; now if it has ended).
+        // The status itself is written by the customer.subscription.* events
+        // Stripe sends with every status change; a canceled row is never
+        // touched from here (a late invoice cannot re-grant it).
+        const access = accessFor(sub);
+        if (access.expiresAt === undefined) { console.error('[webhook] invoice: subscription without a period end — unchanged', subId); break; }
+        const { error } = await supabase
+          .from('tokens')
+          .update({ expires_at: access.expiresAt, current_period_end: isoOrNull(periodEndSec(sub)) })
+          .eq('stripe_customer_id', invoice.customer)
+          .eq('stripe_subscription_id', subId)
+          .or('subscription_status.is.null,subscription_status.neq.canceled');
+        if (error) throw new Error('tokens update failed: ' + error.message);
+        console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+        break;
+      }
+
+      default:
+        break;
+    }
+
+    return res.status(200).json({ received: true });
+  } catch (e) {
+    console.error('❌ Webhook handler error:', e);
+    return res.status(500).send('Internal webhook handler error');
+  }
+}
+
+export const config = { api: { bodyParser: false } };

@@ -13,6 +13,7 @@ export const DEFAULT_CONFIG = {
   menuWeekPin: null,       // null ⇒ derive MENU_WEEK from git (see gate.mjs)
   pilotMode: true,         // only tasks with pilot=yes are eligible until a human turns this off
   batch: null,             // { name, tasks: [ids] } — after the pilot, only these tasks, in this order
+  noCommit: false,         // owner switch: work on uncommitted files (lib/nocommit.mjs), never git commit
   pushAllowed: false,
   deployAllowed: false,
 };
@@ -87,6 +88,12 @@ export function validateState(state, tasks) {
   return errors;
 }
 
+// Owner approval for running one risk=high task (state.config.approvedRuns[id]).
+export function isRunApproved(state, id) {
+  const a = state.config?.approvedRuns?.[id];
+  return !!(a && typeof a.note === 'string' && a.note.trim());
+}
+
 // Why a task cannot be picked right now (null ⇒ eligible).
 export function ineligibility(state, task) {
   const ts = state.tasks[task.id];
@@ -94,7 +101,9 @@ export function ineligibility(state, task) {
   if (ts.status !== 'READY') return `status ${ts.status}`;
   if (task.autonomy !== 'auto') return 'autonomy=human';
   if (task.blockers.length) return `SPEC BLOCKER ${task.blockers.join(',')}`;
-  if (task.risk === 'high') return 'risk=high needs a human';
+  // A risk=high task runs only after an explicit, per-task human approval
+  // (factory approve-run <ID>); the risk rating itself is never changed.
+  if (task.risk === 'high' && !isRunApproved(state, task.id)) return 'risk=high needs a human (factory approve-run)';
   if (state.config.pilotMode && !task.pilot) return 'pilot mode (only pilot=yes tasks)';
   const batch = activeBatch(state);
   if (batch && !batch.tasks.includes(task.id)) return `not in ${batch.name}`;
@@ -238,15 +247,18 @@ export function unblockTask(state, id, { note, now, keepBudget = false }) {
 }
 
 // Tasks left RUNNING/REVIEW by a run that is no longer alive.
-// commitsSinceBase(baseCommit) → array of commit shas on the branch since task start.
-export function recoverInterrupted(state, { currentRunId, commitsSinceBase, headCommit, recoveryRef, now }) {
+// commitsSinceBase(baseCommit, id, ts) → array of commit shas on the branch since task start
+// (no-commit mode: the task's changed files). headCommit is a sha, or a function
+// (id, ts) → sha/fingerprint (no-commit mode: per-task working-tree fingerprint).
+export function recoverInterrupted(state, { currentRunId, commitsSinceBase, headCommit: headOf, recoveryRef, now }) {
   const actions = [];
   for (const [id, ts] of Object.entries(state.tasks)) {
     if (!['RUNNING', 'REVIEW'].includes(ts.status) || ts.runId === currentRunId) continue;
     const from = ts.runId;
     ts.interruptions++;
     if (ts.status === 'RUNNING') {
-      const commits = ts.baseCommit ? commitsSinceBase(ts.baseCommit) : [];
+      const headCommit = typeof headOf === 'function' ? headOf(id, ts) : headOf;
+      const commits = ts.baseCommit ? commitsSinceBase(ts.baseCommit, id, ts) : [];
       if (commits.length && ts.lastGate?.result === 'PASS' && ts.lastGate.head === headCommit) {
         // Interrupted between gate and submit: the gated commit is intact.
         ts.status = 'REVIEW';

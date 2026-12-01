@@ -1,0 +1,634 @@
+{
+  "source": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy (April 2018). fdc.nal.usda.gov. CC0 1.0.",
+  "basis": "per 100 g (SR Legacy)",
+  "nutrients": {
+    "1003": "protein_g",
+    "1004": "fat_g",
+    "1005": "carbs_g",
+    "1008": "kcal",
+    "1079": "fiber_g",
+    "1093": "sodium_mg",
+    "2000": "sugar_g"
+  },
+  "foods": {
+    "168409": {
+      "description": "Cucumber, with peel, raw",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "carbs_g": 3.63,
+        "kcal": 15,
+        "sugar_g": 1.67,
+        "sodium_mg": 2,
+        "fat_g": 0.11,
+        "fiber_g": 0.5,
+        "protein_g": 0.65
+      },
+      "portions": [
+        {
+          "amount": 0.5,
+          "unit": "undetermined",
+          "modifier": "cup slices",
+          "grams": 52
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cucumber (8-1/4)",
+          "grams": 301
+        }
+      ]
+    },
+    "168894": {
+      "description": "Wheat flour, white, all-purpose, enriched, bleached",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fiber_g": 2.7,
+        "sodium_mg": 2,
+        "protein_g": 10.33,
+        "fat_g": 0.98,
+        "carbs_g": 76.31,
+        "kcal": 364,
+        "sugar_g": 0.27
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 125
+        }
+      ]
+    },
+    "169230": {
+      "description": "Garlic, raw",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "carbs_g": 33.06,
+        "kcal": 149,
+        "sugar_g": 1,
+        "fiber_g": 2.1,
+        "sodium_mg": 17,
+        "protein_g": 6.36,
+        "fat_g": 0.5
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 136
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 2.8
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "clove",
+          "grams": 3
+        },
+        {
+          "amount": 3,
+          "unit": "undetermined",
+          "modifier": "cloves",
+          "grams": 9
+        }
+      ]
+    },
+    "169655": {
+      "description": "Sugars, granulated",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "protein_g": 0,
+        "sodium_mg": 1,
+        "fat_g": 0,
+        "kcal": 387,
+        "sugar_g": 99.8,
+        "carbs_g": 99.98,
+        "fiber_g": 0
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "serving packet",
+          "grams": 2.8
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 4.2
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 200
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "serving 1 cube",
+          "grams": 2.3
+        }
+      ]
+    },
+    "170005": {
+      "description": "Onions, spring or scallions (includes tops and bulb), raw",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "sugar_g": 2.33,
+        "kcal": 32,
+        "fat_g": 0.19,
+        "protein_g": 1.83,
+        "fiber_g": 2.6,
+        "sodium_mg": 16,
+        "carbs_g": 7.34
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup, chopped",
+          "grams": 100
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp chopped",
+          "grams": 6
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "large",
+          "grams": 25
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "medium (4-1/8 long)",
+          "grams": 15
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "small (3 long)",
+          "grams": 5
+        }
+      ]
+    },
+    "170416": {
+      "description": "Parsley, fresh",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "carbs_g": 6.33,
+        "kcal": 36,
+        "fat_g": 0.79,
+        "protein_g": 2.97,
+        "fiber_g": 3.3,
+        "sodium_mg": 56,
+        "sugar_g": 0.85
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup chopped",
+          "grams": 60
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 3.8
+        },
+        {
+          "amount": 10,
+          "unit": "undetermined",
+          "modifier": "sprigs",
+          "grams": 10
+        }
+      ]
+    },
+    "170457": {
+      "description": "Tomatoes, red, ripe, raw, year round average",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "sugar_g": 2.63,
+        "carbs_g": 3.89,
+        "kcal": 18,
+        "fat_g": 0.2,
+        "fiber_g": 1.2,
+        "sodium_mg": 5,
+        "protein_g": 0.88
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup cherry tomatoes",
+          "grams": 149
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup, chopped or sliced",
+          "grams": 180
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "Italian tomato",
+          "grams": 62
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cherry",
+          "grams": 17
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "large whole (3 dia)",
+          "grams": 182
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "medium whole (2-3/5 dia)",
+          "grams": 123
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "slice, medium (1/4 thick)",
+          "grams": 20
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "plum tomato",
+          "grams": 62
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "small whole (2-2/5 dia)",
+          "grams": 91
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "slice, thick/large (1/2 thick)",
+          "grams": 27
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "wedge (1/4 of medium tomato)",
+          "grams": 31
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "slice, thin/small",
+          "grams": 15
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "NLEA serving",
+          "grams": 148
+        }
+      ]
+    },
+    "170688": {
+      "description": "Bulgur, dry",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fiber_g": 12.5,
+        "fat_g": 1.33,
+        "carbs_g": 75.87,
+        "kcal": 342,
+        "protein_g": 12.29,
+        "sodium_mg": 17,
+        "sugar_g": 0.41
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 140
+        }
+      ]
+    },
+    "171265": {
+      "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fat_g": 3.25,
+        "sugar_g": 5.05,
+        "carbs_g": 4.8,
+        "kcal": 61,
+        "fiber_g": 0,
+        "sodium_mg": 43,
+        "protein_g": 3.15
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 244
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "fl oz",
+          "grams": 30.5
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 15
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "quart",
+          "grams": 976
+        }
+      ]
+    },
+    "171287": {
+      "description": "Egg, whole, raw, fresh",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "kcal": 143,
+        "protein_g": 12.56,
+        "sodium_mg": 142,
+        "sugar_g": 0.37,
+        "fat_g": 9.51,
+        "carbs_g": 0.72,
+        "fiber_g": 0
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "large",
+          "grams": 50
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "extra large",
+          "grams": 56
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "jumbo",
+          "grams": 63
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup (4.86 large eggs)",
+          "grams": 243
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "medium",
+          "grams": 44
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "small",
+          "grams": 38
+        }
+      ]
+    },
+    "171304": {
+      "description": "Yogurt, Greek, plain, whole milk",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "protein_g": 9,
+        "fiber_g": 0,
+        "sodium_mg": 35,
+        "sugar_g": 4,
+        "fat_g": 5,
+        "carbs_g": 3.98,
+        "kcal": 97
+      },
+      "portions": []
+    },
+    "171413": {
+      "description": "Oil, olive, salad or cooking",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fat_g": 100,
+        "carbs_g": 0,
+        "kcal": 884,
+        "sodium_mg": 2,
+        "protein_g": 0,
+        "fiber_g": 0,
+        "sugar_g": 0
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tablespoon",
+          "grams": 13.5
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 216
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 4.5
+        }
+      ]
+    },
+    "172803": {
+      "description": "Leavening agents, baking powder, double-acting, sodium aluminum sulfate",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fiber_g": 0.2,
+        "protein_g": 0,
+        "sodium_mg": 10600,
+        "fat_g": 0,
+        "carbs_g": 27.7,
+        "kcal": 53,
+        "sugar_g": 0
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 4.6
+        },
+        {
+          "amount": 0.5,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 2.3
+        }
+      ]
+    },
+    "173430": {
+      "description": "Butter, without salt",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "sugar_g": 0.06,
+        "kcal": 717,
+        "fat_g": 81.11,
+        "carbs_g": 0.06,
+        "protein_g": 0.85,
+        "fiber_g": 0,
+        "sodium_mg": 11
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "pat (1 sq, 1/3 high)",
+          "grams": 5
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 14.2
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 227
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "stick",
+          "grams": 113
+        }
+      ]
+    },
+    "173468": {
+      "description": "Salt, table",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fiber_g": 0,
+        "sodium_mg": 38758,
+        "protein_g": 0,
+        "fat_g": 0,
+        "carbs_g": 0,
+        "kcal": 0,
+        "sugar_g": 0
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 6
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 18
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 292
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "dash",
+          "grams": 0.4
+        }
+      ]
+    },
+    "173471": {
+      "description": "Vanilla extract",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fat_g": 0.06,
+        "carbs_g": 12.65,
+        "kcal": 288,
+        "protein_g": 0.06,
+        "fiber_g": 0,
+        "sodium_mg": 9,
+        "sugar_g": 12.65
+      },
+      "portions": [
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tsp",
+          "grams": 4.2
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 13
+        },
+        {
+          "amount": 1,
+          "unit": "undetermined",
+          "modifier": "cup",
+          "grams": 208
+        }
+      ]
+    },
+    "173475": {
+      "description": "Spearmint, fresh",
+      "dataType": "sr_legacy_food",
+      "per100g": {
+        "fat_g": 0.73,
+        "carbs_g": 8.41,
+        "kcal": 44,
+        "protein_g": 3.29,
+        "fiber_g": 6.8,
+        "sodium_mg": 30
+      },
+      "portions": [
+        {
+          "amount": 2,
+          "unit": "undetermined",
+          "modifier": "leaves",
+          "grams": 0.3
+        },
+        {
+          "amount": 2,
+          "unit": "undetermined",
+          "modifier": "tbsp",
+          "grams": 11.4
+        }
+      ]
+    }
+  }
+}

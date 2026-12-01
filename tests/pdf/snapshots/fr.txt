@@ -384,7 +384,7 @@ morceauxde2cm
 grossierementhaches
 03ListedeCourses
 LÉGUMES&HERBES
-Ail
+Ail35
 Anethfrais25g
 Auberginemoyenne2kg
 Carottes250g
@@ -399,7 +399,7 @@ Grosoignon850g
 Grosseéchalote1large
 Jusd'1citron
 Oignonsgrelots250g
-Oignonsnouveaux
+Oignonsnouveaux4
 Olivesvertesmarocaines150g
 Persilfrais20g
 Petitbouquetdepersilplat1small

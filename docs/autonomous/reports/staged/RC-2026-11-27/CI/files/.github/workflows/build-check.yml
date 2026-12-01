@@ -1,0 +1,149 @@
+name: Build & Quality Check
+
+# Runs on every push to main and on every PR targeting main.
+# A failed check surfaces broken builds, missing recipes, curly-quote JS bugs,
+# and bad sitemaps before they reach production.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build, lint & validate
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Node setup
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # 3b. Regression suites (QA-003): `npm test` = scripts/run-tests.mjs —
+      # every tests/**/*.test.mjs file (incl. the PL-001 main-meal guard and
+      # the PDF-001 offline harness, which used to be separate steps 6c/6d)
+      # plus the legacy standalone suites. Runs on the committed tree, before
+      # the build. poppler-utils enables the PDF text checks; if the install
+      # fails the PDF tests still run in builtin mode (structure + pages).
+      - name: Install poppler-utils (PDF text checks)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils \
+            || echo "poppler-utils unavailable: PDF tests run in builtin mode"
+      - name: Regression suites (npm test)
+        run: npm test
+
+      # 4. Curly-quote check (MUST run before build)
+      # U+2018 and U+2019 in recipes.js break JS parsing silently.
+      # Uses \u escape sequences so no curly-quote bytes appear in this YAML file.
+      - name: Check recipes.js for curly quotes (U+2018 / U+2019)
+        run: |
+          python3 -c "
+          import sys
+          src = open('public/js/recipes.js', encoding='utf-8').read()
+          lsq = src.count('\u2018')
+          rsq = src.count('\u2019')
+          total = lsq + rsq
+          if total > 0:
+              print('ERROR: ' + str(total) + ' curly quote(s) found in recipes.js')
+              print('  U+2018 left  count: ' + str(lsq))
+              print('  U+2019 right count: ' + str(rsq))
+              print('Replace with straight apostrophes before committing.')
+              sys.exit(1)
+          print('OK: No curly quotes in recipes.js')
+          "
+
+      # 5. JavaScript syntax check (API serverless files)
+      # esbuild (step 6) covers public/js/. API files are NOT bundled,
+      # so we check them explicitly with Node's built-in syntax checker.
+      - name: Check JavaScript syntax (API files)
+        run: |
+          for file in \
+            api/check-access.js \
+            api/event.js \
+            api/generate-pdf.js \
+            api/generate-token.js \
+            api/stripe-webhook.js \
+            api/create-checkout-session.js \
+            api/create-portal-session.js \
+            api/delete-my-data.js \
+            api/_lib/rateLimiter.js \
+            api/_lib/requirePremium.js; do
+            if [ -f "$file" ]; then
+              node --check "$file" && echo "OK: $file" || { echo "SYNTAX ERROR: $file"; exit 1; }
+            fi
+          done
+
+      # 6. Full build
+      # Runs: esbuild (JS) + esbuild (CSS) + generate-content.mjs (HTML pages + sitemap)
+      # esbuild will abort on any JS syntax error in public/js/ source files.
+      - name: Build (JS + CSS + content generation)
+        run: npm run build
+
+      # 6b. Open-in-app single-source-of-truth guard
+      # Fails if a meal-plan page and its ?autoplan= deep link would load
+      # different recipes: validates that generated PLAN_MEALS ids resolve,
+      # cover every plan, and match the recipes rendered into each EN plan
+      # page table. Runs after build so plan-meals.generated.js + pages exist.
+      - name: Validate Open-in-app plan parity
+        run: npm run validate:plans
+
+      # (6c/6d — PL-001 main-meal guard and PDF-001 offline harness — now run
+      #  inside step 3b `npm test`; see the comment there.)
+
+      # 7. Verify minified asset files exist
+      - name: Verify build artifacts
+        run: |
+          FAIL=0
+          for f in \
+            public/js/checkout.min.js \
+            public/js/portal.min.js \
+            public/css/style.min.css; do
+            if [ -f "$f" ]; then
+              echo "OK: $f"
+            else
+              echo "MISSING: $f"
+              FAIL=1
+            fi
+          done
+          [ "$FAIL" -eq 0 ] || exit 1
+
+      # 8+9. HTML page count + sitemap URL count — content-derived invariant.
+      # Replaces the old hand-bumped "~3936 / [3800,4050]" magic numbers (whose
+      # comments had also gone stale: 220 recipes / 2562 / 3712 vs. the real
+      # 225 recipes / 4005 pages / 4006 URLs). scripts/verify-corpus-counts.mjs
+      # derives the expected counts from recipes.js + plan-meals.generated.js —
+      #   EXPECTED_PAGES = 14 × (recipes + eligibleCuisines + plans) + (4×14 + 1)
+      #   EXPECTED_URLS  = EXPECTED_PAGES + 1   (bare "/" canonical)
+      # with a ±14 (one-locale) tolerance. So legitimately adding recipes,
+      # cuisines, or plans no longer needs a CI bump, while a regenerate bug
+      # (duplicate or missing pages) still fails loudly (it is off by hundreds).
+      # If a FIXED structural term changes, update the constants in that script.
+      - name: Verify corpus counts (pages + sitemap)
+        run: node scripts/verify-corpus-counts.mjs
+
+      # 10. Secret leak check
+      # Prevents accidentally committing live Stripe keys or Supabase service keys.
+      # The anon key in app.js is intentionally public -- only service/secret keys are dangerous.
+      - name: Check for accidentally committed secrets
+        run: |
+          FAIL=0
+          if grep -r "sk_live_" --include="*.js" --include="*.json" --exclude-dir=node_modules . 2>/dev/null | grep -v "^Binary"; then
+            echo "ERROR: Live Stripe secret key found in source files"
+            FAIL=1
+          fi
+          if grep -r "SUPABASE_SERVICE_ROLE_KEY\s*=" --include="*.js" --include="*.env" --exclude-dir=node_modules . 2>/dev/null | grep -v "process\.env"; then
+            echo "ERROR: Supabase service role key hardcoded in source"
+            FAIL=1
+          fi
+          [ "$FAIL" -eq 0 ] && echo "OK: No leaked secrets detected" || exit 1

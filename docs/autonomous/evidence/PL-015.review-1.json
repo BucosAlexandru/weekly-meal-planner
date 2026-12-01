@@ -1,0 +1,18 @@
+{
+  "task": "PL-015",
+  "head": "wt:45754013bd",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "style.css:2723-2736 inside the existing @media (min-width: 700px): .pw-days > .pw-day-card:last-child:nth-child(odd) spans 1 / -1 with an inner 2-column grid; head spans both (2732); second meal border-top:0 + border-inline-start dashed (RTL-safe, 2733-2736). Specificity (0,4,0)+ beats later .pw-day-card{display:flex} (2738) and .pw-meal + .pw-meal (2772). Markup (app.js:650-659) = 7 .pw-day-card children → Sunday matches. Nothing outside the ≥700px query; minified rules present in style.min.css." },
+    { "ac": 2, "met": true, "evidence": "Task diff = style.css (one 14-line hunk), style.min.css, new tests/planner/pl015-sunday.test.mjs; no JS or existing test changed; pl015 test 2/2; node --test tests/planner/ 132/132; npm test green; full gate passes except verify-corpus-counts (Windows wc), passing in Git Bash (10767/10766); generated-output check passed." }
+  ],
+  "defects": [],
+  "tests_run": [
+    { "command": "node --test tests/planner/pl015-sunday.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 1 },
+    { "command": "bash: node scripts/verify-corpus-counts.mjs (cwd factory)", "exit": 0 }
+  ],
+  "notes": "Only gate failure was the known Windows wc issue, passing in Git Bash; fingerprint unchanged after the gate; the CI-list WARN predates this task."
+}

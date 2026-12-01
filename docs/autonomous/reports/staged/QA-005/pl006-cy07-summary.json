@@ -1,0 +1,39 @@
+{
+  "target": "local",
+  "baseUrl": "http://127.0.0.1:4173",
+  "at": "2026-11-23T20:37:44.821Z",
+  "totals": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+  },
+  "message": null,
+  "tests": [
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a legacy name-only slot \"Mercimek Çorbası\" restores as Mercimek Çorbası, not Lentil Soup",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › a slot with recipeId restores that recipe even if the stored name points elsewhere",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Saved plan restore uses stable identity › an edited slot is re-saved with its recipeId",
+      "state": "passed",
+      "error": null
+    },
+    {
+      "spec": "07-saved-plan-identity.cy.js",
+      "title": "Unverified vegan label is not shown in the planner › a vegan-tagged recipe (Gazpacho, id 4) shows no \"Vegan\" chip",
+      "state": "passed",
+      "error": null
+    }
+  ]
+}

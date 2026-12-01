@@ -1,0 +1,68 @@
+// api/_lib/verifiedIdentity.js — NOT a route (Vercel ignores _lib/).
+//
+// AC-003 (C-lite, owner decision D1): Premium follows a VERIFIED email, not
+// whatever email a browser types. The proof is a Supabase Auth session obtained
+// through api/verify-access.js (one-time code sent to the mailbox). Handlers
+// that receive `Authorization: Bearer <access token>` decide on the email that
+// Supabase Auth returns for that token, and on nothing else.
+//
+// Rules:
+//   - no Authorization header          → legacy path (caller decides; unchanged)
+//   - "Bearer <token>" that Supabase Auth accepts → its user's email (lowercased)
+//   - anything else (malformed, expired, forged, Auth unreachable) → refused;
+//     the caller must NOT fall back to an email from the body (fails closed).
+//
+// The Auth client is a fresh, session-less instance per call: supabase-js would
+// otherwise remember the user's session and send the user token to the database.
+import { createClient } from '@supabase/supabase-js';
+
+const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+
+/**
+ * @returns {undefined|null|string} undefined = no Authorization header at all;
+ *   null = a header that is not a usable "Bearer <token>"; otherwise the token.
+ */
+export function bearerToken(req) {
+  const h = req?.headers?.authorization ?? req?.headers?.Authorization;
+  if (h === undefined || h === null || h === '') return undefined;
+  const m = /^Bearer\s+([A-Za-z0-9._~+/=-]+)$/i.exec(String(h).trim());
+  return m ? m[1] : null;
+}
+
+/** Email of the Supabase Auth user owning `token`, or null (never throws). */
+export async function verifiedEmail(token) {
+  if (!token) return null;
+  try {
+    const auth = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, NO_SESSION).auth;
+    const { data, error } = await auth.getUser(token);
+    const email = data?.user?.email;
+    if (error || !email) return null;
+    return String(email).trim().toLowerCase();
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Resolve the identity of a request.
+ * @returns {Promise<{ mode: 'legacy' } | { mode: 'verified', email: string } | { mode: 'refused' }>}
+ */
+export async function requestIdentity(req) {
+  const token = bearerToken(req);
+  if (token === undefined) return { mode: 'legacy' };
+  const email = await verifiedEmail(token);
+  return email ? { mode: 'verified', email } : { mode: 'refused' };
+}
+
+/** Same expiry semantics as check-access / requirePremium (ms or s, NULL = lifetime). */
+export function accessFromRows(rows) {
+  if (!rows || rows.length === 0) return { active: false, found: false, until: null };
+  let maxExpiry = null;
+  for (const row of rows) {
+    if (!row.expires_at) return { active: true, found: true, until: null };
+    let exp = Number(row.expires_at);
+    if (exp < 1e12) exp *= 1000;
+    if (maxExpiry === null || exp > maxExpiry) maxExpiry = exp;
+  }
+  return { active: maxExpiry > Date.now(), found: true, until: maxExpiry };
+}

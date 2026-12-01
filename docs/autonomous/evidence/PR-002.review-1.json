@@ -1,0 +1,18 @@
+{
+  "task": "PR-002",
+  "head": "wt:a40deb285e",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "factory diff PR-002 --json: api/chat.js and api/coach.js deleted, build-check.yml and CLAUDE.md modified; fingerprint matches submitted wt:a40deb285e371c…; HEAD still 31dde5c (no commit). build-check.yml diff removes only the `api/chat.js \\` and `api/coach.js \\` lines from the node --check loop. CLAUDE.md (git diff --ignore-cr-at-eol) changes one line: AI-endpoints section states removal and gives `git show 31dde5c:api/chat.js` / `api/coach.js` restore commands." },
+    { "ac": 2, "met": true, "evidence": "node --test tests/ci/ tests/security/ → 77/77 pass, including 'every tracked api/*.js and api/_lib/*.js is syntax-checked in CI' and 'the list contains no stale entries', plus check-access, webhook and requirePremium-gate lifecycle tests. `git grep -I -E \"/api/(chat|coach)\" -- . ':!docs'` and `git grep -E \"api/(chat|coach)|(chat|coach)\\.js\" -- api scripts tests public/js vercel.json package.json .github` both return no matches." },
+    { "ac": 3, "met": true, "evidence": "git diff 31dde5c -- api/_lib is empty (rateLimiter.js, requirePremium.js unchanged). package.json not in the task's file list; its working-tree diff vs BASE is only the @react-pdf/renderer version (pre-existing foreign work); openai untouched. Shared modules still imported by delete-my-data.js:51, event.js:15, generate-pdf.js:14-15." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/PR-002.md", "line": 9, "description": "All three ACs are still marked ⏳ instead of ✅ with a proof pointer — a bookkeeping gap only; `done` refuses until filled per the file's own note.", "reproduction": "Read docs/autonomous/evidence/PR-002.md lines 9-11." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/ci/ tests/security/", "exit": 0 },
+    { "command": "npm --prefix C:/meal-planner/weekly-meal-planner-factory test", "exit": 0 }
+  ],
+  "notes": "Factory diff shows CLAUDE.md as fully rewritten only because of line endings (autocrlf; git's own diff shows 2 changed lines and the index stays LF). The extra `api/check-token.js` line in plain git diff of build-check.yml is earlier baseline work, not part of this task's diff. Evidence file claims (reference check, shared-module importers, 77/77, gate WARN being a HEAD-vs-worktree artifact) confirmed."
+}

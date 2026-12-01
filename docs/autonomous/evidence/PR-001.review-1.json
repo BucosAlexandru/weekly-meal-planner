@@ -1,0 +1,20 @@
+{
+  "task": "PR-001",
+  "head": "wt:e52179eca9",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/pro/index.html:6 <meta name=\"robots\" content=\"noindex,nofollow\">; public/sitemap.xml has no '/pro/' (10766 <loc>, includes('/pro/')=false); test walks public/*.html|js, no link to /pro/; public/js/pro.js DOM-free (imports only diet-filter.js, meal-category.js), tested in tests/pro/pr001-pro.test.mjs 6/6." },
+    { "ac": 2, "met": true, "evidence": "index.html:23-37 form (name, kcal, protein, vegetarian/vegan chips); pro.js:45-49 proPool = filterMainMeals + applyHardConstraints (SF-004); planWeek (pro.js:83-94) greedy deterministic lunch+dinner, no repeats, never relaxes; swapOptions/swapMeal pro.js:97-109; pro-page.js:113 window.print(); pro.css:40-46 @media print. Browser localhost:4322/pro/: 1500 kcal / 90 g → 7 days with per-day totals and % vs target (e.g. 1495 kcal (0%) · 82 g (-9%))." },
+    { "ac": 3, "met": true, "evidence": "Browser: localStorage 'mp:pro-clients' holds the saved client; no fetch/XHR//api//Stripe/Supabase in pro.js, pro-page.js, index.html (test AC3). HTML count on disk 10768 (+1), sitemap 10766 unchanged; verify-corpus-counts OK; gate --level full PASS." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "public/pro/pro-page.js", "line": 89, "description": "With an existing client selected in the dropdown, typing a different name and submitting overwrites that client instead of creating a new one (UX ambiguity, not a data leak).", "reproduction": "Reasoning: id = $('pro-clients').value || new id, so the selected client's id is reused." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/pro/pr001-pro.test.mjs", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff PR-001 --json (fingerprint matches submitted wt:e52179eca9…)", "exit": 0 }
+  ],
+  "notes": "5 added files, all in Scope, none FOREIGN, fingerprint matches HEAD. Only gate WARN is the pre-existing CI node --check list gap (api/chat.js, check-token.js, coach.js). Evidence claims verified: page count +1, sitemap unchanged, browser flow works."
+}

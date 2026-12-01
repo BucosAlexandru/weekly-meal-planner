@@ -1,0 +1,13 @@
+--- .github/workflows/build-check.yml	2026-11-21 21:49:18.449881600 +0200
++++ scratch_phase2/rc/.github/workflows/build-check.yml	2026-11-27 05:07:22.363486400 +0200
+@@ -70,10 +70,7 @@
+         run: |
+           for file in \
+             api/check-access.js \
+-            api/check-token.js \
+             api/event.js \
+-            api/chat.js \
+-            api/coach.js \
+             api/generate-pdf.js \
+             api/generate-token.js \
+             api/stripe-webhook.js \

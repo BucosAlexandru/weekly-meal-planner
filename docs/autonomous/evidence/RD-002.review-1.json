@@ -1,0 +1,18 @@
+{
+  "task": "RD-002",
+  "head": "wt:22c01a62d0",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "public/js/ratings.js pure, DOM-free (no imports, no fetch); RATINGS_KEY='mp:ratings'; parseRatings keeps only integer 1–5 under non-empty string ids ≤64 chars, returns {} for null/''/invalid JSON/arrays/scalars; setRating clears on same value or out-of-range. tests/planner/rd002-ratings.test.mjs 4/4 pass." },
+    { "ac": 2, "met": true, "evidence": "app.js:650 renders .pw-stars (5 buttons + '🔒 rd.private' note), shown only on .pw-meal.pw-filled (style.css); click delegation app.js:730 → rateRecipe. Picker shows ★×n + 'nota ta' (app.js:1903); #pw-picker-sortmine checkbox applies sortByRating to search hits (1923) and to all-recipes before slice(0,30) (1968-1969). Browser localhost:4322/ro/: Generate → 14 filled; stars display:flex with '🔒 doar tu vezi'; clicking ★3 lit 3 stars and saved {\"478\":3} in mp:ratings; with 'Notele mele primele' on, picker listed rated recipes with ★★★★ / ★★★ nota ta." },
+    { "ac": 3, "met": true, "evidence": "factory diff shows only 6 files, no api/, none FOREIGN; diff --json fingerprint wt:22c01a62d00d… equals submitted. Ratings code uses only localStorage (mp:ratings, mp:ratingsSort), no fetch/track. 5 new rd.* keys in all 14 locales, rd.star keeps {n} (test). node --test tests/planner/ 160/160 pass; full gate PASS; only test file in diff is the new one." }
+  ],
+  "defects": [],
+  "tests_run": [
+    { "command": "node --test tests/planner/rd002-ratings.test.mjs", "exit": 0 },
+    { "command": "node --test tests/planner/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 }
+  ],
+  "notes": "Only full-gate WARN (api/chat.js, check-token.js, coach.js missing from build-check.yml node --check list) is from pre-existing modified files, not RD-002. In browse mode 'My ratings first' applies to the all-recipes section, not suggestion/favourite sections; consistent with the AC wording. Evidence claims (line refs, browser run, gate PASS) matched observations."
+}
