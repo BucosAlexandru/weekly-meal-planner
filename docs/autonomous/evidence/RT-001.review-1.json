@@ -1,0 +1,64 @@
+{
+  "task": "RT-001",
+  "head": "wt:718b6a2e43",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "recipe-ratings.js pure (no DOM/network), RATINGS_PUBLIC=false, MIN_RATINGS=5; validStars, validRecipeId, aggregate, buildRatingsFile, tolerant parseRatingsFile, displayFor null <5, formatChip/ariaLabel (Intl), aggregateRatingLd null <5; tests 1-5 pass."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "api/_lib (not a route); 405 non POST/DELETE; 401 unless identity verified+email, never body email (matches requestIdentity verifiedIdentity.js:50-54); HMAC-SHA256(salt, normalized email) as delete-my-data/stripe-webhook; no salt → 503; upsert on (user_key, recipe_id); DELETE own; 400 validation; ratingsFileFromRows. Tests cover all."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "SPEC.md: decision table, ratings.json contract, 7 owner-only launch steps. migration.sql additive, PK, stars check, user_key length 64, RLS no policies, anon/authenticated revoked, security_invoker view revoked; no plaintext email. No api/recipe-ratings.js, nothing in supabase/migrations, app.js/generate-content.mjs/vercel.json unwired."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "offline test 9/9; build-check.yml +1 line (api/_lib/recipeRatings.js); only new files + that line; npm test all green; full gate PASS."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/recipe-ratings.js",
+      "line": 16,
+      "description": "validRecipeId accepts huge integers like 1e21 whose String() is \"1e+21\", failing the SQL regex/ID_RE; at launch a 500 instead of 400. Inert today.",
+      "reproduction": "node -e String(1e21) regex test → 1e+21 false"
+    },
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "docs/autonomous/reports/staged/RT-001/SPEC.md",
+      "line": 0,
+      "description": "Launch steps omit adding recipe_ratings erasure to api/delete-my-data.js; user_key reuses the analytics HMAC so ratings are linkable to analytics hashes. Launch-time privacy considerations.",
+      "reproduction": "SPEC steps 1-7; ratingUserKey same salt/derivation as delete-my-data.js:55-56"
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/ratings/rt001-ratings.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/factory.mjs diff RT-001 --json (fingerprint matches, no FOREIGN)",
+      "exit": 0
+    }
+  ],
+  "notes": "Nothing activated; identity fails closed; only an HMAC of the email stored. Gate WARN about api/chat.js, check-token.js, coach.js is pre-existing/other work. Evidence claims reproduced."
+}

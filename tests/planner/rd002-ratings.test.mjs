@@ -30,22 +30,22 @@ test('AC2: "My ratings first" is a stable sort: rated high→low, then the origi
   assert.deepEqual(sortByRating(list, {}).map(r => r.id), ['a', 'b', 'c', 'd', 'e'], 'no ratings → unchanged');
 });
 
-test('AC2: app — ★ row on slots (private note), rating shown in the picker, sort toggle in search and browse', () => {
-  assert.match(APP, /<span class="pw-stars" role="group" aria-label="\$\{t\('rd\.rate'\)\}"/);
-  assert.match(APP, /<span class="pw-stars-note">🔒 \$\{t\('rd\.private'\)\}<\/span>/);
-  assert.match(APP, /if \(btn\.dataset\.act === 'rate'\) \{ rateRecipe\(btn\.dataset\.input, parseInt\(btn\.dataset\.v, 10\)\); return; \}/);
+// Owner decision 2026-12-01 (UI-001 / RT-001): the per-slot ★ row is removed —
+// rating moves to the recipe page as a Google-style public average. Stored
+// personal ratings keep showing in the picker and can still sort it.
+test('AC2: app — no ★ row on slots; stored rating shown in the picker; sort toggle in search and browse', () => {
+  assert.doesNotMatch(APP, /class="pw-stars" role="group"|data-act="rate"|function rateRecipe\(/, 'no per-slot ★ input');
+  assert.match(APP, /backdrop\.querySelector\('\.pw-picker-sort'\)\.hidden = !Object\.keys\(_ratings\)\.length;/, 'toggle only with stored ratings');
   assert.match(APP, /<span class="pw-pick-rating" title="/);
   assert.match(APP, /<input type="checkbox" id="pw-picker-sortmine">/);
   assert.match(APP, /const ordered = _pwSortMine \? sortByRating\(hits\.map\(h => h\.r\), _ratings\)/);
   assert.match(APP, /\(_pwSortMine \? sortByRating\(byTime, _ratings\) : byTime\)/);
-  assert.match(APP, /updateRatingMarks\(\);   \/\/ RD-002/);
 });
 
 test('AC3: local only — no server call, nothing public', () => {
   assert.doesNotMatch(RAT, /fetch\(|XMLHttpRequest|sendBeacon|import /, 'ratings.js is pure');
-  const rr = APP.slice(APP.indexOf('function rateRecipe('), APP.indexOf('function updateRatingMarks('));
-  assert.match(rr, /localStorage\.setItem\(RATINGS_KEY, serializeRatings\(_ratings\)\)/);
-  assert.doesNotMatch(rr, /fetch\(|track\(|setSlotValue|markSlotRecipe/, 'no network, no analytics, no slot write');
+  assert.doesNotMatch(APP, /localStorage\.setItem\(RATINGS_KEY/, 'the planner only reads stored ratings now');
+  assert.match(APP, /_ratings = parseRatings\(localStorage\.getItem\(RATINGS_KEY\)\)/);
   for (const k of ['rd.rate', 'rd.star', 'rd.private', 'rd.mine', 'rd.sortMine']) for (const l of LANGS) assert.ok(typeof i18n[l]?.[k] === 'string' && i18n[l][k].trim(), `${k}.${l}`);
   for (const l of LANGS) assert.ok(i18n[l]['rd.star'].includes('{n}'), `rd.star.${l} keeps {n}`);
 });

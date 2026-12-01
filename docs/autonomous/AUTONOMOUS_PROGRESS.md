@@ -890,3 +890,37 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-01T18:01Z · r-20261201-173948-2ee8 · PR-001 · **REVIEW PASS** · Independent review-1 PASS 3/3; 1 low unverified UX note (editing a selected client's name overwrites it)
 - 2026-12-01T18:01Z · r-20261201-173948-2ee8 · PR-001 · **DONE** · uncommitted wt:e52179eca9, gate full PASS, review PASS
 - 2026-12-01T18:01Z · r-20261201-173948-2ee8 · — · **RUN END** · PR-001 DONE; tasks: PR-001
+- 2026-12-01T18:43Z · human · UI-001 · **GRANT** · public/js/app.js, public/css/style.css, public/css/style.min.css — Owner chat 2026-12-01 ('Yes, run them' + frontend council request); files carry DONE tasks' uncommitted work.
+- 2026-12-01T18:43Z · human · — · **BATCH STAGED** · batch-42: UI-001
+- 2026-12-01T18:43Z · r-20261201-184352-1057 · — · **RUN START** · clean start
+- 2026-12-01T18:44Z · r-20261201-184352-1057 · UI-001 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-01T18:57Z · r-20261201-184352-1057 · UI-001 · **GATE PASS** · full
+- 2026-12-01T18:57Z · r-20261201-184352-1057 · UI-001 · **REVIEW** · submitted wt:ea5ed950ca
+- 2026-12-01T19:07Z · r-20261201-184352-1057 · UI-001 · **REVIEW FAIL** · Independent review-1 FAIL: AC3 mobile met only for lunches (375px dinners stay ~318px, 🍲 pill wraps); low: static tc.doubleOn title. Repair on hold pending own
+- 2026-12-01T19:11Z · r-20261201-184352-1057 · UI-001 · **BLOCKED** · Owner decision 2026-12-01 (AskUserQuestion): rating moves to recipe pages (Google-style aggregate, RT-001); planner card keeps only 👎 + read-only average; ACs rewritten, restart on pre-UI-001 baseline.
+- 2026-12-01T19:11Z · r-20261201-184352-1057 · — · **RUN END** · UI-001 blocked for AC rewrite (owner decision); tasks: UI-001
+- 2026-12-01T19:12Z · human · UI-001 · **GRANT** · public/js/app.js, public/css/style.css, public/css/style.min.css, tests/planner/rd002-ratings.test.mjs — Owner decision 2026-12-01 (AskUserQuestion: planner card = 👎 + average; per-slot ★ removed) + 'Yes, run them'.
+- 2026-12-01T19:12Z · human · UI-001 · **UNBLOCKED** · ACs rewritten to the owner's 2026-12-01 decision (repair budget kept: 1/2)
+- 2026-12-01T19:12Z · r-20261201-191237-1478 · — · **RUN START** · clean start
+- 2026-12-01T19:13Z · r-20261201-191237-1478 · UI-001 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-01T19:27Z · r-20261201-191237-1478 · UI-001 · **GATE PASS** · full
+- 2026-12-01T19:27Z · r-20261201-191237-1478 · UI-001 · **REVIEW** · submitted wt:b5f7cdda04
+- 2026-12-01T19:41Z · r-20261201-191237-1478 · UI-001 · **REVIEW PASS** · Independent review-2 PASS 4/4; low: stale attempt-1 notes (marked superseded), dead like branch (harmless)
+- 2026-12-01T19:42Z · r-20261201-191237-1478 · UI-001 · **DONE** · uncommitted wt:b5f7cdda04, gate full PASS, review PASS
+- 2026-12-01T19:42Z · r-20261201-191237-1478 · — · **RUN END** · UI-001 DONE; tasks: UI-001
+- 2026-12-01T19:42Z · human · — · **BATCH STAGED** · batch-44: RT-001
+- 2026-12-01T19:42Z · r-20261201-194254-29b7 · — · **RUN START** · clean start
+- 2026-12-01T19:43Z · r-20261201-194254-29b7 · RT-001 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-01T19:50Z · r-20261201-194254-29b7 · RT-001 · **GATE FAIL** · full; failed: npm test
+- 2026-12-01T19:55Z · r-20261201-194254-29b7 · RT-001 · **BLOCKED** · npm test QA-001 guard: api/_lib/recipeRatings.js must be in build-check.yml syntax list; scope extended
+- 2026-12-01T19:55Z · r-20261201-194254-29b7 · — · **RUN END** · RT-001 blocked for scope (CI list); tasks: RT-001
+- 2026-12-01T19:56Z · human · RT-001 · **GRANT** · .github/workflows/build-check.yml — Owner 'Yes, run them' (2026-12-01): one line for api/_lib/recipeRatings.js in the CI syntax list
+- 2026-12-01T19:56Z · human · RT-001 · **UNBLOCKED** · scope: CI syntax list (repair budget kept: 1/2)
+- 2026-12-01T19:56Z · human · — · **BATCH STAGED** · batch-45: RT-001
+- 2026-12-01T19:56Z · r-20261201-195617-c019 · — · **RUN START** · clean start
+- 2026-12-01T19:56Z · r-20261201-195617-c019 · RT-001 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-01T20:08Z · r-20261201-195617-c019 · RT-001 · **GATE PASS** · full
+- 2026-12-01T20:08Z · r-20261201-195617-c019 · RT-001 · **REVIEW** · submitted wt:718b6a2e43
+- 2026-12-01T20:21Z · r-20261201-195617-c019 · RT-001 · **REVIEW PASS** · Independent review-1 PASS 4/4; low: huge numeric ids (1e21) → 500 at launch; launch must add rating erasure to delete-my-data and consider a separate salt
+- 2026-12-01T20:21Z · r-20261201-195617-c019 · RT-001 · **DONE** · uncommitted wt:718b6a2e43, gate full PASS, review PASS
+- 2026-12-01T20:22Z · r-20261201-195617-c019 · — · **RUN END** · RT-001 DONE (inert); tasks: RT-001

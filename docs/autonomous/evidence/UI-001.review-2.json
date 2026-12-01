@@ -1,0 +1,68 @@
+{
+  "task": "UI-001",
+  "head": "wt:b5f7cdda04",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "Slot template: one .pw-foot after .pw-meta with leftover badge, .pw-taste with only 👎 (data-act=dislike, aria-pressed, aria-label/title aw.dislike), 🍲 pill (aria-pressed, title). updateLeftoverMarks sets aria-pressed + tc.doubleOn/tc.double title; browser hi 375 toggle verified. 0 like/★ controls on every page checked; withoutDisliked still in the generator."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": ".pw-reason in .pw-meal-kind (app.js:635); padding-inline-end 148/112 + wrap; forced reason never overlapped .pw-actions in ro 360 LTR, ar 360 RTL, hi 360. Reason only when reasonLiked matches. Picker keeps 👍 mark and ★ chip only when ratingOf set; sort toggle hidden with empty _ratings; legend removed; no physical left/right in UI-001 CSS; coarse 👎 44x44, pill min-height 44."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Desktop 1160 ro meals 198-199px; ro 375 lunches 242-267, dinners 268; ro/ar/hi 360 and hi/ar 375 all 242-268px; every page 14/14 meals one .pw-foot on one line; scrollWidth = viewport; hi 375 pill on keeps one line (268px)."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "ui001 test 6/6; rd002 changes limited to AC2 (slot ★ / rate delegation → no per-slot ★ + toggle only with stored ratings; picker rating/sort kept) and AC3 (rateRecipe slice → planner never writes RATINGS_KEY + reads via parseRatings; purity and 14-language checks kept), matching OWNER_DECISIONS 2026-12-01; no other test changed; tests/planner 166/0; npm test green; full gate PASS."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "docs/autonomous/evidence/UI-001.md",
+      "line": 20,
+      "description": "Implementation notes still describe attempt 1 (40px star floor, divider exception, rd.private legend) which attempt 2 removed.",
+      "reproduction": "Evidence lines 20-22 vs diff removing .pw-star/.pw-stars-note and legend."
+    },
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "public/js/app.js",
+      "line": 108,
+      "description": "Like branch of rateTaste and the like aria-pressed update in updateTasteMarks are dead code without a like button; harmless.",
+      "reproduction": "Code inspection only."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node scripts/factory/factory.mjs diff UI-001 --json (fingerprint = submitted, no FOREIGN)",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/ui001-compact-controls.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    }
+  ],
+  "notes": "All 5 files in scope, fingerprint matches; rd002 edits replace only the removed per-slot ★ assertions as the owner decision allows; AC3 targets reproduced (desktop tight at 198-199 vs 200). Only gate WARN is the pre-existing CI node --check list warning."
+}

@@ -3098,18 +3098,39 @@ body:has(.pw-toast-show) .mp-back-to-top { bottom: calc(150px + env(safe-area-in
 .pw-meal.pw-liked-reason .pw-reason { display: inline; }
 @media (pointer: coarse) { .pw-taste-btn { width: 44px; height: 44px; } }
 
-/* RD-002: personal ★ rating under a filled slot; picker sort toggle. */
-.pw-stars { display: none; align-items: center; gap: 2px; margin-top: 4px; flex-wrap: wrap; }
-.pw-meal.pw-filled .pw-stars { display: flex; }
-.pw-star { width: 28px; height: 28px; border: 0; background: transparent; color: #cbd5e1; font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0; }
-.pw-star.pw-star-on { color: #e0a100; }
-.pw-star:focus-visible { outline: 2px solid var(--color-brand, #24712A); outline-offset: 1px; border-radius: 4px; }
-.pw-stars-note { margin-left: 6px; font-size: .72rem; color: #6b7280; }
+/* RD-002: personal ★ shown in the picker + sort toggle (per-slot ★ removed by UI-001). */
 .pw-pick-rating { display: block; font-size: .75rem; color: #b07d00; }
 .pw-pick-rating-note { color: #6b7280; }
 .pw-picker-sort { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; color: #374151; cursor: pointer; }
 .pw-picker-sort input { width: 16px; height: 16px; accent-color: var(--color-brand, #24712A); }
-@media (pointer: coarse) { .pw-star { width: 40px; height: 40px; } .pw-picker-sort input { width: 22px; height: 22px; } }
+@media (pointer: coarse) { .pw-picker-sort input { width: 22px; height: 22px; } }
+
+/* UI-001 (frontend council + owner 2026-12-01): one feedback row per meal with
+   only 👎 (local, "nu mi-o mai propune") and the 🍲 pill; per-slot 👍/★ removed
+   (rating moves to the recipe page, RT-001). The 👍 reason sits in the kind row,
+   clear of the absolutely positioned ⇄ 🎲 ✕ actions. Logical properties only. */
+.pw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
+.pw-meal:not(.pw-filled) .pw-foot { display: none; }
+.pw-foot > * { margin-top: 0; }
+.pw-foot .pw-double { margin-inline-start: auto; padding: 2px 10px; min-height: 28px; align-items: center; }
+.pw-taste-btn { width: 28px; height: 28px; opacity: 1; font-size: .85rem; }
+.pw-taste-btn:not([aria-pressed="true"]) { border-color: #d1d5db; }
+.pw-meal-kind { flex-wrap: wrap; }
+.pw-meal.pw-filled .pw-meal-kind { padding-inline-end: 148px; }
+/* actions sit at inset 8px (30px fine / 44px coarse) and the kind row keeps its
+   32px / 48px min-height, so 2px below it still clears them */
+.pw-meal.pw-filled .pw-meal-kind { margin-bottom: 2px; }
+.pw-meal-kind .pw-reason { text-transform: none; letter-spacing: normal; min-width: 0; font-size: .72rem; }
+.pw-picker-sort[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .pw-meal.pw-filled .pw-meal-kind { padding-inline-end: 112px; }
+  /* 44px tap height is for touch; a mouse target of 32px keeps the card compact */
+  .pw-meal.pw-filled .pw-meal-name { min-height: 32px; }
+}
+@media (pointer: coarse) {
+  .pw-taste-btn { width: 44px; height: 44px; }
+  .pw-foot .pw-double { min-height: 44px; }
+}
 
 /* HH-002: "Gătesc pentru − N +" in the planner bar (every mode). */
 .hh-control {

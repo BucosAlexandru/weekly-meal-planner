@@ -21,7 +21,7 @@ import { PLAN_LANG_KEY, PLAN_LANGS, parsePlanLang } from './plan-lang.js';
 import { PANTRY_KEY, STAPLES, parsePantry, serializePantry, stapleLabel } from './pantry.js';
 import { LEFTOVERS_KEY, leftoverLunchFor, parseLeftovers, serializeLeftovers, validPairs, prunePairs } from './leftovers.js';
 import { TASTE_KEY, parseTaste, serializeTaste, setTaste, tasteOf, withoutDisliked, preferLiked } from './taste.js';
-import { RATINGS_KEY, parseRatings, serializeRatings, ratingOf, setRating, sortByRating } from './ratings.js';
+import { RATINGS_KEY, parseRatings, ratingOf, sortByRating } from './ratings.js';
 import { HOUSEHOLD_KEY, parseHousehold, stepHousehold, canStep, recipeFactor, scaledCost } from './household.js';
 
 // ===== Live counts (single source of truth for discovery/FAQ/stats copy)
@@ -632,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="pw-btn" data-act="reroll" data-input="${inputId}" aria-label="${rerollLabel}" title="${rerollLabel}"><i class="bi bi-shuffle" aria-hidden="true"></i></button>
             <button type="button" class="pw-btn" data-act="remove" data-input="${inputId}" aria-label="${removeLabel}" title="${removeLabel}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
           </div>
-          <div class="pw-meal-kind"><span aria-hidden="true">${emoji}</span> ${label}</div>
+          <div class="pw-meal-kind"><span aria-hidden="true">${emoji}</span> ${label}<span class="pw-reason">💚 ${t('aw.because')}</span></div>
           <!-- Mic removed on cards (producer decision, 8 iul): dictation is
                redundant once the Day 3 picker lands; table modes keep it. -->
           <div class="input-group input-group-sm pw-visually-hidden" aria-hidden="true">
@@ -644,10 +644,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="pw-es-hint">${t('pw.searchHint')}</span>
           </button>
           <div id="rmeta-${inputId}" class="pw-meta"></div>
-          ${pwMode === 'week' && kind === 'dinner' && idx < 6 ? `<button type="button" class="pw-double" data-act="double" data-input="${inputId}"><span class="pw-double-off">🍲 ${t('tc.double')}</span><span class="pw-double-on">🍲 ${t('tc.doubleOn')}</span></button>` : ''}
+          <!-- UI-001 (frontend council 2026-12-01): one wrapping feedback row -->
+          <div class="pw-foot">
           ${pwMode === 'week' && kind === 'lunch' && idx > 0 ? `<span class="pw-leftover-badge">♻️ ${t('tc.leftover')}</span>` : ''}
-          <span class="pw-taste"><button type="button" class="pw-taste-btn" data-act="like" data-input="${inputId}" aria-pressed="false" aria-label="${t('aw.like')}" title="${t('aw.like')}">👍</button><button type="button" class="pw-taste-btn" data-act="dislike" data-input="${inputId}" aria-pressed="false" aria-label="${t('aw.dislike')}" title="${t('aw.dislike')}">👎</button><span class="pw-reason">💚 ${t('aw.because')}</span></span>
-          <span class="pw-stars" role="group" aria-label="${t('rd.rate')}" title="${t('rd.rate')}">${[1, 2, 3, 4, 5].map(v => `<button type="button" class="pw-star" data-act="rate" data-v="${v}" data-input="${inputId}" aria-pressed="false" aria-label="${t('rd.star').replace('{n}', v)}">★</button>`).join('')}<span class="pw-stars-note">🔒 ${t('rd.private')}</span></span>
+          <span class="pw-taste"><button type="button" class="pw-taste-btn" data-act="dislike" data-input="${inputId}" aria-pressed="false" aria-label="${t('aw.dislike')}" title="${t('aw.dislike')}">👎</button></span>
+          ${pwMode === 'week' && kind === 'dinner' && idx < 6 ? `<button type="button" class="pw-double" data-act="double" data-input="${inputId}" aria-pressed="false" title="${t('tc.double')}"><span class="pw-double-off">🍲 ${t('tc.double')}</span><span class="pw-double-on">🍲 ✓ ${t('tc.double')}</span></button>` : ''}
+          </div>
         </div>`;
     };
 
@@ -721,13 +723,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // wiring. Name button → picker in replace mode; empty slot → add mode.
     if (!cardsEl.dataset.pwActionsWired) {
       cardsEl.addEventListener('click', (e) => {
-        const btn = e.target.closest ? e.target.closest('.pw-btn, .pw-meal-name, .pw-empty-slot, .pw-clear-plan, .pw-undo-btn, .pw-history-btn, .pw-history-use, .pw-history-close, .pw-swap-cancel, .pw-cta-generate, .pw-link, .pw-pantry-btn, .pw-pantry-close, .pw-double, .pw-taste-btn, .pw-star') : null;
+        const btn = e.target.closest ? e.target.closest('.pw-btn, .pw-meal-name, .pw-empty-slot, .pw-clear-plan, .pw-undo-btn, .pw-history-btn, .pw-history-use, .pw-history-close, .pw-swap-cancel, .pw-cta-generate, .pw-link, .pw-pantry-btn, .pw-pantry-close, .pw-double, .pw-taste-btn') : null;
         if (!btn) return;
         // PL-011: state actions (none of them carries data-input, so a
         // pending swap never takes them as its target)
         if (btn.dataset.act === 'double') { cookDouble(btn.dataset.input); return; } // TC-003
         if (btn.dataset.act === 'like' || btn.dataset.act === 'dislike') { rateTaste(btn.dataset.input, btn.dataset.act === 'like' ? 1 : -1); return; } // AW-002
-        if (btn.dataset.act === 'rate') { rateRecipe(btn.dataset.input, parseInt(btn.dataset.v, 10)); return; } // RD-002
         if (btn.classList.contains('pw-pantry-btn')) { togglePwPantry(); return; } // PS-002
         if (btn.classList.contains('pw-pantry-close')) { closePwPantry(true); return; }
         if (btn.dataset.act === 'generate') { cancelPwSwap(false); document.getElementById('auto-menu-btn')?.click(); return; }
@@ -807,7 +808,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updatePlanState();  // PL-011: empty / manual / ready
     updateLeftoverMarks(); // TC-003
     updateTasteMarks();    // AW-002
-    updateRatingMarks();   // RD-002
   }
 
   // ── PS-002: "Am deja acasă" checklist (text nodes only, stored locally) ──
@@ -888,6 +888,8 @@ document.addEventListener('DOMContentLoaded', () => {
     cards.querySelectorAll('.pw-meal').forEach(m => {
       const id = m.querySelector('input')?.id;
       m.classList.toggle('pw-doubled', valid.includes(id));
+      const dbl = m.querySelector('.pw-double'); // UI-001: state + matching title
+      if (dbl) { dbl.setAttribute('aria-pressed', String(valid.includes(id))); dbl.title = t(valid.includes(id) ? 'tc.doubleOn' : 'tc.double'); }
       m.classList.toggle('pw-is-leftover', lunches.has(id));
     });
   }
@@ -939,29 +941,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── RD-002: personal ★ ratings — only in this browser, never sent anywhere ──
-  function rateRecipe(inputId, v) {
-    const input = document.getElementById(inputId);
-    const rec = input && input.value.trim() ? getRecipeByInput(input.value, input) : null;
-    if (!rec) return;
-    _ratings = setRating(_ratings, rec.id, v);
-    try { localStorage.setItem(RATINGS_KEY, serializeRatings(_ratings)); } catch (_) { /* storage unavailable */ }
-    updateRatingMarks();
-  }
-  function updateRatingMarks() {
-    const cards = document.getElementById('plan-cards');
-    if (!cards) return;
-    cards.querySelectorAll('.pw-meal').forEach(m => {
-      const input = m.querySelector('input');
-      const rec = input && input.value.trim() ? getRecipeByInput(input.value, input) : null;
-      const v = rec ? ratingOf(_ratings, rec.id) : 0;
-      m.querySelectorAll('.pw-star').forEach(b => {
-        const n = parseInt(b.dataset.v, 10);
-        b.classList.toggle('pw-star-on', n <= v);
-        b.setAttribute('aria-pressed', String(n === v));
-      });
-    });
-  }
+  // RD-002 per-slot ★ removed (owner 2026-12-01): rating moves to the recipe
+  // page as a Google-style public average (RT-001). Stored personal ratings
+  // still show in the picker and can sort it ("My ratings first").
 
   // ── PL-011: the planner by state (owner-approved mockup, 2026-11-30) ──
   // empty  → one big "Generează săptămâna" in the plan card, nothing else;
@@ -1822,6 +1804,7 @@ document.addEventListener('DOMContentLoaded', () => {
     search.removeAttribute('aria-activedescendant');
     document.getElementById('pw-picker-sortmine-label').textContent = `★ ${t('rd.sortMine')}`;
     document.getElementById('pw-picker-sortmine').checked = _pwSortMine;
+    backdrop.querySelector('.pw-picker-sort').hidden = !Object.keys(_ratings).length; // UI-001: only with stored ratings
 
     _pwPicker = { inputId, mode, items: [], hi: -1,
       scrollY: (document.scrollingElement || document.documentElement).scrollTop || window.scrollY || 0,

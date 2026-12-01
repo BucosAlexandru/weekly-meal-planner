@@ -1,0 +1,64 @@
+{
+  "task": "UI-001",
+  "head": "wt:ea5ed950ca",
+  "verdict": "FAIL",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "app.js:648-653 one .pw-foot after .pw-meta: badge, .pw-taste, .pw-stars, .pw-double (margin-inline-start:auto, style.css:3121); flex-wrap; aria-pressed synced app.js:895; tc003:41, rd002:35 still pass; browser 14 .pw-foot for 14 meals."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": ".pw-reason in .pw-meal-kind (app.js:635); padding-inline-end 148/112px clears actions; forced reason on all slots: 0 overlaps ro 1160, ro 375, ar 375 rtl, hi 375; thumbs opacity 1; note sr-only + one legend (emoji aria-hidden); no hover/focus reveal; logical props; coarse 44px, stars 40px floor (council exception), pill min-height 44."
+    },
+    {
+      "ac": 3,
+      "met": false,
+      "evidence": "Desktop 1160 ro 212-213px OK; no horizontal overflow at 375 (ro, ar, hi). But at 375 coarse every week-mode Mon-Sat dinner is 318px (ro; up to 318 ar/hi) because the 🍲 pill wraps to a 2nd .pw-foot line (92 vs 44px); lunches 244-269. 318 is not clearly lower than ~320."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "ui001 test 6/6; tests/planner 166/0; no existing test modified; full gate PASS."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "verified": true,
+      "file": "public/css/style.css",
+      "line": 3141,
+      "description": "At 375px coarse the 🍲 pill does not fit on the 👍👎+stars line (90 + up to 222 + pill > 313), wraps; Mon-Sat dinners stay ~318px on phones, so AC3 mobile met only for lunches.",
+      "reproduction": "localhost:4322/ro/ mobile 375x812, Generate week: heights 269,318,269,318,269,318,269,318,244,318,244,318,269,270; .pw-foot 92px on dinners vs 44 on lunches; ar/hi similar."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/app.js",
+      "line": 652,
+      "description": ".pw-double title is tc.doubleOn in both states (static, not toggled in updateLeftoverMarks); visible on-label changed from tc.doubleOn to ✓ + tc.double.",
+      "reproduction": "app.js:652 static title; updateLeftoverMarks app.js:892-896 does not change it."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/planner/ui001-compact-controls.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/factory.mjs diff UI-001 --json (fingerprint matches, no FOREIGN)",
+      "exit": 0
+    }
+  ],
+  "notes": "In scope, fingerprint matches; tests and full gate pass; desktop target, LTR/RTL non-overlap and no-overflow reproduced. FAIL only because 375px week-mode dinners remain ~318px (pill wraps). Gate WARN about api/chat.js, check-token.js, coach.js is pre-existing."
+}

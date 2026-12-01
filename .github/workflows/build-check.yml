@@ -79,6 +79,7 @@ jobs:
             api/delete-my-data.js \
             api/verify-access.js \
             api/_lib/rateLimiter.js \
+            api/_lib/recipeRatings.js \
             api/_lib/requirePremium.js \
             api/_lib/verifiedIdentity.js; do
             if [ -f "$file" ]; then

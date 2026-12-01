@@ -1518,3 +1518,39 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 
 **Test commands:**
 - `node -e "const fs=require('fs');const r='docs/autonomous/reports/';const a=fs.readFileSync(r+'staged/RC-2026-11-27/SUPABASE/01-RESULTS-2026-11-27.md','utf8');const l=fs.readFileSync(r+'LAUNCH_PACKAGE_2026-11-27.md','utf8');const f=fs.readFileSync(r+'RC_V2_FINAL_REPORT_2026-11-27.md','utf8');const n=s=>s.replace(/\r/g,'');if(!/APLICAT/.test(a)||!/APLICAT/.test(l)||!/SEC-004.*DONE/.test(f)||n(fs.readFileSync('tests/ci/api-syntax-list.test.mjs','utf8'))!==n(fs.readFileSync(r+'staged/RC-2026-11-27/SEC-004/files/tests/ci/api-syntax-list.test.mjs','utf8')))process.exit(1)"`
+
+### UI-001 — Planner card: 👎 + 🍲 only (rating moves to recipe pages)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=TC-003,AW-002,RD-002 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-01: TC-003/AW-002/RD-002 each added a row under every meal (day card 416 → 592 px; mobile dinner ~366 px). After the frontend council and the owner's decision (AskUserQuestion 2026-12-01: rating = Google-style public ★ average + count on the recipe page, any verified account, shown from 5 ratings — built separately in RT-001, not activated; planner card = "👎 + average only"), the planner card keeps only the local 👎 "nu mi-o mai propune" (AW-002, affects generation) and the 🍲 "Gătesc dublu" pill; the per-slot 👍 and ★ controls go away. The read-only average chip is RT-001's job.
+
+**Acceptance criteria:**
+1. Each filled meal has one `.pw-foot` row after `.pw-meta` with only: the leftover badge (lunches), 👎 (`data-act="dislike"`, `aria-pressed`, label `aw.dislike`) and the 🍲 pill (Mon–Sat dinners, `aria-pressed`, title matching its state); no 👍 and no ★ buttons on slots; 👎 still removes the recipe from Generate and 🎲 (AW-002).
+2. "pentru că ți-a plăcut" still appears in the kind row (never under the ⇄ 🎲 ✕ actions, LTR and RTL) when a stored like actually drove the pick; the picker keeps the 👍 mark and the personal ★ display + "My ratings first" toggle only when such data is stored; no private-rating legend on the planner; logical CSS only; 44 px targets on coarse pointers.
+3. Measured in a browser: desktop meal ≤ 200 px (was 254), mobile 375 px lunch and dinner ≤ 270 px (was 317/366), one feedback row on every meal at 360 px and 375 px in ro, ar and hi; no horizontal overflow.
+4. `tests/planner/ui001-compact-controls.test.mjs`; the RD-002 test assertions about the removed per-slot ★ (rd002 AC2/AC3 slot parts) are replaced by assertions of the owner's new behaviour (documented in evidence, no other existing test changed); `node --test tests/planner/` and the full gate pass.
+
+**Test commands:**
+- `node --test tests/planner/ui001-compact-controls.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01 (frontend council; owner AskUserQuestion on recipe ratings).
+
+### RT-001 — Public recipe ratings (Google-style): built and tested, NOT activated
+
+**Meta:** area=9 · priority=P3 · risk=medium · deps=AC-003,UI-001 · gate=full · autonomy=auto
+**Scope:** `public/js/recipe-ratings.js`, `api/_lib/recipeRatings.js`, `.github/workflows/build-check.yml`, `docs/autonomous/reports/staged/RT-001/**`, `tests/ratings/**`
+
+**Goal.** Owner decision 2026-12-01 (chat + AskUserQuestion; council q2–q4): recipe ratings like Google reviews for businesses — ★1–5, the page shows the average and the number of ratings, only on the recipe page, any verified account (one rating per recipe, editable), stars only, shown from 5 ratings; the planner later shows the read-only average. Owner: implement now but do not put it into production ("o să implementăm dar nu o să le punem acum în main"). This task builds the inert core only.
+
+**Acceptance criteria:**
+1. `public/js/recipe-ratings.js` (pure, no DOM/network, `RATINGS_PUBLIC = false`, `MIN_RATINGS = 5`): validation, aggregation (count + 1-decimal average), the single static `ratings.json` format + tolerant parser, threshold (`displayFor` → null below 5), localized chip text and screen-reader label, schema.org `AggregateRating` only ≥ 5.
+2. `api/_lib/recipeRatings.js` (not a route): only a verified account (AC-003 identity) may rate — legacy/refused → 401, never an email from the body; one editable rating per account and recipe (upsert); own rating deletable; account stored as an HMAC of the email (ANALYTICS_HASH_SALT convention), no salt → 503; 405/400 validation; nightly file builder.
+3. `docs/autonomous/reports/staged/RT-001/`: SPEC.md (decisions, data contract, owner-only launch steps incl. privacy text, migration, route + CI list, flag) and an additive `migration.sql` (table + RLS service-role only + totals view) — nothing applied, nothing in `supabase/migrations/`, no route, no change to app.js, the generator or vercel.json.
+4. `tests/ratings/rt001-ratings.test.mjs` offline (fake identity + fake DB); the new `api/_lib` file is added to the `node --check` list in `.github/workflows/build-check.yml` (QA-001 guard); full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/ratings/rt001-ratings.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01 (recipe ratings Google-style).
