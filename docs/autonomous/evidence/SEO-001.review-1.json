@@ -1,0 +1,60 @@
+{
+  "task": "SEO-001",
+  "head": "wt:8f3c13e410",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "recipe-jsonld.mjs pure; howToSteps name/text/url=pageUrl#step-N; stepName ≤70+…; splitLongIngredients only >200 chars, top-level + then commas (not 1,5 kg), never inside parentheses, drops ≤40-char header; tests 4/4."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "Generator diff vs attempt-3 baseline: import, recipeIngredient/recipeInstructions, li id=step-N. On all 9,814 changed recipe pages the HTML minus JSON-LD and step ids is byte-identical to baseline; other JSON-LD keys unchanged; step text/count unchanged; no aggregateRating/video/review/step image; recipes.js not in diff. Live /ja/reshipi/abgoosht/#step-3 OK."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Scan 9,814 pages × 14 locales: 0 invalid JSON-LD, 0 missing anchors, 0 bad name/url. Before: 21 pages with an ingredient >260 (max 322); after: max 221, 0 >250. Sitemap 10,766 URLs; vs checkpoint 001 only the 9,814 changed recipe pages moved to 2026-12-02; 154 weekly, 308 hub, 490 other kept dates. verify-corpus-counts OK."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "seo001 test 4/4; no existing test touched; standalone full gate PASS incl. npm test and generated-output sync."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/de/wochenplan/budget/index.html",
+      "line": 0,
+      "description": "154 weekly-menu pages listed in the diff but unchanged by the task (byte-identical to the pre-task checkpoint 001); bookkeeping noise.",
+      "reproduction": "nonRecipeHtml 154, same001 154."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "scripts/lib/recipe-jsonld.mjs",
+      "line": 51,
+      "description": "Weak step names: ~19% equal the text (e.g. ja steps using 、), 213 take a short authored label (\"FRY\"). Valid schema.",
+      "reproduction": "sample 26,414 steps: sameAsText 4,966; shortN 213."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/content/seo001-recipe-jsonld.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/verify-corpus-counts.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches before/after gate; no FOREIGN files; evidence claims checked out."
+}

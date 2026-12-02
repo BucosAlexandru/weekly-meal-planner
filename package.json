@@ -10,7 +10,7 @@
     "build:css": "esbuild public/css/style.css --minify --outfile=public/css/style.min.css",
     "content": "node scripts/generate-content.mjs",
     "build:index": "node scripts/build-full-index.mjs",
-    "build:packs": "node scripts/build-recipe-packs.mjs",
+    "build:packs": "node scripts/build-recipe-packs.mjs && node scripts/build-recipe-image-index.mjs",
     "sync:counts": "node scripts/sync-recipe-count.mjs",
     "validate:plans": "node scripts/validate-open-in-app.mjs",
     "validate:budget": "node scripts/validate-budget-recipes.mjs",

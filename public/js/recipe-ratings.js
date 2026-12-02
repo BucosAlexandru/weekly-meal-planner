@@ -13,7 +13,8 @@ export const RATINGS_FILE_VERSION = 1;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const validStars = v => Number.isInteger(v) && v >= 1 && v <= 5;
-export const validRecipeId = id => (typeof id === 'number' && Number.isInteger(id) && id >= 0) || (typeof id === 'string' && ID_RE.test(id));
+// RT-002: numeric ids must be safe integers (1e21 → "1e+21" would fail the SQL id check → 500)
+export const validRecipeId = id => (typeof id === 'number' && Number.isSafeInteger(id) && id >= 0) || (typeof id === 'string' && ID_RE.test(id));
 
 /** rows: [{ recipe_id, stars }] (one per account and recipe) → { id: { count, avg } } */
 export function aggregate(rows) {

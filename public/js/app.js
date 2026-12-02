@@ -22,6 +22,8 @@ import { PANTRY_KEY, STAPLES, parsePantry, serializePantry, stapleLabel } from '
 import { LEFTOVERS_KEY, leftoverLunchFor, parseLeftovers, serializeLeftovers, validPairs, prunePairs } from './leftovers.js';
 import { TASTE_KEY, parseTaste, serializeTaste, setTaste, tasteOf, withoutDisliked, preferLiked } from './taste.js';
 import { RATINGS_KEY, parseRatings, ratingOf, sortByRating } from './ratings.js';
+import { panelHtml } from './recipe-panel.js';
+import { availableCriteria, filterByCriterion } from './reroll-criteria.js';
 import { HOUSEHOLD_KEY, parseHousehold, stepHousehold, canStep, recipeFactor, scaledCost } from './household.js';
 
 // ===== Live counts (single source of truth for discovery/FAQ/stats copy)
@@ -648,6 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="pw-foot">
           ${pwMode === 'week' && kind === 'lunch' && idx > 0 ? `<span class="pw-leftover-badge">♻️ ${t('tc.leftover')}</span>` : ''}
           <span class="pw-taste"><button type="button" class="pw-taste-btn" data-act="dislike" data-input="${inputId}" aria-pressed="false" aria-label="${t('aw.dislike')}" title="${t('aw.dislike')}">👎</button></span>
+          <button type="button" class="pw-detail-link" data-act="detail" data-input="${inputId}" aria-controls="pw-recipe-panel">${t('pd.details')} <span aria-hidden="true">›</span></button>
           ${pwMode === 'week' && kind === 'dinner' && idx < 6 ? `<button type="button" class="pw-double" data-act="double" data-input="${inputId}" aria-pressed="false" title="${t('tc.double')}"><span class="pw-double-off">🍲 ${t('tc.double')}</span><span class="pw-double-on">🍲 ✓ ${t('tc.double')}</span></button>` : ''}
           </div>
         </div>`;
@@ -723,10 +726,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // wiring. Name button → picker in replace mode; empty slot → add mode.
     if (!cardsEl.dataset.pwActionsWired) {
       cardsEl.addEventListener('click', (e) => {
-        const btn = e.target.closest ? e.target.closest('.pw-btn, .pw-meal-name, .pw-empty-slot, .pw-clear-plan, .pw-undo-btn, .pw-history-btn, .pw-history-use, .pw-history-close, .pw-swap-cancel, .pw-cta-generate, .pw-link, .pw-pantry-btn, .pw-pantry-close, .pw-double, .pw-taste-btn') : null;
+        const btn = e.target.closest ? e.target.closest('.pw-btn, .pw-meal-name, .pw-empty-slot, .pw-clear-plan, .pw-undo-btn, .pw-history-btn, .pw-history-use, .pw-history-close, .pw-swap-cancel, .pw-cta-generate, .pw-link, .pw-pantry-btn, .pw-pantry-close, .pw-double, .pw-taste-btn, .pw-detail-link') : null;
         if (!btn) return;
         // PL-011: state actions (none of them carries data-input, so a
         // pending swap never takes them as its target)
+        if (btn.dataset.act === 'detail') { cancelPwSwap(false); openRecipePanel(btn.dataset.input, btn); return; } // PL-016
         if (btn.dataset.act === 'double') { cookDouble(btn.dataset.input); return; } // TC-003
         if (btn.dataset.act === 'like' || btn.dataset.act === 'dislike') { rateTaste(btn.dataset.input, btn.dataset.act === 'like' ? 1 : -1); return; } // AW-002
         if (btn.classList.contains('pw-pantry-btn')) { togglePwPantry(); return; } // PS-002
@@ -944,6 +948,65 @@ document.addEventListener('DOMContentLoaded', () => {
   // RD-002 per-slot ★ removed (owner 2026-12-01): rating moves to the recipe
   // page as a Google-style public average (RT-001). Stored personal ratings
   // still show in the picker and can sort it ("My ratings first").
+
+  // ── PL-016: recipe detail panel (mockup A1, owner 2026-12-02) ───────────────
+  // A dialog: side panel ≥700px, bottom sheet below. Focus moves in, Esc / ✕ /
+  // backdrop close it and focus returns to "Detalii". The name still opens the
+  // replace picker; "Înlocuiește" here opens that same picker.
+  let _pwPanelReturn = null;
+  let _pwRecipeImages = null;
+  // PL-018: the same photo as the recipe page (local /images first, then the
+  // auto maps; budget recipes included) — one small generated index, loaded
+  // only when the panel opens.
+  async function pwRecipeImage(rec) {
+    if (!rec) return null;
+    try { if (!_pwRecipeImages) _pwRecipeImages = (await import('./recipe-image-index.js')).recipeImageIndex; } catch (_) { return null; }
+    return _pwRecipeImages[rec.id] || null;
+  }
+  async function openRecipePanel(inputId, trigger) {
+    const input = document.getElementById(inputId);
+    const rec = input && input.value.trim() ? getRecipeByInput(input.value, input) : null;
+    if (!rec) return;
+    let wrap = document.getElementById('pw-recipe-panel');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'pw-recipe-panel';
+      wrap.className = 'pw-rp-backdrop';
+      wrap.innerHTML = '<div class="pw-rp" role="dialog" aria-modal="true" aria-labelledby="pw-rp-title"></div>';
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap || e.target.closest('.pw-rp-close')) { closeRecipePanel(); return; }
+        if (e.target.closest('.pw-rp-replace')) { const id = wrap.dataset.input; closeRecipePanel(false); openPwPicker(id, 'replace'); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (wrap.hidden) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeRecipePanel(); return; }
+        if (e.key === 'Tab') { // aria-modal: keep focus inside the dialog (review-1)
+          const f = [...wrap.querySelectorAll('button, a[href]')];
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          const inside = wrap.contains(document.activeElement);
+          if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+        }
+      });
+    }
+    _pwPanelReturn = trigger || null;
+    wrap.dataset.input = inputId;
+    const img = await pwRecipeImage(rec);
+    wrap.querySelector('.pw-rp').innerHTML = panelHtml({ rec, lang: planLang(), t, img, factor: hhFactor(rec), persons: _household, chipsHtml: renderRecipeChips(rec), hasPage: recipesMain.some(r => r.id === rec.id) });
+    wrap.hidden = false;
+    document.body.classList.add('pw-rp-open');
+    wrap.querySelector('.pw-rp-close').focus();
+  }
+  function closeRecipePanel(restoreFocus = true) {
+    const wrap = document.getElementById('pw-recipe-panel');
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    document.body.classList.remove('pw-rp-open');
+    if (restoreFocus && _pwPanelReturn && document.contains(_pwPanelReturn)) _pwPanelReturn.focus();
+    _pwPanelReturn = null;
+  }
 
   // ── PL-011: the planner by state (owner-approved mockup, 2026-11-30) ──
   // empty  → one big "Generează săptămâna" in the plan card, nothing else;
@@ -1412,6 +1475,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function rerollMeal(inputId, btn) {
+    const criterion = arguments[2] || null; // PL-017: optional 3rd argument (faster | cheaper | otherCuisine)
     const input = document.getElementById(inputId);
     if (!input || !input.value.trim()) return;
     const prevValue = input.value;
@@ -1431,7 +1495,9 @@ document.addEventListener('DOMContentLoaded', () => {
       current.time != null && r.time != null && Math.abs(r.time - current.time) <= 15 &&
       current.costRon != null && r.costRon != null && Math.abs(r.costRon - current.costRon) <= 10
     ) : [];
-    const from = similar.length ? similar : valid;
+    // PL-017: a criterion only narrows the already hard-filtered pool
+    const from = criterion ? filterByCriterion(valid, current, criterion) : (similar.length ? similar : valid);
+    if (!from.length) { showInfoToast(t({ faster: 'rc.noneFaster', cheaper: 'rc.noneCheaper', otherCuisine: 'rc.noneOtherCuisine' }[criterion] || 'pw.noMore')); return; }
     const pick = from[Math.floor(Math.random() * from.length)];
     // identity first (PL-006): the 'input' chain fired by setSlotValue already
     // sees the new recipe id; the previous one is kept for undo
@@ -1453,7 +1519,8 @@ document.addEventListener('DOMContentLoaded', () => {
           ? pwCostDelta(hhCost(pick) - hhCost(current)) : '',
         pwTimeDelta(current?.time, pick.time),
       ].filter(Boolean).join(' · '),
-    });
+    // PL-017 (mockup B1): only the criteria that can find something now
+    }, { inputId, crits: availableCriteria(valid.filter(r => r.id !== pick.id), pick) });
   }
 
   function removeMealSlot(inputId) {
@@ -1618,10 +1685,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // The toast's "Anulează" undoes the step that toast announced — always
     // the newest one (PL-004).
     undoBtn.addEventListener('click', () => { undoLastStep(); });
+    // PL-017: "Vrei altceva? ⏱ · 💰 · 🌍" after a reroll
+    const opts = document.createElement('span');
+    opts.className = 'pw-toast-opts';
+    opts.hidden = true;
+    opts.addEventListener('click', (e) => {
+      const b = e.target.closest('.pw-toast-opt');
+      if (b && el.dataset.optInput) rerollMeal(el.dataset.optInput, null, b.dataset.crit);
+    });
     el.appendChild(txt);
+    el.appendChild(opts);
     el.appendChild(undoBtn);
     document.body.appendChild(el);
     return el;
+  }
+
+  // PL-017: a plain message (nothing changed, so nothing to undo)
+  function showInfoToast(text) {
+    const el = ensurePwToast();
+    el.querySelector('.pw-toast-text').textContent = text;
+    const opts = el.querySelector('.pw-toast-opts');
+    opts.hidden = true; opts.innerHTML = ''; delete el.dataset.optInput;
+    el.querySelector('.pw-toast-undo').hidden = true;
+    el.classList.add('pw-toast-show');
+    clearTimeout(_pwToastHideTimer);
+    _pwToastHideTimer = setTimeout(hidePwToast, 4000);
   }
 
   function hidePwToast() {
@@ -1630,15 +1718,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showChangeToast({ inputId, prevValue, bulk, text, label }) {
+    const options = arguments[1] || null; // PL-017: optional 2nd argument { inputId, crits }
     const el = ensurePwToast();
     // PL-004: each change is one more step (max 10, the oldest leaves).
     const ds = document.getElementById(inputId)?.dataset || {};
     pushUndoStep(label || text, bulk ? bulk : [{ inputId, prevValue, prevRecipeId: ds.prevRecipeId || null, prevRecipeRaw: ds.prevRecipeRaw ?? null, prevRecipeEn: ds.prevRecipeEn ?? null }]);
     el.querySelector('.pw-toast-text').textContent = text;
     el.querySelector('.pw-toast-undo').textContent = t('pw.undo');
+    el.querySelector('.pw-toast-undo').hidden = false;
+    const opts = el.querySelector('.pw-toast-opts');
+    if (options && options.crits && options.crits.length) {
+      opts.innerHTML = `<span class="pw-toast-ask">${pwEsc(t('rc.ask'))}</span>`
+        + options.crits.map(c => `<button type="button" class="pw-toast-opt" data-crit="${c}">${pwEsc(t('rc.' + c))}</button>`).join('');
+      opts.hidden = false;
+      el.dataset.optInput = options.inputId;
+    } else {
+      opts.hidden = true; opts.innerHTML = ''; delete el.dataset.optInput;
+    }
     el.classList.add('pw-toast-show');
     clearTimeout(_pwToastHideTimer);
-    _pwToastHideTimer = setTimeout(hidePwToast, 6000);
+    _pwToastHideTimer = setTimeout(hidePwToast, opts.hidden ? 6000 : 9000);
   }
 
   // ── Day 3: recipe picker — centered modal ≥700px / bottom sheet <700px ─────
@@ -3100,8 +3199,12 @@ document.addEventListener('DOMContentLoaded', () => {
     else { delete input.dataset.recipeRaw; delete input.dataset.recipeEn; }
   }
 
-  function renderRecipeMeta(rec) {
+  // PL-016: the chips alone (time, cost, tags) — the meta row and the detail panel
+  function renderRecipeChips(rec) {
     if (!rec) return '';
+    return renderRecipeMetaParts(rec).join('');
+  }
+  function renderRecipeMetaParts(rec) {
     const parts = [];
     if (rec.time)   parts.push(`<span class="rmeta-chip rmeta-time">⏱️ ${rec.time} min</span>`);
     if (rec.costRon) parts.push(`<span class="rmeta-chip rmeta-cost">💰 ${formatCost(rec.costRon)}</span>`);
@@ -3116,6 +3219,12 @@ document.addEventListener('DOMContentLoaded', () => {
         parts.push(`<span class="rmeta-chip rmeta-tag">${emoji} ${label}</span>`);
       });
     }
+    return parts;
+  }
+
+  function renderRecipeMeta(rec) {
+    if (!rec) return '';
+    const parts = renderRecipeMetaParts(rec);
     if (!parts.length) return '';
     // Description, capped at 90 chars. Source priority: authored desc → the
     // recipe's own intro prose (originText, clean and descriptive) → a method

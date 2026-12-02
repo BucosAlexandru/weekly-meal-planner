@@ -1554,3 +1554,94 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/ratings/rt001-ratings.test.mjs`
 
 **Sources:** OWNER_DECISIONS 2026-12-01 (recipe ratings Google-style).
+
+### RT-002 — Recipe ratings UI (recipe-page block + planner chip), strings, RT-001 follow-ups — NOT activated
+
+**Meta:** area=9 · priority=P3 · risk=medium · deps=RT-001 · gate=full · autonomy=auto
+**Scope:** `public/js/recipe-rating-widget.js`, `public/js/recipe-ratings.js`, `public/js/i18n.js`, `api/_lib/recipeRatings.js`, `docs/autonomous/reports/staged/RT-002/**`, `tests/ratings/**`
+
+**Goal.** Owner decision 2026-12-01 (Google-style ratings, only on the recipe page, planner shows the average subtly, from 5 ratings, built but not in production) and owner 2026-12-02 ("treci la următoarele cerințe"; next-work choice left to the agent). Build the UI pieces and close the RT-001 review follow-ups, still inert.
+
+**Acceptance criteria:**
+1. `public/js/recipe-rating-widget.js`: recipe-page block (average from 5 ratings, otherwise an invitation; 1–5 stars with `aria-pressed` only for a verified session, otherwise a confirm-email button) and a read-only planner chip ('' below 5); escaped HTML; one delegated click handler; `loadRatings()` makes no request while `RATINGS_PUBLIC` is false; nothing imports the module yet.
+2. `rt.*` strings in all 14 languages with `{n}` / `{avg}` / `{count}` placeholders kept.
+3. RT-001 follow-ups: numeric recipe ids must be safe integers; a dedicated `RATINGS_HASH_SALT` (never the analytics salt); `eraseRatingsFor(email)` helper for the deletion flow.
+4. `docs/autonomous/reports/staged/RT-002/LAUNCH.md`: owner-only launch steps, including the decision needed because AC-003 codes go only to buyers while the owner chose "any verified account" (conflict with D1).
+5. `tests/ratings/rt002-widget.test.mjs`; RT-001 tests unchanged and green; full gate passes.
+
+**Test commands:**
+- `node --test tests/ratings/rt002-widget.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-01 (recipe ratings Google-style; RT-001 follow-ups), 2026-12-02.
+
+### PL-016 — Recipe detail panel in the planner (owner-approved mockup A1)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=UI-001,HH-002 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/recipe-panel.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-02: "Approve A1 and B1" (mockup `docs/mockups/v2-side-panel-reroll-2026-12-02.html`, BRAIN §9 1b). See a recipe's photo, first ingredients and the way to the full recipe without leaving the planner. The meal name keeps opening the replace picker (2-second rule); no 4th action button on the card.
+
+**Acceptance criteria:**
+1. A "Detalii ›" button in each filled meal's feedback row (after 👎; placed there instead of the clamped description so it can never be cut off) opens a modal dialog: side panel ≥ 700 px, bottom sheet below; focus moves in; Esc, ✕ and the backdrop close it; focus returns to "Detalii".
+2. Panel content: photo (existing image map, lazy; placeholder when none), name and chips in the planner language, servings ("ca în rețetă" or "pentru N pers."), first 4 ingredients scaled to the household (unit-less counts round up, never 0) + "+N ingrediente", "⇄ Înlocuiește" (same picker as the name) and "Vezi rețeta completă ↗" to the existing recipe page of that language.
+3. Card height unchanged (desktop ≤ 200 px, mobile ≤ 270 px, one feedback row at 360/375 px in ro, ar, hi), no horizontal overflow; strings in 14 languages; logical CSS; 44 px touch targets.
+4. `tests/planner/pl016-recipe-panel.test.mjs` (incl. the full-recipe link resolving to a generated page in all 14 languages); `node --test tests/planner/` and the full gate pass; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/pl016-recipe-panel.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-02 (mockup approval A1 + B1).
+
+### PL-017 — Reroll with a criterion in the change toast (owner-approved mockup B1)
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-004,PL-016 · gate=full · autonomy=auto
+**Scope:** `public/js/app.js`, `public/js/i18n.js`, `public/js/reroll-criteria.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-02: "Approve A1 and B1" (mockup B1, BRAIN §9.4). After 🎲 the change toast offers "⏱ mai rapidă · 💰 mai ieftină · 🌍 altă bucătărie"; a tap rerolls the same slot with that criterion. No new button on the card; "same protein" is not offered (no data for the corpus).
+
+**Acceptance criteria:**
+1. `public/js/reroll-criteria.js` (pure): faster (time strictly lower), cheaper (cost strictly lower), other cuisine (different origin); missing data → no candidates; only criteria that can succeed are offered.
+2. A criterion reroll draws only from the pool that already passed every hard constraint (diet, 👎, max time, no duplicates) — it can only narrow it; nothing found → a plain message ("Nu am găsit o rețetă mai rapidă care respectă filtrele"), no change, no undo step; a success is one undo step (PL-004) and the toast offers the criteria again for the new meal.
+3. Options wrap under the toast text, 44 px touch targets, logical CSS, strings in 14 languages; no change to the analytics event contract.
+4. `tests/planner/pl017-reroll-criteria.test.mjs`; `node --test tests/planner/` and the full gate pass; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/pl017-reroll-criteria.test.mjs`
+
+**Sources:** OWNER_DECISIONS 2026-12-02 (mockup approval A1 + B1).
+
+### PL-018 — Recipe panel shows the same photo as the recipe page
+
+**Meta:** area=4 · priority=P2 · risk=low · deps=PL-016 · gate=full · autonomy=auto
+**Scope:** `scripts/build-recipe-image-index.mjs`, `public/js/recipe-image-index.js`, `package.json`, `public/js/app.js`, `public/js/recipe-panel.js`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-02 (screenshots): in "Detalii" some recipes show their photo and others the 🍽️ placeholder. Cause: the panel read only `recipe-images.js` (the auto map), while the static recipe pages first use a local `/images/<slug>.webp|jpg|png` — 507 of 701 recipes have only a local photo.
+
+**Acceptance criteria:**
+1. `scripts/build-recipe-image-index.mjs` writes `public/js/recipe-image-index.js` (id → photo) with exactly the recipe pages' precedence (local file webp/jpg/png, then recipe-images.js, then budget-images.js); it runs in `npm run build:packs`; the generated file is committed and in sync.
+2. The panel lazy-loads that index (budget recipes included) and accepts same-origin `/images/…` URLs besides https; the placeholder remains only for a recipe without any photo (0 today).
+3. Browser: the owner's examples (e.g. Bibim Naengmyeon) and a sample across ro / ar show a loaded photo; no new network endpoint; the index is loaded only when the panel opens.
+4. `tests/planner/pl018-panel-photos.test.mjs` (index == recipe-page precedence for every recipe, every main recipe has a photo, panel accepts `/images/`); `node --test tests/planner/` and the full gate pass; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/pl018-panel-photos.test.mjs`
+
+**Sources:** owner chat 2026-12-02 (Detalii photo screenshots).
+
+### SEO-001 — Recipe structured data: step name/url and ingredient length (Search Console warnings)
+
+**Meta:** area=11 · priority=P2 · risk=medium · deps=none · gate=full · autonomy=auto
+**Scope:** `scripts/lib/recipe-jsonld.mjs`, `scripts/generate-content.mjs`, `scripts/sitemap-lastmod.json`, `public/**/*.html`, `public/sitemap.xml`, `tests/content/**`
+
+**Goal.** Owner, 2026-12-02 ("Yes, fix them", after the Search Console "Recipes → Improve item appearance" screenshot): fix the warnings that can be fixed honestly — "Missing name / url (in recipeInstructions)" (310) and "Invalid string length in recipeIngredient" (21). Not fixed on purpose: per-step image/video and video (no such content), aggregateRating (only real ratings, RT-001/002). These are enhancement warnings on valid items; they are not the cause of the traffic drop (SEO_INCIDENT_2026-11-27).
+
+**Acceptance criteria:**
+1. `scripts/lib/recipe-jsonld.mjs` (pure): `howToSteps(steps, pageUrl)` gives every HowToStep a short `name` (first phrase, ≤ 70 chars + "…") and `url` = page URL + `#step-N`; `splitLongIngredients(list)` splits only lines longer than 200 chars at top-level " + " / commas (never inside parentheses, never "1,5 kg") and drops a "Pentru …:" header.
+2. Recipe pages: each step `<li>` carries `id="step-N"`; the JSON-LD uses both helpers; visible ingredient lists and `recipes.js` unchanged (index alignment across locales kept); no per-step image/video, no aggregateRating added.
+3. All generated recipe pages regenerated (`npm run content`): no JSON-LD ingredient over 250 chars (the 21 flagged pages are exactly those with a line over 260); page/sitemap counts unchanged.
+4. `tests/content/seo001-recipe-jsonld.test.mjs`; full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/content/seo001-recipe-jsonld.test.mjs`
+
+**Sources:** owner chat 2026-12-02 (Search Console screenshot); docs/ai/SEO_INCIDENT_2026-11-27.md.

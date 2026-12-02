@@ -1,0 +1,68 @@
+{
+  "task": "PL-016",
+  "head": "wt:0c5f158897",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "Detalii after dislike, before double (test). ro 1160: panel [780,0,380,796], focus on close; Shift+Tab → .pw-rp-full, Tab → close (trap repaired); Esc/close/backdrop close, focus returns to Detalii. ar 360x780 bottom sheet [0,289,360,491] rtl, close at x=10. Focus returns in ro/ar/hi mobile."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "ro Lohikeitto: https img lazy, chips, ca în rețetă, 4 ingredients + \"+7 ingrediente\"; household 1: pentru 1 pers., 600 g→150 g, 2 morcovi→1 (never 0); hi Pinakbet placeholder; ⇄ → picker with focus on search; links /ro/retete/salmon-soup/, /ar/wasafat/tteokguk/, /hi/recipes/pinakbet/ 200; 9814/9814 pack recipes × 14 langs resolve; budget mode: 3 budget recipes, placeholder, no full-recipe link (no 404)."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Desktop ro 198-199 px; ro 375, ar 360, hi 360: max meal 268.5 px, feedback row 1 line on 14/14, Detalii 44 px, scrollWidth = viewport; coarse 44 px close/replace/full; pd.* 14 langs; logical CSS."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "pl016 6/6; tests/planner 172/0; npm test green; gate full PASS; only new test file added."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/recipe-panel.js",
+      "line": 388,
+      "description": "scaleLine scales only the integer before a Unicode vulgar fraction (\"2½\").",
+      "reproduction": "\"2½ cups water\" ×2 → \"4½\" (should be 5); ×0.5 → \"1½\" (should be 1¼); one corpus line in 11 locales."
+    },
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "public/js/app.js",
+      "line": 68,
+      "description": "aria-controls=\"pw-recipe-panel\" dangles until the panel first opens; close button 36 px on fine pointers.",
+      "reproduction": "Code reading."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/planner/pl016-recipe-panel.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/factory.mjs diff PL-016 --json",
+      "exit": 0
+    }
+  ],
+  "notes": "All 3 review-1 defects repaired; fingerprint matches; 6 files in scope; evidence claims held."
+}

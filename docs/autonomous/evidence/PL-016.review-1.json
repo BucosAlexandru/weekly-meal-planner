@@ -1,0 +1,76 @@
+{
+  "task": "PL-016",
+  "head": "wt:9d67e92fc4",
+  "verdict": "FAIL",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "Detalii in .pw-foot after dislike, before double. ro 1160: right panel, focus on close; Esc closes, focus back to Detalii (d1c); ✕ and backdrop close. ar 360x780: bottom sheet [0,289,360,491], rtl, focus on close."
+    },
+    {
+      "ac": 2,
+      "met": false,
+      "evidence": "Main recipes: recipePageUrl resolves to a generated page for all 701 × 14 (9814/9814). Photo, chips, servings, 4 ingredients + rest, ⇄ → picker work. Budget mode: link /hi/recipes/lentil-stew/ → 404; 34/35 budget recipes have no generated page."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Desktop ro 198-199px; ar/hi 360 max 268px, .pw-foot 44px, Detalii 44px, scrollWidth 360; pd.* in 14 languages; logical CSS; coarse 44px."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "pl016 6/6; tests/planner 172/0; npm test green; gate full PASS; no existing test changed."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "verified": true,
+      "file": "public/js/recipe-panel.js",
+      "line": 356,
+      "description": "recipePageUrl builds a URL for budget recipes, which have no generated pages; in budget mode the full-recipe link opens a 404. The test samples only recipe-packs/ro.js.",
+      "reproduction": "34 of 35 budget recipes have no public/<url>index.html (e.g. budget_001 /ro/retete/white-bean-sour-soup/); browser /hi/ budget toggle → /hi/recipes/lentil-stew/ fetch 404."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/app.js",
+      "line": 109,
+      "description": "aria-modal dialog does not trap focus; Shift+Tab from close moves behind the dialog.",
+      "reproduction": "ro: Detalii, Enter, Shift+Tab → activeElement .pw-toast-undo, panel open."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/recipe-panel.js",
+      "line": 367,
+      "description": "scaleLine scales only the first number: ranges and mixed fractions wrong (~12 of first-4 lines per locale are ranges).",
+      "reproduction": "scaleLine(\"2-3 cloves garlic\",2) → \"4-3 cloves garlic\"; scaleLine(\"1 1/2 cups flour\",2) → \"2 1/2 cups flour\"."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/planner/pl016-recipe-panel.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/factory.mjs diff PL-016 --json",
+      "exit": 0
+    }
+  ],
+  "notes": "In scope, fingerprint matches. Panel correct for main recipes (focus, Esc/✕/backdrop, heights, RTL, name → picker). FAIL: budget-mode full-recipe link 404; hide it when no page exists."
+}

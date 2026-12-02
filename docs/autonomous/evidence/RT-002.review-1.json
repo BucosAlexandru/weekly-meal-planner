@@ -1,0 +1,77 @@
+{
+  "task": "RT-002",
+  "head": "wt:34ccf739fe",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "recipe-rating-widget.js:16-56: chip empty below MIN_RATINGS=5; block average from 5 else rt.beFirst; 5 buttons with aria-pressed/aria-label in role=group only when canRate, else rt-signin; everything escaped incl. id; one delegated listener; loadRatings returns {} before fetch while RATINGS_PUBLIC=false; widget referenced only by its own test; 0 fetch calls."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "7 rt.* keys in all 14 blocks; {n}/{avg}/{count} kept; spot-checked ro, en, es, fr, de, it, pt, ru, tr: natural wording."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Number.isSafeInteger (1e21, 2**53, MAX_VALUE rejected; 2**53-1 accepted); RATINGS_SALT_ENV=RATINGS_HASH_SALT, ANALYTICS_HASH_SALT never read; eraseRatingsFor normalizes, removes all, false without salt; tested. delete-my-data wiring = launch step 6."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "LAUNCH.md: D1 conflict (codes only to buyers vs any verified account), options A/B/C, no client verification screen, 10 owner-only steps."
+    },
+    {
+      "ac": 5,
+      "met": true,
+      "evidence": "rt002 8/8; tests/ratings 17/17; no RT-001 test changed; npm test green; full gate PASS."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "public/js/i18n.js",
+      "line": 1418,
+      "description": "Arabic rt.aria always uses plural تقييمات; Arabic agreement needs the singular for 11+ (e.g. 23 تقييمًا). Screen-reader text only.",
+      "reproduction": "Reasoning about Arabic plural rules; not checked with a native speaker."
+    },
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/recipe-rating-widget.js",
+      "line": 1,
+      "description": "rt.saved added in 14 languages but unused by the widget yet (for launch wiring).",
+      "reproduction": "No reference outside i18n.js and the test key list."
+    },
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "tests/ratings/rt002-widget.test.mjs",
+      "line": 442,
+      "description": "\"nothing imports the widget\" test only checks app.js and generate-content.mjs.",
+      "reproduction": "Reviewer grep over public/js, scripts, api, tests, .github, vercel.json found no importer."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/ratings/rt002-widget.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/ratings/",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches and unchanged after gate; 6 files in scope, 3 pre-existing under grants; nothing wired/activated. Gate WARN about api/chat.js, check-token.js, coach.js is from other uncommitted work."
+}

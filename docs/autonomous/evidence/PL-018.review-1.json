@@ -1,0 +1,56 @@
+{
+  "task": "PL-018",
+  "head": "wt:41faf08ab0",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "resolveImage: local webp→jpg→png → recipeImages → budgetImages, same order and slug() as generate-content.mjs:74-88/48; build:packs runs it; in-memory rebuild byte-identical (736 entries); gate sync check PASS."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "pwRecipeImage dynamic import of recipe-image-index.js, no isBudgetMenu early return; recipe-panel regex accepts https and single-segment /images/, refuses http/javascript/protocol-relative/../ (test); 0/701 main without photo; all 736 values pass the regex and local paths exist."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Index not loaded before first Detalii click; /ro/ 14/14 loaded (8 local); /ar/ 14/14 (13 local); budget /ro/ 8/8; Bibim Naengmyeon id 256 → /images/bibim-naengmyeon.jpg naturalWidth 960; no new endpoint."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "pl018 4/4; tests/planner 182/0; gate full PASS; only new test file."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "tests/planner/pl018-panel-photos.test.mjs",
+      "line": 877,
+      "description": "Precedence test copies the generator logic and guards drift with one string check only.",
+      "reproduction": "Reasoning."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/planner/pl018-panel-photos.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches before/after gate; in scope; evidence numbers confirmed."
+}

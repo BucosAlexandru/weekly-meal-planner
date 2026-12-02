@@ -924,3 +924,65 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-01T20:21Z · r-20261201-195617-c019 · RT-001 · **REVIEW PASS** · Independent review-1 PASS 4/4; low: huge numeric ids (1e21) → 500 at launch; launch must add rating erasure to delete-my-data and consider a separate salt
 - 2026-12-01T20:21Z · r-20261201-195617-c019 · RT-001 · **DONE** · uncommitted wt:718b6a2e43, gate full PASS, review PASS
 - 2026-12-01T20:22Z · r-20261201-195617-c019 · — · **RUN END** · RT-001 DONE (inert); tasks: RT-001
+- 2026-12-02T02:22Z · human · RT-002 · **GRANT** · public/js/i18n.js, public/js/recipe-ratings.js, api/_lib/recipeRatings.js — Owner 'Yes, run them' + 2026-12-02 next-work instruction
+- 2026-12-02T02:22Z · human · — · **BATCH STAGED** · batch-46: RT-002
+- 2026-12-02T02:22Z · r-20261202-022224-d662 · — · **RUN START** · clean start
+- 2026-12-02T02:22Z · r-20261202-022224-d662 · RT-002 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-02T02:34Z · r-20261202-022224-d662 · RT-002 · **GATE PASS** · full
+- 2026-12-02T02:34Z · r-20261202-022224-d662 · RT-002 · **REVIEW** · submitted wt:34ccf739fe
+- 2026-12-02T02:47Z · r-20261202-022224-d662 · RT-002 · **REVIEW PASS** · Independent review-1 PASS 5/5; lows: Arabic plural agreement in rt.aria (unverified), rt.saved unused until launch, import guard checks 2 files
+- 2026-12-02T02:48Z · r-20261202-022224-d662 · RT-002 · **DONE** · uncommitted wt:34ccf739fe, gate full PASS, review PASS
+- 2026-12-02T02:48Z · r-20261202-022224-d662 · — · **RUN END** · RT-002 DONE (inert); tasks: RT-002
+- 2026-12-02T03:59Z · human · PL-016 · **GRANT** · public/js/app.js, public/js/i18n.js, public/css/style.css, public/css/style.min.css — Owner approval 2026-12-02 (A1) + 'Yes, run them'
+- 2026-12-02T03:59Z · human · — · **BATCH STAGED** · batch-47: PL-016
+- 2026-12-02T03:59Z · r-20261202-035946-8d68 · — · **RUN START** · clean start
+- 2026-12-02T04:00Z · r-20261202-035946-8d68 · PL-016 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-02T04:09Z · r-20261202-035946-8d68 · PL-016 · **GATE PASS** · full
+- 2026-12-02T04:09Z · r-20261202-035946-8d68 · PL-016 · **REVIEW** · submitted wt:9d67e92fc4
+- 2026-12-02T04:24Z · r-20261202-035946-8d68 · PL-016 · **REVIEW FAIL** · Independent review-1 FAIL: budget-mode full-recipe link 404 (medium); lows: no focus trap, ranges/mixed fractions scaled wrong
+- 2026-12-02T04:34Z · r-20261202-035946-8d68 · PL-016 · **GATE PASS** · full
+- 2026-12-02T04:34Z · r-20261202-035946-8d68 · PL-016 · **REVIEW** · submitted wt:0c5f158897
+- 2026-12-02T04:46Z · r-20261202-035946-8d68 · PL-016 · **REVIEW PASS** · Independent review-2 PASS 4/4; lows: Unicode '2½' scaling, dangling aria-controls before first open
+- 2026-12-02T04:47Z · r-20261202-035946-8d68 · PL-016 · **DONE** · uncommitted wt:0c5f158897, gate full PASS, review PASS
+- 2026-12-02T04:47Z · r-20261202-035946-8d68 · — · **RUN END** · PL-016 DONE; tasks: PL-016
+- 2026-12-02T04:47Z · human · PL-017 · **GRANT** · public/js/app.js, public/js/i18n.js, public/css/style.css, public/css/style.min.css — Owner approval 2026-12-02 (B1) + 'Yes, run them'
+- 2026-12-02T04:47Z · human · — · **BATCH STAGED** · batch-48: PL-017
+- 2026-12-02T04:47Z · r-20261202-044744-a3f9 · — · **RUN START** · clean start
+- 2026-12-02T04:48Z · r-20261202-044744-a3f9 · PL-017 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-02T05:08Z · r-20261202-044744-a3f9 · PL-017 · **GATE FAIL** · full; failed: smoke-analytics
+- 2026-12-02T05:16Z · r-20261202-044744-a3f9 · PL-017 · **GATE PASS** · full
+- 2026-12-02T05:16Z · r-20261202-044744-a3f9 · PL-017 · **REVIEW** · submitted wt:628fea3fd9
+- 2026-12-02T05:28Z · r-20261202-044744-a3f9 · PL-017 · **REVIEW PASS** · Independent review-1 PASS 4/4; lows: info toast hides inline undo; weekday max-time not applied to reroll (pre-existing)
+- 2026-12-02T05:28Z · r-20261202-044744-a3f9 · PL-017 · **DONE** · uncommitted wt:628fea3fd9, gate full PASS, review PASS
+- 2026-12-02T05:28Z · r-20261202-044744-a3f9 · — · **RUN END** · PL-017 DONE; tasks: PL-017
+- 2026-12-02T05:29Z · human · PL-018 · **GRANT** · package.json, public/js/app.js, public/js/recipe-panel.js — Owner chat 2026-12-02 (Detalii photos) + 'Yes, run them'
+- 2026-12-02T05:29Z · human · — · **BATCH STAGED** · batch-49: PL-018
+- 2026-12-02T05:29Z · r-20261202-052904-4619 · — · **RUN START** · clean start
+- 2026-12-02T05:29Z · r-20261202-052904-4619 · PL-018 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-02T05:36Z · r-20261202-052904-4619 · PL-018 · **GATE PASS** · full
+- 2026-12-02T05:37Z · r-20261202-052904-4619 · PL-018 · **REVIEW** · submitted wt:41faf08ab0
+- 2026-12-02T05:49Z · r-20261202-052904-4619 · PL-018 · **REVIEW PASS** · Independent review-1 PASS 4/4; low: precedence test mirrors the generator logic
+- 2026-12-02T05:50Z · r-20261202-052904-4619 · PL-018 · **DONE** · uncommitted wt:41faf08ab0, gate full PASS, review PASS
+- 2026-12-02T05:50Z · r-20261202-052904-4619 · — · **RUN END** · PL-018 DONE; tasks: PL-018
+- 2026-12-02T05:50Z · human · SEO-001 · **GRANT** · scripts/generate-content.mjs, public/**/*.html, public/sitemap.xml — Owner 2026-12-02 'Yes, fix them' (Search Console recipe warnings) + 'Yes, run them'
+- 2026-12-02T05:50Z · human · — · **BATCH STAGED** · batch-50: SEO-001
+- 2026-12-02T05:50Z · r-20261202-055045-43e9 · — · **RUN START** · clean start
+- 2026-12-02T05:51Z · r-20261202-055045-43e9 · SEO-001 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-02T05:58Z · r-20261202-055045-43e9 · SEO-001 · **BLOCKED** · scripts/sitemap-lastmod.json (real lastmod of regenerated pages) must be in scope; restart on the pre-task state
+- 2026-12-02T06:18Z · r-20261202-055045-43e9 · — · **RUN END** · SEO-001 blocked for scope; tasks: SEO-001
+- 2026-12-02T06:18Z · human · SEO-001 · **GRANT** · scripts/generate-content.mjs, scripts/sitemap-lastmod.json, public/**/*.html, public/sitemap.xml — Owner 2026-12-02 'Yes, fix them' + 'Yes, run them'
+- 2026-12-02T06:18Z · human · SEO-001 · **UNBLOCKED** · scope: sitemap-lastmod.json (repair budget kept: 0/2)
+- 2026-12-02T07:13Z · r-20261202-071337-344f · — · **RUN START** · clean start
+- 2026-12-02T07:14Z · r-20261202-071337-344f · SEO-001 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-02T07:26Z · r-20261202-071337-344f · SEO-001 · **GATE FAIL** · full; failed: generated output in sync with sources
+- 2026-12-02T07:51Z · r-20261202-071337-344f · SEO-001 · **BLOCKED** · attempt 2 baseline captured weekly-menu output of an unpinned build (MENU_WEEK); restart on the original state, regenerate with MENU_WEEK=150 like the gate
+- 2026-12-02T07:51Z · r-20261202-071337-344f · — · **RUN END** · SEO-001 restart (MENU_WEEK); tasks: SEO-001
+- 2026-12-02T07:51Z · human · SEO-001 · **UNBLOCKED** · restart with MENU_WEEK=150 (repair budget kept: 1/2)
+- 2026-12-02T07:51Z · human · — · **BATCH STAGED** · batch-52: SEO-001
+- 2026-12-02T07:52Z · r-20261202-075200-ee74 · — · **RUN START** · clean start
+- 2026-12-02T07:52Z · r-20261202-075200-ee74 · SEO-001 · **START** · attempt 3, base 31dde5ccaf
+- 2026-12-02T08:03Z · r-20261202-075200-ee74 · SEO-001 · **GATE PASS** · full
+- 2026-12-02T08:23Z · r-20261202-075200-ee74 · SEO-001 · **REVIEW** · submitted wt:8f3c13e410
+- 2026-12-02T09:07Z · r-20261202-075200-ee74 · SEO-001 · **REVIEW PASS** · Independent review-1 PASS 4/4; lows: 154 unchanged weekly pages listed in diff (bookkeeping), some weak step names
+- 2026-12-02T09:28Z · r-20261202-075200-ee74 · SEO-001 · **DONE** · uncommitted wt:8f3c13e410, gate full PASS, review PASS
+- 2026-12-02T09:48Z · r-20261202-075200-ee74 · — · **RUN END** · SEO-001 DONE; tasks: SEO-001

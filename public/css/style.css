@@ -3132,6 +3132,52 @@ body:has(.pw-toast-show) .mp-back-to-top { bottom: calc(150px + env(safe-area-in
   .pw-foot .pw-double { min-height: 44px; }
 }
 
+/* PL-016: recipe detail panel (mockup A1). "Detalii ›" sits in the feedback row. */
+.pw-detail-link { display: none; background: none; border: 0; padding: 4px 6px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--color-brand, #24712A); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; border-radius: 6px; }
+.pw-meal.pw-filled .pw-detail-link { display: inline-flex; align-items: center; gap: 2px; }
+.pw-detail-link:focus-visible { outline: 2px solid var(--color-brand, #24712A); outline-offset: 2px; }
+.pw-rp-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(17, 24, 39, .35); display: flex; justify-content: flex-end; }
+.pw-rp-backdrop[hidden] { display: none; }
+.pw-rp { position: relative; width: min(380px, 100%); height: 100%; overflow-y: auto; background: var(--surface, #fff); padding: 18px 18px 24px; box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
+.pw-rp-close { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; width: 36px; height: 36px; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; background: #fff; font-size: 1rem; cursor: pointer; }
+.pw-rp-photo { display: block; width: 100%; height: 170px; object-fit: cover; border-radius: 12px; background: #f3efe6; }
+.pw-rp-nophoto { display: grid; place-items: center; font-size: 2.4rem; }
+.pw-rp-title { margin: 12px 0 6px; font-size: 1.2rem; line-height: 1.25; padding-inline-end: 40px; }
+.pw-rp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pw-rp-serv { margin: 10px 0 2px; font-size: .78rem; color: var(--ink-3, #6b7280); }
+.pw-rp-ing { margin: 4px 0; padding-inline-start: 18px; font-size: .9rem; }
+.pw-rp-ing li { margin: 3px 0; }
+.pw-rp-more { margin: 2px 0 0; font-size: .8rem; color: var(--ink-3, #6b7280); }
+.pw-rp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pw-rp-replace, .pw-rp-full { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pw-rp-replace { border: 0; background: var(--color-brand, #24712A); color: #fff; }
+.pw-rp-full { border: 1px solid var(--line, #e5e7eb); background: #fff; color: var(--ink, #111827); }
+.pw-rp-close:focus-visible, .pw-rp-replace:focus-visible, .pw-rp-full:focus-visible { outline: 2px solid var(--color-brand, #24712A); outline-offset: 2px; }
+body.pw-rp-open { overflow: hidden; }
+@media (max-width: 699px) {
+  .pw-rp-backdrop { align-items: flex-end; }
+  .pw-rp { width: 100%; height: auto; max-height: 85vh; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .18); }
+  .pw-rp-photo { height: 130px; }
+}
+@media (pointer: coarse) {
+  .pw-detail-link { min-height: 44px; padding: 4px 8px; }
+  .pw-rp-close { width: 44px; height: 44px; }
+  .pw-rp-replace, .pw-rp-full { min-height: 44px; }
+}
+
+/* PL-017: criteria offered in the change toast after 🎲 (mockup B1). */
+.pw-toast:has(.pw-toast-opts:not([hidden])) { flex-wrap: wrap; max-width: min(92vw, 600px); }
+.pw-toast:has(.pw-toast-opts:not([hidden])) .pw-toast-text { flex-basis: 100%; }
+.pw-toast-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 auto; order: 2; }
+.pw-toast-opts[hidden] { display: none; }
+.pw-toast:has(.pw-toast-opts:not([hidden])) .pw-toast-undo { order: 3; margin-inline-start: auto; }
+.pw-toast-ask { font-size: .8rem; color: var(--ink-3, #6b7280); }
+.pw-toast-opt { border: 1px solid var(--line, #e5e7eb); background: var(--color-brand-light, #f0fdf4); color: var(--ink, #111827); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.pw-toast-opt:hover { border-color: var(--color-brand, #24712A); }
+.pw-toast-opt:focus-visible { outline: 2px solid var(--color-brand, #24712A); outline-offset: 2px; }
+.pw-toast-undo[hidden] { display: none; }
+@media (pointer: coarse) { .pw-toast-opt { min-height: 44px; } }
+
 /* HH-002: "Gătesc pentru − N +" in the planner bar (every mode). */
 .hh-control {
   display: inline-flex;

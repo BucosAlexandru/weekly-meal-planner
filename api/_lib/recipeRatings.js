@@ -9,11 +9,15 @@
 //   - only a VERIFIED account may rate (AC-003 identity: Bearer token → email);
 //     no token / legacy / refused → 401, never an email from the body
 //   - one rating per account and recipe, editable (upsert), stars 1–5 only
-//   - the account is stored as an HMAC of the email (same convention as
-//     analytics: ANALYTICS_HASH_SALT); no salt configured → 503 (fails closed)
+//   - the account is stored as an HMAC of the email with its own salt
+//     (RATINGS_HASH_SALT, RT-002); no salt configured → 503 (fails closed)
 //   - the account can delete its own rating (GDPR erasure)
 import crypto from 'node:crypto';
 import { validStars, validRecipeId, aggregate, buildRatingsFile } from '../../public/js/recipe-ratings.js';
+
+// RT-002: a DEDICATED salt (not ANALYTICS_HASH_SALT), so rating keys cannot be
+// linked to analytics hashes. The launch route passes process.env[RATINGS_SALT_ENV].
+export const RATINGS_SALT_ENV = 'RATINGS_HASH_SALT';
 
 export function ratingUserKey(email, salt) {
   if (!salt) return null;
@@ -48,4 +52,17 @@ export async function handleRating(req, deps) {
 /** Nightly job body: all rows → the static ratings file served from the CDN. */
 export function ratingsFileFromRows(rows, generatedAt) {
   return buildRatingsFile(aggregate(rows), generatedAt);
+}
+
+/**
+ * RT-002: GDPR erasure of every rating of one account — to be called from
+ * api/delete-my-data.js once a verified deletion succeeds (launch step).
+ * @param deps { db: { removeAllFor(userKey) }, salt }
+ * @returns {Promise<boolean>} false when not configured (nothing to erase)
+ */
+export async function eraseRatingsFor(email, deps) {
+  const userKey = ratingUserKey(email, deps && deps.salt);
+  if (!userKey) return false;
+  await deps.db.removeAllFor(userKey);
+  return true;
 }

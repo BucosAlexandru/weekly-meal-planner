@@ -1,0 +1,68 @@
+{
+  "task": "PL-017",
+  "head": "wt:628fea3fd9",
+  "verdict": "PASS",
+  "acceptance": [
+    {
+      "ac": 1,
+      "met": true,
+      "evidence": "reroll-criteria.js pure; faster time<, cheaper cost<, otherCuisine different origin; [] for missing data/unknown criterion; availableCriteria non-empty only; tests 1-3 (6/6)."
+    },
+    {
+      "ac": 2,
+      "met": true,
+      "evidence": "valid = getGenerationPool() (diet, withoutDisliked, hardFilter) minus plan; from = filterByCriterion(valid,…); empty → showInfoToast before any write/undo step; success → one undo step + options again (subset of next valid). Browser ro: 🎲 Mon lunch → 3 options; mai rapidă Älplermagronen → Mici (−10 min), undo 2→3; chained faster each +1 step; faster disappears when none quicker; Anulează restored, undo 5→4."
+    },
+    {
+      "ac": 3,
+      "met": true,
+      "evidence": "Desktop toast 600×90 (text row 1; options + Anulează row 2); mobile 375: toast 15–360, options/Anulează 44 px, scrollWidth 375; logical CSS; rc.* 14 langs; smoke-analytics 116/0; planner_reroll unchanged."
+    },
+    {
+      "ac": 4,
+      "met": true,
+      "evidence": "pl017 6/6; tests/planner 178/0; npm test green; gate full PASS; only new test files."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "verified": true,
+      "file": "public/js/app.js",
+      "line": 1706,
+      "description": "showInfoToast hides the toast Anulează; after a nothing-found criterion reroll the inline undo for the previous step disappears (header undo/Ctrl+Z still work).",
+      "reproduction": "Code reading."
+    },
+    {
+      "severity": "low",
+      "verified": false,
+      "file": "public/js/app.js",
+      "line": 1477,
+      "description": "Weekday max-time ceiling applies only in the generator, not in reroll (pre-existing; criterion pool is a subset of the plain reroll pool).",
+      "reproduction": "Reasoning: rerollMeal never uses maxTimes."
+    }
+  ],
+  "tests_run": [
+    {
+      "command": "node --test tests/planner/pl017-reroll-criteria.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/planner/",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/smoke-analytics.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/factory/gate.mjs --level full",
+      "exit": 0
+    }
+  ],
+  "notes": "Fingerprint matches before/after gate; in scope; evidence confirmed; race-only nothing-found path checked by code reading."
+}

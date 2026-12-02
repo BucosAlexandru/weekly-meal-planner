@@ -28,6 +28,7 @@ import fs   from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { splitLongIngredients, howToSteps } from './lib/recipe-jsonld.mjs'; // SEO-001
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT      = path.resolve(__dirname, '..');
@@ -3951,8 +3952,8 @@ function recipePage(recipe, rl) {
     "@context":"https://schema.org","@type":"Recipe","name":n,
     "image":[recipeImgUrl],
     "description":rl.pageDesc(n,o),
-    "recipeIngredient":ingr,
-    "recipeInstructions":steps.map(s=>({ "@type":"HowToStep","text":s })),
+    "recipeIngredient":splitLongIngredients(ingr), // SEO-001: packed sub-lists → separate items (JSON-LD only)
+    "recipeInstructions":howToSteps(steps, pageUrl), // SEO-001: name + url (#step-N)
     "recipeCategory":cat,
     "recipeCuisine":o,
     "prepTime":meta.isoPrepTime,
@@ -4164,7 +4165,7 @@ ${makeNav(lc, NAV_URL_FOR.recipe(rslug))}
     <div class="recipe-steps-col">
       <h2>${rl.howToH.replace(/^[👨‍🍳\s]+/,'')}</h2>
       <ol class="recipe-steps-new">
-        ${steps.map((s,i)=>`<li><span class="step-num">${i+1}</span><span>${esc(s.trimEnd().replace(/\.+$/, ''))}.</span></li>`).join('\n        ')}
+        ${steps.map((s,i)=>`<li id="step-${i+1}"><span class="step-num">${i+1}</span><span>${esc(s.trimEnd().replace(/\.+$/, ''))}.</span></li>`).join('\n        ')}
       </ol>
       ${tip ? `<div class="recipe-tip-box"><span class="tip-icon">💡</span><div><strong>${stepsUi.tipLabel}:</strong> ${esc(tip)}</div></div>` : ''}
     </div>
