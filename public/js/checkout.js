@@ -1,5 +1,18 @@
 // public/js/checkout.js
-const PRICE_EUR = 'price_1RvvfCH2AzHMl4LgJDB1QS8O';
+// PAY-001 (plan OP-14): no price id is written here. The server says which
+// price this environment sells (/api/checkout-config: the live price in
+// production, the Stripe test price on Preview), from the same allowlist that
+// /api/create-checkout-session enforces.
+async function fetchCheckoutPriceId() {
+  try {
+    const r = await fetch('/api/checkout-config', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return (data && typeof data.priceId === 'string' && data.priceId) ? data.priceId : null;
+  } catch (_) {
+    return null;
+  }
+}
 
 // ── Locale plumbing (P1, real-payment validation findings F3/F4) ──────────
 // The old successUrl ('/?success=true') hit the root redirect, which DROPPED
@@ -23,6 +36,29 @@ function mpUiLang() {
   return 'ro'; // the bare root serves the RO app
 }
 
+// PAY-002: the buyer sees the failure in their page language (all 14). The
+// server's own error text is developer English ("Unknown priceId") and is not
+// shown; it stays in the network response for debugging.
+const CHECKOUT_ERROR = {
+  ro: 'Nu am putut porni plata. Încearcă din nou.',
+  en: 'We couldn\'t start the payment. Please try again.',
+  es: 'No pudimos iniciar el pago. Inténtalo de nuevo.',
+  fr: 'Impossible de démarrer le paiement. Veuillez réessayer.',
+  de: 'Die Zahlung konnte nicht gestartet werden. Bitte versuche es erneut.',
+  pt: 'Não foi possível iniciar o pagamento. Tente novamente.',
+  ru: 'Не удалось начать оплату. Попробуйте ещё раз.',
+  ar: 'تعذّر بدء عملية الدفع. يُرجى المحاولة مرة أخرى.',
+  zh: '无法开始付款，请重试。',
+  ja: '支払いを開始できませんでした。もう一度お試しください。',
+  hi: 'भुगतान शुरू नहीं हो सका। कृपया फिर से कोशिश करें।',
+  tr: 'Ödeme başlatılamadı. Lütfen tekrar deneyin.',
+  it: 'Impossibile avviare il pagamento. Riprova.',
+  ko: '결제를 시작할 수 없습니다. 다시 시도해 주세요.',
+};
+function checkoutErrorText() {
+  return CHECKOUT_ERROR[mpUiLang()] || CHECKOUT_ERROR.en;
+}
+
 async function startSubscriptionCheckout({ email, priceId, customerId, anonId }) {
   const lang = mpUiLang();
   const r = await fetch('/api/create-checkout-session', {
@@ -38,9 +74,10 @@ async function startSubscriptionCheckout({ email, priceId, customerId, anonId })
       cancelUrl: window.location.origin + window.location.pathname,
     }),
   });
-  const data = await r.json();
+  let data = null;
+  try { data = await r.json(); } catch (_) { data = null; }
   if (data?.url) { window.location.href = data.url; return true; } // redirecting
-  alert(data.error || 'Nu am putut crea sesiunea de checkout.');
+  alert(checkoutErrorText());
   return false;
 }
 
@@ -76,15 +113,21 @@ document.addEventListener('DOMContentLoaded', () => {
             source = 'pricing';
           }
         } catch (_) {}
+        const priceId = await fetchCheckoutPriceId();
+        if (!priceId) {
+          // No guessed price: tell the buyer and release the button (finally).
+          alert(checkoutErrorText());
+          return;
+        }
         // Plan-type / budget context comes from the planner globals (app.js
         // sets them); on a standalone pricing page they fall back to defaults.
         if (window.mpTrack) window.mpTrack('checkout_started', {
-          priceId: PRICE_EUR,
+          priceId: priceId,
           filter: window._activeFilter || 'all',
           isBudget: !!window.isBudgetMenu,
           source: source,
         });
-        redirecting = await startSubscriptionCheckout({ email, priceId: PRICE_EUR, customerId, anonId });
+        redirecting = await startSubscriptionCheckout({ email, priceId, customerId, anonId });
       } finally {
         if (!redirecting) payBtn._checkoutInFlight = false;
       }

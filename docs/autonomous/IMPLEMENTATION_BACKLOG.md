@@ -1645,3 +1645,44 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/content/seo001-recipe-jsonld.test.mjs`
 
 **Sources:** owner chat 2026-12-02 (Search Console screenshot); docs/ai/SEO_INCIDENT_2026-11-27.md.
+
+### PAY-001 — Configurable Stripe price: no live price id in the client (OP-14)
+
+**Meta:** area=X · priority=P1 · risk=high · deps=none · gate=full · autonomy=auto
+**Scope:** `api/checkout-config.js`, `api/create-checkout-session.js`, `public/js/checkout.js`, `public/js/checkout.min.js`, `.github/workflows/build-check.yml`, `tests/security/**`
+
+**Goal.** Owner, 2026-12-07 ("reia și continuă cu ce aveai de făcut", plan OP-14 in docs/ai/PLAN_IZOLARE_SI_LANSARE_2026-12-02.md): the Pay button must use the price of the environment it runs in. Today `public/js/checkout.js` hard-codes the live price `price_1RvvfC…`, so on the isolated Preview (Stripe test key + `STRIPE_ALLOWED_PRICE_IDS` = test price) checkout is rejected with "Unknown priceId" and acceptance test A3 cannot run. Production behaviour must stay identical (same live price, same allowlist default).
+
+**Acceptance criteria:**
+1. New `api/checkout-config.js`: `GET` → `200 { priceId }` = the first entry of `allowedPriceIds(env)` (re-used from `api/create-checkout-session.js`, not re-implemented), `Cache-Control: no-store`; any other method → `405` with `Allow: GET`. No secret is ever returned (only a price id, which is public).
+2. `public/js/checkout.js` contains no `price_…` literal: on click it fetches `/api/checkout-config`, uses the returned `priceId` for both `checkout_started` and the session request; if the config call fails or returns no priceId, it shows the existing error alert and releases the button (no checkout with a guessed price). The in-flight guard, the `if (!redirecting)` release and `return true; } // redirecting` stay as they are (scripts/smoke-analytics.mjs checks).
+3. `api/create-checkout-session.js` unchanged in behaviour: POST-only, `priceId` still required and checked against the allowlist, `DEFAULT_PRICE_IDS` (server side) still the live price when `STRIPE_ALLOWED_PRICE_IDS` is unset → production unchanged.
+4. `api/checkout-config.js` added to the `node --check` list in `.github/workflows/build-check.yml` (CLAUDE.md invariant 6; tests/ci/api-syntax-list.test.mjs).
+5. `public/js/checkout.min.js` rebuilt with `npm run build:js`.
+6. `tests/security/checkout-config.test.mjs`: GET returns the default live price with no env, the first allowlisted price with `STRIPE_ALLOWED_PRICE_IDS`, 405 for POST; a source check that `public/js/checkout.js` and `checkout.min.js` contain no `price_` literal. Full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/security/checkout-config.test.mjs tests/security/checkout-session.test.mjs tests/ci/api-syntax-list.test.mjs`
+- `node scripts/smoke-analytics.mjs`
+
+**Sources:** owner chat 2026-12-07; docs/ai/PLAN_IZOLARE_SI_LANSARE_2026-12-02.md (OP-04 gap, OP-14, A3).
+
+### PAY-002 — Checkout error message in all 14 languages
+
+**Meta:** area=X · priority=P1 · risk=high · deps=PAY-001 · gate=full · autonomy=auto
+**Scope:** `public/js/checkout.js`, `public/js/checkout.min.js`, `tests/security/**`
+
+**Goal.** Owner, 2026-12-07 ("tot ce facem trebuie să fie disponibil în toate limbile"): the Pay button's failure messages are Romanian-only ("Nu am putut crea sesiunea de checkout.", reused by PAY-001 when /api/checkout-config fails) or show the server's English developer text (`data.error`, e.g. "Unknown priceId"). Every buyer must see the message in their page language.
+
+**Acceptance criteria:**
+1. `public/js/checkout.js` has one message map `CHECKOUT_ERROR` with exactly the 14 site language codes (ro, en, es, fr, de, pt, ru, ar, zh, ja, hi, tr, it, ko), each a short, natural "we couldn't start the payment, please try again" sentence; the language comes from the existing `mpUiLang()`.
+2. Both failure paths (no price from /api/checkout-config; session request without a URL) show `CHECKOUT_ERROR[mpUiLang()]`; the server's `data.error` text is no longer shown to buyers (it stays in the network response for debugging). No Romanian-only or English-only user-facing literal remains in checkout.js.
+3. Guards unchanged (`_checkoutInFlight`, `if (!redirecting)`, `return true; } // redirecting`); no price id literal (PAY-001 test still passes).
+4. `public/js/checkout.min.js` rebuilt with `npm run build:js`.
+5. New `tests/security/checkout-messages.test.mjs`: the map has exactly the 14 codes, every value non-empty, no value identical to the Romanian one except `ro`, and both alert calls use the map; `scripts/smoke-analytics.mjs` passes. Full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/security/checkout-messages.test.mjs tests/security/checkout-config.test.mjs`
+- `node scripts/smoke-analytics.mjs`
+
+**Sources:** owner chat 2026-12-07; PAY-001 evidence.

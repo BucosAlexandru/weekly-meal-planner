@@ -70,6 +70,7 @@ jobs:
         run: |
           for file in \
             api/check-access.js \
+            api/checkout-config.js \
             api/event.js \
             api/generate-pdf.js \
             api/generate-token.js \

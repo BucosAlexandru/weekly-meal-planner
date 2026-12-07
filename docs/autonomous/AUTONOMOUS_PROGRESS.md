@@ -986,3 +986,25 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-02T09:07Z · r-20261202-075200-ee74 · SEO-001 · **REVIEW PASS** · Independent review-1 PASS 4/4; lows: 154 unchanged weekly pages listed in diff (bookkeeping), some weak step names
 - 2026-12-02T09:28Z · r-20261202-075200-ee74 · SEO-001 · **DONE** · uncommitted wt:8f3c13e410, gate full PASS, review PASS
 - 2026-12-02T09:48Z · r-20261202-075200-ee74 · — · **RUN END** · SEO-001 DONE; tasks: SEO-001
+- 2026-12-07T18:46Z · human · PAY-001 · **RUN APPROVED (risk=high)** · Owner 2026-12-07: 'reia si continua cu ce aveai de facut' -> plan OP-14 (configurable Stripe price). Local only, no commit/push/deploy.
+- 2026-12-07T18:46Z · human · PAY-001 · **GRANT** · api/create-checkout-session.js, public/js/checkout.js, public/js/checkout.min.js, .github/workflows/build-check.yml — OP-14: these pre-existing files belong to earlier tasks (SEC-001, QA-001); PAY-001 edits them.
+- 2026-12-07T18:47Z · human · — · **BATCH STAGED** · OP14: PAY-001
+- 2026-12-07T18:47Z · human · — · **BATCH ACTIVE** · OP14: Owner 2026-12-07: continue with plan OP-14
+- 2026-12-07T18:47Z · r-20261207-184709-11f2 · — · **RUN START** · clean start
+- 2026-12-07T18:47Z · r-20261207-184709-11f2 · PAY-001 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-07T18:54Z · r-20261207-184709-11f2 · PAY-001 · **GATE PASS** · full
+- 2026-12-07T18:55Z · r-20261207-184709-11f2 · PAY-001 · **REVIEW** · submitted wt:bad98a1930
+- 2026-12-07T18:56Z · r-20261207-184709-11f2 · PAY-001 · **REVIEW PASS** · Independent reviewer: 6/6 AC met; 2 low notes (ships with SEC-001; Preview price depends on Vercel env).
+- 2026-12-07T18:56Z · r-20261207-184709-11f2 · PAY-001 · **DONE** · uncommitted wt:bad98a1930, gate full PASS, review PASS
+- 2026-12-07T18:57Z · r-20261207-184709-11f2 · — · **RUN END** · PAY-001 DONE (OP-14), no commit; tasks: PAY-001
+- 2026-12-07T19:04Z · human · PAY-002 · **RUN APPROVED (risk=high)** · Owner 2026-12-07: everything must be available in all 14 languages; fix the RO-only checkout alert reused by PAY-001. Local only, no commit.
+- 2026-12-07T19:04Z · human · PAY-002 · **GRANT** · public/js/checkout.js, public/js/checkout.min.js — PAY-002 edits files changed by PAY-001/SEC-001 (uncommitted).
+- 2026-12-07T19:04Z · human · — · **BATCH STAGED** · I18N-PAY: PAY-002
+- 2026-12-07T19:04Z · human · — · **BATCH ACTIVE** · I18N-PAY: Owner 2026-12-07: 14-language rule
+- 2026-12-07T19:04Z · r-20261207-190435-18bc · — · **RUN START** · clean start
+- 2026-12-07T19:05Z · r-20261207-190435-18bc · PAY-002 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-07T19:12Z · r-20261207-190435-18bc · PAY-002 · **GATE PASS** · full
+- 2026-12-07T19:13Z · r-20261207-190435-18bc · PAY-002 · **REVIEW** · submitted wt:2138b55146
+- 2026-12-07T19:13Z · r-20261207-190435-18bc · PAY-002 · **REVIEW PASS** · Independent reviewer: 5/5 AC met, all 14 translations checked by reading; no defects.
+- 2026-12-07T19:14Z · r-20261207-190435-18bc · PAY-002 · **DONE** · uncommitted wt:2138b55146, gate full PASS, review PASS
+- 2026-12-07T19:14Z · r-20261207-190435-18bc · — · **RUN END** · PAY-002 DONE (14-language checkout error), no commit; tasks: PAY-002
