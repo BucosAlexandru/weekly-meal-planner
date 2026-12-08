@@ -1748,3 +1748,22 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/planner/winter-sticky-header.test.mjs`
 
 **Sources:** owner chat 2026-12-08; production hotfix b771f2a513.
+
+### UI-003 — Visible snowflakes for the winter theme
+
+**Meta:** area=X · priority=P2 · risk=low · deps=UI-002 · gate=full · autonomy=auto
+**Scope:** `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-08: the winter theme shows no snowflakes. Cause: `public/css/premium-polish.css` (Aug 2026) reuses `body::after` for the mouse-follow glow (`opacity: 0`, 320px, `z-index: -1`), so the theme's snow layer on `body.theme-winter::after` is never visible; its 1px white dots under the content would also be invisible on the cream background. Owner approved the in-tab prototype for the preview first.
+
+**Acceptance criteria:**
+1. The old snow rule on `body.theme-winter:not(.pdf-exporting)::after` and its `snowFall` keyframes are removed, so `body::after` belongs to the premium-polish glow again.
+2. A new snow layer on `html:has(body.theme-winter:not(.pdf-exporting))::after`: `position: fixed`, `pointer-events: none`, `z-index: 150` (above the content, below the sticky header at 200), white + light-blue flakes 1–3px, slow fall animated with `background-position` (no layout or transform of the page).
+3. `prefers-reduced-motion: reduce` stops the animation; print and `pdf-exporting` never show the snow.
+4. `public/css/style.min.css` rebuilt with `npm run build:css`.
+5. New `tests/planner/winter-snow.test.mjs` checks 1–3 in `style.css` and `style.min.css`; UI-002's test still passes. Full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/winter-snow.test.mjs tests/planner/winter-sticky-header.test.mjs`
+
+**Sources:** owner chat 2026-12-08 (prototype screenshot on meal-planner.ro/ro/).

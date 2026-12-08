@@ -1067,3 +1067,16 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-08T13:31Z · r-20261208-132123-c927 · UI-002 · **REVIEW PASS** · Independent review: 4/4 AC met; min matches esbuild; test meaningful; modals z>=1040 stay above header
 - 2026-12-08T13:32Z · r-20261208-132123-c927 · UI-002 · **DONE** · uncommitted wt:fe45ae5f4c, gate full PASS, review PASS
 - 2026-12-08T13:32Z · r-20261208-132123-c927 · — · **RUN END** · UI-002 DONE (winter sticky header); tasks: UI-002
+- 2026-12-08T13:52Z · human · UI-003 · **GRANT** · public/css/style.css, public/css/style.min.css — owner 2026-12-08: visible winter snow, preview first
+- 2026-12-08T13:52Z · human · — · **BATCH STAGED** · ui-003-winter-snow: UI-003
+- 2026-12-08T13:52Z · human · — · **BATCH ACTIVE** · ui-003-winter-snow: owner 2026-12-08: 'Preview prima oară' for the visible snowflakes
+- 2026-12-08T13:52Z · r-20261208-135227-28f3 · — · **RUN START** · clean start
+- 2026-12-08T13:53Z · r-20261208-135227-28f3 · UI-003 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-08T13:59Z · r-20261208-135227-28f3 · UI-003 · **GATE PASS** · full
+- 2026-12-08T14:00Z · r-20261208-135227-28f3 · UI-003 · **REVIEW** · submitted wt:cc2ddfcba1
+- 2026-12-08T14:02Z · r-20261208-135227-28f3 · UI-003 · **RESUBMIT** · review FAIL: reduced-motion selector (0,1,3) loses to snow rule (0,2,3); use identical selector + test it
+- 2026-12-08T14:07Z · r-20261208-135227-28f3 · UI-003 · **GATE PASS** · full
+- 2026-12-08T14:08Z · r-20261208-135227-28f3 · UI-003 · **REVIEW** · submitted wt:8ecd23f1e2
+- 2026-12-08T14:09Z · r-20261208-135227-28f3 · UI-003 · **REVIEW PASS** · Re-review after repair: reduced-motion uses identical selector, animationName none when forced; min==esbuild; 10/10 tests
+- 2026-12-08T14:09Z · r-20261208-135227-28f3 · UI-003 · **DONE** · uncommitted wt:8ecd23f1e2, gate full PASS, review PASS
+- 2026-12-08T14:10Z · r-20261208-135227-28f3 · — · **RUN END** · UI-003 DONE (visible winter snow); tasks: UI-003

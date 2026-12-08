@@ -2537,35 +2537,47 @@ body.theme-winter:not(.pdf-exporting)::before {
   opacity: .9;
 }
 
-body.theme-winter:not(.pdf-exporting)::after {
+/* Snow layer. It lives on html::after because premium-polish.css owns body::after
+   (mouse-follow glow, opacity 0), which used to hide the old snow rule. Above the
+   content (z-index 150), below the sticky header (200); clicks pass through. */
+html:has(body.theme-winter:not(.pdf-exporting))::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 150;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.85) 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255,255,255,.65) 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255,255,255,.45) 1px, transparent 1.6px);
-  background-size: 120px 120px, 170px 170px, 240px 240px;
-  background-position: 0 0, 40px 60px, 80px 20px;
-  animation: snowFall 14s linear infinite;
-  opacity: .85;
+    radial-gradient(circle, rgba(255,255,255,.95) 2px, rgba(255,255,255,0) 3px),
+    radial-gradient(circle, rgba(170,200,230,.75) 1.5px, rgba(170,200,230,0) 2.5px),
+    radial-gradient(circle, rgba(255,255,255,.8) 1.5px, rgba(255,255,255,0) 2.5px),
+    radial-gradient(circle, rgba(150,185,220,.55) 1px, rgba(150,185,220,0) 2px);
+  background-size: 180px 180px, 230px 230px, 140px 140px, 300px 300px;
+  background-position: 0 0, 60px 90px, 30px 40px, 120px 10px;
+  filter: drop-shadow(0 0 1px rgba(90,120,160,.35));
+  animation: winterSnowFall 18s linear infinite;
+  opacity: .9;
 }
 
-@keyframes snowFall {
-  0%   { transform: translateY(-12vh); }
-  100% { transform: translateY(110vh); }
+@keyframes winterSnowFall {
+  0%   { background-position: 0 0, 60px 90px, 30px 40px, 120px 10px; }
+  100% { background-position: 40px 180px, 20px 320px, 70px 180px, 90px 310px; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Same selector as the snow rule, so equal specificity and this later rule wins. */
+  html:has(body.theme-winter:not(.pdf-exporting))::after { animation: none; }
+}
+
 
 body.theme-winter .app-main,
 body.theme-winter .hero { position: relative; z-index: 2; }
-/* Header stays sticky in winter too (above the snow layers at z-index 0/1). */
+/* Header stays sticky in winter too (above the snow layer at z-index 150). */
 body.theme-winter .app-header { position: sticky; top: 0; z-index: 200; }
 
 @media print {
   body.theme-winter::before,
-  body.theme-winter::after { display: none !important; }
+  body.theme-winter::after,
+  html:has(body.theme-winter)::after { display: none !important; }
 }
 body.pdf-exporting.theme-winter::before,
 body.pdf-exporting.theme-winter::after { display: none !important; }
