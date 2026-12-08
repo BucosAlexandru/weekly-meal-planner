@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /*?meal=
-Disallow: /*?autoplan=
-
-Sitemap: https://meal-planner.ro/sitemap.xml
