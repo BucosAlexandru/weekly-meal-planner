@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>주간 식단 계획 및 장보기 목록 | Meal-Planner.ro</title>
+  <meta name="description" content="장보기 목록과 비용 추정이 포함된 11가지 완전한 주간 식단 계획."/>
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"/>
+  <link rel="canonical" href="https://meal-planner.ro/ko/jugan-menu/"/>
+    <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro/en/weekly-meal-plan/" />
+  <link rel="alternate" hreflang="ro" href="https://meal-planner.ro/ro/meniu-saptamanal/" />
+  <link rel="alternate" hreflang="en" href="https://meal-planner.ro/en/weekly-meal-plan/" />
+  <link rel="alternate" hreflang="es" href="https://meal-planner.ro/es/plan-semanal/" />
+  <link rel="alternate" hreflang="fr" href="https://meal-planner.ro/fr/plan-semaine/" />
+  <link rel="alternate" hreflang="de" href="https://meal-planner.ro/de/wochenplan/" />
+  <link rel="alternate" hreflang="pt" href="https://meal-planner.ro/pt/plano-semanal/" />
+  <link rel="alternate" hreflang="ru" href="https://meal-planner.ro/ru/nedelnoe-menyu/" />
+  <link rel="alternate" hreflang="ar" href="https://meal-planner.ro/ar/khitat-usbuiya/" />
+  <link rel="alternate" hreflang="zh" href="https://meal-planner.ro/zh/zhoujicaidan/" />
+  <link rel="alternate" hreflang="ja" href="https://meal-planner.ro/ja/weekly-menu/" />
+  <link rel="alternate" hreflang="hi" href="https://meal-planner.ro/hi/weekly-plan/" />
+  <link rel="alternate" hreflang="tr" href="https://meal-planner.ro/tr/haftalik-menu/" />
+  <link rel="alternate" hreflang="it" href="https://meal-planner.ro/it/piano-settimanale/" />
+  <link rel="alternate" hreflang="ko" href="https://meal-planner.ro/ko/jugan-menu/" />
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="주간 식단 계획 및 장보기 목록 | Meal-Planner.ro"/>
+  <meta property="og:description" content="장보기 목록과 비용 추정이 포함된 11가지 완전한 주간 식단 계획."/>
+  <meta property="og:url" content="https://meal-planner.ro/ko/jugan-menu/"/>
+  <meta property="og:image" content="https://meal-planner.ro/cover.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="주간 식단 계획 및 장보기 목록 | Meal-Planner.ro"/>
+  <meta name="twitter:description" content="장보기 목록과 비용 추정이 포함된 11가지 완전한 주간 식단 계획."/>
+  <meta name="twitter:image" content="https://meal-planner.ro/cover.jpg"/>
+  <meta name="theme-color" content="#1d1812"/>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <!-- Fonts loaded non-render-blocking: preload (high priority) + media=print
+       swap trick defers CSSOM application without delaying first paint.
+       font-display=swap (already in the URL) keeps FOIT away either way;
+       this just stops the CSS response itself from blocking the page. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"/>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&display=swap"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet"/>
+  </noscript>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="/css/bi-subset.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/style.min.css"/>
+  <link rel="stylesheet" href="/css/content.css"/>
+</head>
+<body>
+
+<header class="app-header no-print" role="banner">
+  <nav class="app-nav" aria-label="기본 탐색">
+    <a class="nav-brand" href="/ko/" aria-label="Meal-Planner.ro – home">
+      <span class="nav-icon" aria-hidden="true">🥗</span>
+      <span class="nav-title">Meal-Planner<span class="nav-tld">.ro</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/ko/jugan-menu/" class="nav-link nav-link--plans"><span class="nav-link-icon" aria-hidden="true">📅</span> <span class="nav-link-label">메뉴</span></a>
+      <a href="/ko/recipes/" class="nav-link">🍽️ 레시피</a>
+      <a href="/ko/pricing/" class="nav-link">⭐ Premium</a>
+    </div>
+    <div class="nav-lang">
+      <label class="visually-hidden" for="content-lang-ko">언어 선택</label>
+      <select id="content-lang-ko" class="lang-select" aria-label="언어 선택" onchange="location.href=this.value"><option value="/ro/meniu-saptamanal/">Română</option><option value="/en/weekly-meal-plan/">English</option><option value="/es/plan-semanal/">Español</option><option value="/fr/plan-semaine/">Français</option><option value="/de/wochenplan/">Deutsch</option><option value="/pt/plano-semanal/">Português</option><option value="/ru/nedelnoe-menyu/">Русский</option><option value="/ar/khitat-usbuiya/">العربية</option><option value="/zh/zhoujicaidan/">中文</option><option value="/ja/weekly-menu/">日本語</option><option value="/hi/weekly-plan/">हिन्दी</option><option value="/tr/haftalik-menu/">Türkçe</option><option value="/it/piano-settimanale/">Italiano</option><option value="/ko/jugan-menu/" selected>한국어</option></select>
+    </div>
+  </nav>
+</header>
+<main class="content-main meal-plans-index-main">
+  <section class="content-hero content-hero--short">
+    <div class="content-hero-inner">
+      <nav aria-label="breadcrumb" class="breadcrumb-nav">
+        <a href="/ko/">홈</a> › <span>주간 식단 계획</span>
+      </nav>
+      <h1>주간 계획과 <span class="accent">장보기 목록</span></h1>
+      <p class="content-hero-desc">각각 14가지 레시피, 장보기 목록, 비용 추정이 포함된 11가지 완전한 계획.</p>
+    </div>
+  </section>
+  <section class="content-section">
+    <div class="content-section-inner">
+      <div class="recipe-groups-grid">
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="mediterranean">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/mediterranean/" aria-label="지중해"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🫒</span>
+        <img src="/images/blanquette-de-veau.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🫒</span>
+        <img src="/images/pot-au-feu.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🫒</span>
+        <img src="/images/moules-marini-res.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🫒 지중해</span>
+          <span class="recipe-count">€40–55 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">블랑케트 드 보 · 포토푀 · 물 마리니에르</p>
+        <p class="cuisine-card-soul">이탈리아, 그리스, 프랑스, 스페인, 모로코 요리에서 영감을 받은 한 주. 신선한 재료와 올리브 오일.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="south-asian">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/asian-fusion/" aria-label="아시아 푸드 투어"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍜</span>
+        <img src="/images/chapli-kebab.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍜</span>
+        <img src="/images/nasi-kandar.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍜</span>
+        <img src="/images/classic-japanese-ramen.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🍜 아시아 푸드 투어</span>
+          <span class="recipe-count">€50–65 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">차플리 케밥 · 나시 칸다르 · 클래식 일본 라멘</p>
+        <p class="cuisine-card-soul">일본, 한국, 베트남, 태국, 인도, 인도네시아 요리를 맛보는 7일간의 여행.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="east-european">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/budget/" aria-label="절약 한 주 – €30 미만"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">💰</span>
+        <img src="/images/dhal.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">💰</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/330px-Pasta_e_fagioli_cannellini.jpg" alt="" loading="lazy" decoding="async" data-wm-fb="https://en.wikipedia.org/wiki/Special:FilePath/Pasta_e_fagioli_cannellini.jpg?width=330" onerror="if(this.dataset.wmFb){this.src=this.dataset.wmFb;this.dataset.wmFb='';}else{this.remove();}"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">💰</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Fasolada.JPG/330px-Fasolada.JPG" alt="" loading="lazy" decoding="async" data-wm-fb="https://en.wikipedia.org/wiki/Special:FilePath/Fasolada.JPG?width=330" onerror="if(this.dataset.wmFb){this.src=this.dataset.wmFb;this.dataset.wmFb='';}else{this.remove();}"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">💰 절약 한 주 – €30 미만</span>
+          <span class="recipe-count">€20–30 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">쌀 채운 파프리카 · 자쿠스카(구운 채소 스프레드) · 구운 가지 스프레드</p>
+        <p class="cuisine-card-soul">주 €30 미만 예산으로 2인 건강하고 맛있는 식사를 즐기는 한 주.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="mediterranean">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/eastern-european/" aria-label="동유럽 가정 요리"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🥟</span>
+        <img src="/images/soparnik.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🥟</span>
+        <img src="/images/kulebyaka.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🥟</span>
+        <img src="/images/obanac.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🥟 동유럽 가정 요리</span>
+          <span class="recipe-count">€33–45 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">소파르니크 · 쿨레뱌카 · 초바나츠</p>
+        <p class="cuisine-card-soul">루마니아, 조지아, 헝가리, 폴란드의 전통 요리. 따뜻한 가정식.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="mediterranean">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/world-tour/" aria-label="세계 일주 – 7일 7개국"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌍</span>
+        <img src="/images/caprese-salad.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌍</span>
+        <img src="/images/dhal.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌍</span>
+        <img src="/images/romanian-grilled-minced-meat-rolls.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🌍 세계 일주 – 7일 7개국</span>
+          <span class="recipe-count">€40–53 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">카프레제 샐러드 · 달 · 아목</p>
+        <p class="cuisine-card-soul">매일 세계 각지의 요리를 즐기는 일주일: 미국, 영국, 독일, 자메이카, 나이지리아, 인도, 이스라엘.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="latin">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/latin-american/" aria-label="라틴 아메리카 – 매콤하고 화려한"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌶️</span>
+        <img src="/images/pozole.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌶️</span>
+        <img src="/images/ropa-vieja.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌶️</span>
+        <img src="/images/cuy-asado.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🌶️ 라틴 아메리카 – 매콤하고 화려한</span>
+          <span class="recipe-count">€42–55 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">페피안 · 피카디요 · 파스텔 데 초클로</p>
+        <p class="cuisine-card-soul">멕시코, 페루, 브라질, 쿠바 요리의 향연. 검은콩, 옥수수, 아보카도, 매콤한 고기.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="east-european">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/vegetarian/" aria-label="채식 – 다채롭고 건강한"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌱</span>
+        <img src="/images/polenta-with-cheese-sour-cream.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌱</span>
+        <img src="/images/bibim-naengmyeon.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🌱</span>
+        <img src="/images/miso-soup.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🌱 채식 – 다채롭고 건강한</span>
+          <span class="recipe-count">€31–42 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">치즈와 사워크림을 곁들인 폴렌타 · 비빔냉면 · 미소된장국</p>
+        <p class="cuisine-card-soul">고기 없는 한 주, 식물성 단백질과 신선한 채소로 가득한 건강한 식사.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="latin">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/quick-easy/" aria-label="빠르고 쉬운 – 최대 30분"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">⚡</span>
+        <img src="/images/anticuchos.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">⚡</span>
+        <img src="/images/mie-goreng.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">⚡</span>
+        <img src="/images/wiener-schnitzel.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">⚡ 빠르고 쉬운 – 최대 30분</span>
+          <span class="recipe-count">€35–47 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">안티쿠초 · 미고렝 · 비너 슈니첼</p>
+        <p class="cuisine-card-soul">30분 이내로 완성되는 맛있는 요리. 바쁜 날을 위한 완벽한 선택.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="east-european">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/winter-comfort/" aria-label="겨울 – 따뜻한 위로"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍲</span>
+        <img src="/images/salade-ni-oise.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍲</span>
+        <img src="/images/mtsvadi.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍲</span>
+        <img src="/images/beans-with-sausages.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🍲 겨울 – 따뜻한 위로</span>
+          <span class="recipe-count">€38–50 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">비프 스트로가노프 · 니스 샐러드 · 츠바디</p>
+        <p class="cuisine-card-soul">천천히 끓인 스튜, 뜨거운 수프, 추운 날을 위한 든든한 요리. 보르시, 굴라시, 뵈프 부르기뇽, 포.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="se-asian">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/summer-light/" aria-label="여름 – 가볍고 상쾌하게"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍋</span>
+        <img src="/images/num-banh-chok.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍋</span>
+        <img src="/images/cochinita-pibil.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍋</span>
+        <img src="/images/falafel.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🍋 여름 – 가볍고 상쾌하게</span>
+          <span class="recipe-count">€34–44 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">눔반쪽 · 코치니타 피빌 · 팔라펠</p>
+        <p class="cuisine-card-soul">생기 넘치는 샐러드, 차가운 수프, 구운 생선, 주방에 오래 머물 필요 없는 요리. 가스파초, 세비체, 그릭 샐러드.</p>
+      </div>
+    </article>
+    <article class="cuisine-card cuisine-card--preview plan-card" data-cuisine-atmosphere="mediterranean">
+      <a class="cuisine-card-link" href="/ko/jugan-menu/family-sunday/" aria-label="가족 주말"></a>
+      <div class="cuisine-card-thumbs" data-thumb-count="3" aria-hidden="true"><span class="cuisine-card-thumb" data-thumb-pos="0">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍷</span>
+        <img src="/images/stoofvlees.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="1">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍷</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Francesinha_Sandwich_%28cropped%29.jpg/330px-Francesinha_Sandwich_%28cropped%29.jpg" alt="" loading="lazy" decoding="async" data-wm-fb="https://en.wikipedia.org/wiki/Special:FilePath/Francesinha_Sandwich_%28cropped%29.jpg?width=330" onerror="if(this.dataset.wmFb){this.src=this.dataset.wmFb;this.dataset.wmFb='';}else{this.remove();}"/>
+      </span><span class="cuisine-card-thumb" data-thumb-pos="2">
+        <span class="cuisine-card-thumb-fallback" aria-hidden="true">🍷</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Pasta_alla_Norma_-_Wiki_Loves_Sicilia.jpg/330px-Pasta_alla_Norma_-_Wiki_Loves_Sicilia.jpg" alt="" loading="lazy" decoding="async" data-wm-fb="https://en.wikipedia.org/wiki/Special:FilePath/Pasta_alla_Norma_-_Wiki_Loves_Sicilia.jpg?width=330" onerror="if(this.dataset.wmFb){this.src=this.dataset.wmFb;this.dataset.wmFb='';}else{this.remove();}"/>
+      </span></div>
+      <div class="cuisine-card-meta">
+        <h2 class="origin-title">
+          <span class="origin-title-text">🍷 가족 주말</span>
+          <span class="recipe-count">€15–22 / 주</span>
+        </h2>
+        <p class="cuisine-card-preview-names">프렌치 어니언 수프 · 스토프블레스 · 프란세지냐</p>
+        <p class="cuisine-card-soul">서두르지 않는 이틀: 토요일과 일요일의 점심과 저녁. 천천히 굽는 로스트, 라자냐, 깊은 접시의 빠에야 — 시간과 사랑하는 사람을 부르는 요리.</p>
+      </div>
+    </article></div>
+    </div>
+  </section>
+  <section class="content-section cuisine-discover">
+    <div class="content-section-inner">
+      <div class="cuisine-discover-head">
+        <span class="cuisine-discover-eyebrow">요리</span>
+        <h2 class="cuisine-discover-title">세계 요리를 탐색하세요</h2>
+        <p class="cuisine-discover-sub">53개국 세계 요리 — 정통 레시피와 무료 주간 식단 플래너.</p>
+      </div>
+      <div class="cuisine-mini-row"><a class="cuisine-mini" href="/ko/recipes/south-korea/" data-cuisine-atmosphere="east-asian">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇰🇷</span>
+      <span class="cuisine-mini-name">대한민국</span>
+      <span class="cuisine-mini-count">25</span>
+    </a><a class="cuisine-mini" href="/ko/recipes/france/" data-cuisine-atmosphere="mediterranean">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇫🇷</span>
+      <span class="cuisine-mini-name">프랑스</span>
+      <span class="cuisine-mini-count">23</span>
+    </a><a class="cuisine-mini" href="/ko/recipes/italy/" data-cuisine-atmosphere="mediterranean">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇮🇹</span>
+      <span class="cuisine-mini-name">이탈리아</span>
+      <span class="cuisine-mini-count">22</span>
+    </a><a class="cuisine-mini" href="/ko/recipes/romania/" data-cuisine-atmosphere="east-european">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇷🇴</span>
+      <span class="cuisine-mini-name">루마니아</span>
+      <span class="cuisine-mini-count">22</span>
+    </a><a class="cuisine-mini" href="/ko/recipes/china/" data-cuisine-atmosphere="east-asian">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇨🇳</span>
+      <span class="cuisine-mini-name">중국</span>
+      <span class="cuisine-mini-count">20</span>
+    </a><a class="cuisine-mini" href="/ko/recipes/japan/" data-cuisine-atmosphere="east-asian">
+      <span class="cuisine-mini-flag" aria-hidden="true">🇯🇵</span>
+      <span class="cuisine-mini-name">일본</span>
+      <span class="cuisine-mini-count">20</span>
+    </a></div>
+      <p class="cuisine-discover-cta"><a class="cuisine-discover-btn" href="/ko/recipes/">53개 요리 모두 보기</a></p>
+    </div>
+  </section>
+  <section class="content-section content-seo">
+    <div class="content-section-inner">
+      <h2>주간 플래너를 사용하는 이유</h2>
+      <p>식사를 미리 계획하는 것은 건강하게 먹고 비용을 절약하는 가장 효과적인 방법 중 하나입니다.</p>
+    </div>
+  </section>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"주간 식단 계획 및 장보기 목록","description":"장보기 목록과 비용 추정이 포함된 11가지 완전한 주간 식단 계획.","url":"https://meal-planner.ro/ko/jugan-menu/","inLanguage":"ko","isPartOf":{"@type":"WebSite","name":"Meal-Planner.ro","url":"https://meal-planner.ro/"},"hasPart":{"@type":"ItemList","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://meal-planner.ro/ko/jugan-menu/mediterranean/","name":"지중해"},{"@type":"ListItem","position":2,"url":"https://meal-planner.ro/ko/jugan-menu/asian-fusion/","name":"아시아 푸드 투어"},{"@type":"ListItem","position":3,"url":"https://meal-planner.ro/ko/jugan-menu/budget/","name":"절약 한 주 – €30 미만"},{"@type":"ListItem","position":4,"url":"https://meal-planner.ro/ko/jugan-menu/eastern-european/","name":"동유럽 가정 요리"},{"@type":"ListItem","position":5,"url":"https://meal-planner.ro/ko/jugan-menu/world-tour/","name":"세계 일주 – 7일 7개국"},{"@type":"ListItem","position":6,"url":"https://meal-planner.ro/ko/jugan-menu/latin-american/","name":"라틴 아메리카 – 매콤하고 화려한"},{"@type":"ListItem","position":7,"url":"https://meal-planner.ro/ko/jugan-menu/vegetarian/","name":"채식 – 다채롭고 건강한"},{"@type":"ListItem","position":8,"url":"https://meal-planner.ro/ko/jugan-menu/quick-easy/","name":"빠르고 쉬운 – 최대 30분"},{"@type":"ListItem","position":9,"url":"https://meal-planner.ro/ko/jugan-menu/winter-comfort/","name":"겨울 – 따뜻한 위로"},{"@type":"ListItem","position":10,"url":"https://meal-planner.ro/ko/jugan-menu/summer-light/","name":"여름 – 가볍고 상쾌하게"},{"@type":"ListItem","position":11,"url":"https://meal-planner.ro/ko/jugan-menu/family-sunday/","name":"가족 주말"}]}}</script>
+</main>
+
+<footer class="app-footer" role="contentinfo">
+  <div class="footer-inner">
+    <nav class="footer-langs" aria-label="사용 가능한 언어"><a href="/ro/meniu-saptamanal/" hreflang="ro">Română</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/en/weekly-meal-plan/" hreflang="en">English</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/es/plan-semanal/" hreflang="es">Español</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/fr/plan-semaine/" hreflang="fr">Français</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/de/wochenplan/" hreflang="de">Deutsch</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/pt/plano-semanal/" hreflang="pt">Português</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/ru/nedelnoe-menyu/" hreflang="ru">Русский</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/ar/khitat-usbuiya/" hreflang="ar">العربية</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/zh/zhoujicaidan/" hreflang="zh">中文</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/ja/weekly-menu/" hreflang="ja">日本語</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/hi/weekly-plan/" hreflang="hi">हिन्दी</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/tr/haftalik-menu/" hreflang="tr">Türkçe</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/it/piano-settimanale/" hreflang="it">Italiano</a><span class="footer-lang-sep" aria-hidden="true">·</span><a href="/ko/jugan-menu/" hreflang="ko">한국어</a></nav>
+    <div class="footer-main">
+      <span class="footer-brand">🥗 Meal-Planner.ro</span>
+      <span class="footer-sep">·</span>
+      <a href="/ko/jugan-menu/">주간 식단 계획</a>
+      <span class="footer-sep">·</span>
+      <a href="/ko/">앱</a>
+      <span class="footer-sep">·</span>
+      <span>© 2026</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/analytics.min.js" data-page-type="plan_index" defer></script>
+</body></html>

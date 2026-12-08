@@ -1,0 +1,5984 @@
+/* ============================================================
+   content.css – Styles for SEO content pages
+   (weekly meal plans, recipe pages, index hubs)
+   ============================================================ */
+
+/* Nav links + mobile rules live in style.css to keep one source of truth. */
+
+/* ── Content main wrapper ── */
+.content-main {
+  min-height: 100vh;
+  background: var(--bg, #f5f9f5);
+}
+
+/* ── Hero ── */
+.content-hero {
+  background: linear-gradient(150deg, #133d18 0%, #1c5c22 45%, #24712A 80%, #2a8031 100%);
+  color: #fff;
+  padding: 4.5rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.content-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 8% 55%, rgba(255,255,255,.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 88% 12%, rgba(255,255,255,.06) 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.18) 0%, transparent 60%);
+  pointer-events: none;
+}
+/* Subtle grain texture */
+.content-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: .5;
+}
+.content-hero--short { padding: 3.2rem 1.5rem 2.8rem; }
+
+/* Plan-detail hero with a curated food photo behind the text. The same
+   image used on the plan-listing card carries through to the detail
+   page so the listing→detail transition has visual continuity.
+   The dark green gradient from .content-hero stays as a tinted overlay
+   on top of the photo for text contrast. */
+.content-hero--photo {
+  background-image:
+    linear-gradient(180deg, rgba(19,61,24,.78) 0%, rgba(28,92,34,.74) 45%, rgba(36,113,42,.80) 100%),
+    var(--hero-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.content-hero--photo .content-hero-desc { color: rgba(255,255,255,.94); }
+.content-hero--photo .plan-meta-chips .plan-chip { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.content-hero-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.breadcrumb-nav {
+  font-size: .82rem;
+  opacity: .75;
+  margin-bottom: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+.breadcrumb-nav a {
+  color: rgba(255,255,255,.9);
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.breadcrumb-nav a:hover { opacity: 1; text-decoration: underline; }
+.breadcrumb-nav span { opacity: .7; }
+.content-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  padding: .28rem .95rem;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  backdrop-filter: blur(4px);
+}
+.content-hero h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.14;
+  margin-bottom: .8rem;
+  color: #fff;
+  letter-spacing: -.025em;
+}
+.content-hero .accent {
+  color: #a8f0b0;
+  position: relative;
+}
+.content-hero-desc {
+  font-size: 1.08rem;
+  opacity: .88;
+  max-width: 640px;
+  margin-bottom: 1.6rem;
+  line-height: 1.6;
+}
+.plan-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-bottom: 1.7rem;
+}
+.plan-chip {
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  padding: .32rem .9rem;
+  font-size: .82rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  backdrop-filter: blur(4px);
+  transition: background .15s;
+}
+.plan-chip:hover { background: rgba(255,255,255,.2); }
+.cost-chip { background: rgba(245,158,11,.22); border-color: rgba(245,158,11,.38); }
+.content-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+}
+.btn-outline-light {
+  background: transparent;
+  border: 2px solid rgba(255,255,255,.5);
+  color: #fff;
+  border-radius: 12px;
+  padding: .65rem 1.3rem;
+  font-weight: 600;
+  font-size: .9rem;
+  text-decoration: none;
+  transition: all .2s;
+  letter-spacing: -.01em;
+}
+.btn-outline-light:hover {
+  background: rgba(255,255,255,.16);
+  border-color: rgba(255,255,255,.85);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ── Content sections ── */
+.content-section {
+  padding: 3.5rem 1.5rem;
+}
+.content-section--green {
+  background: linear-gradient(135deg, #eef8ef 0%, #e4f3e6 100%);
+  border-top: 1px solid #c8e6ca;
+  border-bottom: 1px solid #c8e6ca;
+}
+.content-section-inner {
+  max-width: 940px;
+  margin: 0 auto;
+}
+.content-section h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ink, #111827);
+  margin-bottom: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+.content-section h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 1.6rem;
+  margin-bottom: .65rem;
+  letter-spacing: -.015em;
+}
+.section-emoji {
+  font-size: 1.35rem;
+}
+.section-intro {
+  font-size: 1rem;
+  color: var(--ink-2, #4b5563);
+  margin-bottom: 1.6rem;
+  max-width: 680px;
+  line-height: 1.65;
+}
+.content-section p {
+  color: var(--ink-2, #4b5563);
+  line-height: 1.7;
+  max-width: 720px;
+  margin-bottom: 1rem;
+}
+.content-section ul, .content-section ol {
+  color: var(--ink-2, #4b5563);
+  line-height: 1.72;
+}
+.content-section li { margin-bottom: .3rem; }
+
+/* ── Table ── */
+.content-table-wrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.content-table {
+  background: var(--surface, #fff);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 560px;
+  width: 100%;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+
+/* Weekly-plan day cards — each meal becomes a dish thumbnail + name + summary
+   (mirrors the recipe-app feel of the rest of the site). Works in the desktop
+   table cells and the mobile stacked-card layout alike. */
+.planner-table .plan-meal { display: flex; gap: .7rem; align-items: flex-start; }
+.planner-table .plan-meal-thumb {
+  position: relative; flex: 0 0 54px; width: 54px; height: 54px;
+  border-radius: 10px; overflow: hidden;
+  background: var(--hp-cream-deep, #f1e7d1);
+}
+.planner-table .plan-meal-thumb img {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.planner-table .plan-meal-thumb-fallback {
+  position: absolute; inset: 0; z-index: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; opacity: .7;
+}
+.planner-table .plan-meal-body { flex: 1 1 auto; min-width: 0; }
+.planner-table .plan-meal-name { font-weight: 600; }
+.planner-table .plan-meal-desc { display: block; margin-top: .2rem; line-height: 1.4; }
+@media (max-width: 640px) {
+  .planner-table .plan-meal-thumb { flex-basis: 48px; width: 48px; height: 48px; }
+}
+
+/* Mobile: the weekly-plan table switches to a stacked card layout
+   (style.css @ max-width:640px). The desktop min-width:560px above would
+   otherwise keep the stacked cards 560px wide inside a ~342px viewport,
+   pushing the meal descriptions off-screen. Reset it so cards fit the
+   viewport and text wraps. Scoped to .planner-table; loaded after
+   style.min.css so it wins the cascade. */
+@media (max-width: 640px) {
+  .planner-table.content-table,
+  .planner-table { min-width: 0; }
+}
+.content-table thead { background: linear-gradient(90deg, #1a5620, #24712A); color: #fff; }
+.content-table thead th { font-weight: 700; font-size: .88rem; padding: .9rem 1.1rem; letter-spacing: .01em; }
+.content-table tbody tr { transition: background .12s; }
+.content-table tbody tr:hover { background: #edf8ee; }
+.content-table tbody td { padding: .78rem 1.1rem; vertical-align: top; font-size: .92rem; }
+.recipe-link { color: #1a5620; font-weight: 600; text-decoration: none; }
+.recipe-link:hover { color: #24712A; text-decoration: underline; }
+
+/* ────────────────────────────────────────────────────────────
+   Shopping list — collapsible (screen-only)
+   ------------------------------------------------------------
+   On weekly menu pages the full shopping list lives inside a
+   <details> wrapper. Closed by default to reduce vertical
+   scroll on mobile / iPhone SE. Force-opened in @media print
+   so browser PDF export still includes the full list. Data is
+   never duplicated — the same DOM serves screen, print, and
+   search engines.
+   ──────────────────────────────────────────────────────────── */
+.content-section--green .shopping-collapsible { margin-bottom: 1.5rem; }
+.content-section--green .shopping-summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 1.1rem;
+  background: rgba(255,255,255,.72);
+  border: 1px solid #c8e6ca;
+  border-radius: 14px;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.content-section--green .shopping-summary::-webkit-details-marker { display: none; }
+.content-section--green .shopping-summary::marker { content: ''; }
+.content-section--green .shopping-summary:hover {
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(36,113,42,.08);
+}
+.content-section--green .shopping-summary:focus-visible {
+  outline: 2px solid #24712A;
+  outline-offset: 2px;
+}
+.content-section--green .shopping-summary h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 1.35rem;
+}
+.shopping-summary-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+}
+.shopping-summary-count {
+  font-size: .82rem;
+  font-weight: 700;
+  color: #24712A;
+  background: #e8f5ea;
+  border-radius: 999px;
+  padding: 3px 11px;
+  letter-spacing: .02em;
+}
+.shopping-summary-chevron {
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid #24712A;
+  border-bottom: 2px solid #24712A;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+  margin-bottom: 4px;
+}
+.shopping-collapsible[open] .shopping-summary-chevron {
+  transform: rotate(-135deg);
+  margin-bottom: -2px;
+}
+.shopping-collapsible__body { padding-top: 1.2rem; }
+@media print {
+  .shopping-collapsible:not([open]) > .shopping-collapsible__body { display: block !important; }
+  .content-section--green .shopping-summary {
+    background: transparent; border: none; padding: 0;
+    box-shadow: none; cursor: default;
+  }
+  .shopping-summary-chevron, .shopping-summary-count { display: none; }
+}
+@media (max-width: 600px) {
+  .content-section--green .shopping-summary h2 { font-size: 1.15rem; }
+  .content-section--green .shopping-summary { padding: .75rem .9rem; gap: .6rem; }
+}
+
+/* ────────────────────────────────────────────────────────────
+   Shopping list — curated, grouped, supermarket-flow output
+   (V2: grouped engine in scripts/shopping-list.mjs). Compact,
+   PDF/A4-friendly, scannable in <10 seconds.
+   ──────────────────────────────────────────────────────────── */
+.shopping-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.4rem 1.8rem;
+  margin: 0 0 1.5rem;
+}
+.shopping-group { break-inside: avoid; page-break-inside: avoid; }
+.shopping-group-h {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #24712A;
+  margin: 0 0 .55rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid rgba(36,113,42,.18);
+}
+.shopping-group[data-group="pantry"] .shopping-group-h { color: #6b7280; border-color: rgba(107,114,128,.18); }
+.shopping-group-list { list-style: none; margin: 0; padding: 0; }
+.shopping-group-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .8rem;
+  padding: .3rem 0;
+  font-size: .88rem;
+  color: var(--ink-2, #374151);
+  line-height: 1.45;
+  border-bottom: 1px dotted rgba(36,113,42,.10);
+}
+.shopping-group-list li:last-child { border-bottom: none; }
+.shop-name { flex: 1; }
+.shop-qty {
+  color: #6b7280;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .shopping-groups { grid-template-columns: 1fr; gap: 1.1rem; }
+}
+
+/* Smallest phones (≤400px): let the shopping-list CTA button and the
+   summary header wrap/shrink instead of holding a fixed single-line width.
+   Long-label locales (e.g. RO "Deschide planul în aplicație", "120
+   ingrediente") otherwise pushed past a 320px viewport and triggered
+   horizontal document scroll. CSS-only; no HTML/JS change. */
+@media (max-width: 400px) {
+  /* F-1 — CTA button fits the viewport and wraps its label */
+  .shopping-cta .btn {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+  /* F-2 — shopping-list summary header wraps its count/chevron below the title */
+  .content-section--green .shopping-summary { flex-wrap: wrap; }
+  .content-section--green .shopping-summary h2 { min-width: 0; }
+}
+
+/* ── Legacy flat shopping list (fallback only) ── */
+.shopping-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  /* CSS multi-column instead of grid: rows flow vertically and balance across
+     columns, items break cleanly, and column-rule gives a subtle folded-paper
+     vertical line between groups — more editorial than a packed inventory grid. */
+  columns: 280px auto;
+  column-gap: 2.4rem;
+  column-rule: 1px solid rgba(36, 113, 42, .08);
+}
+.shopping-grid li {
+  font-size: .9rem;
+  color: var(--ink-2, #374151);
+  padding: .65rem .25rem .6rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(36, 113, 42, .07);
+  break-inside: avoid;
+}
+/* Drop the bottom-row underline so columns don't end with a stray line. */
+.shopping-grid li:last-child { border-bottom: none; }
+.shopping-grid li i {
+  color: #8aab8d;
+  font-size: .82rem;
+  margin-top: .25em;
+  flex-shrink: 0;
+}
+.shopping-cta {
+  background: rgba(255,255,255,.75);
+  border: 1px solid #c8e6ca;
+  border-radius: 14px;
+  padding: 1.3rem 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.shopping-cta small { color: var(--ink-3, #6b7280); font-size: .85rem; }
+
+/* ── Content cards grid (plan index) ── */
+.content-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.35rem;
+}
+.content-card {
+  background: var(--surface, #fff);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 3px rgba(0,0,0,.04),
+    0 4px 16px rgba(0,0,0,.07);
+  padding: 1.55rem 1.5rem;
+  text-decoration: none;
+  color: var(--ink, #111827);
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  transition:
+    transform .22s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow .22s cubic-bezier(0.4,0,0.2,1),
+    border-color .18s;
+  border: 1.5px solid var(--line, #e8eaed);
+  position: relative;
+  overflow: hidden;
+}
+
+/* When the card has a food hero image, drop the inner padding from the
+   outer container — the image sits flush against the top corners, then
+   .content-card-body provides the text padding below. */
+.content-card--with-img { padding: 0; gap: 0; }
+.content-card--with-img .content-card-body {
+  padding: 1.25rem 1.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  flex: 1;
+}
+
+.content-card-img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(140deg, #d4edda, #a8d5b0);
+  overflow: hidden;
+}
+.content-card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform .55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.content-card--with-img:hover .content-card-img img { transform: scale(1.045); }
+/* Graceful fallback when the external hero photo fails to load —
+   keep the warm gradient + center the per-plan emoji so the card
+   never shows a broken-image icon. */
+.content-card-img--failed {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(140deg, #f5e9d0, #e8b85b);
+}
+.content-card-img--failed .content-card-emoji {
+  position: static;
+  width: auto; height: auto;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-size: 3rem;
+}
+
+/* Small emoji badge in the corner of the food photo — keeps the per-plan
+   identity (🫒, 🍜, 💰, etc.) visible without competing with the title. */
+.content-card-emoji {
+  position: absolute;
+  top: 12px; left: 12px;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.content-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #24712A, #3da844);
+  opacity: 0;
+  transition: opacity .22s;
+}
+.content-card:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 8px 24px rgba(36,113,42,.14),
+    0 2px 8px rgba(0,0,0,.06);
+  border-color: rgba(36,113,42,.35);
+  color: var(--ink, #111827);
+}
+.content-card:hover::before { opacity: 1; }
+.content-card-header {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.card-emoji { font-size: 2.2rem; line-height: 1; }
+.card-title {
+  font-size: 1.07rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--ink, #111827);
+  letter-spacing: -.02em;
+  line-height: 1.22;
+}
+.card-desc {
+  font-size: .87rem;
+  color: var(--ink-2, #4b5563);
+  line-height: 1.58;
+  flex: 1;
+}
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #24712A;
+  border-top: 1px solid var(--line, #e8eaed);
+  padding-top: .65rem;
+  margin-top: auto;
+  letter-spacing: -.01em;
+}
+
+/* ── Mini cards (other plans row) ── */
+.mini-cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+}
+.content-card-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: var(--surface, #fff);
+  border: 1.5px solid var(--line, #e8eaed);
+  border-radius: 12px;
+  padding: .55rem 1.05rem;
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink, #111827);
+  transition: all .18s cubic-bezier(0.34,1.56,0.64,1);
+  letter-spacing: -.01em;
+}
+.content-card-mini:hover {
+  border-color: #24712A;
+  color: #24712A;
+  background: #eef8ef;
+  transform: translateY(-2px);
+}
+.card-mini-emoji { font-size: 1.1rem; }
+
+/* ── Recipe pages (detail) ── */
+.recipe-layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 680px) { .recipe-layout { grid-template-columns: 1fr; } }
+.recipe-ingredients-box {
+  background: #eef8ef;
+  border: 1px solid #c0dfc2;
+  border-radius: 18px;
+  padding: 1.5rem;
+  position: sticky;
+  top: 80px;
+}
+.recipe-ingredients-box h2 { font-size: 1.12rem; }
+.recipe-ingr-list { list-style: none; padding: 0; margin: 0; }
+.recipe-ingr-list li {
+  padding: .35rem 0;
+  font-size: .92rem;
+  border-bottom: 1px solid #c8e6ca;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--ink, #111827);
+}
+.recipe-ingr-list li:last-child { border-bottom: none; }
+.recipe-ingr-list li i { color: #24712A; }
+.recipe-steps-box h2 { font-size: 1.2rem; }
+.recipe-steps { padding-left: 1.3rem; }
+.recipe-steps li {
+  margin-bottom: .9rem;
+  font-size: .95rem;
+  line-height: 1.62;
+  color: var(--ink, #111827);
+}
+.recipe-how { font-size: .95rem; line-height: 1.62; color: var(--ink-2, #4b5563); }
+.recipe-related { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line,#e8eaed); }
+.recipe-related h3 { font-size: 1rem; margin-bottom: .75rem; }
+.recipe-rel-link {
+  display: inline-block;
+  margin: .25rem .35rem .25rem 0;
+  background: var(--surface,#fff);
+  border: 1.5px solid var(--line,#e8eaed);
+  border-radius: 10px;
+  padding: .38rem .85rem;
+  font-size: .84rem;
+  text-decoration: none;
+  color: #24712A;
+  font-weight: 500;
+  transition: all .15s;
+}
+.recipe-rel-link:hover {
+  background: #eef8ef;
+  border-color: #24712A;
+  transform: translateY(-1px);
+}
+
+/* ── Recipe hero photo ── */
+.recipe-hero-photo {
+  margin: 1.4rem 0 1.2rem;
+  border-radius: 18px;
+  overflow: hidden;
+  max-width: 620px;
+  aspect-ratio: 16 / 7;
+  box-shadow:
+    0 4px 16px rgba(0,0,0,.16),
+    0 20px 48px rgba(0,0,0,.18);
+  background: rgba(255,255,255,.08);
+}
+.recipe-hero-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform .5s cubic-bezier(0.4,0,0.2,1);
+}
+.recipe-hero-photo:hover img { transform: scale(1.04); }
+
+/* ═══════════════════════════════════════════════════════════════
+   RECIPE LISTING PAGE — Groups Grid
+   ═══════════════════════════════════════════════════════════════ */
+
+.recipe-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.2rem;
+}
+
+/* Country group card */
+.recipe-origin-group {
+  background: #fff;
+  border-radius: 18px;
+  border: 1.5px solid #e8eaed;
+  padding: 1.25rem 1.35rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .22s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow .2s,
+    border-color .18s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 10px rgba(0,0,0,.04);
+}
+.recipe-origin-group::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #24712A, #3da844);
+  opacity: 0;
+  transition: opacity .2s;
+  border-radius: 3px 0 0 3px;
+}
+.recipe-origin-group:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 24px rgba(36,113,42,.12), 0 2px 8px rgba(0,0,0,.06);
+  border-color: rgba(36,113,42,.3);
+}
+.recipe-origin-group:hover::before { opacity: 1; }
+
+.origin-title {
+  font-size: .96rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: .75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  letter-spacing: -.015em;
+  line-height: 1.3;
+}
+
+.recipe-count {
+  font-size: .7rem;
+  color: #6b7280;
+  font-weight: 600;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 99px;
+  padding: .1rem .55rem;
+  letter-spacing: .01em;
+  line-height: 1.6;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.recipe-origin-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.recipe-origin-list li {
+  padding: .22rem 0;
+  display: flex;
+  align-items: center;
+}
+.recipe-origin-list a {
+  font-size: .875rem;
+  color: #374151;
+  text-decoration: none;
+  transition: color .12s;
+  font-weight: 450;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+.recipe-origin-list a::after {
+  content: '→';
+  font-size: .7rem;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .15s, transform .15s;
+  color: #24712A;
+}
+.recipe-origin-list a:hover {
+  color: #24712A;
+  font-weight: 600;
+}
+.recipe-origin-list a:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── SEO section ── */
+.content-seo { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.content-seo h2 { font-size: 1.25rem; color: var(--ink,#111827); letter-spacing: -.015em; }
+.content-seo a { color: #24712A; }
+
+/* ═══════════════════════════════════════════════════════════════
+   CUISINE HUB INDEX — stretched-link card pattern
+   ═══════════════════════════════════════════════════════════════
+   .cuisine-card extends .recipe-origin-group with a full-card click
+   target (.cuisine-card-link) that sits underneath any sub-links
+   (recipe-origin-list) so both work independently:
+     • Clicking the whitespace / title / count → opens the hub
+     • Clicking a recipe name → opens the recipe page
+   The title text is a <span> (not <a>) so it inherits typography
+   from the design system instead of browser link defaults. */
+
+.cuisine-card { position: relative; }
+
+.cuisine-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  /* Visually invisible — the underlying card surface provides all chrome. */
+  text-indent: -9999em;
+  overflow: hidden;
+  /* Touch-target safety. */
+  -webkit-tap-highlight-color: transparent;
+}
+.cuisine-card-link:focus-visible {
+  outline: 2px solid #24712A;
+  outline-offset: 3px;
+}
+
+/* Title text (non-link) — premium card heading, no browser anchor styles. */
+.cuisine-card .origin-title-text {
+  color: #111827;
+  text-decoration: none;
+  letter-spacing: -.015em;
+}
+
+/* Sub-links float above the stretched link so each recipe stays clickable.
+   relative + z-index is the standard a11y-safe "exception" pattern. */
+.cuisine-card-sublist { position: relative; z-index: 2; }
+.cuisine-card-sublist a { position: relative; }
+
+/* Card affordance: pointer when hovering the surface (not just the visible
+   sub-link area) signals the entire card is interactive. */
+.cuisine-card { cursor: pointer; }
+.cuisine-card .recipe-origin-list a { cursor: pointer; } /* explicit; same as default */
+
+/* Slightly softer transition on the card so the hover feels "app-like"
+   rather than the sharper recipe-card spring. */
+.cuisine-card {
+  transition:
+    transform .24s cubic-bezier(.2,.7,.2,1),
+    box-shadow .22s cubic-bezier(.2,.7,.2,1),
+    border-color .2s ease;
+}
+.cuisine-card:hover,
+.cuisine-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow:
+    0 10px 30px rgba(36,113,42,.14),
+    0 3px 12px rgba(0,0,0,.07);
+  border-color: rgba(36,113,42,.4);
+}
+.cuisine-card:active { transform: translateY(-1px); transition-duration: .08s; }
+
+/* ═══════════════════════════════════════════════════════════════
+   CUISINE HUB PAGE — focused recipe list (no duplicate intro)
+   ═══════════════════════════════════════════════════════════════
+   The H1 already shows "🇮🇹 Recipes from Italy"; the page-body list
+   drops the redundant "🇮🇹 Italy  [count]" heading and goes straight
+   to recipes for a focused, app-like landing. */
+
+.cuisine-hub-recipes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: .55rem .9rem;
+}
+.cuisine-hub-recipes li {
+  margin: 0;
+}
+.cuisine-hub-recipes a {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem .95rem;
+  background: #fff;
+  border: 1.5px solid #e8eaed;
+  border-radius: 12px;
+  color: #1f2937;
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: -.005em;
+  line-height: 1.4;
+  transition:
+    transform .18s cubic-bezier(.2,.7,.2,1),
+    border-color .18s ease,
+    background-color .18s ease,
+    box-shadow .18s ease,
+    color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cuisine-hub-recipes a::after {
+  content: '→';
+  margin-left: auto;
+  font-size: .8rem;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .15s ease, transform .15s ease;
+  color: #24712A;
+}
+.cuisine-hub-recipes a:hover {
+  border-color: rgba(36,113,42,.35);
+  background: #f7faf7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(36,113,42,.08);
+  color: #14532D;
+}
+.cuisine-hub-recipes a:hover::after { opacity: 1; transform: translateX(0); }
+.cuisine-hub-recipes a:active {
+  transform: translateY(0);
+  background: #eef5ee;
+  transition-duration: .06s;
+}
+.cuisine-hub-recipes a:focus-visible {
+  outline: 2px solid #24712A;
+  outline-offset: 2px;
+}
+
+/* Inline "back to recipes" link at the bottom of the country page tile
+   grid. Production-restrained: small, centered, subtle hover. */
+.cuisine-hub-back {
+  margin-top: 2rem;
+  font-size: .85rem;
+  text-align: center;
+}
+.cuisine-hub-back a {
+  color: #4b5563;
+  text-decoration: none;
+  font-weight: 500;
+  padding: .4rem .9rem;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  transition: background-color .15s ease, color .15s ease;
+}
+.cuisine-hub-back a:hover {
+  background: rgba(36,113,42,.06);
+  color: #24712A;
+}
+
+/* RTL: flip the arrow indicator. */
+[dir="rtl"] .cuisine-hub-recipes a::after { content: '←'; margin-left: 0; margin-right: auto; }
+[dir="rtl"] .cuisine-hub-recipes a:hover::after { transform: translateX(0); }
+
+/* Mobile: tighter gaps, single column to keep tap targets full-width. */
+@media (max-width: 600px) {
+  .cuisine-hub-recipes { grid-template-columns: 1fr; gap: .5rem; }
+  .cuisine-hub-recipes a { padding: .85rem 1rem; font-size: .95rem; }
+  .cuisine-card { padding: 1.15rem 1.25rem 1.05rem; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE 4 — CUISINE EXPERIENCE UNIFICATION
+   ═══════════════════════════════════════════════════════════════
+   Atmosphere system, cuisine hero, image-backed recipe tiles, hub-
+   index thumbnail strips, recipe-index/plan-index discovery CTA.
+   All atmosphere theming is driven by a single
+   [data-cuisine-atmosphere="…"] attribute on the host element. */
+
+/* Atmosphere CSS variable palettes. Each atmosphere exports:
+     --cuisine-accent       — primary brand-aligned accent (used in
+                              borders, dots, hover states)
+     --cuisine-accent-ink   — dark variant for text on light bg
+     --cuisine-tint         — very pale tint for soft backgrounds
+     --cuisine-tint-strong  — slightly stronger tint for chips
+     --cuisine-gradient     — diagonal soft gradient for hero band */
+[data-cuisine-atmosphere="global"], [data-cuisine-atmosphere="mediterranean"] {
+  --cuisine-accent:#b85c3b;
+  --cuisine-accent-ink:#7a3a23;
+  --cuisine-tint:#fff5eb;
+  --cuisine-tint-strong:#f5e3d0;
+  --cuisine-gradient: linear-gradient(135deg,#fff5eb 0%, #f5e3d0 60%, #f0d9bd 100%);
+}
+[data-cuisine-atmosphere="east-asian"] {
+  --cuisine-accent:#b34d6e;
+  --cuisine-accent-ink:#6f2942;
+  --cuisine-tint:#fcf2f4;
+  --cuisine-tint-strong:#f2e0e6;
+  --cuisine-gradient: linear-gradient(135deg,#fcf2f4 0%, #f2e0e6 55%, #e6d3e0 100%);
+}
+[data-cuisine-atmosphere="se-asian"] {
+  --cuisine-accent:#1e8a5c;
+  --cuisine-accent-ink:#0e5a3a;
+  --cuisine-tint:#e9f5ed;
+  --cuisine-tint-strong:#d4e9d8;
+  --cuisine-gradient: linear-gradient(135deg,#e9f5ed 0%, #d4e9d8 55%, #c3e0c6 100%);
+}
+[data-cuisine-atmosphere="south-asian"] {
+  --cuisine-accent:#c97a1f;
+  --cuisine-accent-ink:#7d4b10;
+  --cuisine-tint:#fdf3e2;
+  --cuisine-tint-strong:#f4e2c1;
+  --cuisine-gradient: linear-gradient(135deg,#fdf3e2 0%, #f4e2c1 55%, #ecd29c 100%);
+}
+[data-cuisine-atmosphere="middle-eastern"] {
+  --cuisine-accent:#a8632b;
+  --cuisine-accent-ink:#6c3d18;
+  --cuisine-tint:#f8eedf;
+  --cuisine-tint-strong:#eddcc1;
+  --cuisine-gradient: linear-gradient(135deg,#f8eedf 0%, #eddcc1 55%, #ddc89e 100%);
+}
+[data-cuisine-atmosphere="north-african"] {
+  --cuisine-accent:#a04428;
+  --cuisine-accent-ink:#642818;
+  --cuisine-tint:#fbeae0;
+  --cuisine-tint-strong:#efd0bf;
+  --cuisine-gradient: linear-gradient(135deg,#fbeae0 0%, #efd0bf 55%, #e2b89c 100%);
+}
+[data-cuisine-atmosphere="latin"] {
+  --cuisine-accent:#d05c1f;
+  --cuisine-accent-ink:#7c3411;
+  --cuisine-tint:#fceadc;
+  --cuisine-tint-strong:#f6d2b5;
+  --cuisine-gradient: linear-gradient(135deg,#fceadc 0%, #f6d2b5 55%, #f0bd91 100%);
+}
+[data-cuisine-atmosphere="east-european"] {
+  --cuisine-accent:#8e3a3a;
+  --cuisine-accent-ink:#5a1f1f;
+  --cuisine-tint:#f3e6e6;
+  --cuisine-tint-strong:#e3cccc;
+  --cuisine-gradient: linear-gradient(135deg,#f3e6e6 0%, #e3cccc 55%, #d2b3b3 100%);
+}
+[data-cuisine-atmosphere="nordic"] {
+  --cuisine-accent:#587a8c;
+  --cuisine-accent-ink:#324958;
+  --cuisine-tint:#eaf0f4;
+  --cuisine-tint-strong:#d1dde6;
+  --cuisine-gradient: linear-gradient(135deg,#eaf0f4 0%, #d1dde6 55%, #b8c9d7 100%);
+}
+[data-cuisine-atmosphere="sub-saharan"] {
+  --cuisine-accent:#9c5e2a;
+  --cuisine-accent-ink:#5c3614;
+  --cuisine-tint:#f7e9d8;
+  --cuisine-tint-strong:#ecd0b0;
+  --cuisine-gradient: linear-gradient(135deg,#f7e9d8 0%, #ecd0b0 55%, #dfb887 100%);
+}
+[data-cuisine-atmosphere="anglo"] {
+  --cuisine-accent:#3b5374;
+  --cuisine-accent-ink:#1d2e48;
+  --cuisine-tint:#e9eef5;
+  --cuisine-tint-strong:#d2dbe8;
+  --cuisine-gradient: linear-gradient(135deg,#e9eef5 0%, #d2dbe8 55%, #b6c4d9 100%);
+}
+[data-cuisine-atmosphere="central-european"] {
+  --cuisine-accent:#5a7240;
+  --cuisine-accent-ink:#324326;
+  --cuisine-tint:#edf2e4;
+  --cuisine-tint-strong:#dae3c5;
+  --cuisine-gradient: linear-gradient(135deg,#edf2e4 0%, #dae3c5 55%, #c5d2a3 100%);
+}
+[data-cuisine-atmosphere="central-asian"] {
+  --cuisine-accent:#3f8f8e;
+  --cuisine-accent-ink:#1e5454;
+  --cuisine-tint:#e2f0ef;
+  --cuisine-tint-strong:#bfddda;
+  --cuisine-gradient: linear-gradient(135deg,#e2f0ef 0%, #bfddda 55%, #99c7c3 100%);
+}
+[data-cuisine-atmosphere="pacific"] {
+  --cuisine-accent:#2a8aa8;
+  --cuisine-accent-ink:#185368;
+  --cuisine-tint:#e1f0f5;
+  --cuisine-tint-strong:#bdd8e2;
+  --cuisine-gradient: linear-gradient(135deg,#e1f0f5 0%, #bdd8e2 55%, #99bfcf 100%);
+}
+
+/* ── Cuisine HERO (replaces .content-hero on hub pages) ────────────
+   Cinematic 2-column band: text on the left, featured-recipe image
+   on the right. Background uses the atmosphere gradient so each
+   cuisine "feels" different but stays inside one design system. */
+.cuisine-hero {
+  background: var(--cuisine-gradient, linear-gradient(135deg,#fff5eb,#f0d9bd));
+  position: relative;
+  overflow: hidden;
+  padding: 2.4rem 1.5rem 2.4rem;
+}
+.cuisine-hero::after {
+  /* Bottom edge softener — fades the atmosphere band into white. */
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1.6rem;
+  background: linear-gradient(180deg, transparent, #ffffff);
+  pointer-events: none;
+}
+.cuisine-hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.cuisine-hero-breadcrumb {
+  color: var(--cuisine-accent-ink, #4b5563) !important;
+  margin-bottom: 1.4rem;
+}
+.cuisine-hero-breadcrumb a { color: var(--cuisine-accent-ink, #4b5563); }
+.cuisine-hero-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  gap: 2rem;
+  align-items: center;
+}
+.cuisine-hero-text { min-width: 0; }
+.cuisine-hero-flag {
+  font-size: 3rem;
+  line-height: 1;
+  display: inline-block;
+  margin-bottom: .55rem;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.08));
+}
+.cuisine-hero h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  color: var(--cuisine-accent-ink, #1f2937);
+  margin: 0 0 .65rem;
+}
+.cuisine-hero h1 .accent { color: var(--cuisine-accent, #24712A); }
+.cuisine-hero-desc {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: #374151;
+  margin: 0;
+  max-width: 36em;
+}
+.cuisine-hero-image {
+  margin: 0;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--cuisine-tint-strong, #eee);
+  box-shadow: 0 4px 14px rgba(0,0,0,.10);
+}
+.cuisine-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Cuisine TILE GRID (replaces the old .cuisine-hub-recipes list)─
+   Image-backed cards: square image + title + descriptor + meta row.
+   The first tile becomes the "featured" tile when the cuisine has
+   ≥3 recipes (spans 2 columns on tablet+, image is wider). */
+.cuisine-hub-section { padding-top: 1.8rem; padding-bottom: 2.4rem; }
+.cuisine-tile-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  /* `min(100%, 240px)` keeps the track from exceeding the container at
+     narrow viewports (320 px small phones), which would otherwise force
+     horizontal scroll before the explicit 1-column breakpoint kicks in. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: clamp(.75rem, 2.4vw, 1.1rem);
+  /* Row-stretch so every card in a row shares the tallest sibling's height —
+     image stays a fixed 4/3 aspect, the body absorbs the extra space, and
+     the meta row pins to the bottom of the card (flex auto-margin below).
+     Cards with short descriptions get a small breathing gap instead of a
+     ragged grid; cards with long descriptions still clamp to 2 lines. */
+  align-items: stretch;
+}
+.cuisine-tile-grid > li { margin: 0; min-width: 0; display: flex; }
+.cuisine-tile {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: #fff;
+  border: 1px solid #e8eaed;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cuisine-tile:hover, .cuisine-tile:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,.07);
+  border-color: rgba(36,113,42,.35);
+}
+.cuisine-tile:focus-visible { outline: 2px solid #24712A; outline-offset: 2px; }
+.cuisine-tile:active { transform: translateY(0); transition-duration: .08s; }
+
+.cuisine-tile-img {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--cuisine-tint, #f3f4f6);
+  overflow: hidden;
+}
+.cuisine-tile-img img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s ease;
+}
+.cuisine-tile:hover .cuisine-tile-img img { transform: scale(1.03); }
+
+.cuisine-tile-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: .5rem;
+  padding: .9rem 1rem 1rem;
+}
+.cuisine-tile-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  color: #111827;
+  margin: 0;
+  line-height: 1.3;
+  /* Clamp very long names (e.g. "Butter Chicken Murgh Makhani") to 2 lines
+     so one outlier doesn't drag every neighbour's height up. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Only rendered when recipes-meta.js carries an authored desc for this
+   recipe in the current locale (with EN fall-through). We never fabricate
+   text from ingredients/tags/metadata — cards without an authored desc
+   simply skip this element, and the grid's align-items: start lets them
+   end naturally one paragraph earlier instead of leaving empty
+   whitespace. line-clamp keeps a long desc from breaking visual rhythm. */
+.cuisine-tile-desc {
+  font-size: .86rem;
+  color: #4b5563;
+  margin: 0;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cuisine-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .55rem;
+  padding-top: .15rem;
+  font-size: .76rem;
+  /* Pin the meta row to the card's bottom edge so every card aligns its
+     meta line across the row, regardless of description length. */
+  margin-top: auto;
+}
+.cuisine-tile-time {
+  color: var(--cuisine-accent-ink, #4b5563);
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: .2rem;
+}
+.cuisine-tile-tags { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.cuisine-tile-tag {
+  background: var(--cuisine-tint, #f3f4f6);
+  color: var(--cuisine-accent-ink, #374151);
+  border-radius: 99px;
+  padding: .1rem .55rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .005em;
+  white-space: nowrap;
+}
+
+/* The previous `.cuisine-tile--featured` modifier promoted the first tile
+   on each hub into a 2-column, row-layout spotlight and hid its image when
+   it matched the hero band. The result was an inconsistent grid: most hubs
+   had one card with a half-width side image (or no image at all) and the
+   rest with the standard image-on-top layout. The modifier is gone — every
+   tile on every hub now uses the same image-on-top layout. */
+
+/* ── Hub-index CARDS — thumbnail strip + curated preview ──────────
+   Replaces the old "<ul> of recipe names" sub-list with a 3-image
+   thumbnail strip and a comma-separated preview, giving each card
+   visual identity beyond the country flag emoji.
+
+   Premium polish: thinner border (1px), multi-layer Apple-style
+   shadow ladder, smoother hover spring. */
+.cuisine-card--preview {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e8eaed;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.cuisine-card--preview:hover,
+.cuisine-card--preview:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,.07);
+  border-color: rgba(36,113,42,.35);
+}
+.cuisine-card--preview:active { transform: translateY(0); transition-duration: .08s; }
+
+.cuisine-card-thumbs {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2px;
+  height: 130px;
+  background: var(--cuisine-tint-strong, #eee);
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+.cuisine-card-thumbs::after {
+  /* Soft atmosphere tint overlay — subtle, just enough to unify the
+     3 thumbnails without obscuring them. */
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.18) 100%);
+  pointer-events: none;
+}
+.cuisine-card-thumbs img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.cuisine-card--preview:hover .cuisine-card-thumbs img { transform: scale(1.06); }
+/* Grid responds to thumb count via [data-thumb-count] (see Phase 4.1
+   hardening section below). Old img:only-child fallback removed when
+   the markup switched from direct <img> children to wrapped <span>. */
+
+.cuisine-card-meta {
+  padding: 1rem 1.15rem 1.05rem;
+  position: relative;
+  z-index: 1;
+  /* Stretched-link compatibility: text in this div has no interactive
+     children, so make it transparent to clicks. Otherwise it sits on top
+     of .cuisine-card-link (same z-index, later in DOM) and swallows taps
+     on the country name / preview-names area. */
+  pointer-events: none;
+}
+.cuisine-card-meta .origin-title {
+  margin-bottom: .35rem;
+}
+.cuisine-card-preview-names {
+  font-size: .82rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: -.005em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── DISCOVERY CTA — on recipe-index and plan-listing index ───────
+   Surfaces the cuisine hub from existing entry points so users find
+   it via UX, not just SEO. Lightweight: eyebrow + heading + sub +
+   6-cuisine row + "see all" button. */
+.cuisine-discover {
+  background: linear-gradient(180deg, #f8faf8 0%, #ffffff 100%);
+  padding-top: 2.4rem;
+  padding-bottom: 2.6rem;
+  border-top: 1px solid #eef0ee;
+  border-bottom: 1px solid #eef0ee;
+}
+.cuisine-discover-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+}
+.cuisine-discover-eyebrow {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #24712A;
+  display: inline-block;
+  margin-bottom: .35rem;
+}
+.cuisine-discover-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: #111827;
+  margin: 0 0 .4rem;
+}
+.cuisine-discover-sub {
+  font-size: .95rem;
+  color: #4b5563;
+  margin: 0 0 .6rem;
+  line-height: 1.5;
+}
+.cuisine-mini-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .65rem;
+  max-width: 980px;
+  margin: 1.2rem auto 1.4rem;
+}
+.cuisine-mini {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .7rem .85rem;
+  background: var(--cuisine-tint, #fff);
+  border: 1.5px solid #e8eaed;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #1f2937;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  transition:
+    transform .18s cubic-bezier(.2,.7,.2,1),
+    border-color .18s ease,
+    box-shadow .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cuisine-mini:hover, .cuisine-mini:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--cuisine-accent, #24712A);
+  box-shadow: 0 6px 16px rgba(0,0,0,.06);
+}
+.cuisine-mini:focus-visible { outline: 2px solid var(--cuisine-accent, #24712A); outline-offset: 2px; }
+.cuisine-mini-flag { font-size: 1.35rem; line-height: 1; flex-shrink: 0; }
+.cuisine-mini-name { flex: 1; min-width: 0; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cuisine-mini-count {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--cuisine-accent-ink, #6b7280);
+  background: rgba(255,255,255,.6);
+  border-radius: 99px;
+  padding: .1rem .5rem;
+  flex-shrink: 0;
+}
+.cuisine-discover-cta {
+  text-align: center;
+  margin: 0;
+}
+.cuisine-discover-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: #24712A;
+  color: #fff !important;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  letter-spacing: -.005em;
+  padding: .65rem 1.4rem;
+  border-radius: 99px;
+  box-shadow: 0 2px 6px rgba(36,113,42,.18);
+  transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.cuisine-discover-btn::after {
+  content: '›';
+  font-size: 1.05em;
+  line-height: 1;
+  font-weight: 400;
+  opacity: .85;
+  transition: transform .15s ease;
+}
+[dir="rtl"] .cuisine-discover-btn::after { content: '‹'; }
+.cuisine-discover-btn:hover {
+  background: #1f5e23;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(36,113,42,.24);
+}
+.cuisine-discover-btn:hover::after { transform: translateX(2px); }
+[dir="rtl"] .cuisine-discover-btn:hover::after { transform: translateX(-2px); }
+.cuisine-discover-btn:active { transform: translateY(0); transition-duration: .08s; }
+
+/* ── Mobile responsive for all Phase 4 surfaces ── */
+@media (max-width: 720px) {
+  .cuisine-hero { padding: 1.8rem 1.1rem 2rem; }
+  .cuisine-hero-content {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  .cuisine-hero-image {
+    aspect-ratio: 16 / 10;
+    order: -1; /* image first on mobile for visual anchor */
+  }
+  .cuisine-hero h1 { font-size: 1.7rem; }
+  .cuisine-hero-desc { font-size: .96rem; }
+  .cuisine-hero-flag { font-size: 2.4rem; }
+
+  .cuisine-tile-grid { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .cuisine-tile-body {
+    padding: clamp(.6rem, 2.2vw, .85rem) clamp(.7rem, 2.6vw, .95rem) clamp(.7rem, 2.5vw, .95rem);
+    gap: .35rem;
+  }
+  .cuisine-tile-title { font-size: clamp(.88rem, 2.4vw, .98rem); }
+  .cuisine-tile-desc { font-size: clamp(.74rem, 2vw, .82rem); -webkit-line-clamp: 2; }
+  .cuisine-tile-meta { gap: .25rem .4rem; font-size: .7rem; }
+  .cuisine-tile-tag { font-size: .65rem; padding: .08rem .42rem; }
+
+  .cuisine-card--preview { border-radius: 16px; }
+  .cuisine-card-thumbs { height: 110px; }
+  .cuisine-card-meta { padding: .85rem 1rem .95rem; }
+
+  .cuisine-discover { padding: 1.8rem 0 2rem; }
+  .cuisine-discover-title { font-size: 1.25rem; }
+  .cuisine-discover-sub { font-size: .9rem; }
+  .cuisine-mini-row { grid-template-columns: 1fr 1fr; gap: .5rem; padding: 0 .9rem; }
+  .cuisine-mini { padding: .6rem .75rem; }
+  .cuisine-mini-name { font-size: .85rem; }
+}
+/* 1-column threshold raised to 520 px so 360–430 phones (Android,
+   iPhone 12+, large Android) get a single comfortable column instead
+   of two cramped 180-px tiles. Above 520 px (small tablets and up) the
+   2-column rule from the 720 px block still applies. */
+@media (max-width: 520px) {
+  .cuisine-tile-grid { grid-template-columns: 1fr; gap: .85rem; }
+  .cuisine-mini-row { grid-template-columns: 1fr; }
+}
+/* Very small phones (≤360 px): tighten image height so the card never
+   exceeds ~78 vh on a Galaxy S8 / iPhone SE 1st gen and stays one tap
+   above the fold. Image keeps the 4/3 aspect via clamp on max width. */
+@media (max-width: 360px) {
+  .cuisine-tile-grid { gap: .65rem; }
+  .cuisine-tile-img { aspect-ratio: 16 / 10; }
+  .cuisine-tile-body { padding: .65rem .8rem .8rem; }
+}
+
+/* RTL: keep all visual logic identical; flip the meta-row arrow icons. */
+[dir="rtl"] .cuisine-tile-meta { direction: rtl; }
+
+/* ═══════════════════════════════════════════════════════════════
+   PHASE 4 HARDENING — fallbacks, duplicate mitigation, recipe-page
+   cuisine context, mobile polish, premium discovery section.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Image fallback layer ──────────────────────────────────────────
+   Every tile / thumb / hero <img> sits ON TOP of a country-flag
+   fallback. If the image is missing (.cover2.jpg skipped at build
+   time) or 404s at runtime (onerror removes the <img>), the flag
+   shows through against the atmosphere-tinted background — no
+   broken-image icons, no empty boxes, no layout jumps. */
+.cuisine-tile-img,
+.cuisine-card-thumb,
+.cuisine-hero-image {
+  position: relative;
+}
+.cuisine-tile-img-fallback,
+.cuisine-card-thumb-fallback,
+.cuisine-hero-image-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  line-height: 1;
+  opacity: .38;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  background: var(--cuisine-tint-strong, #eee);
+}
+.cuisine-hero-image-fallback { font-size: 4.4rem; opacity: .4; }
+.cuisine-card-thumb-fallback { font-size: 1.8rem; opacity: .46; }
+/* When the <img> loads, it sits on top of the fallback (z-index:1). */
+.cuisine-tile-img img,
+.cuisine-card-thumb img,
+.cuisine-hero-image img {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Hub-index thumbnail strip: each thumb is its own grid cell so
+       the fallback layer can be positioned per-thumb (vs over the
+       whole strip). Wraps the original .cuisine-card-thumbs grid. */
+.cuisine-card-thumbs > .cuisine-card-thumb {
+  position: relative;
+  overflow: hidden;
+  background: var(--cuisine-tint-strong, #eee);
+}
+.cuisine-card-thumbs > .cuisine-card-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Duplicate-image mitigation ────────────────────────────────────
+   When the same image URL shows up twice or three times on a single
+   cuisine page (e.g. shakshuka/chakchouka), give the 2nd/3rd tiles
+   a subtle brightness+saturation tweak. Keeps the page from feeling
+   like a copy-paste error without needing per-recipe overrides. */
+.cuisine-tile-img[data-img-rot="1"] img {
+  filter: brightness(1.04) saturate(1.06) hue-rotate(-3deg);
+}
+.cuisine-tile-img[data-img-rot="2"] img {
+  filter: brightness(.96) saturate(.95) hue-rotate(3deg);
+}
+
+/* ── Mosaic hardening: responsive grid + crop balancing ────────────
+   The thumbnail strip adapts to thumb count so we never leave a
+   visible empty cell on cuisines with only 2 recipes. Per-position
+   object-position rotation keeps duplicate-image cards from cropping
+   to identical centers. */
+.cuisine-card-thumbs[data-thumb-count="3"] {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.cuisine-card-thumbs[data-thumb-count="2"] {
+  grid-template-columns: 1fr 1fr;
+}
+.cuisine-card-thumbs[data-thumb-count="1"] {
+  grid-template-columns: 1fr;
+}
+.cuisine-card-thumb[data-thumb-pos="0"] img { object-position: center 45%; }
+.cuisine-card-thumb[data-thumb-pos="1"] img { object-position: 55% 50%; }
+.cuisine-card-thumb[data-thumb-pos="2"] img { object-position: 45% 55%; }
+
+/* ── Recipe page: clickable cuisine badge chip ─────────────────────
+   The hero badge's "origin" segment becomes a link to the cuisine
+   hub when one exists. Keeps the badge visually identical (no
+   default link styling) but adds an accent on hover. */
+.recipe-badge .recipe-badge-origin {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1.5px solid transparent;
+  padding-bottom: 1px;
+  transition: border-color .15s ease, color .15s ease;
+}
+.recipe-badge .recipe-badge-origin:hover,
+.recipe-badge .recipe-badge-origin:focus-visible {
+  color: var(--cuisine-accent, #24712A);
+  border-color: var(--cuisine-accent, #24712A);
+}
+
+/* Recipe page breadcrumb: cuisine link gets the atmosphere accent on
+   hover. Doesn't change layout — same row, same spacing. */
+.recipe-breadcrumb a:hover { color: var(--cuisine-accent, #24712A); }
+
+/* ── Discovery CTA polish (Phase 4E) ───────────────────────────────
+   Stronger visual treatment so the cuisine entry from recipe-index
+   and plan-listing index feels like a premium feature, not a
+   secondary block. Gradient backdrop, taller eyebrow, larger row
+   gap, more confident button styling. */
+.cuisine-discover {
+  background:
+    radial-gradient(ellipse at top, rgba(36,113,42,.05) 0%, transparent 60%),
+    linear-gradient(180deg, #f8faf8 0%, #ffffff 100%);
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+.cuisine-discover-eyebrow {
+  position: relative;
+  padding-bottom: .35rem;
+}
+.cuisine-discover-eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 2px;
+  background: #24712A;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+.cuisine-discover-title {
+  font-size: 1.65rem;
+  margin-bottom: .55rem;
+}
+.cuisine-discover-sub {
+  font-size: 1rem;
+}
+.cuisine-mini {
+  position: relative;
+  padding: .8rem .95rem;
+  border-width: 1px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0,0,0,.025),
+    0 2px 4px rgba(0,0,0,.025);
+}
+.cuisine-mini::before {
+  /* Thin atmosphere accent strip on the leading edge — lifts the
+     mini-pill out of pure-white visual flatness. */
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 60%;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: var(--cuisine-accent, #24712A);
+  opacity: .85;
+  transition: width .2s ease;
+}
+[dir="rtl"] .cuisine-mini::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+.cuisine-mini:hover::before { width: 5px; }
+.cuisine-mini-count {
+  background: var(--cuisine-tint, #f3f4f6);
+}
+.cuisine-discover-btn {
+  font-size: 1rem;
+  padding: .75rem 1.6rem;
+  letter-spacing: -.005em;
+  font-weight: 700;
+}
+
+/* ── Mobile-first polish pass (Phase 4F) ───────────────────────────
+   Tightens specific spots that felt cramped or wrapped awkwardly:
+   long country names in the hero, the breadcrumb on narrow screens,
+   tile metadata overflow, and the recipe-page badge wrap. */
+.recipe-badge {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .recipe-breadcrumb {
+    font-size: .8rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: .25rem;
+  }
+  .recipe-breadcrumb::-webkit-scrollbar { display: none; }
+
+  /* Tile meta — allow tags to wrap on a new line when out of space. */
+  .cuisine-tile-meta { row-gap: .35rem; }
+  .cuisine-tile-time { font-size: .72rem; }
+  .cuisine-tile-tag { font-size: .65rem; }
+
+  /* Hero: prevent country-name overflow on long names (Bosnia and
+     Herzegovina, Republic of the Congo, etc.). */
+  .cuisine-hero h1 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+  }
+  .cuisine-hero-flag { font-size: 2.2rem; margin-bottom: .35rem; }
+
+  /* Discovery CTA: slightly tighter on phones, but still confident. */
+  .cuisine-discover { padding: 2rem 0 2.2rem; }
+  .cuisine-discover-title { font-size: 1.2rem; }
+}
+
+@media (max-width: 380px) {
+  /* Extreme narrow (iPhone SE / 360px): force 1-column everything,
+     reduce hero flag, simplify tile body. */
+  .cuisine-hero h1 { font-size: 1.5rem; }
+  .cuisine-hero-desc { font-size: .9rem; }
+  .cuisine-tile-title { font-size: .88rem; }
+  .cuisine-tile-desc { -webkit-line-clamp: 1; font-size: .76rem; }
+}
+
+/* ── Reduced motion: respect user preferences ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cuisine-card--preview,
+  .cuisine-card,
+  .cuisine-tile,
+  .cuisine-mini,
+  .cuisine-discover-btn,
+  .cuisine-tile-img img,
+  .cuisine-card-thumbs img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── Footer override for content pages ── */
+.app-footer a { color: var(--ink-2,#4b5563); text-decoration: none; }
+.app-footer a:hover { color: #24712A; }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   RECIPE DETAIL PAGE — Premium Design
+   ═══════════════════════════════════════════════════════════════ */
+
+.recipe-main { background: #f8f8f6; }
+.recipe-page-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+/* Breadcrumb */
+.recipe-breadcrumb {
+  padding: 1rem 0 .5rem;
+  font-size: .82rem;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+.recipe-breadcrumb a {
+  color: #24712A;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color .12s;
+}
+.recipe-breadcrumb a:hover { color: #1a5620; text-decoration: underline; }
+.recipe-breadcrumb span { color: #374151; font-weight: 500; }
+
+/* ── Hero Grid ── */
+.recipe-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.8rem;
+  align-items: start;
+  padding: 1.25rem 0 2.4rem;
+}
+@media (max-width: 768px) {
+  .recipe-hero-grid { grid-template-columns: 1fr; gap: 1.4rem; padding: .9rem 0 1.6rem; }
+}
+
+.recipe-hero-img-col {
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: linear-gradient(140deg, #d4edda, #a8d5b0);
+  box-shadow:
+    0 4px 16px rgba(0,0,0,.1),
+    0 16px 48px rgba(0,0,0,.14);
+  position: relative;
+}
+.recipe-hero-img-col img,
+.recipe-photo-container img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform .55s cubic-bezier(0.4,0,0.2,1);
+}
+.recipe-hero-img-col:hover img { transform: scale(1.04); }
+
+.recipe-photo-container {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(140deg, #d4edda, #a8d5b0);
+  font-size: 5rem;
+  position: relative;
+}
+
+.recipe-hero-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: .25rem;
+}
+
+/* Badge */
+.recipe-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1.5px solid #fed7aa;
+  border-radius: 99px;
+  padding: .32rem 1.05rem;
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.recipe-hero-info-col h1 {
+  /* Editorial display headline: bigger max, slightly lighter weight (800
+     → 750), wider line-height. Premium cookbook titling rather than
+     marketing-page bold. */
+  font-size: clamp(1.85rem, 4vw, 2.85rem);
+  font-weight: 750;
+  color: #111827;
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -.034em;
+}
+
+.recipe-tagline {
+  font-size: .98rem;
+  color: #475569;
+  line-height: 1.72;
+  margin: 0;
+  /* Reads like a magazine standfirst rather than a meta-description blurb. */
+  max-width: 56ch;
+}
+
+/* Meta Row */
+.recipe-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem .5rem;
+  padding: .9rem 0;
+  border-top: 1px solid #eaecef;
+  border-bottom: 1px solid #eaecef;
+}
+.recipe-meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .12rem;
+  min-width: 56px;
+  padding: .4rem .55rem;
+  border-radius: 12px;
+  background: #f8faf8;
+  border: 1px solid #e4e9e4;
+  transition: background .15s;
+}
+.recipe-meta-item:hover { background: #eef8ef; border-color: #c0dfc2; }
+.recipe-meta-item i { font-size: .95rem; color: #24712A; }
+.recipe-meta-label {
+  font-size: .62rem;
+  color: #6b7280;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.recipe-meta-value {
+  font-size: .86rem;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -.01em;
+}
+
+/* CTA Buttons */
+.recipe-cta-row { display: flex; gap: .7rem; flex-wrap: wrap; }
+.btn-recipe-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: #1a5620;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: .78rem 1.5rem;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .18s, transform .18s;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.btn-recipe-primary:hover {
+  background: #134418;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.btn-recipe-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: #fff;
+  color: #374151;
+  border: 1.5px solid #d1d5db;
+  border-radius: 12px;
+  padding: .75rem 1.3rem;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .18s;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.btn-recipe-outline:hover {
+  border-color: #9ca3af;
+  color: #111827;
+  background: #f9fafb;
+  transform: translateY(-1px);
+}
+
+/* Locked state for .btn-print-pdf while Premium access is unverified
+   (see public/js/content.js). Un-scoped opacity dimming so it reads
+   correctly under both the base and .recipe-main themed button styles. */
+.btn-print-pdf--locked {
+  opacity: .62;
+}
+.btn-print-pdf--locked:hover {
+  opacity: .8;
+}
+
+/* ── Feature Cards ── */
+.recipe-features-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .9rem;
+  padding: .25rem 0 2.4rem;
+}
+@media (max-width: 768px) {
+  .recipe-features-row { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+}
+
+.recipe-feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  /* Quieter card surface: drop the 1.5px hard border, let a single tinted
+     background carry the shape. Four identical bordered boxes in a row was
+     the dominant remaining "template" beat on recipe pages. */
+  background: #fafbfa;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 1rem 1.05rem;
+  box-shadow: none;
+  transition: background .18s, border-color .18s;
+}
+.recipe-feature-card:hover {
+  background: #f3f7f3;
+  border-color: rgba(36, 113, 42, .15);
+}
+.recipe-feature-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: .1rem;
+}
+.recipe-feature-title {
+  font-size: .82rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 .18rem;
+  letter-spacing: -.01em;
+}
+.recipe-feature-desc {
+  font-size: .72rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* ── 3-Column Content Grid ── */
+.recipe-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  gap: 2.6rem;
+  padding: 2.5rem 0 2.8rem;
+  border-top: 1px solid #f0f2f0;
+}
+@media (max-width: 960px) {
+  .recipe-content-grid { grid-template-columns: 1fr; gap: 2rem; padding: 1.8rem 0 2rem; }
+}
+
+.recipe-ingredients-col h2,
+.recipe-steps-col h2,
+.recipe-nutrition-col h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 1.2rem;
+  padding-bottom: .55rem;
+  /* Softened underline: thinner + muted brand. Heavy 2px green felt
+     section-divider-y; the column header should be calm, not stamped. */
+  border-bottom: 1px solid rgba(36, 113, 42, .35);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  letter-spacing: -.015em;
+}
+.servings-badge {
+  background: #dcfce7;
+  color: #166534;
+  font-size: .65rem;
+  font-weight: 700;
+  padding: .16rem .6rem;
+  border-radius: 99px;
+  margin-left: auto;
+  letter-spacing: .02em;
+}
+
+/* Ingredients list */
+.recipe-ingr-list-new { list-style: none; padding: 0; margin: 0 0 1.1rem; }
+.recipe-ingr-list-new li {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .46rem 0;
+  border-bottom: 1px solid #f0f1f3;
+  font-size: .875rem;
+  color: #374151;
+  line-height: 1.48;
+  transition: background .1s;
+}
+.recipe-ingr-list-new li:last-child { border-bottom: none; }
+.recipe-ingr-list-new li:hover { color: #111827; }
+.recipe-ingr-dot {
+  width: 7px;
+  height: 7px;
+  background: #24712A;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: .42rem;
+}
+.btn-add-shopping {
+  width: 100%;
+  background: transparent;
+  color: #24712A;
+  border: 1.5px solid #24712A;
+  border-radius: 10px;
+  padding: .6rem;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, transform .18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  letter-spacing: -.01em;
+}
+.btn-add-shopping:hover {
+  background: #24712A;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Steps */
+.recipe-steps-new { list-style: none; padding: 0; margin: 0; }
+.recipe-steps-new li {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid #f3f5f3;
+  font-size: .9rem;
+  color: #374151;
+  line-height: 1.65;
+}
+.recipe-steps-new li:last-child { border-bottom: none; }
+.step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: #1a5620;
+  color: #fff;
+  border-radius: 50%;
+  font-size: .73rem;
+  font-weight: 800;
+  margin-top: .1rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(26,86,32,.3);
+}
+
+/* Nutrition */
+.nutrition-per { font-size: .73rem; color: #6b7280; margin: -.55rem 0 1rem; }
+.nutrition-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #f0f1f3;
+}
+.nutrition-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .42rem .75rem;
+  font-size: .83rem;
+  color: #4b5563;
+  background: #fff;
+  transition: background .1s;
+}
+.nutrition-row:nth-child(even) { background: #f9fafb; }
+.nutrition-row:hover { background: #eef8ef; }
+.nutrition-row span {
+  font-weight: 700;
+  color: #111827;
+  font-size: .84rem;
+}
+
+/* Pairings */
+.recipe-pairings-h {
+  font-size: .88rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 .7rem;
+  padding-bottom: .38rem;
+  border-bottom: 2px solid #24712A;
+  letter-spacing: -.01em;
+}
+.pairings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.pairing-chip {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+  padding: .42rem .6rem;
+  font-size: .77rem;
+  color: #166534;
+  font-weight: 500;
+  transition: background .13s;
+}
+.pairing-chip:hover { background: #dcfce7; }
+
+/* ── Related Recipes Section ── */
+.recipe-related-section {
+  padding: 2.6rem 0 1.6rem;
+  border-top: 1px solid #f0f2f0;
+}
+.recipe-related-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.15rem;
+}
+.recipe-related-header h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  letter-spacing: -.02em;
+}
+.recipe-related-header a {
+  font-size: .82rem;
+  color: #24712A;
+  text-decoration: none;
+  font-weight: 600;
+}
+.recipe-related-header a:hover { text-decoration: underline; }
+
+.recipe-cards-scroll {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: .75rem;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+  /* Subtle fade at right edge */
+  mask-image: linear-gradient(to right, #000 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent 100%);
+}
+.recipe-card-item {
+  flex-shrink: 0;
+  width: 172px;
+  background: #fff;
+  /* Borderless card — let the food photo carry the shape. Soft shadow
+     for separation, no chrome ring. */
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow .2s, transform .2s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
+}
+.recipe-card-item:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,.10), 0 2px 6px rgba(36,113,42,.08);
+  transform: translateY(-2px);
+}
+.recipe-card-img {
+  width: 100%;
+  height: 112px;
+  background: linear-gradient(140deg, #d4edda, #a8d5b0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  overflow: hidden;
+  position: relative;
+}
+.recipe-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  top: 0; left: 0;
+  transition: transform .45s cubic-bezier(0.4,0,0.2,1);
+}
+.recipe-card-item:hover .recipe-card-img img { transform: scale(1.06); }
+.recipe-card-body { padding: .6rem .75rem .75rem; }
+.recipe-card-name {
+  font-size: .81rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 .28rem;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  letter-spacing: -.01em;
+}
+.recipe-card-meta {
+  font-size: .7rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* ── CTA Banner ── */
+.recipe-cta-banner {
+  background: linear-gradient(140deg, #133d18 0%, #1a5620 50%, #1d6424 100%);
+  border-radius: 20px;
+  padding: 2rem 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 2rem 0 1rem;
+  flex-wrap: wrap;
+  box-shadow:
+    0 4px 20px rgba(19,61,24,.28),
+    0 1px 4px rgba(0,0,0,.1);
+  position: relative;
+  overflow: hidden;
+}
+.recipe-cta-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(255,255,255,.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cta-banner-icon { font-size: 2.6rem; flex-shrink: 0; position: relative; z-index: 1; }
+.cta-banner-text { flex: 1; min-width: 180px; position: relative; z-index: 1; }
+.cta-banner-text h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 .3rem;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+.cta-banner-text p {
+  font-size: .85rem;
+  color: rgba(255,255,255,.78);
+  margin: 0;
+  line-height: 1.5;
+}
+.btn-cta-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: #fff;
+  color: #1a5620;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: .8rem 1.65rem;
+  font-size: .88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background .15s, transform .18s, box-shadow .18s;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  letter-spacing: -.01em;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.btn-cta-banner:hover {
+  background: #f0fdf4;
+  color: #1a5620;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   FLOATING "BACK TO RECIPES" PILL (Phase K)
+   Mobile-only, compact floating pill anchored to the bottom-left of the
+   viewport. Subtle — does not compete with the recipe CTAs. Restores
+   the recipe-list scroll position via sessionStorage when tapped (see
+   content.js).
+   Hidden on desktop (≥769px), in @media print, and during the legacy
+   html2pdf export (body.pdf-exporting). Fixed positioning means no
+   CLS at load. Safe-area-inset respected so the pill clears the iOS
+   home indicator and stays above Safari's bottom URL bar.
+   ──────────────────────────────────────────────────────────────────── */
+.recipe-mobile-back,
+.mp-back-pill { display: none; }
+
+@media (max-width: 768px) {
+  .recipe-mobile-back,
+  .mp-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    position: fixed;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
+    z-index: 90;
+    /* Premium polish: chip-style frosted pill (was dark navy CTA).
+       Lighter, smaller, more integrated into the layout — reads as a
+       contextual chip rather than a primary action button. */
+    padding: .42rem .8rem .42rem .65rem;
+    background: rgba(255, 255, 255, .96);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+    color: #1f2937;
+    text-decoration: none;
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.005em;
+    border: 1px solid rgba(0, 0, 0, .08);
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .15s ease,
+                background-color .15s ease,
+                box-shadow .15s ease;
+    /* Cap label width on very narrow phones so the pill never grows
+       beyond ~55% of viewport — keeps it out of the way of CTAs. */
+    max-width: 60vw;
+  }
+  .recipe-mobile-back:active,
+  .mp-back-pill:active {
+    transform: scale(.97);
+    background: rgba(245, 247, 250, 1);
+  }
+  .recipe-mobile-back:focus-visible,
+  .mp-back-pill:focus-visible {
+    outline: 2px solid var(--cuisine-accent, #24712A);
+    outline-offset: 2px;
+  }
+  .recipe-mobile-back .rmb-arrow,
+  .mp-back-pill .rmb-arrow {
+    font-size: .95rem;
+    line-height: 1;
+    flex-shrink: 0;
+    color: var(--cuisine-accent, #24712A);
+    font-weight: 500;
+  }
+  .recipe-mobile-back .rmb-label,
+  .mp-back-pill .rmb-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #1f2937;
+  }
+  /* Cuisine-aware variant: thin atmosphere-coloured strip on the leading
+     edge ties the pill to whichever cuisine the user is browsing. */
+  .mp-back-pill--cuisine::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 25%;
+    bottom: 25%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--cuisine-accent, #24712A);
+    opacity: 1;
+  }
+  .mp-back-pill--cuisine { position: fixed; padding-left: .9rem; }
+  [dir="rtl"] .mp-back-pill--cuisine::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+  /* Make sure the floating pill doesn't cover the bottom of content. */
+  .recipe-page-wrap,
+  .cuisine-hub-main,
+  .cuisine-hub-index-main {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Hide on print and during legacy PDF export */
+@media print {
+  .recipe-mobile-back,
+  .mp-back-pill { display: none !important; }
+}
+body.pdf-exporting .recipe-mobile-back,
+body.pdf-exporting .mp-back-pill { display: none !important; }
+
+/* ── Back-to-top button (public/js/content.js) ──────────────────────
+   Bottom-right at every width (unlike .mp-back-pill above, which is
+   bottom-left and mobile-only) so the two never overlap. */
+.mp-back-to-top {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
+  z-index: 90;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .96);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  backdrop-filter: saturate(180%) blur(12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  color: #1f2937;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .18s ease, transform .18s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.mp-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.mp-back-to-top:hover {
+  background: rgba(245, 247, 250, 1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .16);
+}
+.mp-back-to-top:active { transform: scale(.94); }
+.mp-back-to-top:focus-visible {
+  outline: 2px solid var(--cuisine-accent, #24712A);
+  outline-offset: 2px;
+}
+@media print { .mp-back-to-top { display: none !important; } }
+body.pdf-exporting .mp-back-to-top { display: none !important; }
+
+/* ── Recipe tip box ── */
+.recipe-tip-box {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  /* Quiet editorial inset rather than the previous yellow notification
+     card. Premium cookbooks set a tip as a margin note, not an alert. */
+  background: #f8f6f1;
+  border: none;
+  border-left: 3px solid #d8c98a;
+  border-radius: 0 8px 8px 0;
+  padding: .9rem 1.1rem;
+  margin-top: 1.4rem;
+  font-size: .86rem;
+  color: #92400e;
+  line-height: 1.58;
+}
+.tip-icon { font-size: 1.15rem; flex-shrink: 0; margin-top: .05rem; }
+.recipe-tip-box strong { color: #78350f; }
+
+/* RTL support */
+[dir="rtl"] .recipe-breadcrumb { direction: rtl; }
+[dir="rtl"] .recipe-meta-row { direction: rtl; }
+[dir="rtl"] .pairings-grid { direction: rtl; }
+[dir="rtl"] .recipe-origin-group::before {
+  left: auto; right: 0;
+  border-radius: 0 3px 3px 0;
+}
+[dir="rtl"] .recipe-origin-list a::after {
+  content: '←';
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .content-hero { padding: 2.8rem 1.1rem 2.4rem; }
+  .content-hero--short { padding: 2.4rem 1.1rem 2.1rem; }
+  .plan-meta-chips { gap: .4rem; }
+  .plan-chip { font-size: .77rem; padding: .26rem .7rem; }
+  .shopping-grid { columns: 2; column-gap: 1.2rem; }
+  .content-cards-grid { grid-template-columns: 1fr; }
+
+  /* Recipe detail mobile */
+  .recipe-page-wrap { padding: 0 .9rem 2rem; }
+  .recipe-hero-info-col h1 { font-size: 1.55rem; }
+  .recipe-cta-banner { padding: 1.4rem 1.25rem; gap: 1rem; }
+  .cta-banner-text h3 { font-size: .95rem; }
+  .recipe-content-grid { gap: 1.3rem; }
+  .recipe-features-row { gap: .6rem; }
+  .recipe-feature-card { padding: .8rem .85rem; }
+  .recipe-meta-item { min-width: 48px; padding: .35rem .45rem; }
+  .recipe-meta-value { font-size: .82rem; }
+  .recipe-card-item { width: 155px; }
+  .recipe-card-img { height: 100px; }
+
+  /* Lift CTA buttons above tagline + meta-row on small screens so the
+     primary action sits in the first viewport without pushing them below
+     the fold. Desktop order is unchanged. */
+  .recipe-hero-info-col { gap: .85rem; }
+  .recipe-hero-info-col .recipe-badge   { order: 1; }
+  .recipe-hero-info-col h1              { order: 2; }
+  .recipe-hero-info-col .recipe-cta-row { order: 3; }
+  .recipe-hero-info-col .recipe-tagline { order: 4; }
+  .recipe-hero-info-col .recipe-meta-row{ order: 5; }
+
+  /* Stack CTAs full-width on mobile — locales with long button text
+     (DE "Zum Mahlzeitenplan hinzufügen") wrap awkwardly side-by-side.
+     Single column reads cleanly across all 14 languages. */
+  .recipe-cta-row { flex-direction: column; gap: .55rem; }
+  .recipe-cta-row .btn-recipe-primary,
+  .recipe-cta-row .btn-recipe-outline { width: 100%; justify-content: center; }
+
+  /* Meta row: tighter chips so 5 items have a chance of fitting on one
+     row at common phone widths. */
+  .recipe-meta-row { gap: .45rem .4rem; padding: .75rem 0; }
+  .recipe-meta-item { min-width: 0; flex: 1 1 calc(33.333% - .4rem); padding: .42rem .35rem; }
+
+  /* Listing mobile */
+  .recipe-groups-grid { grid-template-columns: 1fr; gap: .9rem; }
+  .recipe-origin-group { padding: 1.1rem 1.2rem 1rem; }
+  .origin-title { font-size: .93rem; }
+}
+
+@media (min-width: 601px) and (max-width: 860px) {
+  .recipe-groups-grid { grid-template-columns: repeat(2, 1fr); }
+  .recipe-features-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── iOS PDF hint (injected by content.js on iOS/iPadOS only) ── */
+.pdf-ios-hint {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: .45rem;
+  margin-top: .55rem;
+  padding: .5rem .75rem;
+  background: #f0f7f0;
+  border: 1px solid #c5ddc7;
+  border-radius: 8px;
+  font-size: .8rem;
+  color: #2d5f33;
+  line-height: 1.45;
+  max-width: 360px;
+}
+.pdf-ios-hint::before {
+  content: 'ℹ️';
+  flex-shrink: 0;
+  font-size: .85rem;
+  margin-top: .05em;
+}
+.pdf-ios-hint strong { color: #1a5620; font-weight: 600; }
+
+/* ── Print / Save PDF ── */
+@media print {
+  /* ─────────────────────────────────────────────────────────────
+     Safari / iOS defensive resets — MUST come first.
+     - .content-main has min-height: 100vh. Safari iOS interprets
+       `vh` in print as the browser viewport (≈812 px on iPhone),
+       forcing the first content block to that height → blank
+       space at the top + content pushed to later pages + the
+       "scales down too aggressively" symptom.
+     - .app-header is position: sticky; Safari sometimes reserves
+       layout space even with display:none.
+     - backdrop-filter (.pcard-popular, .footer-langs) renders as
+       opaque white blocks in Safari print.
+     - hover-lift transforms persist in Safari rasterisation.
+  ───────────────────────────────────────────────────────────── */
+  html, body { min-height: 0 !important; height: auto !important; overflow: visible !important; }
+  .content-main, .app-main, .recipe-page-wrap,
+  .recipe-main, .hero, .content-hero, .content-section,
+  main, section, article { min-height: 0 !important; height: auto !important; }
+  .app-header, header[role="banner"] { position: static !important; }
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important; }
+
+  /* Hide all chrome */
+  .app-header,
+  .app-footer,
+  .recipe-breadcrumb,
+  .recipe-cta-row,
+  .recipe-features-row,
+  .recipe-related-section,
+  .recipe-cta-banner,
+  .recipe-tip-box,
+  .btn-add-shopping,
+  .pdf-ios-hint,
+  .content-hero-badge,
+  .plan-meta-chips,
+  .breadcrumb-nav,
+  .content-cta-group,
+  .shopping-cta,
+  .other-plans-section,
+  .nav-lang { display: none !important; }
+
+  /* Shopping-list print-pack: dense, 3-column, no shadows, no decorative
+     borders — fits one or two A4 pages cleanly for supermarket use. */
+  .shopping-groups {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 1.0cm;
+    gap: .35cm 1.0cm;
+  }
+  .shopping-group {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: .25cm;
+  }
+  .shopping-group-h {
+    font-size: 8.5pt;
+    padding-bottom: 1pt;
+    margin-bottom: 3pt;
+    color: #000 !important;
+    border-bottom: .5pt solid #888 !important;
+    letter-spacing: .1em;
+    font-weight: 700;
+  }
+  .shopping-group[data-group="pantry"] .shopping-group-h { color: #555 !important; }
+  .shopping-group-list li {
+    font-size: 9.5pt;
+    padding: 1.2pt 0;
+    line-height: 1.25;
+    border-bottom: .25pt dotted #d4d4d4 !important;
+    gap: .35cm;
+  }
+  .shop-name { color: #111 !important; }
+  .shop-qty {
+    color: #555 !important;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Compact section padding — desktop 3.5rem wastes a lot of A4 height. */
+  .content-section { padding: .25cm 0 .25cm !important; }
+  .content-section-inner { max-width: none !important; padding: 0 !important; }
+  .content-section--green {
+    background: #fff !important;
+    border: none !important;
+    padding: .3cm 0 0 !important;
+  }
+  .content-section--green h2 {
+    font-size: 12pt !important;
+    margin: 0 0 4pt !important;
+    page-break-after: avoid;
+  }
+  .section-intro {
+    font-size: 9pt !important;
+    color: #555 !important;
+    margin: 0 0 .35cm !important;
+    line-height: 1.35;
+  }
+  /* Hero: collapse photo + green to white, tight type, no big jumbo */
+  .content-hero, .content-hero--photo {
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 0 .25cm !important;
+  }
+  .content-hero::before, .content-hero::after,
+  .content-hero--photo::before, .content-hero--photo::after { display: none !important; }
+  .content-hero--photo { background-image: none !important; }
+  .content-hero h1 {
+    color: #000 !important;
+    font-size: 16pt !important;
+    line-height: 1.1 !important;
+    margin: 0 0 4pt !important;
+  }
+  .content-hero-desc { color: #444 !important; font-size: 9.5pt !important; max-width: none !important; margin: 0 !important; }
+
+  /* Tighten the meal table — cell taglines + paddings consume A4 height
+     and push the shopping list onto far-later pages, especially in Safari. */
+  .planner-table { font-size: 9pt; border-collapse: collapse !important; }
+  .planner-table th, .planner-table td {
+    padding: 3pt 5pt !important;
+    line-height: 1.3 !important;
+    vertical-align: top !important;
+  }
+  .planner-table .text-muted { font-size: 7.8pt !important; line-height: 1.25 !important; color: #555 !important; }
+  /* Allow page-break between meal table and shopping section so the list
+     starts on a fresh page when the table fills an A4. */
+  .content-section + .content-section--green { page-break-before: auto; }
+
+  /* ── Meal thumbs: print-safe single-layer rendering ──
+     Chromium's print engine re-lays-out positioned elements inside
+     fragmented table cells: the absolutely-positioned emoji fallback
+     becomes in-flow (pushing the photo down so it prints clipped to a
+     half-height strip) and both layers end up visible at once. For print
+     we drop the screen overlay pattern entirely: no absolute positioning,
+     exactly one layer per meal — the photo when present, the emoji on
+     its cream card otherwise. Screen styles are untouched. */
+  .planner-table tr,
+  .planner-table .plan-meal {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .planner-table .plan-meal-thumb {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    overflow: hidden !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 8px !important;
+    /* Re-assert the cream card after the global
+       `* { background: transparent !important }` print reset. */
+    background: var(--hp-cream-deep, #f1e7d1) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .planner-table .plan-meal-thumb-fallback {
+    position: static !important;
+    inset: auto !important;
+    font-size: 1.1rem;
+  }
+  .planner-table .plan-meal-thumb img {
+    position: static !important;
+    z-index: auto !important;
+    width: 42px !important;
+    height: 42px !important;
+    object-fit: cover !important;
+    border-radius: 8px;
+  }
+  /* One image OR one fallback, never both: when the photo element exists,
+     the emoji is removed from the print layout. (If the photo 404s the
+     inline onerror removes the <img>, so the emoji card returns.) */
+  .planner-table .plan-meal-thumb:has(img) .plan-meal-thumb-fallback {
+    display: none !important;
+  }
+
+  /* Page setup — slightly narrower margins than the recipe-PDF default
+     so the 3-column shopping list has real working width. */
+  @page {
+    margin: 1.2cm 1.2cm 1.4cm;
+    size: A4 portrait;
+  }
+  @page :first { margin-top: 1.0cm; }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  /* Remove all backgrounds, shadows, borders */
+  * {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Page wrap */
+  .recipe-page-wrap {
+    padding: 0;
+    max-width: none;
+  }
+
+  /* Watermark / site credit in footer area */
+  .recipe-page-wrap::after {
+    content: 'meal-planner.ro';
+    display: block;
+    text-align: right;
+    font-size: 7.5pt;
+    color: #aaa !important;
+    margin-top: 1.8rem;
+    border-top: .5pt solid #ddd;
+    padding-top: .3rem;
+  }
+
+  /* ── Hero ── */
+  .recipe-hero-grid {
+    display: block;
+    border: none;
+    padding: 0;
+    margin-bottom: 1rem;
+  }
+  .recipe-hero-img-col { display: none; }
+  .recipe-hero-info-col { padding: 0; }
+  .recipe-hero-info-col h1 {
+    font-size: 20pt;
+    font-weight: 700;
+    color: #1a5620 !important;
+    margin: 0 0 .25rem;
+    border-bottom: 2pt solid #1a5620;
+    padding-bottom: .3rem;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .recipe-tagline {
+    color: #555 !important;
+    font-size: 9.5pt;
+    margin: .2rem 0 .5rem;
+  }
+  .recipe-badge { display: none; }
+
+  /* ── Meta pills ── */
+  .recipe-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .5rem;
+    margin-bottom: .7rem;
+  }
+  .recipe-meta-item {
+    border: .75pt solid #bbb;
+    border-radius: 4pt;
+    padding: .1rem .4rem;
+    font-size: 8pt;
+    background: none !important;
+    color: #333 !important;
+  }
+  .recipe-meta-label { font-weight: 600; margin-right: .2rem; }
+
+  /* ── 3-col → stacked ── */
+  .recipe-content-grid {
+    display: block;
+  }
+
+  /* Ingredients: avoid breaking across pages */
+  .recipe-ingredients-col {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 1rem;
+    padding: 0;
+    border: none;
+  }
+
+  /* Steps: allow page break between steps, not inside a step */
+  .recipe-steps-col {
+    margin-bottom: 1rem;
+    padding: 0;
+    border: none;
+  }
+
+  /* Nutrition: avoid breaking */
+  .recipe-nutrition-col {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .recipe-ingredients-col h2,
+  .recipe-steps-col h2,
+  .recipe-nutrition-col h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #1a5620 !important;
+    border-bottom: 1pt solid #ccc;
+    padding-bottom: .2rem;
+    margin-bottom: .5rem;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .servings-badge { display: none; }
+
+  /* ── Ingredient list (2 columns) ──
+     `body .recipe-main` prefix is deliberate, not decorative: the always-on
+     screen rules at ~L3690 (`.recipe-main .recipe-ingr-list-new li`, 2
+     classes) and ~L3710 (`.recipe-main .recipe-ingr-dot`) are NOT scoped to
+     @media screen, so they compete with these print rules during printing
+     too. A bare `.recipe-ingr-list-new li` here (1 class) loses that fight
+     on specificity regardless of source order, which zeroed out
+     padding-left and let the absolutely-positioned dot sit on top of the
+     first letter of every ingredient — the reported "bullet overlaps text"
+     bug. Adding the `body` element selector pushes this rule's specificity
+     past the 2-class screen rule without touching what it matches. */
+  body .recipe-main .recipe-ingr-list-new {
+    columns: 2;
+    column-gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    column-fill: balance;
+  }
+  body .recipe-main .recipe-ingr-list-new li {
+    font-size: 9.5pt;
+    padding: .12rem 0 .12rem .75rem;
+    position: relative;
+    break-inside: avoid;
+  }
+  body .recipe-main .recipe-ingr-dot {
+    position: absolute;
+    left: 0;
+    top: .42em;
+    width: 3.5pt;
+    height: 3.5pt;
+    border-radius: 50%;
+    background: #1a5620 !important;
+    display: inline-block;
+  }
+
+  /* ── Steps ── same specificity issue: `.recipe-main .recipe-steps-new
+     .step-num` (3 classes, screen rule) hides the literal step-num span in
+     favour of a ::before counter, and `.recipe-main .recipe-steps-new li`
+     (2 classes) overrides this block's sizing — both unscoped, so both
+     applied during print too, hiding the print circle-badge design and
+     leaving an oversized, mis-spaced counter in its place. */
+  body .recipe-main .recipe-steps-new {
+    padding-left: 0;
+    list-style: none;
+    margin: 0;
+  }
+  body .recipe-main .recipe-steps-new li {
+    display: flex;
+    gap: .55rem;
+    align-items: flex-start;
+    padding: 0;
+    margin-bottom: .55rem;
+    font-size: 9.5pt;
+    border-bottom: none;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  /* The screen ::before counter (decimal-leading-zero) must stay hidden in
+     print — the print design uses the literal <span class="step-num"> text
+     inside a circle badge instead; showing both would double-number. */
+  body .recipe-main .recipe-steps-new li::before {
+    content: none !important;
+  }
+  body .recipe-main .recipe-steps-new .step-num {
+    display: flex;
+    flex-shrink: 0;
+    width: 15pt;
+    height: 15pt;
+    border-radius: 50%;
+    background: #1a5620 !important;
+    color: #fff !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5pt;
+    font-weight: 700;
+    margin-top: .15em;
+    border: none;
+  }
+
+  /* ── Nutrition ── */
+  .nutrition-list { border: none; padding: 0; }
+  .nutrition-row {
+    display: flex;
+    justify-content: space-between;
+    padding: .18rem 0;
+    border-bottom: .5pt solid #e8e8e8;
+    font-size: 9.5pt;
+    color: #222 !important;
+  }
+  .nutrition-per { font-size: 8.5pt; color: #666 !important; margin-bottom: .3rem; }
+  .pairings-grid,
+  .recipe-pairings-h { display: none; }
+
+  /* ── Links: never show URLs ── */
+  a[href]::after { content: none !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+
+  /* ── Orphan / widow control ── */
+  h1, h2, h3 { page-break-after: avoid; break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Cuisine hub — "Related cuisines" strip (Phase 7 PR 2).
+   Sits after the recipe tile grid, before the "back to all" link.
+   Lightweight by design: emoji flag + cuisine name + recipe count, no
+   images, no transitions. Hidden via natural empty render if the cuisine
+   has no curated neighbours (the script omits the entire <aside>).
+   ───────────────────────────────────────────────────────────────────── */
+.cuisine-related-strip {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.cuisine-related-heading {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cuisine-related-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.cuisine-related-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.035);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: inherit;
+  text-decoration: none;
+  min-height: 56px;
+}
+.cuisine-related-card:hover,
+.cuisine-related-card:focus-visible {
+  background: rgba(0, 0, 0, 0.07);
+  outline: none;
+}
+.cuisine-related-card-flag {
+  font-size: 1.45rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.cuisine-related-card-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuisine-related-card-count {
+  font-size: 0.82rem;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+  padding-left: 0.4rem;
+  flex-shrink: 0;
+}
+[dir="rtl"] .cuisine-related-card-count { padding-left: 0; padding-right: 0.4rem; }
+@media (max-width: 480px) {
+  .cuisine-related-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .cuisine-related-card { padding: 0.6rem 0.7rem; min-height: 52px; }
+  .cuisine-related-card-flag { font-size: 1.3rem; }
+  .cuisine-related-card-name { font-size: 0.9rem; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Recipe detail — cross-cuisine "similar tag mix" bridge (Phase 7 PR 3).
+   Reuses .recipe-card-item from the same-cuisine strip; only the container
+   changes: grid layout instead of horizontal scroll. The bridge variant
+   overrides the fixed 172px width so cards fill grid cells naturally.
+   ───────────────────────────────────────────────────────────────────── */
+.recipe-bridge-section {
+  padding: 2rem 0 1.6rem;
+  border-top: 1px solid #f0f2f0;
+}
+.recipe-bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 1rem;
+}
+.recipe-bridge-grid .recipe-card-item {
+  width: auto;
+  flex-shrink: 1;
+}
+@media (max-width: 480px) {
+  .recipe-bridge-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 13 — Cuisine hub editorial alignment
+   ─────────────────────────────────────────────────────────────────────
+   CSS-only consistency pass. Brings cuisine hub pages into the same
+   editorial language as the homepage (Fraunces serif headings + warm
+   cream surfaces + hairline cards) WITHOUT touching the generator,
+   the page markup, or the per-cuisine atmosphere palette.
+
+   Scope is enforced by always selecting under .cuisine-hub-main so
+   recipe pages (.recipe-main), weekly-menu pages, and homepage are
+   untouched. Existing --cuisine-accent / --cuisine-accent-ink
+   atmosphere tokens are preserved and re-used — every cuisine keeps
+   its identity (mediterranean amber, latin terracotta, east-asian
+   teal, etc.). Only the typographic and surface treatment changes.
+
+   Fraunces is now loaded via <link rel="stylesheet"> in HEAD()
+   (scripts/generate-content.mjs) — the previous @import here was a
+   no-op because CSS spec requires @import to appear before any other
+   rule, and this one sat at line 3011 after thousands of rules. Moved
+   to a real <link> so the font actually applies to every generated page.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* Editorial color tokens scoped to the cuisine hub. Mirror the
+   homepage --hp-* names so the visual language stays portable, but
+   redefined here so we don't depend on premium-polish.css being
+   loaded on these pages. */
+.cuisine-hub-main {
+  --hp-cream:        #faf5ea;
+  --hp-cream-deep:   #f1e7d1;
+  --hp-ink:          #1d1812;
+  --hp-ink-soft:     #3a342b;
+  --hp-warm-deep:    #a87a0c;
+  --hp-muted:        #8a7e6a;
+  --hp-hairline:     rgba(29, 24, 18, 0.10);
+  --hp-hairline-soft:rgba(29, 24, 18, 0.06);
+
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+
+/* ── Hero ───────────────────────────────────────────────────────── */
+.cuisine-hub-main .cuisine-hero {
+  background:
+    linear-gradient(180deg, rgba(250,245,234,0) 0%, rgba(250,245,234,0.7) 100%),
+    var(--hp-cream);
+  padding-top: 4.5rem;
+  padding-bottom: 3.5rem;
+}
+.cuisine-hub-main .cuisine-hero::after {
+  /* Soft warm wash using the per-cuisine accent — keeps atmosphere
+     identity while letting the cream surface dominate. */
+  background:
+    radial-gradient(60% 70% at 80% 0%, color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 14%, transparent), transparent 70%);
+}
+.cuisine-hub-main .cuisine-hero-breadcrumb {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--hp-muted) !important;
+  margin-bottom: 1.5rem;
+}
+.cuisine-hub-main .cuisine-hero-breadcrumb a {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.cuisine-hub-main .cuisine-hero-breadcrumb a:hover {
+  border-bottom-color: currentColor;
+}
+.cuisine-hub-main .cuisine-hero-flag {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  opacity: 0.85;
+}
+.cuisine-hub-main .cuisine-hero h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  color: var(--hp-ink);
+  margin: 0.4rem 0 1.2rem;
+}
+.cuisine-hub-main .cuisine-hero h1 .accent {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  font-style: italic;
+}
+.cuisine-hub-main .cuisine-hero-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--hp-ink-soft);
+  max-width: 36rem;
+}
+.cuisine-hub-main .cuisine-hero-image {
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(29, 24, 18, 0.15);
+}
+
+/* ── Hub section spacing rhythm ──────────────────────────────── */
+.cuisine-hub-main .cuisine-hub-section {
+  padding-top: 3rem;
+  padding-bottom: 4.5rem;
+}
+
+/* ── Tile grid — editorial calm ──────────────────────────────── */
+.cuisine-hub-main .cuisine-tile-grid {
+  gap: 1.4rem;
+}
+.cuisine-hub-main .cuisine-tile {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(29, 24, 18, 0.02);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.cuisine-hub-main .cuisine-tile:hover,
+.cuisine-hub-main .cuisine-tile:focus-visible {
+  /* No more translateY lift; just a calm shadow + atmosphere border tint. */
+  transform: none;
+  box-shadow: 0 14px 36px rgba(29, 24, 18, 0.08);
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 40%, var(--hp-hairline));
+}
+.cuisine-hub-main .cuisine-tile:focus-visible {
+  outline: 2px solid var(--cuisine-accent, var(--hp-warm-deep));
+  outline-offset: 3px;
+}
+/* Drop the image scale-on-hover — editorial pages stay still. */
+.cuisine-hub-main .cuisine-tile:hover .cuisine-tile-img img,
+.cuisine-hub-main .cuisine-tile:focus-visible .cuisine-tile-img img {
+  transform: none;
+}
+.cuisine-hub-main .cuisine-tile-img {
+  aspect-ratio: 4 / 3;
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 8%, var(--hp-cream-deep));
+}
+.cuisine-hub-main .cuisine-tile-body {
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+.cuisine-hub-main .cuisine-tile-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  line-height: 1.2;
+}
+.cuisine-hub-main .cuisine-tile-desc {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--hp-ink-soft);
+}
+.cuisine-hub-main .cuisine-tile-meta {
+  padding-top: 0.45rem;
+  /* Keep the bottom-pin from the global rule; the 0.15rem nudge it
+     used to have here was overriding the flex auto-margin and breaking
+     row alignment when descriptions had different line counts. */
+  margin-top: auto;
+  border-top: 1px solid var(--hp-hairline-soft);
+  font-size: 0.74rem;
+  gap: 0.5rem 0.75rem;
+}
+.cuisine-hub-main .cuisine-tile-time {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+}
+.cuisine-hub-main .cuisine-tile-tag {
+  background: transparent;
+  border: 1px solid var(--hp-hairline);
+  color: var(--hp-ink-soft);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  padding: 0.18rem 0.55rem;
+}
+
+/* ── Related cuisines strip — editorial card grid ───────────── */
+.cuisine-hub-main .cuisine-related-strip {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--hp-hairline);
+}
+.cuisine-hub-main .cuisine-related-heading {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.cuisine-hub-main .cuisine-related-heading::before {
+  content: '✦';
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--hp-warm-deep);
+  line-height: 1;
+  transform: translateY(-0.15em);
+}
+.cuisine-hub-main .cuisine-related-card {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.cuisine-hub-main .cuisine-related-card:hover,
+.cuisine-hub-main .cuisine-related-card:focus-visible {
+  transform: none;
+  box-shadow: 0 10px 24px rgba(29, 24, 18, 0.06);
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 35%, var(--hp-hairline));
+}
+.cuisine-hub-main .cuisine-related-card-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--hp-ink);
+}
+.cuisine-hub-main .cuisine-related-card-count {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--hp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Back link — italic, restrained ──────────────────────────── */
+.cuisine-hub-main .cuisine-hub-back {
+  margin-top: 3rem;
+  text-align: center;
+}
+.cuisine-hub-main .cuisine-hub-back a {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--hp-warm-deep);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--hp-warm-deep) 30%, transparent);
+  padding-bottom: 0.15em;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.cuisine-hub-main .cuisine-hub-back a:hover {
+  color: var(--hp-ink);
+  border-bottom-color: currentColor;
+}
+
+/* ── Header consistency on cuisine pages ─────────────────────── */
+body:has(.cuisine-hub-main) .app-header {
+  background: rgba(250, 245, 234, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hp-hairline-soft);
+}
+
+/* ── Mobile elegance — tighter spacing without losing breathing ─ */
+@media (max-width: 600px) {
+  .cuisine-hub-main .cuisine-hero {
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
+  }
+  .cuisine-hub-main .cuisine-hero h1 {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+  .cuisine-hub-main .cuisine-hub-section {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+  .cuisine-hub-main .cuisine-tile-grid {
+    gap: 1rem;
+  }
+  .cuisine-hub-main .cuisine-tile-body {
+    padding: 0.95rem 1rem 1.05rem;
+  }
+  .cuisine-hub-main .cuisine-tile-title {
+    font-size: 1.05rem;
+  }
+  .cuisine-hub-main .cuisine-related-strip {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+  }
+}
+/* Narrower phones (≤430 px) — let the global 1-column threshold at
+   520 px decide the layout but tighten title sizing so it never wraps
+   past two lines on a 320-px viewport. */
+@media (max-width: 430px) {
+  .cuisine-hub-main .cuisine-tile-body {
+    padding: 0.85rem 0.9rem 0.95rem;
+    gap: 0.45rem;
+  }
+  .cuisine-hub-main .cuisine-tile-title {
+    font-size: clamp(0.96rem, 4vw, 1.05rem);
+  }
+  .cuisine-hub-main .cuisine-tile-desc {
+    font-size: clamp(0.8rem, 3.4vw, 0.86rem);
+  }
+}
+
+/* Reduced motion — already minimal animation on these pages, but
+   pin the no-transform behavior explicitly for the few hover states
+   that still ease via transition. */
+@media (prefers-reduced-motion: reduce) {
+  .cuisine-hub-main .cuisine-tile,
+  .cuisine-hub-main .cuisine-related-card,
+  .cuisine-hub-main .cuisine-hub-back a {
+    transition: none !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 14 — Recipe detail page editorial alignment
+   ─────────────────────────────────────────────────────────────────────
+   CSS-only consistency pass. Brings recipe detail pages into the same
+   editorial visual language as the homepage and cuisine hubs WITHOUT
+   touching the generator, the page markup, image pipeline, JS, or
+   any recipe content.
+
+   Fraunces (already loaded via @import in Phase 13) is used surgically:
+     • h1 (recipe name)
+     • h2 column headers (Ingredients / Method / Nutrition)
+     • Step counters (decimal-leading-zero italic)
+     • Section accents (pairings, related, bridge, CTA banner heading)
+   Inter remains the body font for tagline, ingredients, method bodies,
+   nutrition rows, feature descriptions, card meta — readability first.
+
+   Scope is enforced by always selecting under .recipe-main so cuisine
+   hubs (.cuisine-hub-main), weekly menus (.content-main only), and
+   the homepage are unaffected.
+
+   Per-cuisine atmosphere is preserved — every recipe inherits the
+   --cuisine-accent / --cuisine-accent-ink tokens already wired by the
+   generator (data-cuisine-atmosphere on .recipe-main). Italian carbonara
+   stays warm-terracotta, Japanese ramen stays east-asian teal, etc.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── Color tokens scoped to the recipe page ─────────────────── */
+.recipe-main {
+  --hp-cream:        #faf5ea;
+  --hp-cream-deep:   #f1e7d1;
+  --hp-ink:          #1d1812;
+  --hp-ink-soft:     #3a342b;
+  --hp-warm-deep:    #a87a0c;
+  --hp-butter:       #e8b85b;
+  --hp-muted:        #8a7e6a;
+  --hp-hairline:     rgba(29, 24, 18, 0.10);
+  --hp-hairline-soft:rgba(29, 24, 18, 0.06);
+
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+
+/* ── Breadcrumb ────────────────────────────────────────────── */
+.recipe-main .recipe-breadcrumb {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--hp-muted);
+  padding: 1.5rem 0 0.6rem;
+}
+.recipe-main .recipe-breadcrumb a {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.recipe-main .recipe-breadcrumb a:hover {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  border-bottom-color: currentColor;
+  text-decoration: none;
+}
+.recipe-main .recipe-breadcrumb span {
+  color: var(--hp-ink);
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.recipe-main .recipe-hero-grid {
+  padding: 1.25rem 0 3rem;
+  gap: 3rem;
+}
+.recipe-main .recipe-hero-img-col {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 9%, var(--hp-cream-deep));
+  box-shadow: 0 20px 50px rgba(29, 24, 18, 0.14);
+  transition: none;
+}
+.recipe-main .recipe-photo-container {
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 9%, var(--hp-cream-deep));
+}
+.recipe-main .recipe-hero-img-col:hover img {
+  transform: none;
+}
+.recipe-main .recipe-hero-info-col {
+  gap: 1.1rem;
+}
+
+/* Badge — editorial hairline pill, atmosphere-tinted */
+.recipe-main .recipe-badge {
+  background: transparent;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  border: 1px solid color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 32%, var(--hp-hairline));
+  border-radius: 999px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.35rem 1rem;
+}
+.recipe-main .recipe-badge-origin {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.recipe-main .recipe-badge-origin:hover {
+  border-bottom-color: currentColor;
+}
+
+/* H1 — cookbook display title (italic Fraunces, intentional, one per page) */
+.recipe-main .recipe-hero-info-col h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.95rem, 4.6vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  color: var(--hp-ink);
+  margin: 0.3rem 0 0.75rem;
+}
+
+/* Tagline — kept Inter (body copy, readability over style) */
+.recipe-main .recipe-tagline {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--hp-ink-soft);
+  font-weight: 400;
+  max-width: 58ch;
+  margin: 0 0 0.4rem;
+}
+
+/* Meta row — hairline-divided data row, no card backgrounds */
+.recipe-main .recipe-meta-row {
+  border-top: 1px solid var(--hp-hairline);
+  border-bottom: 1px solid var(--hp-hairline);
+  padding: 1.05rem 0;
+  gap: 1.4rem 1.25rem;
+  margin: 0.5rem 0 1rem;
+}
+.recipe-main .recipe-meta-item {
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-width: 0;
+  gap: 0.18rem;
+  align-items: flex-start;
+  transition: none;
+}
+.recipe-main .recipe-meta-item:hover {
+  background: transparent;
+  border: none;
+}
+.recipe-main .recipe-meta-item i {
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  font-size: 0.95rem;
+}
+.recipe-main .recipe-meta-label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.62rem;
+  color: var(--hp-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.recipe-main .recipe-meta-value {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--hp-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+/* CTA buttons (hero) — calm ink primary + cream outline */
+.recipe-main .btn-recipe-primary {
+  background: var(--hp-ink);
+  color: var(--hp-cream);
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.65rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  box-shadow: 0 10px 24px rgba(29, 24, 18, 0.14);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.recipe-main .btn-recipe-primary:hover {
+  background: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  color: var(--hp-cream);
+  transform: none;
+  box-shadow: 0 12px 28px rgba(29, 24, 18, 0.2);
+}
+.recipe-main .btn-recipe-outline {
+  background: #fffefa;
+  color: var(--hp-ink);
+  border: 1px solid var(--hp-hairline);
+  border-radius: 999px;
+  padding: 0.82rem 1.4rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.recipe-main .btn-recipe-outline:hover {
+  background: #fffefa;
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 35%, var(--hp-hairline));
+  color: var(--hp-ink);
+  transform: none;
+}
+
+/* ── Feature cards — hairline-divided 4-column strip ────────── */
+.recipe-main .recipe-features-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--hp-hairline-soft);
+  border-bottom: 1px solid var(--hp-hairline-soft);
+  padding: 1.5rem 0;
+  margin-top: 1rem;
+}
+.recipe-main .recipe-feature-card {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--hp-hairline-soft);
+  border-radius: 0;
+  padding: 0.3rem 1.4rem;
+  box-shadow: none;
+  transition: none;
+}
+.recipe-main .recipe-feature-card:first-child { padding-left: 0; }
+.recipe-main .recipe-feature-card:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+.recipe-main .recipe-feature-card:hover {
+  background: transparent;
+  border-right-color: var(--hp-hairline-soft);
+}
+.recipe-main .recipe-feature-card:last-child:hover {
+  border-right: none;
+}
+.recipe-main .recipe-feature-icon {
+  font-size: 1.35rem;
+  margin-top: 0;
+}
+.recipe-main .recipe-feature-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--hp-ink);
+  letter-spacing: -0.005em;
+  margin: 0 0 0.2rem;
+}
+.recipe-main .recipe-feature-desc {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.76rem;
+  color: var(--hp-ink-soft);
+  line-height: 1.5;
+}
+
+/* ── 3-column content grid ────────────────────────────────── */
+.recipe-main .recipe-content-grid {
+  padding: 3.5rem 0 3rem;
+  border-top: 1px solid var(--hp-hairline);
+  gap: 3rem 3rem;
+}
+
+/* Column headers — italic Fraunces 500, hairline underline only.
+   No ✦ on column headers — restraint; the layout structure already
+   signals "section". ✦ accents are reserved for major boundaries
+   (Pairings, Related, Bridge). */
+.recipe-main .recipe-ingredients-col h2,
+.recipe-main .recipe-steps-col h2,
+.recipe-main .recipe-nutrition-col h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.18rem;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  margin: 0 0 1.35rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--hp-hairline);
+  gap: 0.6rem;
+}
+
+/* Servings badge — hairline editorial tag */
+.recipe-main .servings-badge {
+  background: transparent;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  border: 1px solid var(--hp-hairline);
+  border-radius: 999px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.65rem;
+  margin-left: auto;
+}
+
+/* ── Ingredients ────────────────────────────────────────────── */
+.recipe-main .recipe-ingr-list-new {
+  margin: 0 0 1.4rem;
+}
+.recipe-main .recipe-ingr-list-new li {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--hp-ink);
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--hp-hairline-soft);
+  gap: 0.7rem;
+  transition: none;
+}
+.recipe-main .recipe-ingr-list-new li:hover {
+  color: var(--hp-ink);
+  background: transparent;
+}
+.recipe-main .recipe-ingr-list-new li:last-child {
+  border-bottom: none;
+}
+.recipe-main .recipe-ingr-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--cuisine-accent, var(--hp-warm-deep));
+  margin-top: 0.6rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* "Add to shopping list" — calm hairline action */
+.recipe-main .btn-add-shopping {
+  width: 100%;
+  background: transparent;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  border: 1px solid var(--hp-hairline);
+  border-radius: 999px;
+  padding: 0.72rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.recipe-main .btn-add-shopping:hover {
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 7%, transparent);
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 40%, var(--hp-hairline));
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  transform: none;
+}
+
+/* ── Method — cookbook-style decimal-leading-zero italic counters ─ */
+.recipe-main .recipe-steps-new {
+  counter-reset: recipe-step;
+}
+.recipe-main .recipe-steps-new .step-num {
+  /* The literal "1, 2, 3..." spans in the markup are replaced by a CSS
+     counter rendered via ::before on each <li>. The original spans get
+     hidden — markup stays untouched. */
+  display: none;
+}
+.recipe-main .recipe-steps-new li {
+  counter-increment: recipe-step;
+  display: flex;
+  align-items: baseline;
+  gap: 1.3rem;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--hp-hairline-soft);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--hp-ink);
+}
+.recipe-main .recipe-steps-new li:last-child {
+  border-bottom: none;
+}
+.recipe-main .recipe-steps-new li::before {
+  content: counter(recipe-step, decimal-leading-zero);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  transform: translateY(0.12em);
+}
+
+/* Tip box — calm warm-cream, no loud accent */
+.recipe-main .recipe-tip-box {
+  background: color-mix(in srgb, var(--hp-warm-deep) 5%, var(--hp-cream));
+  border: 1px solid color-mix(in srgb, var(--hp-warm-deep) 22%, var(--hp-hairline));
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin-top: 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--hp-ink-soft);
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.recipe-main .recipe-tip-box strong {
+  color: var(--hp-ink);
+  font-weight: 600;
+}
+.recipe-main .recipe-tip-box .tip-icon {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  flex-shrink: 0;
+}
+
+/* ── Nutrition ────────────────────────────────────────────── */
+.recipe-main .nutrition-per {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.68rem;
+  color: var(--hp-muted);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: -0.65rem 0 1rem;
+}
+.recipe-main .nutrition-list {
+  border-radius: 0;
+  border: none;
+  overflow: visible;
+  margin-bottom: 1.5rem;
+}
+.recipe-main .nutrition-row {
+  background: transparent !important;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--hp-hairline-soft);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  color: var(--hp-ink-soft);
+  transition: none;
+}
+.recipe-main .nutrition-row:hover {
+  background: transparent !important;
+}
+.recipe-main .nutrition-row:last-child {
+  border-bottom: none;
+}
+.recipe-main .nutrition-row span {
+  color: var(--hp-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+.recipe-main .nutrition-disclaimer {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  color: var(--hp-muted);
+  font-style: italic;
+  margin: 0 0 1.5rem;
+}
+
+/* ── Pairings ─────────────────────────────────────────────── */
+.recipe-main .recipe-pairings-h {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  border-bottom: 1px solid var(--hp-hairline);
+  padding-bottom: 0.7rem;
+  margin: 1.2rem 0 1.1rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  width: 100%;
+}
+.recipe-main .recipe-pairings-h::before {
+  content: '✦';
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--hp-warm-deep);
+  line-height: 1;
+  transform: translateY(-0.15em);
+}
+.recipe-main .pairings-grid {
+  gap: 0.55rem;
+}
+.recipe-main .pairing-chip {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  color: var(--hp-ink-soft);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  transition: border-color 0.2s ease;
+}
+.recipe-main .pairing-chip:hover {
+  background: #fffefa;
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 35%, var(--hp-hairline));
+}
+
+/* ── Related / Bridge sections ───────────────────────────── */
+.recipe-main .recipe-related-section {
+  padding: 4rem 0 1.5rem;
+  border-top: 1px solid var(--hp-hairline);
+}
+.recipe-main .recipe-bridge-section {
+  padding: 3rem 0 1.5rem;
+  border-top: 1px solid var(--hp-hairline-soft);
+}
+.recipe-main .recipe-related-header {
+  margin-bottom: 1.6rem;
+}
+.recipe-main .recipe-related-header h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+.recipe-main .recipe-related-header h2::before {
+  content: '✦';
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--hp-warm-deep);
+  line-height: 1;
+  transform: translateY(-0.15em);
+}
+.recipe-main .recipe-related-header a {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+  text-decoration: none;
+}
+.recipe-main .recipe-related-header a:hover {
+  border-bottom-color: currentColor;
+  text-decoration: none;
+}
+
+/* Recipe-card items inside related/bridge scrolls */
+.recipe-main .recipe-card-item {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(29, 24, 18, 0.02);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.recipe-main .recipe-card-item:hover {
+  transform: none;
+  box-shadow: 0 12px 28px rgba(29, 24, 18, 0.08);
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 35%, var(--hp-hairline));
+}
+.recipe-main .recipe-card-item:hover .recipe-card-img img {
+  transform: none;
+}
+.recipe-main .recipe-card-img {
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 9%, var(--hp-cream-deep));
+}
+.recipe-main .recipe-card-body {
+  padding: 0.7rem 0.85rem 0.85rem;
+}
+.recipe-main .recipe-card-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  line-height: 1.3;
+}
+.recipe-main .recipe-card-meta {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.7rem;
+  color: var(--hp-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ── CTA banner — calm ink + warm cream ─────────────────── */
+.recipe-main .recipe-cta-banner {
+  background: var(--hp-ink);
+  border-radius: 14px;
+  padding: 2.25rem 2.5rem;
+  margin: 3rem 0 2rem;
+  box-shadow: 0 18px 40px rgba(29, 24, 18, 0.2);
+  gap: 1.5rem;
+}
+.recipe-main .recipe-cta-banner::before {
+  background:
+    radial-gradient(70% 80% at 92% 50%, color-mix(in srgb, var(--hp-warm-deep) 24%, transparent), transparent 70%);
+}
+.recipe-main .cta-banner-icon {
+  font-size: 2.4rem;
+}
+.recipe-main .cta-banner-text h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+  letter-spacing: -0.018em;
+  color: var(--hp-cream);
+  line-height: 1.22;
+  margin: 0 0 0.35rem;
+}
+.recipe-main .cta-banner-text p {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  color: rgba(250, 245, 234, 0.72);
+  line-height: 1.55;
+}
+.recipe-main .btn-cta-banner {
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+  border-radius: 999px;
+  padding: 0.85rem 1.65rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.recipe-main .btn-cta-banner:hover {
+  background: var(--hp-butter);
+  color: var(--hp-ink);
+  transform: none;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* ── Header tone consistency on recipe pages ──────────────── */
+body:has(.recipe-main) .app-header {
+  background: rgba(250, 245, 234, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hp-hairline-soft);
+}
+
+/* ── Mobile reading experience ────────────────────────────── */
+@media (max-width: 600px) {
+  .recipe-main .recipe-breadcrumb { padding: 1rem 0 0.4rem; }
+  .recipe-main .recipe-hero-grid {
+    padding: 0.85rem 0 2rem;
+    gap: 1.5rem;
+  }
+  .recipe-main .recipe-hero-info-col h1 {
+    font-size: clamp(1.7rem, 8vw, 2.3rem);
+  }
+  .recipe-main .recipe-tagline {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+  .recipe-main .recipe-meta-row {
+    gap: 1rem 0.85rem;
+    padding: 0.95rem 0;
+  }
+  .recipe-main .recipe-meta-value {
+    font-size: 0.9rem;
+  }
+  .recipe-main .recipe-content-grid {
+    padding: 2.25rem 0 2.5rem;
+    gap: 2.5rem;
+  }
+  .recipe-main .recipe-ingredients-col h2,
+  .recipe-main .recipe-steps-col h2,
+  .recipe-main .recipe-nutrition-col h2 {
+    font-size: 1.08rem;
+    margin: 0 0 1.1rem;
+  }
+  .recipe-main .recipe-steps-new li {
+    padding: 1.15rem 0;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+  .recipe-main .recipe-steps-new li::before {
+    font-size: 1.3rem;
+    min-width: 2rem;
+    transform: translateY(0.18em);
+  }
+  .recipe-main .recipe-cta-banner {
+    padding: 1.65rem 1.45rem;
+    margin: 2rem 0 1rem;
+    border-radius: 12px;
+  }
+  .recipe-main .cta-banner-text h3 {
+    font-size: 1.1rem;
+  }
+}
+
+/* Below 768 — features collapse to vertical hairline-divided list */
+@media (max-width: 768px) {
+  .recipe-main .recipe-features-row {
+    grid-template-columns: 1fr;
+    padding: 1.1rem 0;
+  }
+  .recipe-main .recipe-feature-card {
+    border-right: none;
+    border-bottom: 1px solid var(--hp-hairline-soft);
+    padding: 0.85rem 0;
+  }
+  .recipe-main .recipe-feature-card:first-child { padding-top: 0; }
+  .recipe-main .recipe-feature-card:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .recipe-main .recipe-card-item,
+  .recipe-main .btn-recipe-primary,
+  .recipe-main .btn-recipe-outline,
+  .recipe-main .btn-add-shopping,
+  .recipe-main .btn-cta-banner,
+  .recipe-main .pairing-chip,
+  .recipe-main .recipe-breadcrumb a {
+    transition: none !important;
+  }
+}
+
+/* ── Print — restore plain white for ink-friendly printing ── */
+@media print {
+  .recipe-main {
+    background: white;
+    color: black;
+  }
+  .recipe-main .recipe-cta-banner {
+    background: white !important;
+    border: 1px solid #999;
+    box-shadow: none !important;
+    color: black;
+  }
+  .recipe-main .recipe-cta-banner::before { display: none; }
+  .recipe-main .cta-banner-text h3,
+  .recipe-main .cta-banner-text p {
+    color: black !important;
+  }
+  .recipe-main .btn-cta-banner {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #999;
+    box-shadow: none !important;
+  }
+  .recipe-main .recipe-hero-img-col,
+  .recipe-main .recipe-photo-container {
+    box-shadow: none !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 15 — Recipes index editorial landing
+   ─────────────────────────────────────────────────────────────────────
+   The /recipes/ landing is the main visual entry point into the food
+   universe — it should feel like opening a premium cookbook, not
+   browsing a category dashboard. CSS-only consistency + emotional
+   warmth pass.
+
+   Scope strictly anchored to .cuisine-hub-index-main (UNIQUE to this
+   page). The hero rules use .cuisine-hub-index-main .content-hero so
+   the GLOBAL .content-hero on weekly menu pages stays untouched. The
+   card rules use .cuisine-hub-index-main .cuisine-card--preview so
+   the modifier scope can't leak elsewhere even if .cuisine-card grows
+   new variants.
+
+   Per-cuisine atmosphere preserved — every country card inherits
+   --cuisine-accent / --cuisine-tint via data-cuisine-atmosphere set
+   by the generator. France stays mediterranean amber, Japan stays
+   east-asian teal, Mexico stays latin terracotta, etc.
+
+   Fraunces is loaded via @import from Phase 13. Used surgically here:
+     • H1 + .accent (display title)
+     • .content-hero-desc (editorial standfirst)
+     • .origin-title-text (country name on cards)
+     • .cuisine-card-preview-names (dish list — italic 500 for
+       readability, NOT romantic ultra-light)
+   Inter remains for breadcrumb, count pills, all metadata.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── Color tokens scoped to the index landing ──────────────── */
+.cuisine-hub-index-main {
+  --hp-cream:        #faf5ea;
+  --hp-cream-deep:   #f1e7d1;
+  --hp-ink:          #1d1812;
+  --hp-ink-soft:     #3a342b;
+  --hp-warm-deep:    #a87a0c;
+  --hp-butter:       #e8b85b;
+  --hp-terracotta:   #c1392c;
+  --hp-muted:        #8a7e6a;
+  --hp-hairline:     rgba(29, 24, 18, 0.10);
+  --hp-hairline-soft:rgba(29, 24, 18, 0.06);
+
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+
+/* ── Hero — magazine cover with warm radial depth ──────────── */
+/* These rules override .content-hero ONLY when nested inside
+   .cuisine-hub-index-main. The global .content-hero (used by weekly
+   menu listing + detail pages) keeps its dark green treatment. */
+.cuisine-hub-index-main .content-hero {
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+  /* Phase 17 — reduce vertical footprint so the first row of cuisine
+     cards lands much closer to the fold. Previously 5rem/4rem; now
+     3rem/2.5rem. The hero introduces emotion quickly and hands the
+     viewport to the grid. */
+  padding: 3rem 1.5rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cuisine-hub-index-main .content-hero--short {
+  padding: 3rem 1.5rem 2.5rem;
+}
+
+/* Phase 18 — atmospheric backdrop with cultural warmth.
+   The left side carries a real food / family moment photograph —
+   not an obvious tourism postcard, not a stock-photo banner. A
+   warm shared-table scene that reads as "family eating together"
+   on first glance. The cream gradient fades it across the title
+   so it never compromises readability, but the photo is now
+   visibly present (was almost subconscious in Phase 17, ~18%; is
+   now ~32% on the left edge — felt clearly, still cinematic).
+   Stacking order (top → bottom):
+     1. warm radial accents (atmospheric warmth)
+     2. cream gradient (transparent-ish left → opaque right)
+     3. food / shared-meal photograph (left-anchored)
+   The cream gradient starts at 0.68 alpha (was 0.82) so the photo
+   bleeds in clearly without becoming a banner. Smooth fade, no
+   hard edges. */
+.cuisine-hub-index-main .content-hero::before {
+  background:
+    /* Phase 19 — warm butter tint focused over the photo on the left,
+       giving the hero an intentional direction instead of generic
+       cream emptiness. Restrained alpha so it never feels like a
+       banner. */
+    radial-gradient(42rem 32rem at 14% 50%, color-mix(in srgb, var(--hp-warm-deep) 14%, transparent), transparent 68%),
+    radial-gradient(44rem 34rem at 88% 22%, color-mix(in srgb, var(--hp-warm-deep) 16%, transparent), transparent 65%),
+    radial-gradient(38rem 32rem at 10% 80%, color-mix(in srgb, var(--hp-terracotta) 9%, transparent), transparent 70%),
+    radial-gradient(50rem 38rem at 55% 115%, color-mix(in srgb, var(--hp-butter) 12%, transparent), transparent 70%),
+    /* Phase 19 — cream gradient at 0% drops from 0.68 to 0.55 so the
+       photo reads ~45% on the left edge (was ~32%). Smooth fade to
+       1.0 by 65% width keeps the title on clean cream. No hard edges. */
+    linear-gradient(95deg,
+      rgba(250, 245, 234, 0.55) 0%,
+      rgba(250, 245, 234, 0.80) 38%,
+      rgba(250, 245, 234, 0.96) 65%,
+      rgba(250, 245, 234, 1)    100%),
+    url('https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=2200&q=72') left center / cover no-repeat;
+  opacity: 1;
+}
+.cuisine-hub-index-main .content-hero::after {
+  /* Warm grain noise — keeps cream surface tactile, like uncoated
+     paper. Sits on top of the photo + radials. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+
+.cuisine-hub-index-main .content-hero-inner {
+  /* Phase 19 — widened so the hero text aligns with the wider grid
+     rhythm below. The title and description preserve their own
+     max-widths (18ch / 54ch) so they don't over-stretch on very wide
+     viewports; the widened container just shifts them left to use
+     the canvas. */
+  max-width: 1280px;
+}
+
+/* Breadcrumb */
+.cuisine-hub-index-main .breadcrumb-nav {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--hp-muted);
+  opacity: 1;
+  margin-bottom: 1.75rem;
+}
+.cuisine-hub-index-main .breadcrumb-nav a {
+  color: var(--hp-warm-deep);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+  opacity: 1;
+}
+.cuisine-hub-index-main .breadcrumb-nav a:hover {
+  border-bottom-color: currentColor;
+  text-decoration: none;
+}
+.cuisine-hub-index-main .breadcrumb-nav span {
+  color: var(--hp-ink);
+  opacity: 1;
+}
+
+/* Display title — italic Fraunces, cookbook scale */
+.cuisine-hub-index-main .content-hero h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.4rem, 6.5vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--hp-ink);
+  margin: 0 0 1.1rem;
+  max-width: 18ch;
+}
+.cuisine-hub-index-main .content-hero .accent {
+  color: var(--hp-warm-deep);
+  font-style: italic;
+}
+
+/* Phase 18 — Standfirst description now a 3-paragraph editorial
+   beat. The container is a <div> wrapping 3 <p> elements: the
+   scene, the scale, and the invitation. Paragraph spacing creates
+   the magazine rhythm seen in the reference. */
+.cuisine-hub-index-main .content-hero-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 1.65vw, 1.32rem);
+  line-height: 1.55;
+  color: var(--hp-ink-soft);
+  max-width: 54ch;
+  margin: 0;
+  opacity: 1;
+}
+.cuisine-hub-index-main .content-hero-desc p {
+  margin: 0 0 0.55em;
+}
+.cuisine-hub-index-main .content-hero-desc p:last-child {
+  margin-bottom: 0;
+}
+
+/* Phase 22 — Cinematic kicker. Four lines that establish a LIVE
+   moment: three rapid sensory snapshots (Naples / Tokyo / Lyon —
+   gnocchi folding, broth steaming, butter browning) followed by an
+   emphatic finale that claims the present tense across all 46
+   kitchens. The visitor reads three whispers and one statement.
+   It says the catalog isn't a database — it's something happening
+   right now, while you read.
+
+   <br> separators preserve the line rhythm; <strong> on the final
+   line carries the visual crescendo (ink color, slightly heavier
+   weight, deliberate top breathing). */
+.cuisine-hub-index-main .content-hero-kicker {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.32vw, 1.18rem);
+  line-height: 1.7;
+  letter-spacing: 0.003em;
+  color: var(--hp-warm-deep);
+  margin: 1.85rem 0 0;
+  max-width: 54ch;
+  opacity: 0.94;
+}
+.cuisine-hub-index-main .content-hero-kicker strong {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--hp-ink);
+  display: inline-block;
+  margin-top: 0.35em;
+  opacity: 1;
+  letter-spacing: -0.002em;
+}
+@media (max-width: 600px) {
+  .cuisine-hub-index-main .content-hero-kicker {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin-top: 1.25rem;
+  }
+}
+
+/* Phase 20 — Subtle warmth lift on card photos. Saturation +4% and
+   a hair of contrast lift the food imagery without changing its
+   character. Conservative enough that good photos stay good; not
+   enough to make weak photos look weird. Applied only to the
+   single-photo cards on the recipes index. */
+.cuisine-hub-index-main .cuisine-card-thumb img {
+  filter: saturate(1.04) contrast(1.02);
+}
+
+/* Phase 21 — Cuisine soul whisper. Each card gets ONE italic editorial
+   line under the dish list, extracted from the cuisine's hand-written
+   intro (cuisine-intros.mjs). Greece carries "Greek cooking smells like
+   oregano, olive oil and lemon zest", Japan carries its own voice,
+   etc. — each cuisine speaks instead of looking the same as the rest.
+
+   Restrained typographic register: smaller than the dish names,
+   muted color, 2-line clamp so the card composition stays uniform
+   even when intros vary in length. Top hairline divider visually
+   separates "what's inside" (dish list) from "what it feels like"
+   (soul whisper). */
+.cuisine-hub-index-main .cuisine-card-soul {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  letter-spacing: 0.002em;
+  color: var(--hp-muted);
+  margin: 0.55rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hp-hairline-soft);
+  /* Clamp to keep card heights consistent across 46 cuisines whose
+     intros vary in length. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .cuisine-hub-index-main .cuisine-card-soul {
+    font-size: 0.8rem;
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+  }
+}
+
+/* ── Recipe groups grid — tighter transition into the catalog ── */
+.cuisine-hub-index-main .content-section {
+  /* Phase 17 — tighter top padding so the first row of cards lands
+     closer to the hero. Previously 4rem; now 2.5rem. */
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
+}
+/* Phase 19 — widen the recipes-index canvas. The global
+   .content-section-inner caps at 940px (right for article-style
+   pages); the recipes hub needs more horizontal room for its grid
+   to breathe. Scoped override only here. Other pages using
+   .content-section-inner stay at their 940px article width. */
+.cuisine-hub-index-main .content-section-inner {
+  max-width: 1280px;
+}
+.cuisine-hub-index-main .recipe-groups-grid {
+  /* Phase 19 — wider card minimum + slightly larger gap so photos
+     read generously. With max-width 1280 + 320 min + 1.75rem gap we
+     get 3 cards × ~410px on standard desktop, 4 cards on very wide
+     viewports. */
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.75rem;
+}
+
+/* ── Country cards — food magazine tiles ───────────────────── */
+.cuisine-hub-index-main .cuisine-card--preview {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(29, 24, 18, 0.02);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  overflow: hidden;
+}
+.cuisine-hub-index-main .cuisine-card--preview:hover,
+.cuisine-hub-index-main .cuisine-card--preview:focus-within {
+  /* Drop translateY lift — page reads calmer when 46 cards don't
+     all bob on hover. Just a soft shadow + atmosphere-tinted border. */
+  transform: none;
+  box-shadow: 0 16px 36px rgba(29, 24, 18, 0.10);
+  border-color: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 40%, var(--hp-hairline));
+}
+.cuisine-hub-index-main .cuisine-card--preview:active {
+  transform: none;
+}
+
+/* Stretched-link focus ring uses atmosphere */
+.cuisine-hub-index-main .cuisine-card-link:focus-visible {
+  outline: 2px solid var(--cuisine-accent, var(--hp-warm-deep));
+  outline-offset: 3px;
+}
+
+/* ── Thumbnail mosaic — food photography dominance ─────────── */
+.cuisine-hub-index-main .cuisine-card-thumbs {
+  height: 185px;
+  background: color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 14%, var(--hp-cream-deep));
+}
+.cuisine-hub-index-main .cuisine-card-thumbs::after {
+  /* Slightly stronger bottom gradient than the original — keeps the
+     italic country name legible over any photo (light or dark). */
+  background: linear-gradient(180deg, transparent 50%, rgba(29, 24, 18, 0.22) 100%);
+}
+.cuisine-hub-index-main .cuisine-card--preview:hover .cuisine-card-thumbs img {
+  /* Drop the scale-on-hover — calmer browsing, less restless. */
+  transform: none;
+}
+
+/* ── Card meta — typography hierarchy ──────────────────────── */
+.cuisine-hub-index-main .cuisine-card-meta {
+  padding: 1.1rem 1.2rem 1.15rem;
+}
+.cuisine-hub-index-main .cuisine-card-meta .origin-title {
+  margin-bottom: 0.4rem;
+  align-items: baseline;
+}
+.cuisine-hub-index-main .cuisine-card .origin-title-text {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.18rem;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  line-height: 1.2;
+}
+
+/* Count pill — atmosphere-aware editorial tag */
+.cuisine-hub-index-main .cuisine-card-meta .recipe-count {
+  background: transparent;
+  color: var(--cuisine-accent-ink, var(--hp-warm-deep));
+  border: 1px solid color-mix(in srgb, var(--cuisine-accent, var(--hp-warm-deep)) 30%, var(--hp-hairline));
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preview dish names — italic Fraunces 500 (readable at scale, not
+   romantic ultra-light). User refinement: editorial + scannable. */
+.cuisine-hub-index-main .cuisine-card-preview-names {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+  color: var(--hp-ink-soft);
+  /* Keep the 2-line clamp from the base rule. */
+}
+
+/* ── Header tone consistency ───────────────────────────────── */
+body:has(.cuisine-hub-index-main) .app-header {
+  background: rgba(250, 245, 234, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hp-hairline-soft);
+}
+
+/* ── Mobile reading experience ─────────────────────────────── */
+@media (max-width: 600px) {
+  .cuisine-hub-index-main .content-hero,
+  .cuisine-hub-index-main .content-hero--short {
+    /* Phase 17 — mobile hero shorter. Cards arrive faster on phones. */
+    padding: 2rem 1.25rem 1.75rem;
+  }
+  .cuisine-hub-index-main .content-hero::before {
+    /* Phase 17 — drop the photo layer on mobile and increase the cream
+       gradient opacity to 1.0 so the photo is invisible. Mobile heroes
+       don't have the horizontal room for the photo composition to read
+       cleanly; the radials alone carry the warmth. */
+    background:
+      radial-gradient(36rem 28rem at 88% 18%, color-mix(in srgb, var(--hp-warm-deep) 16%, transparent), transparent 65%),
+      radial-gradient(32rem 28rem at 10% 88%, color-mix(in srgb, var(--hp-terracotta) 9%, transparent), transparent 70%),
+      radial-gradient(44rem 32rem at 55% 115%, color-mix(in srgb, var(--hp-butter) 12%, transparent), transparent 70%);
+  }
+  .cuisine-hub-index-main .breadcrumb-nav {
+    margin-bottom: 1rem;
+  }
+  .cuisine-hub-index-main .content-hero h1 {
+    font-size: clamp(1.95rem, 8.5vw, 2.6rem);
+    margin-bottom: 0.85rem;
+  }
+  .cuisine-hub-index-main .content-hero-desc {
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .cuisine-hub-index-main .content-section {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+  .cuisine-hub-index-main .recipe-groups-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.1rem;
+  }
+  .cuisine-hub-index-main .cuisine-card-thumbs {
+    /* User refinement: keep mobile density practical, not scroll-heavy.
+       155px lands between the desktop 185 and the original 130, giving
+       photos presence without making 46 cards a marathon scroll. */
+    height: 155px;
+  }
+  .cuisine-hub-index-main .cuisine-card-meta {
+    padding: 0.95rem 1rem 1rem;
+  }
+  .cuisine-hub-index-main .cuisine-card .origin-title-text {
+    font-size: 1.08rem;
+  }
+  .cuisine-hub-index-main .cuisine-card-preview-names {
+    font-size: 0.88rem;
+  }
+}
+
+/* Two-column phones: still keep some breathing */
+@media (max-width: 480px) {
+  .cuisine-hub-index-main .recipe-groups-grid {
+    grid-template-columns: 1fr;
+  }
+  .cuisine-hub-index-main .cuisine-card-thumbs {
+    height: 165px;
+  }
+}
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cuisine-hub-index-main .cuisine-card--preview,
+  .cuisine-hub-index-main .breadcrumb-nav a {
+    transition: none !important;
+  }
+}
+
+/* ── Print — restore plain white surface ───────────────────── */
+@media print {
+  .cuisine-hub-index-main {
+    background: white;
+    color: black;
+  }
+  .cuisine-hub-index-main .content-hero {
+    background: white !important;
+    color: black !important;
+  }
+  .cuisine-hub-index-main .content-hero::before,
+  .cuisine-hub-index-main .content-hero::after {
+    display: none !important;
+  }
+  .cuisine-hub-index-main .content-hero h1,
+  .cuisine-hub-index-main .content-hero-desc {
+    color: black !important;
+  }
+  .cuisine-hub-index-main .cuisine-card--preview {
+    box-shadow: none !important;
+    border-color: #999 !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 18 — Emotional warmth via composition + photography
+   ─────────────────────────────────────────────────────────────────────
+   The page had structure but lacked appetite. Earlier phases tried to
+   add appetite via a focal first card (Phase 16) — that was a layout
+   trick. The real problem was lower-level: the 3-thumb collage
+   amplified inconsistent crops across 46 cuisines, the empty cream
+   space made the hero feel like a clean SaaS landing, and nothing
+   communicated cultural warmth per cuisine.
+
+   This phase replaces those compromises with three composition moves:
+
+     1. Drop the 3-thumb mosaic on every card. Each cuisine now leads
+        with a SINGLE dominant photograph — its strongest image — so
+        the grid reads like a food magazine, not a Pinterest board.
+        Cards become taller to give that photo room (185 → 240px desktop,
+        155 → 180px mobile).
+
+     2. Cards carry their cuisine's atmosphere through a warm
+        atmosphere-tinted bottom gradient that mixes --cuisine-accent
+        with the existing ink-dark gradient. Japan reads cool/calm,
+        Mexico reads terracotta warmth, France/Italy/Greece read amber,
+        India reads deep south-asian — all subconsciously.
+
+     3. Phase 16's featured first-card focal is REMOVED. Every card now
+        has equal visual weight; the grid is a uniform discovery of
+        warm food moments rather than "this one is special". The
+        emotional pull comes from the photography itself.
+
+   No new sections, no JS, no animations. Pure composition refinement.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── Single dominant photo on every card — drop the 3-thumb mosaic ─ */
+.cuisine-hub-index-main .cuisine-card-thumbs {
+  /* Replace the 2fr 1fr 1fr grid with a single full-width image cell.
+     The supporting thumbs 2 and 3 stay in the DOM (markup untouched,
+     accessibility preserved) but are hidden visually so the lead photo
+     dominates. */
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  gap: 0;
+  /* Phase 19 — bumped from 240 → 260px so each card's food
+     photography reads more generously inside the wider grid cells. */
+  height: 260px;
+}
+.cuisine-hub-index-main .cuisine-card-thumb:nth-child(1) {
+  grid-row: 1;
+  grid-column: 1;
+}
+.cuisine-hub-index-main .cuisine-card-thumb:nth-child(2),
+.cuisine-hub-index-main .cuisine-card-thumb:nth-child(3) {
+  display: none;
+}
+
+/* ── Atmosphere-tinted bottom gradient — cultural warmth per cuisine ─ */
+/* Overrides the Phase 15 black-only bottom gradient. Each cuisine card
+   now blends its --cuisine-accent-ink into the gradient so the bottom
+   strip subtly carries the cuisine's atmosphere. Title text stays
+   readable over any photo (the dark stop maintains contrast). */
+.cuisine-hub-index-main .cuisine-card-thumbs::after {
+  background: linear-gradient(
+    180deg,
+    transparent 45%,
+    color-mix(in srgb, var(--cuisine-accent-ink, #1d1812) 38%, rgba(29, 24, 18, 0.55)) 100%
+  );
+}
+
+/* ── Mobile — same single-photo principle, practical density ────── */
+@media (max-width: 600px) {
+  .cuisine-hub-index-main .cuisine-card-thumbs {
+    height: 180px;
+  }
+}
+@media (max-width: 480px) {
+  .cuisine-hub-index-main .cuisine-card-thumbs {
+    height: 200px;
+  }
+}
+
+/* ── Print — restore the 3-thumb composition for ink-friendly output ─ */
+@media print {
+  .cuisine-hub-index-main .cuisine-card-thumbs {
+    height: auto;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+  .cuisine-hub-index-main .cuisine-card-thumb:nth-child(2),
+  .cuisine-hub-index-main .cuisine-card-thumb:nth-child(3) {
+    display: block;
+  }
+  .cuisine-hub-index-main .cuisine-card-thumbs::after {
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.2) 100%);
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 23 — Meal Plans premium editorial alignment
+   ─────────────────────────────────────────────────────────────────────
+   Brings the meal plans listing (/<lc>/<plan-prefix>/) and each themed
+   plan detail page into the same warm editorial system as the recipes
+   index. Scoped to two unique main classes (.meal-plans-index-main +
+   .meal-plan-detail-main) added by the generator so cuisine hubs,
+   recipe details, and the recipes index itself stay untouched.
+
+   The .content-hero on these pages is the SHARED global hero — by
+   scoping under our new classes we override only here without
+   touching the (unrelated) shared rules.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── Color tokens shared with the rest of the editorial system ── */
+.meal-plans-index-main,
+.meal-plan-detail-main {
+  --hp-cream:        #faf5ea;
+  --hp-cream-deep:   #f1e7d1;
+  --hp-ink:          #1d1812;
+  --hp-ink-soft:     #3a342b;
+  --hp-warm-deep:    #a87a0c;
+  --hp-butter:       #e8b85b;
+  --hp-terracotta:   #c1392c;
+  --hp-muted:        #8a7e6a;
+  --hp-hairline:     rgba(29, 24, 18, 0.10);
+  --hp-hairline-soft:rgba(29, 24, 18, 0.06);
+
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+
+/* ── INDEX page — listing of themed weekly plans ── */
+.meal-plans-index-main .content-hero,
+.meal-plans-index-main .content-hero--short {
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+  padding: 3.5rem 1.5rem 2.8rem;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Drop the original green grain + overlay layers; replace with a
+   warm-radial atmosphere consistent with the recipes index. */
+.meal-plans-index-main .content-hero::before {
+  background:
+    radial-gradient(40rem 32rem at 88% 22%, color-mix(in srgb, var(--hp-warm-deep) 14%, transparent), transparent 65%),
+    radial-gradient(36rem 30rem at 12% 80%, color-mix(in srgb, var(--hp-terracotta) 9%, transparent), transparent 70%),
+    radial-gradient(48rem 34rem at 50% 115%, color-mix(in srgb, var(--hp-butter) 11%, transparent), transparent 70%);
+  opacity: 1;
+}
+.meal-plans-index-main .content-hero::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+.meal-plans-index-main .content-hero-inner {
+  max-width: 1280px;
+}
+.meal-plans-index-main .breadcrumb-nav {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--hp-muted);
+  opacity: 1;
+  margin-bottom: 1.6rem;
+}
+.meal-plans-index-main .breadcrumb-nav a {
+  color: var(--hp-warm-deep);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+  opacity: 1;
+}
+.meal-plans-index-main .breadcrumb-nav a:hover {
+  border-bottom-color: currentColor;
+  text-decoration: none;
+}
+.meal-plans-index-main .breadcrumb-nav span {
+  color: var(--hp-ink);
+  opacity: 1;
+}
+.meal-plans-index-main .content-hero h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.2rem, 5.8vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  color: var(--hp-ink);
+  margin: 0 0 1.1rem;
+  max-width: 22ch;
+}
+.meal-plans-index-main .content-hero .accent {
+  color: var(--hp-warm-deep);
+  font-style: italic;
+}
+.meal-plans-index-main .content-hero-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.08rem, 1.5vw, 1.28rem);
+  line-height: 1.55;
+  color: var(--hp-ink-soft);
+  max-width: 56ch;
+  opacity: 1;
+}
+
+/* ── Plan cards on the listing — editorial calm grid ── */
+.meal-plans-index-main .content-section {
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+.meal-plans-index-main .content-section-inner {
+  max-width: 1280px;
+}
+.meal-plans-index-main .content-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.75rem;
+}
+.meal-plans-index-main .content-card {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(29, 24, 18, 0.02);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  text-decoration: none;
+  color: inherit;
+}
+.meal-plans-index-main .content-card:hover,
+.meal-plans-index-main .content-card:focus-visible {
+  transform: none;
+  box-shadow: 0 16px 36px rgba(29, 24, 18, 0.10);
+  border-color: color-mix(in srgb, var(--hp-warm-deep) 30%, var(--hp-hairline));
+}
+.meal-plans-index-main .content-card-img {
+  position: relative;
+  height: 240px;
+  background: color-mix(in srgb, var(--hp-warm-deep) 9%, var(--hp-cream-deep));
+  overflow: hidden;
+}
+.meal-plans-index-main .content-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(1.04) contrast(1.02);
+  transition: none;
+}
+.meal-plans-index-main .content-card:hover .content-card-img img {
+  transform: none;
+}
+.meal-plans-index-main .content-card-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(29, 24, 18, 0.22) 100%);
+  pointer-events: none;
+}
+.meal-plans-index-main .content-card-emoji {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 1rem;
+  font-size: 1.6rem;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+/* Cards without image (e.g., budget plan) — atmosphere-tinted header */
+.meal-plans-index-main .content-card:not(.content-card--with-img) .content-card-body {
+  padding-top: 1.4rem;
+}
+.meal-plans-index-main .content-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.meal-plans-index-main .card-emoji {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.meal-plans-index-main .content-card-body {
+  padding: 1.15rem 1.25rem 1.25rem;
+}
+.meal-plans-index-main .card-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+  margin: 0 0 0.55rem;
+}
+.meal-plans-index-main .card-desc {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--hp-ink-soft);
+  margin: 0 0 0.85rem;
+  /* Clamp so card heights stay close */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.meal-plans-index-main .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--hp-hairline-soft);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.meal-plans-index-main .card-meta span:first-child {
+  color: var(--hp-warm-deep);
+  font-variant-numeric: tabular-nums;
+}
+.meal-plans-index-main .card-meta span:last-child {
+  color: var(--hp-ink);
+  margin-left: auto;
+}
+.meal-plans-index-main .card-meta i {
+  font-size: 0.85rem;
+  margin-right: 0.25rem;
+}
+
+/* Cuisine discover strip at bottom of index — calmer cream surface */
+.meal-plans-index-main .content-section.cuisine-discover {
+  background: transparent;
+  border-top: 1px solid var(--hp-hairline);
+  border-bottom: none;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+.meal-plans-index-main .cuisine-discover-eyebrow {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--hp-warm-deep);
+}
+.meal-plans-index-main .cuisine-discover-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  letter-spacing: -0.012em;
+  color: var(--hp-ink);
+}
+.meal-plans-index-main .cuisine-discover-sub {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--hp-ink-soft);
+}
+
+/* Header tint on these pages */
+body:has(.meal-plans-index-main) .app-header,
+body:has(.meal-plan-detail-main) .app-header {
+  /* Sticky header used to render at 0.85 alpha; on scroll the H1 below
+     bled through the translucent strip as a clipped-looking ghost. Lift
+     to 0.96 + a slightly thicker hairline so any title sliding under
+     reads as cleanly hidden, not clipped. */
+  background: rgba(250, 245, 234, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hp-hairline);
+}
+
+/* ── DETAIL page — themed weekly plan ── */
+/* The detail page already uses .content-hero--photo (background image
+   set inline via --hero-bg). We keep the photo but soften the overlay
+   to warm cream + ink for editorial consistency. */
+.meal-plan-detail-main .content-hero {
+  color: var(--hp-cream);
+  /* Top padding sized to ALWAYS clear the 62-px sticky header plus a
+     visual buffer (≈4 rem on desktop = 64 px). Bottom padding stays
+     tight so the weekly plan table rises above the 1366×768 laptop
+     fold. Net hero is ~50 px shorter than the previous pass while the
+     H1 never starts inside the header zone. */
+  padding: clamp(4rem, 7vw, 5.5rem) 1.5rem clamp(1.6rem, 3.5vw, 2.4rem);
+  /* Cross-plan rhythm fallback: plans without a hero photo (currently
+     budget) inherit the same warm ink-on-cream gradient instead of
+     rendering an unstyled section. background-image overrides this for
+     the photo plans. */
+  background:
+    linear-gradient(180deg, rgba(29, 24, 18, 0.92) 0%, rgba(58, 44, 28, 0.88) 60%, rgba(29, 24, 18, 0.95) 100%);
+}
+.meal-plan-detail-main .content-hero--photo {
+  /* Heavier dark overlay than the previous pass — Spoonacular publishes
+     only up to 636×393, so even after the URL upgrade the background
+     image stretches ~1.85× on a 1180-px hero. The stronger overlay
+     turns the photo into an atmospheric backdrop instead of a focal
+     image, hiding upscale softness. */
+  background-image:
+    linear-gradient(180deg, rgba(29, 24, 18, 0.78) 0%, rgba(29, 24, 18, 0.62) 45%, rgba(29, 24, 18, 0.82) 100%),
+    var(--hero-bg);
+  background-size: cover;
+  background-position: center;
+}
+.meal-plan-detail-main .content-hero-inner {
+  max-width: 1180px;
+}
+.meal-plan-detail-main .breadcrumb-nav {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  opacity: 0.85;
+  color: rgba(250, 245, 234, 0.85);
+  margin-bottom: 1.4rem;
+}
+.meal-plan-detail-main .breadcrumb-nav a {
+  color: var(--hp-butter);
+  opacity: 1;
+  border-bottom: 1px solid transparent;
+  text-decoration: none;
+}
+.meal-plan-detail-main .breadcrumb-nav a:hover { border-bottom-color: currentColor; }
+.meal-plan-detail-main .breadcrumb-nav span {
+  color: rgba(250, 245, 234, 0.85);
+  opacity: 1;
+}
+.meal-plan-detail-main .content-hero-badge {
+  background: rgba(250, 245, 234, 0.12);
+  border: 1px solid rgba(250, 245, 234, 0.28);
+  color: var(--hp-cream);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.32rem 1rem;
+}
+.meal-plan-detail-main .content-hero h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  /* Trimmed from 4.5 rem → 3.6 rem max so the title takes less vertical
+     space, weekly plan table rises closer to the fold, and very long
+     translated titles (DE/RU) still stay on one line. */
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  color: var(--hp-cream);
+  margin: 0.3rem 0 0.7rem;
+  /* The H1 used to clamp at 24 ch, which on Fraunces italic measured
+     narrower than the actual title strings (a Fraunces italic '0' — the
+     ch unit — is one of the slimmest glyphs in the alphabet). Lift to
+     32 ch so "Sunday at the Table", "Vendredi à la Maison",
+     "Mediterranean Sea" etc. all stay on a single line at desktop. */
+  max-width: 32ch;
+  /* If a long translated title forces an anchor scroll, leave room for
+     the sticky header so the H1 doesn't land beneath it. */
+  scroll-margin-top: 80px;
+}
+.meal-plan-detail-main .content-hero-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.5;
+  color: rgba(250, 245, 234, 0.92);
+  max-width: 54ch;
+  margin-bottom: 0;
+  opacity: 1;
+}
+.meal-plan-detail-main .plan-meta-chips {
+  margin-top: 1rem;
+  margin-bottom: 1.2rem;
+}
+.meal-plan-detail-main .plan-chip {
+  background: rgba(250, 245, 234, 0.10);
+  border: 1px solid rgba(250, 245, 234, 0.22);
+  color: rgba(250, 245, 234, 0.94);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-size: 0.82rem;
+}
+.meal-plan-detail-main .plan-chip.cost-chip {
+  background: color-mix(in srgb, var(--hp-butter) 22%, transparent);
+  border-color: color-mix(in srgb, var(--hp-butter) 38%, transparent);
+}
+.meal-plan-detail-main .btn-generate {
+  background: var(--hp-cream);
+  color: var(--hp-ink) !important;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.65rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  transition: background 0.2s ease, transform 0.18s ease;
+}
+.meal-plan-detail-main .btn-generate:hover {
+  background: var(--hp-butter);
+  transform: translateY(-1px);
+}
+.meal-plan-detail-main .btn-outline-light {
+  border: 1px solid rgba(250, 245, 234, 0.45);
+  color: var(--hp-cream) !important;
+  border-radius: 999px;
+  padding: 0.82rem 1.4rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  background: transparent;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.meal-plan-detail-main .btn-outline-light:hover {
+  border-color: var(--hp-butter);
+  background: rgba(250, 245, 234, 0.08);
+}
+
+/* Detail body sections — warm cream surface, editorial type */
+.meal-plan-detail-main .content-section {
+  padding: 3rem 1.5rem;
+}
+.meal-plan-detail-main .content-section-inner {
+  max-width: 1180px;
+}
+.meal-plan-detail-main .content-section h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  letter-spacing: -0.014em;
+  color: var(--hp-ink);
+  margin-bottom: 1.5rem;
+}
+.meal-plan-detail-main .content-section--green {
+  background: linear-gradient(180deg, var(--hp-cream) 0%, var(--hp-cream-deep) 100%) !important;
+  border-top: 1px solid var(--hp-hairline);
+  border-bottom: 1px solid var(--hp-hairline);
+}
+
+/* Day-by-day mini cards */
+.meal-plan-detail-main .mini-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+.meal-plan-detail-main .content-card-mini {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.meal-plan-detail-main .content-card-mini:hover {
+  box-shadow: 0 10px 28px rgba(29, 24, 18, 0.08);
+  border-color: color-mix(in srgb, var(--hp-warm-deep) 30%, var(--hp-hairline));
+}
+.meal-plan-detail-main .card-mini-emoji {
+  font-size: 1.6rem;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+/* Weekly plan table — row consistency + mobile card layout.
+   Themed plans (mediterranean, world-tour, …) emit a recipe-link plus a
+   1-3-line summary in <small class="text-muted">. Budget plans emit a
+   short ingredient list. Without a clamp the summary line could push a
+   single row to 4 lines tall, ruining the table's visual rhythm. */
+.meal-plan-detail-main .planner-table { table-layout: fixed; }
+.meal-plan-detail-main .planner-table td,
+.meal-plan-detail-main .planner-table th {
+  vertical-align: top;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* Day column wide enough for the longest weekday in any of the 14
+   languages — "Wednesday" / "Wednesda y" was wrapping at the previous
+   7-rem width even on desktop. 9 rem + tabular-nums + no-wrap on the
+   <strong> keeps every locale on one line. */
+.meal-plan-detail-main .planner-table td:first-child,
+.meal-plan-detail-main .planner-table th:first-child {
+  width: 9rem;
+}
+.meal-plan-detail-main .planner-table td:first-child strong,
+.meal-plan-detail-main .planner-table th:first-child {
+  white-space: nowrap;
+}
+.meal-plan-detail-main .planner-table .text-muted {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .meal-plans-index-main .content-hero,
+  .meal-plans-index-main .content-hero--short {
+    padding: 2.25rem 1.25rem 1.85rem;
+  }
+  .meal-plans-index-main .content-hero h1 {
+    font-size: clamp(1.85rem, 8vw, 2.4rem);
+  }
+  .meal-plans-index-main .content-card-img {
+    height: 200px;
+  }
+  .meal-plan-detail-main .content-hero {
+    padding: clamp(2rem, 7vw, 2.6rem) 1.1rem clamp(1.6rem, 6vw, 2.2rem);
+  }
+  .meal-plan-detail-main .content-hero h1 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+  /* Hero CTAs stack vertically with full-width buttons so neither side
+     squeezes the other on a 320 px phone. */
+  .meal-plan-detail-main .content-cta-group {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .meal-plan-detail-main .content-cta-group .btn { width: 100%; justify-content: center; }
+  /* Plan metadata chips: tighter gap + smaller chip on phones; row wraps
+     into 2 columns of 2 chips each rather than one long ragged row. */
+  .meal-plan-detail-main .plan-meta-chips {
+    gap: 0.35rem 0.45rem;
+    margin-top: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .meal-plan-detail-main .plan-chip {
+    font-size: 0.74rem;
+    padding: 0.22rem 0.65rem;
+  }
+
+  /* Mobile card layout for the weekly plan table — mirrors the planner
+     SPA's .planner-row pattern but scoped to the meal-plan detail so it
+     doesn't bleed into other tables. Each <tr> becomes a card, the day
+     cell becomes the card header, lunch + dinner stack vertically.
+     Eliminates the 3-column horizontal scroll at narrow widths. */
+  .meal-plan-detail-main .table-wrap { overflow-x: visible; }
+  .meal-plan-detail-main .planner-table,
+  .meal-plan-detail-main .planner-table tbody { display: block; table-layout: auto; }
+  .meal-plan-detail-main .planner-table thead { display: none; }
+  .meal-plan-detail-main .planner-table tbody tr {
+    display: block;
+    border: 1px solid var(--hp-hairline-soft);
+    border-radius: 12px;
+    background: #fffefa;
+    margin-bottom: 0.8rem;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(29, 24, 18, 0.02);
+  }
+  .meal-plan-detail-main .planner-table td {
+    display: block;
+    width: auto !important;
+    border: none;
+    border-bottom: 1px solid var(--hp-hairline-soft);
+    padding: 0.8rem 1rem;
+    font-size: 0.92rem;
+  }
+  .meal-plan-detail-main .planner-table td:last-child { border-bottom: none; }
+  .meal-plan-detail-main .planner-table td:first-child {
+    background: color-mix(in srgb, var(--hp-warm-deep) 6%, var(--hp-cream-deep));
+    border-bottom: 1px solid var(--hp-hairline);
+    padding: 0.6rem 1rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--hp-warm-deep);
+  }
+  .meal-plan-detail-main .planner-table td:first-child strong {
+    font-weight: 600;
+    color: inherit;
+  }
+  /* Annotate lunch + dinner cells with their meal label since the table
+     header is hidden in this mobile card layout. Rendered as a subtle
+     top-right badge so it sits with the meal card, not orphaned above it. */
+  .meal-plan-detail-main .planner-table td:nth-child(2),
+  .meal-plan-detail-main .planner-table td:nth-child(3) { position: relative; }
+  .meal-plan-detail-main .planner-table td:nth-child(2)::before {
+    content: '☀';
+    position: absolute; top: 10px; right: 12px; margin: 0;
+    color: var(--hp-warm-deep); font-weight: 700; font-size: .95rem; opacity: .6;
+  }
+  .meal-plan-detail-main .planner-table td:nth-child(3)::before {
+    content: '☾';
+    position: absolute; top: 10px; right: 12px; margin: 0;
+    color: var(--hp-warm-deep); font-weight: 700; font-size: .95rem; opacity: .6;
+  }
+}
+
+/* Print + reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .meal-plans-index-main .content-card,
+  .meal-plan-detail-main .content-card-mini,
+  .meal-plan-detail-main .btn-generate {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media print {
+  .meal-plans-index-main,
+  .meal-plan-detail-main {
+    background: white;
+    color: black;
+  }
+  .meal-plans-index-main .content-hero::before,
+  .meal-plans-index-main .content-hero::after { display: none !important; }
+  .meal-plans-index-main .content-card,
+  .meal-plan-detail-main .content-card-mini {
+    box-shadow: none !important;
+    border-color: #999 !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 24 — Subtle CSS animations bringing the 11-plan grid to life
+   ─────────────────────────────────────────────────────────────────────
+   Four small motions, none of them loud:
+
+   1. Stagger fade-in on page load: each card eases in with a 70ms
+      delay relative to its predecessor. Eleven plans land in
+      sequence across ~900ms instead of arriving as a slab.
+
+   2. Card image subtle zoom on hover: image scales 1.0 → 1.035
+      over 600ms ease-out. Standard premium-card pattern; reads as
+      "the dish is leaning toward you."
+
+   3. View-plan arrow slide on hover: the arrow icon translates 4px
+      to the right (or to the start in RTL). Tiny but communicates
+      "click goes through."
+
+   4. Emoji breath: the card emoji scales 1.0 ↔ 1.05 on a 4s
+      ease-in-out loop, staggered per card so the grid breathes
+      asynchronously. Almost subconscious; adds quiet life to the
+      page even when nothing is hovered.
+
+   All respect prefers-reduced-motion via the override block at the
+   end — animations off, transforms off, transitions off, opacity 1.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@keyframes hp-plan-card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hp-emoji-breath {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+
+.meal-plans-index-main .content-cards-grid .content-card {
+  animation: hp-plan-card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(1)  { animation-delay: 0.10s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(2)  { animation-delay: 0.17s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(3)  { animation-delay: 0.24s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(4)  { animation-delay: 0.31s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(5)  { animation-delay: 0.38s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(6)  { animation-delay: 0.45s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(7)  { animation-delay: 0.52s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(8)  { animation-delay: 0.59s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(9)  { animation-delay: 0.66s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(10) { animation-delay: 0.73s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(11) { animation-delay: 0.80s; }
+.meal-plans-index-main .content-cards-grid .content-card:nth-child(12) { animation-delay: 0.87s; }
+
+/* Card image zoom on hover (overrides the Phase 23 transform:none) */
+.meal-plans-index-main .content-card-img img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.meal-plans-index-main .content-card:hover .content-card-img img,
+.meal-plans-index-main .content-card:focus-visible .content-card-img img {
+  transform: scale(1.035) !important;
+}
+
+/* View-plan arrow slide on hover */
+.meal-plans-index-main .card-meta span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.meal-plans-index-main .card-meta span:last-child i {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.meal-plans-index-main .content-card:hover .card-meta span:last-child i,
+.meal-plans-index-main .content-card:focus-visible .card-meta span:last-child i {
+  transform: translateX(4px);
+}
+html[dir="rtl"] .meal-plans-index-main .content-card:hover .card-meta span:last-child i,
+html[dir="rtl"] .meal-plans-index-main .content-card:focus-visible .card-meta span:last-child i {
+  transform: translateX(-4px);
+}
+
+/* Emoji breath — staggered per card so the grid breathes asynchronously */
+.meal-plans-index-main .content-card-emoji,
+.meal-plans-index-main .card-emoji {
+  animation: hp-emoji-breath 4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+.meal-plans-index-main .content-card:nth-child(3n+2) .content-card-emoji,
+.meal-plans-index-main .content-card:nth-child(3n+2) .card-emoji {
+  animation-delay: 1.3s;
+}
+.meal-plans-index-main .content-card:nth-child(3n) .content-card-emoji,
+.meal-plans-index-main .content-card:nth-child(3n) .card-emoji {
+  animation-delay: 2.6s;
+}
+
+/* Reduced motion — kill ALL Phase 24 animations cleanly */
+@media (prefers-reduced-motion: reduce) {
+  .meal-plans-index-main .content-cards-grid .content-card,
+  .meal-plans-index-main .content-card-emoji,
+  .meal-plans-index-main .card-emoji,
+  .meal-plans-index-main .content-card-img img,
+  .meal-plans-index-main .card-meta span:last-child i {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   Phase 25 — Pricing pages editorial alignment
+   ─────────────────────────────────────────────────────────────────────
+   The pricing pages were the last surface still on the old palette:
+   inline <style> in the generator template (Inter only, gray #555,
+   green-dark #1f5e22 accents, white card backgrounds with #e0e0e0
+   borders). Misaligned with the rest of the site.
+
+   Scope: #pricing-main (unique id on the pricing-page <main>). All
+   rules here cannot leak elsewhere — even other content.main pages
+   don't carry this id.
+   ═════════════════════════════════════════════════════════════════════ */
+
+#pricing-main {
+  --hp-cream:        #faf5ea;
+  --hp-cream-deep:   #f1e7d1;
+  --hp-ink:          #1d1812;
+  --hp-ink-soft:     #3a342b;
+  --hp-warm-deep:    #a87a0c;
+  --hp-butter:       #e8b85b;
+  --hp-muted:        #8a7e6a;
+  --hp-hairline:     rgba(29, 24, 18, 0.10);
+  --hp-hairline-soft:rgba(29, 24, 18, 0.06);
+
+  background: var(--hp-cream);
+  color: var(--hp-ink);
+}
+body:has(#pricing-main) {
+  background: var(--hp-cream);
+}
+body:has(#pricing-main) .app-header {
+  background: rgba(250, 245, 234, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hp-hairline-soft);
+}
+
+/* Hero — italic Fraunces title + standfirst */
+#pricing-main .pricing-page-hero {
+  text-align: center;
+  padding: 4rem 1.25rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+#pricing-main .pricing-page-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(36rem 28rem at 80% 30%, color-mix(in srgb, var(--hp-warm-deep) 14%, transparent), transparent 65%),
+    radial-gradient(30rem 24rem at 18% 88%, color-mix(in srgb, var(--hp-butter) 12%, transparent), transparent 70%);
+}
+#pricing-main .pricing-page-hero h1 {
+  font-family: 'Fraunces', 'Times New Roman', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  color: var(--hp-ink);
+  margin: 0 0 0.8rem;
+  max-width: 22ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+#pricing-main .pricing-page-hero p {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--hp-ink-soft);
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+/* Wrapper + pricing cards row */
+#pricing-main .pricing-page-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+#pricing-main .pricing-inner {
+  margin-top: 1.5rem;
+}
+#pricing-main .pricing-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Cards — editorial, hairline border */
+#pricing-main .pricing-card {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 16px;
+  padding: 1.85rem 1.75rem 2rem;
+  position: relative;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+#pricing-main .pricing-card:hover {
+  box-shadow: 0 16px 36px rgba(29, 24, 18, 0.10);
+}
+#pricing-main .pricing-card--premium {
+  border-color: color-mix(in srgb, var(--hp-warm-deep) 30%, var(--hp-hairline));
+  background: linear-gradient(180deg, #fffefa 0%, color-mix(in srgb, var(--hp-cream-deep) 50%, #fffefa) 100%);
+}
+#pricing-main .pricing-card--premium:hover {
+  box-shadow: 0 22px 50px rgba(168, 122, 12, 0.18), 0 4px 12px rgba(29, 24, 18, 0.08);
+  border-color: color-mix(in srgb, var(--hp-warm-deep) 50%, var(--hp-hairline));
+}
+#pricing-main .pcard-popular {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--hp-ink);
+  color: var(--hp-butter);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+}
+#pricing-main .pcard-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.4rem;
+  color: var(--hp-ink);
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.012em;
+}
+#pricing-main .pcard-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--hp-hairline-soft);
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
+}
+#pricing-main .pcard-price {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2.4rem;
+  letter-spacing: -0.025em;
+  color: var(--hp-ink);
+  line-height: 1;
+}
+#pricing-main .pcard-sub {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  color: var(--hp-muted);
+  font-weight: 500;
+}
+#pricing-main .pcard-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+#pricing-main .pcard-features li {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--hp-ink);
+  padding: 0.45rem 0;
+}
+#pricing-main .pcard-features li.feat-no {
+  color: var(--hp-muted);
+}
+#pricing-main .pcard-cta {
+  width: 100%;
+  background: var(--hp-ink);
+  color: var(--hp-cream);
+  border: none;
+  border-radius: 999px;
+  padding: 0.95rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  letter-spacing: 0;
+  box-shadow: 0 10px 24px rgba(29, 24, 18, 0.14);
+  transition: background 0.2s ease, transform 0.18s ease;
+}
+#pricing-main .pcard-cta:hover {
+  background: var(--hp-warm-deep);
+  color: var(--hp-cream);
+  transform: translateY(-1px);
+}
+#pricing-main .pcard-already {
+  text-align: center;
+  margin: 1rem 0 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.84rem;
+}
+#pricing-main .pcard-already a {
+  color: var(--hp-warm-deep);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+#pricing-main .pcard-already a:hover { border-bottom-color: currentColor; }
+
+/* Access mini-form — calm cream surface, hairline border */
+#pricing-main .access-mini {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 12px;
+  padding: 1.4rem 1.5rem;
+  margin-top: 2rem;
+  text-align: center;
+}
+#pricing-main .access-mini p {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--hp-ink-soft);
+  margin: 0 0 0.85rem;
+}
+#pricing-main .access-mini strong {
+  color: var(--hp-ink);
+  font-weight: 500;
+}
+#pricing-main .access-mini-form {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#pricing-main .access-mini-form input {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--hp-hairline);
+  border-radius: 999px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.92rem;
+  min-width: 220px;
+  background: white;
+  color: var(--hp-ink);
+}
+#pricing-main .access-mini-form input:focus {
+  outline: none;
+  border-color: var(--hp-warm-deep);
+}
+#pricing-main .btn-verify {
+  background: transparent;
+  color: var(--hp-warm-deep);
+  border: 1px solid var(--hp-hairline);
+  border-radius: 999px;
+  padding: 0.65rem 1.3rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 0.92rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+#pricing-main .btn-verify:hover {
+  background: color-mix(in srgb, var(--hp-warm-deep) 7%, transparent);
+  border-color: color-mix(in srgb, var(--hp-warm-deep) 40%, var(--hp-hairline));
+  color: var(--hp-warm-deep);
+}
+
+/* FAQ — editorial typography */
+#pricing-main .pricing-faq {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--hp-hairline);
+}
+#pricing-main .pricing-faq h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  letter-spacing: -0.014em;
+  color: var(--hp-ink);
+  text-align: center;
+  margin: 0 0 1.75rem;
+}
+#pricing-main .faq-item {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--hp-hairline-soft);
+}
+#pricing-main .faq-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+#pricing-main .faq-item dt {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: var(--hp-ink);
+  margin-bottom: 0.4rem;
+}
+#pricing-main .faq-item dd {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--hp-ink-soft);
+  margin: 0;
+}
+
+/* Back link */
+#pricing-main .pricing-back {
+  text-align: center;
+  margin-top: 2.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem;
+  color: var(--hp-muted);
+}
+#pricing-main .pricing-back a {
+  color: var(--hp-warm-deep);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+#pricing-main .pricing-back a:hover { border-bottom-color: currentColor; }
+
+/* Mobile */
+@media (max-width: 600px) {
+  #pricing-main .pricing-page-hero {
+    padding: 2.5rem 1.25rem 1.75rem;
+  }
+  #pricing-main .pricing-card {
+    padding: 1.5rem 1.3rem 1.6rem;
+  }
+  #pricing-main .pricing-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reduced motion + print */
+@media (prefers-reduced-motion: reduce) {
+  #pricing-main .pricing-card,
+  #pricing-main .pcard-cta,
+  #pricing-main .btn-verify {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media print {
+  #pricing-main { background: white; color: black; }
+  #pricing-main .pricing-page-hero::before { display: none; }
+  #pricing-main .pricing-card { box-shadow: none !important; border-color: #999 !important; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MEAL-PLANS INDEX — responsive plan-card grid
+   ----------------------------------------------------------------
+   The plan cards on /weekly-meal-plan/ render as
+   .cuisine-card--preview.plan-card inside .recipe-groups-grid. The
+   older .meal-plans-index-main .content-card* rules above are DEAD
+   for this page (the markup moved to the cuisine-preview component
+   but those rules were never updated), so the cards previously fell
+   back to generic cuisine-hub styling and looked unfinished on
+   mobile/tablet. These rules give the listing its own clean
+   responsive behaviour. Scoped strictly to .meal-plans-index-main
+   (the /recipes/ index uses the same grid class under
+   .cuisine-hub-index-main and is intentionally untouched).
+   Columns: 1 (≤640 phone) · 2 (≤1023 tablet) · 3 (≤1279 laptop) · 4 (desktop).
+   ════════════════════════════════════════════════════════════════ */
+.meal-plans-index-main .recipe-groups-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+/* Equal-height plan cards: each card fills its grid cell so cards in the same
+   row line up regardless of title/description length. The cuisine-preview
+   component is block-level, so without this shorter cards leave a ragged
+   bottom edge (the "uneven cards" issue). Image keeps its aspect ratio; the
+   meta block grows to fill the remaining height. Scoped to .plan-card so the
+   cuisine hubs (.cuisine-card--preview without .plan-card) are untouched. */
+.meal-plans-index-main .plan-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.meal-plans-index-main .plan-card .cuisine-card-meta {
+  flex: 1 1 auto;
+}
+@media (max-width: 1279px) {
+  .meal-plans-index-main .recipe-groups-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .meal-plans-index-main .recipe-groups-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+@media (max-width: 640px) {
+  .meal-plans-index-main .recipe-groups-grid {
+    grid-template-columns: 1fr;
+    gap: .9rem;
+  }
+}
+
+/* Image area: replace the fixed-height thumb strip with an aspect ratio
+   so the 3-thumbnail mosaic scales with the card width and never crops
+   into a thin band (the previous 110–130px fixed height looked squashed
+   on full-width phone cards). */
+.meal-plans-index-main .plan-card .cuisine-card-thumbs {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 640px) {
+  .meal-plans-index-main .plan-card .cuisine-card-thumbs {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* Title + weekly-cost pill: keep them on one row on wide cards, but on
+   narrow cards let the plan name wrap instead of colliding with the
+   nowrap / flex-shrink:0 cost pill. */
+.meal-plans-index-main .plan-card .origin-title {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .5rem;
+}
+.meal-plans-index-main .plan-card .origin-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meal-plans-index-main .plan-card .recipe-count {
+  margin-left: auto;
+}
+
+/* Consistent, comfortable inner spacing for the meta block. */
+.meal-plans-index-main .plan-card .cuisine-card-meta {
+  padding: 1rem 1.1rem 1.1rem;
+}
+@media (max-width: 640px) {
+  .meal-plans-index-main .plan-card .cuisine-card-meta {
+    padding: .9rem 1rem 1rem;
+  }
+}

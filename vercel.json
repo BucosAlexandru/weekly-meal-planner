@@ -1,0 +1,2507 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/public/$1"
+    }
+  ],
+  "builds": [
+    {
+      "src": "public/**/*",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": "api/_fonts/**"
+      }
+    }
+  ],
+  "headers": [
+    {
+      "source": "/js/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.meal-planner.ro" }],
+      "destination": "https://meal-planner.ro/$1",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/en/pricing/",
+      "permanent": true
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/en/pricing/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/bucatarie(/?)",
+      "destination": "/ro/retete/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/bucatarie/:path*",
+      "destination": "/ro/retete/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/en/cuisine(/?)",
+      "destination": "/en/recipes/",
+      "permanent": true
+    },
+    {
+      "source": "/en/cuisine/:path*",
+      "destination": "/en/recipes/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/es/cocina(/?)",
+      "destination": "/es/recetas/",
+      "permanent": true
+    },
+    {
+      "source": "/es/cocina/:path*",
+      "destination": "/es/recetas/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/fr/cuisine(/?)",
+      "destination": "/fr/recettes/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/cuisine/:path*",
+      "destination": "/fr/recettes/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/de/kueche(/?)",
+      "destination": "/de/rezepte/",
+      "permanent": true
+    },
+    {
+      "source": "/de/kueche/:path*",
+      "destination": "/de/rezepte/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/pt/cozinha(/?)",
+      "destination": "/pt/receitas/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/cozinha/:path*",
+      "destination": "/pt/receitas/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ru/kuhnya(/?)",
+      "destination": "/ru/retsepty/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/kuhnya/:path*",
+      "destination": "/ru/retsepty/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ar/matbakh(/?)",
+      "destination": "/ar/wasafat/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/matbakh/:path*",
+      "destination": "/ar/wasafat/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/zh/caixi(/?)",
+      "destination": "/zh/shipu/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/caixi/:path*",
+      "destination": "/zh/shipu/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ja/ryori(/?)",
+      "destination": "/ja/reshipi/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/ryori/:path*",
+      "destination": "/ja/reshipi/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/hi/vyanjan(/?)",
+      "destination": "/hi/recipes/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/vyanjan/:path*",
+      "destination": "/hi/recipes/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/tr/mutfak(/?)",
+      "destination": "/tr/tarifler/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/mutfak/:path*",
+      "destination": "/tr/tarifler/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/it/cucina(/?)",
+      "destination": "/it/ricette/",
+      "permanent": true
+    },
+    {
+      "source": "/it/cucina/:path*",
+      "destination": "/it/ricette/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ko/yori(/?)",
+      "destination": "/ko/recipes/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/yori/:path*",
+      "destination": "/ko/recipes/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/dalmatinska-pasticada",
+      "destination": "/ro/retete/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/dalmatinska-pasticada",
+      "destination": "/en/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/dalmatinska-pasticada",
+      "destination": "/es/recetas/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/dalmatinska-pasticada",
+      "destination": "/fr/recettes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/dalmatinska-pasticada",
+      "destination": "/de/rezepte/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/dalmatinska-pasticada",
+      "destination": "/pt/receitas/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/dalmatinska-pasticada",
+      "destination": "/ru/retsepty/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/dalmatinska-pasticada",
+      "destination": "/ar/wasafat/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/dalmatinska-pasticada",
+      "destination": "/zh/shipu/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/dalmatinska-pasticada",
+      "destination": "/ja/reshipi/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/dalmatinska-pasticada",
+      "destination": "/hi/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/dalmatinska-pasticada",
+      "destination": "/tr/tarifler/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/dalmatinska-pasticada",
+      "destination": "/it/ricette/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/dalmatinska-pasticada",
+      "destination": "/ko/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/kottbullar",
+      "destination": "/ro/retete/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/kottbullar",
+      "destination": "/en/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/kottbullar",
+      "destination": "/es/recetas/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/kottbullar",
+      "destination": "/fr/recettes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/kottbullar",
+      "destination": "/de/rezepte/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/kottbullar",
+      "destination": "/pt/receitas/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/kottbullar",
+      "destination": "/ru/retsepty/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/kottbullar",
+      "destination": "/ar/wasafat/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/kottbullar",
+      "destination": "/zh/shipu/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/kottbullar",
+      "destination": "/ja/reshipi/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/kottbullar",
+      "destination": "/hi/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/kottbullar",
+      "destination": "/tr/tarifler/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/kottbullar",
+      "destination": "/it/ricette/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/kottbullar",
+      "destination": "/ko/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/tagine",
+      "destination": "/ro/retete/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/tagine/",
+      "destination": "/ro/retete/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/tagine",
+      "destination": "/en/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/tagine/",
+      "destination": "/en/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/tagine",
+      "destination": "/es/recetas/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/tagine/",
+      "destination": "/es/recetas/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/tagine",
+      "destination": "/fr/recettes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/tagine/",
+      "destination": "/fr/recettes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/tagine",
+      "destination": "/de/rezepte/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/tagine/",
+      "destination": "/de/rezepte/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/tagine",
+      "destination": "/pt/receitas/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/tagine/",
+      "destination": "/pt/receitas/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/tagine",
+      "destination": "/ru/retsepty/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/tagine/",
+      "destination": "/ru/retsepty/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/tagine",
+      "destination": "/ar/wasafat/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/tagine/",
+      "destination": "/ar/wasafat/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/tagine",
+      "destination": "/zh/shipu/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/tagine/",
+      "destination": "/zh/shipu/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/tagine",
+      "destination": "/ja/reshipi/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/tagine/",
+      "destination": "/ja/reshipi/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/tagine",
+      "destination": "/hi/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/tagine/",
+      "destination": "/hi/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/tagine",
+      "destination": "/tr/tarifler/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/tagine/",
+      "destination": "/tr/tarifler/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/tagine",
+      "destination": "/it/ricette/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/tagine/",
+      "destination": "/it/ricette/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/tagine",
+      "destination": "/ko/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/tagine/",
+      "destination": "/ko/recipes/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/ramen",
+      "destination": "/ro/retete/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/ramen",
+      "destination": "/en/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/ramen",
+      "destination": "/es/recetas/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/ramen",
+      "destination": "/fr/recettes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/ramen",
+      "destination": "/de/rezepte/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/ramen",
+      "destination": "/pt/receitas/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/ramen",
+      "destination": "/ru/retsepty/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/ramen",
+      "destination": "/ar/wasafat/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/ramen",
+      "destination": "/zh/shipu/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/ramen",
+      "destination": "/ja/reshipi/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/ramen",
+      "destination": "/hi/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/ramen",
+      "destination": "/tr/tarifler/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/ramen",
+      "destination": "/it/ricette/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/ramen",
+      "destination": "/ko/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pork-schnitzel",
+      "destination": "/ro/retete/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/pork-schnitzel",
+      "destination": "/en/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/pork-schnitzel",
+      "destination": "/es/recetas/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/pork-schnitzel",
+      "destination": "/fr/recettes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/pork-schnitzel",
+      "destination": "/de/rezepte/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/pork-schnitzel",
+      "destination": "/pt/receitas/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/pork-schnitzel",
+      "destination": "/ru/retsepty/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/pork-schnitzel",
+      "destination": "/ar/wasafat/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/pork-schnitzel",
+      "destination": "/zh/shipu/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/pork-schnitzel",
+      "destination": "/ja/reshipi/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/pork-schnitzel",
+      "destination": "/hi/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/pork-schnitzel",
+      "destination": "/tr/tarifler/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/pork-schnitzel",
+      "destination": "/it/ricette/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/pork-schnitzel",
+      "destination": "/ko/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/greek-moussaka",
+      "destination": "/ro/retete/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/greek-moussaka/",
+      "destination": "/ro/retete/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/greek-moussaka",
+      "destination": "/en/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/greek-moussaka/",
+      "destination": "/en/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/greek-moussaka",
+      "destination": "/es/recetas/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/greek-moussaka/",
+      "destination": "/es/recetas/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/greek-moussaka",
+      "destination": "/fr/recettes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/greek-moussaka/",
+      "destination": "/fr/recettes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/greek-moussaka",
+      "destination": "/de/rezepte/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/greek-moussaka/",
+      "destination": "/de/rezepte/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/greek-moussaka",
+      "destination": "/pt/receitas/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/greek-moussaka/",
+      "destination": "/pt/receitas/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/greek-moussaka",
+      "destination": "/ru/retsepty/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/greek-moussaka/",
+      "destination": "/ru/retsepty/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/greek-moussaka",
+      "destination": "/ar/wasafat/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/greek-moussaka/",
+      "destination": "/ar/wasafat/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/greek-moussaka",
+      "destination": "/zh/shipu/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/greek-moussaka/",
+      "destination": "/zh/shipu/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/greek-moussaka",
+      "destination": "/ja/reshipi/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/greek-moussaka/",
+      "destination": "/ja/reshipi/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/greek-moussaka",
+      "destination": "/hi/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/greek-moussaka/",
+      "destination": "/hi/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/greek-moussaka",
+      "destination": "/tr/tarifler/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/greek-moussaka/",
+      "destination": "/tr/tarifler/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/greek-moussaka",
+      "destination": "/it/ricette/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/greek-moussaka/",
+      "destination": "/it/ricette/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/greek-moussaka",
+      "destination": "/ko/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/greek-moussaka/",
+      "destination": "/ko/recipes/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/cevapcici",
+      "destination": "/ro/retete/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/cevapcici/",
+      "destination": "/ro/retete/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/cevapcici",
+      "destination": "/en/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/cevapcici/",
+      "destination": "/en/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/cevapcici",
+      "destination": "/es/recetas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/cevapcici/",
+      "destination": "/es/recetas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/cevapcici",
+      "destination": "/fr/recettes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/cevapcici/",
+      "destination": "/fr/recettes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/cevapcici",
+      "destination": "/de/rezepte/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/cevapcici/",
+      "destination": "/de/rezepte/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/cevapcici",
+      "destination": "/pt/receitas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/cevapcici/",
+      "destination": "/pt/receitas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/cevapcici",
+      "destination": "/ru/retsepty/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/cevapcici/",
+      "destination": "/ru/retsepty/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/cevapcici",
+      "destination": "/ar/wasafat/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/cevapcici/",
+      "destination": "/ar/wasafat/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/cevapcici",
+      "destination": "/zh/shipu/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/cevapcici/",
+      "destination": "/zh/shipu/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/cevapcici",
+      "destination": "/ja/reshipi/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/cevapcici/",
+      "destination": "/ja/reshipi/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/cevapcici",
+      "destination": "/hi/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/cevapcici/",
+      "destination": "/hi/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/cevapcici",
+      "destination": "/tr/tarifler/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/cevapcici/",
+      "destination": "/tr/tarifler/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/cevapcici",
+      "destination": "/it/ricette/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/cevapcici/",
+      "destination": "/it/ricette/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/cevapcici",
+      "destination": "/ko/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/cevapcici/",
+      "destination": "/ko/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/evapi",
+      "destination": "/ro/retete/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/evapi/",
+      "destination": "/ro/retete/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/evapi",
+      "destination": "/en/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/evapi/",
+      "destination": "/en/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/evapi",
+      "destination": "/es/recetas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/evapi/",
+      "destination": "/es/recetas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/evapi",
+      "destination": "/fr/recettes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/evapi/",
+      "destination": "/fr/recettes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/evapi",
+      "destination": "/de/rezepte/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/evapi/",
+      "destination": "/de/rezepte/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/evapi",
+      "destination": "/pt/receitas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/evapi/",
+      "destination": "/pt/receitas/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/evapi",
+      "destination": "/ru/retsepty/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/evapi/",
+      "destination": "/ru/retsepty/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/evapi",
+      "destination": "/ar/wasafat/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/evapi/",
+      "destination": "/ar/wasafat/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/evapi",
+      "destination": "/zh/shipu/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/evapi/",
+      "destination": "/zh/shipu/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/evapi",
+      "destination": "/ja/reshipi/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/evapi/",
+      "destination": "/ja/reshipi/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/evapi",
+      "destination": "/hi/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/evapi/",
+      "destination": "/hi/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/evapi",
+      "destination": "/tr/tarifler/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/evapi/",
+      "destination": "/tr/tarifler/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/evapi",
+      "destination": "/it/ricette/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/evapi/",
+      "destination": "/it/ricette/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/evapi",
+      "destination": "/ko/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/evapi/",
+      "destination": "/ko/recipes/cevapi/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/koshary",
+      "destination": "/ro/retete/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/koshary/",
+      "destination": "/ro/retete/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/koshary",
+      "destination": "/en/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/koshary/",
+      "destination": "/en/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/koshary",
+      "destination": "/es/recetas/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/koshary/",
+      "destination": "/es/recetas/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/koshary",
+      "destination": "/fr/recettes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/koshary/",
+      "destination": "/fr/recettes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/koshary",
+      "destination": "/de/rezepte/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/koshary/",
+      "destination": "/de/rezepte/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/koshary",
+      "destination": "/pt/receitas/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/koshary/",
+      "destination": "/pt/receitas/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/koshary",
+      "destination": "/ru/retsepty/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/koshary/",
+      "destination": "/ru/retsepty/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/koshary",
+      "destination": "/ar/wasafat/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/koshary/",
+      "destination": "/ar/wasafat/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/koshary",
+      "destination": "/zh/shipu/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/koshary/",
+      "destination": "/zh/shipu/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/koshary",
+      "destination": "/ja/reshipi/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/koshary/",
+      "destination": "/ja/reshipi/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/koshary",
+      "destination": "/hi/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/koshary/",
+      "destination": "/hi/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/koshary",
+      "destination": "/tr/tarifler/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/koshary/",
+      "destination": "/tr/tarifler/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/koshary",
+      "destination": "/it/ricette/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/koshary/",
+      "destination": "/it/ricette/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/koshary",
+      "destination": "/ko/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/koshary/",
+      "destination": "/ko/recipes/koshari/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/arepas",
+      "destination": "/ro/retete/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/arepas/",
+      "destination": "/ro/retete/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/arepas",
+      "destination": "/en/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/arepas/",
+      "destination": "/en/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/arepas",
+      "destination": "/es/recetas/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/arepas/",
+      "destination": "/es/recetas/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/arepas",
+      "destination": "/fr/recettes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/arepas/",
+      "destination": "/fr/recettes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/arepas",
+      "destination": "/de/rezepte/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/arepas/",
+      "destination": "/de/rezepte/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/arepas",
+      "destination": "/pt/receitas/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/arepas/",
+      "destination": "/pt/receitas/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/arepas",
+      "destination": "/ru/retsepty/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/arepas/",
+      "destination": "/ru/retsepty/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/arepas",
+      "destination": "/ar/wasafat/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/arepas/",
+      "destination": "/ar/wasafat/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/arepas",
+      "destination": "/zh/shipu/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/arepas/",
+      "destination": "/zh/shipu/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/arepas",
+      "destination": "/ja/reshipi/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/arepas/",
+      "destination": "/ja/reshipi/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/arepas",
+      "destination": "/hi/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/arepas/",
+      "destination": "/hi/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/arepas",
+      "destination": "/tr/tarifler/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/arepas/",
+      "destination": "/tr/tarifler/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/arepas",
+      "destination": "/it/ricette/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/arepas/",
+      "destination": "/it/ricette/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/arepas",
+      "destination": "/ko/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/arepas/",
+      "destination": "/ko/recipes/arepa/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/flemish-stew",
+      "destination": "/ro/retete/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/flemish-stew/",
+      "destination": "/ro/retete/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/flemish-stew",
+      "destination": "/en/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/flemish-stew/",
+      "destination": "/en/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/flemish-stew",
+      "destination": "/es/recetas/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/flemish-stew/",
+      "destination": "/es/recetas/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/flemish-stew",
+      "destination": "/fr/recettes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/flemish-stew/",
+      "destination": "/fr/recettes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/flemish-stew",
+      "destination": "/de/rezepte/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/flemish-stew/",
+      "destination": "/de/rezepte/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/flemish-stew",
+      "destination": "/pt/receitas/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/flemish-stew/",
+      "destination": "/pt/receitas/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/flemish-stew",
+      "destination": "/ru/retsepty/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/flemish-stew/",
+      "destination": "/ru/retsepty/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/flemish-stew",
+      "destination": "/ar/wasafat/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/flemish-stew/",
+      "destination": "/ar/wasafat/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/flemish-stew",
+      "destination": "/zh/shipu/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/flemish-stew/",
+      "destination": "/zh/shipu/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/flemish-stew",
+      "destination": "/ja/reshipi/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/flemish-stew/",
+      "destination": "/ja/reshipi/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/flemish-stew",
+      "destination": "/hi/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/flemish-stew/",
+      "destination": "/hi/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/flemish-stew",
+      "destination": "/tr/tarifler/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/flemish-stew/",
+      "destination": "/tr/tarifler/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/flemish-stew",
+      "destination": "/it/ricette/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/flemish-stew/",
+      "destination": "/it/ricette/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/flemish-stew",
+      "destination": "/ko/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/flemish-stew/",
+      "destination": "/ko/recipes/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/ramen/",
+      "destination": "/ro/retete/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/ramen/",
+      "destination": "/en/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/ramen/",
+      "destination": "/es/recetas/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/ramen/",
+      "destination": "/fr/recettes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/ramen/",
+      "destination": "/de/rezepte/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/ramen/",
+      "destination": "/pt/receitas/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/ramen/",
+      "destination": "/ru/retsepty/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/ramen/",
+      "destination": "/ar/wasafat/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/ramen/",
+      "destination": "/zh/shipu/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/ramen/",
+      "destination": "/ja/reshipi/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/ramen/",
+      "destination": "/hi/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/ramen/",
+      "destination": "/tr/tarifler/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/ramen/",
+      "destination": "/it/ricette/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/ramen/",
+      "destination": "/ko/recipes/classic-japanese-ramen/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/kottbullar/",
+      "destination": "/ro/retete/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/kottbullar/",
+      "destination": "/en/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/kottbullar/",
+      "destination": "/es/recetas/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/kottbullar/",
+      "destination": "/fr/recettes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/kottbullar/",
+      "destination": "/de/rezepte/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/kottbullar/",
+      "destination": "/pt/receitas/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/kottbullar/",
+      "destination": "/ru/retsepty/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/kottbullar/",
+      "destination": "/ar/wasafat/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/kottbullar/",
+      "destination": "/zh/shipu/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/kottbullar/",
+      "destination": "/ja/reshipi/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/kottbullar/",
+      "destination": "/hi/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/kottbullar/",
+      "destination": "/tr/tarifler/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/kottbullar/",
+      "destination": "/it/ricette/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/kottbullar/",
+      "destination": "/ko/recipes/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pork-schnitzel/",
+      "destination": "/ro/retete/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/pork-schnitzel/",
+      "destination": "/en/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/pork-schnitzel/",
+      "destination": "/es/recetas/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/pork-schnitzel/",
+      "destination": "/fr/recettes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/pork-schnitzel/",
+      "destination": "/de/rezepte/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/pork-schnitzel/",
+      "destination": "/pt/receitas/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/pork-schnitzel/",
+      "destination": "/ru/retsepty/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/pork-schnitzel/",
+      "destination": "/ar/wasafat/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/pork-schnitzel/",
+      "destination": "/zh/shipu/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/pork-schnitzel/",
+      "destination": "/ja/reshipi/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/pork-schnitzel/",
+      "destination": "/hi/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/pork-schnitzel/",
+      "destination": "/tr/tarifler/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/pork-schnitzel/",
+      "destination": "/it/ricette/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/pork-schnitzel/",
+      "destination": "/ko/recipes/kotlet-schabowy/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/dalmatinska-pasticada/",
+      "destination": "/ro/retete/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/dalmatinska-pasticada/",
+      "destination": "/en/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/dalmatinska-pasticada/",
+      "destination": "/es/recetas/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/dalmatinska-pasticada/",
+      "destination": "/fr/recettes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/dalmatinska-pasticada/",
+      "destination": "/de/rezepte/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/dalmatinska-pasticada/",
+      "destination": "/pt/receitas/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/dalmatinska-pasticada/",
+      "destination": "/ru/retsepty/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/dalmatinska-pasticada/",
+      "destination": "/ar/wasafat/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/dalmatinska-pasticada/",
+      "destination": "/zh/shipu/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/dalmatinska-pasticada/",
+      "destination": "/ja/reshipi/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/dalmatinska-pasticada/",
+      "destination": "/hi/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/dalmatinska-pasticada/",
+      "destination": "/tr/tarifler/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/dalmatinska-pasticada/",
+      "destination": "/it/ricette/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/dalmatinska-pasticada/",
+      "destination": "/ko/recipes/crni-rizot/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/pepi-n",
+      "destination": "/en/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/en/recipes/pepi-n/",
+      "destination": "/en/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/pepi-n",
+      "destination": "/ru/retsepty/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/retsepty/pepi-n/",
+      "destination": "/ru/retsepty/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/pepi-n",
+      "destination": "/ko/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/recipes/pepi-n/",
+      "destination": "/ko/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/pepi-n",
+      "destination": "/hi/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/recipes/pepi-n/",
+      "destination": "/hi/recipes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pepi-n",
+      "destination": "/ro/retete/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pepi-n/",
+      "destination": "/ro/retete/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/pepi-n",
+      "destination": "/es/recetas/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/es/recetas/pepi-n/",
+      "destination": "/es/recetas/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/pepi-n",
+      "destination": "/fr/recettes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/recettes/pepi-n/",
+      "destination": "/fr/recettes/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/pepi-n",
+      "destination": "/de/rezepte/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/de/rezepte/pepi-n/",
+      "destination": "/de/rezepte/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/pepi-n",
+      "destination": "/pt/receitas/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/receitas/pepi-n/",
+      "destination": "/pt/receitas/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/pepi-n",
+      "destination": "/ar/wasafat/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/wasafat/pepi-n/",
+      "destination": "/ar/wasafat/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/pepi-n",
+      "destination": "/zh/shipu/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/shipu/pepi-n/",
+      "destination": "/zh/shipu/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/pepi-n",
+      "destination": "/ja/reshipi/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/reshipi/pepi-n/",
+      "destination": "/ja/reshipi/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/pepi-n",
+      "destination": "/tr/tarifler/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/tarifler/pepi-n/",
+      "destination": "/tr/tarifler/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/pepi-n",
+      "destination": "/it/ricette/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/it/ricette/pepi-n/",
+      "destination": "/it/ricette/pepian/",
+      "permanent": true
+    },
+    {
+      "source": "/en/meniu-saptamanal(/?)",
+      "destination": "/en/weekly-meal-plan/",
+      "permanent": true
+    },
+    {
+      "source": "/en/meniu-saptamanal/:path*",
+      "destination": "/en/weekly-meal-plan/",
+      "permanent": true
+    },
+    {
+      "source": "/es/meniu-saptamanal(/?)",
+      "destination": "/es/plan-semanal/",
+      "permanent": true
+    },
+    {
+      "source": "/es/meniu-saptamanal/:path*",
+      "destination": "/es/plan-semanal/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/meniu-saptamanal(/?)",
+      "destination": "/fr/plan-semaine/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/meniu-saptamanal/:path*",
+      "destination": "/fr/plan-semaine/",
+      "permanent": true
+    },
+    {
+      "source": "/de/meniu-saptamanal(/?)",
+      "destination": "/de/wochenplan/",
+      "permanent": true
+    },
+    {
+      "source": "/de/meniu-saptamanal/:path*",
+      "destination": "/de/wochenplan/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/meniu-saptamanal(/?)",
+      "destination": "/pt/plano-semanal/",
+      "permanent": true
+    },
+    {
+      "source": "/pt/meniu-saptamanal/:path*",
+      "destination": "/pt/plano-semanal/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/meniu-saptamanal(/?)",
+      "destination": "/ru/nedelnoe-menyu/",
+      "permanent": true
+    },
+    {
+      "source": "/ru/meniu-saptamanal/:path*",
+      "destination": "/ru/nedelnoe-menyu/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/meniu-saptamanal(/?)",
+      "destination": "/ar/khitat-usbuiya/",
+      "permanent": true
+    },
+    {
+      "source": "/ar/meniu-saptamanal/:path*",
+      "destination": "/ar/khitat-usbuiya/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/meniu-saptamanal(/?)",
+      "destination": "/zh/zhoujicaidan/",
+      "permanent": true
+    },
+    {
+      "source": "/zh/meniu-saptamanal/:path*",
+      "destination": "/zh/zhoujicaidan/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/meniu-saptamanal(/?)",
+      "destination": "/ja/weekly-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/meniu-saptamanal/:path*",
+      "destination": "/ja/weekly-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/meniu-saptamanal(/?)",
+      "destination": "/hi/weekly-plan/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/meniu-saptamanal/:path*",
+      "destination": "/hi/weekly-plan/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/meniu-saptamanal(/?)",
+      "destination": "/tr/haftalik-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/tr/meniu-saptamanal/:path*",
+      "destination": "/tr/haftalik-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/it/meniu-saptamanal(/?)",
+      "destination": "/it/piano-settimanale/",
+      "permanent": true
+    },
+    {
+      "source": "/it/meniu-saptamanal/:path*",
+      "destination": "/it/piano-settimanale/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/meniu-saptamanal(/?)",
+      "destination": "/ko/jugan-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/meniu-saptamanal/:path*",
+      "destination": "/ko/jugan-menu/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/butter-chicken-murgh-makhani(/?)",
+      "destination": "/$1/butter-chicken/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/green-curry-gaeng-khiao-wan(/?)",
+      "destination": "/$1/green-curry/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/mango-sticky-rice-khao-niao-mamuang(/?)",
+      "destination": "/$1/mango-sticky-rice/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/pain-perdu-french-toast(/?)",
+      "destination": "/$1/pain-perdu/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/confit-de-canard-duck-confit(/?)",
+      "destination": "/$1/confit-de-canard/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/souffl-au-fromage-cheese-souffl(/?)",
+      "destination": "/$1/souffl-au-fromage/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/hal-szl-fisherman-s-soup(/?)",
+      "destination": "/$1/hal-szl/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/t-lt-tt-k-poszta-hungarian-stuffed-cabbage(/?)",
+      "destination": "/$1/t-lt-tt-k-poszta/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/k-rt-skal-cs-chimney-cake(/?)",
+      "destination": "/$1/k-rt-skal-cs/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/soml-i-galuska-soml-sponge-trifle(/?)",
+      "destination": "/$1/soml-i-galuska/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/asado-argentine-grill(/?)",
+      "destination": "/$1/asado/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/shakriyeh-lamb-in-yogurt-stew(/?)",
+      "destination": "/$1/shakriyeh/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/muhammara-walnut-pepper-dip(/?)",
+      "destination": "/$1/muhammara/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/maqluba-upside-down-rice(/?)",
+      "destination": "/$1/maqluba/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/yalanji-vegetarian-stuffed-grape-leaves(/?)",
+      "destination": "/$1/yalanji/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/tahchin-saffron-rice-cake(/?)",
+      "destination": "/$1/tahchin/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/zereshk-polo-barberry-rice-with-chicken(/?)",
+      "destination": "/$1/zereshk-polo/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/ash-e-reshteh-noodle-and-herb-soup(/?)",
+      "destination": "/$1/ash-e-reshteh/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/kuku-sabzi-persian-herb-frittata(/?)",
+      "destination": "/$1/kuku-sabzi/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/faloodeh-vermicelli-sorbet(/?)",
+      "destination": "/$1/faloodeh/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/manakish-za-atar-flatbread(/?)",
+      "destination": "/$1/manakish/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/ma-amoul-date-filled-cookies(/?)",
+      "destination": "/$1/ma-amoul/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/otak-otak-grilled-fish-paste(/?)",
+      "destination": "/$1/otak-otak/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/molokhia-jute-leaf-stew(/?)",
+      "destination": "/$1/molokhia/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/ta-ameya-egyptian-fava-bean-falafel(/?)",
+      "destination": "/$1/ta-ameya/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/om-ali-egyptian-bread-pudding(/?)",
+      "destination": "/$1/om-ali/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/feteer-meshaltet-egyptian-layered-flatbread(/?)",
+      "destination": "/$1/feteer-meshaltet/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/basbousa-egyptian-semolina-cake(/?)",
+      "destination": "/$1/basbousa/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/kitfo-ethiopian-spiced-beef-tartare(/?)",
+      "destination": "/$1/kitfo/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/shiro-wat-spiced-chickpea-flour-stew(/?)",
+      "destination": "/$1/shiro-wat/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/tibs-ethiopian-saut-ed-beef-with-rosemary(/?)",
+      "destination": "/$1/tibs/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/misir-wat-spiced-red-lentil-stew(/?)",
+      "destination": "/$1/misir-wat/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/gomen-ethiopian-saut-ed-collard-greens(/?)",
+      "destination": "/$1/gomen/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/soto-ayam-indonesian-turmeric-chicken-soup(/?)",
+      "destination": "/$1/soto-ayam/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/mie-goreng-indonesian-fried-noodles(/?)",
+      "destination": "/$1/mie-goreng/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/ayam-penyet-smashed-fried-chicken-with-sambal(/?)",
+      "destination": "/$1/ayam-penyet/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/nasi-uduk-fragrant-coconut-rice(/?)",
+      "destination": "/$1/nasi-uduk/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/klepon-glutinous-rice-balls-with-palm-sugar(/?)",
+      "destination": "/$1/klepon/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/aj-de-gallina-creamy-peruvian-chicken-in-yellow-chili-sauce(/?)",
+      "destination": "/$1/aj-de-gallina/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/anticuchos-peruvian-marinated-grilled-skewers(/?)",
+      "destination": "/$1/anticuchos/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/papa-a-la-huanca-na-potatoes-in-creamy-yellow-chili-sauce(/?)",
+      "destination": "/$1/papa-a-la-huanca-na/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/rocoto-relleno-peruvian-stuffed-hot-peppers(/?)",
+      "destination": "/$1/rocoto-relleno/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/suspiro-a-la-lime-a-peruvian-caramel-cream-with-port-meringue(/?)",
+      "destination": "/$1/suspiro-a-la-lime-a/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/sauerbraten-german-marinated-pot-roast(/?)",
+      "destination": "/$1/sauerbraten/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/rouladen-german-stuffed-beef-rolls(/?)",
+      "destination": "/$1/rouladen/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/k-sesp-tzle-german-cheese-noodles(/?)",
+      "destination": "/$1/k-sesp-tzle/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/kartoffelsalat-swabian-warm-potato-salad(/?)",
+      "destination": "/$1/kartoffelsalat/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/schwarzw-lder-kirschtorte-black-forest-cake(/?)",
+      "destination": "/$1/schwarzw-lder-kirschtorte/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/bitterballen-dutch-beef-croquettes(/?)",
+      "destination": "/$1/bitterballen/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/erwtensoep-dutch-split-pea-soup(/?)",
+      "destination": "/$1/erwtensoep/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/stroopwafel-dutch-syrup-waffle(/?)",
+      "destination": "/$1/stroopwafel/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/kibbeling-dutch-fried-fish-bites-with-garlic-sauce(/?)",
+      "destination": "/$1/kibbeling/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/oliebollen-dutch-new-year-s-doughnuts(/?)",
+      "destination": "/$1/oliebollen/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/suya-nigerian-peanut-spiced-beef-skewers(/?)",
+      "destination": "/$1/suya/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/puff-puff-nigerian-fried-dough-balls(/?)",
+      "destination": "/$1/puff-puff/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/moin-moin-nigerian-steamed-bean-pudding(/?)",
+      "destination": "/$1/moin-moin/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/akara-nigerian-black-eyed-pea-fritters(/?)",
+      "destination": "/$1/akara/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/chicken-karahi-pakistani-spiced-skillet-chicken(/?)",
+      "destination": "/$1/chicken-karahi/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/haleem-pakistani-slow-cooked-meat-and-lentil-stew(/?)",
+      "destination": "/$1/haleem/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/seekh-kebab-pakistani-grilled-minced-meat-skewers(/?)",
+      "destination": "/$1/seekh-kebab/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/sarson-da-saag-punjabi-mustard-greens-curry(/?)",
+      "destination": "/$1/sarson-da-saag/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/halwa-puri-pakistani-semolina-sweet-with-fried-bread(/?)",
+      "destination": "/$1/halwa-puri/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/piftie-romanian-jellied-pork(/?)",
+      "destination": "/$1/romanian-pork-aspic/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/tochitur-romanian-pork-stew(/?)",
+      "destination": "/$1/romanian-pork-stew/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/col-una-i-romanian-cheese-dumplings(/?)",
+      "destination": "/$1/romanian-cheese-dumplings/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/drob-de-miel-romanian-lamb-p-t(/?)",
+      "destination": "/$1/romanian-lamb-p-t/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/romanian-potato-musaca(/?)",
+      "destination": "/$1/romanian-potato-moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/(ro/retete|en/recipes|es/recetas|fr/recettes|de/rezepte|pt/receitas|ru/retsepty|ar/wasafat|zh/shipu|ja/reshipi|hi/recipes|tr/tarifler|it/ricette|ko/recipes)/mushroom-risotto(/?)",
+      "destination": "/$1/risotto/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/spaghete-carbonara(/?)",
+      "destination": "/ro/retete/spaghetti-carbonara/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/ciorb-de-burt(/?)",
+      "destination": "/ro/retete/tripe-soup/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/musaca-greceasc(/?)",
+      "destination": "/ro/retete/moussaka/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/curry-de-pui(/?)",
+      "destination": "/ro/retete/chicken-curry/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/bors(/?)",
+      "destination": "/ro/retete/borscht/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/cl-tite-americane(/?)",
+      "destination": "/ro/retete/pancakes/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pui-gong-bao(/?)",
+      "destination": "/ro/retete/kung-pao-chicken/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/chiftelu-e-suedeze(/?)",
+      "destination": "/ro/retete/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/soupe-l-oignon(/?)",
+      "destination": "/ro/retete/french-onion-soup/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/gula(/?)",
+      "destination": "/ro/retete/goulash/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/tajine(/?)",
+      "destination": "/ro/retete/chicken-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pui-dulce-acri-or(/?)",
+      "destination": "/ro/retete/sweet-and-sour-chicken/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/lohikeitto(/?)",
+      "destination": "/ro/retete/salmon-soup/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/zeam(/?)",
+      "destination": "/ro/retete/zeama/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/kanelbulle(/?)",
+      "destination": "/ro/retete/cinnamon-bun/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/sup-de-linte(/?)",
+      "destination": "/ro/retete/lentil-soup/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/k-ttbullar(/?)",
+      "destination": "/ro/retete/swedish-meatballs/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/karjalanpiirakka(/?)",
+      "destination": "/ro/retete/karelian-pie/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/b-nh-x-o(/?)",
+      "destination": "/ro/retete/banh-xeo/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/orez-cu-lapte-de-cocos(/?)",
+      "destination": "/ro/retete/coconut-rice/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/fasole-cu-c-rna-i(/?)",
+      "destination": "/ro/retete/beans-with-sausages/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/carbonade-flamande(/?)",
+      "destination": "/ro/retete/stoofvlees/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pui-kiev(/?)",
+      "destination": "/ro/retete/chicken-kiev/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/fricass-e-de-poulet(/?)",
+      "destination": "/ro/retete/chicken-fricass-e/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pui-moambe(/?)",
+      "destination": "/ro/retete/moambe-chicken/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pa-ticada(/?)",
+      "destination": "/ro/retete/pasticada/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/curry-japonez(/?)",
+      "destination": "/ro/retete/japanese-curry-rice/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/tagine-cu-miel(/?)",
+      "destination": "/ro/retete/lamb-tagine/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/pl-cint-a-ciobanului(/?)",
+      "destination": "/ro/retete/shepherd-s-pie/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/karjalanpaisti(/?)",
+      "destination": "/ro/retete/karelian-stew/",
+      "permanent": true
+    },
+    {
+      "source": "/ro/retete/ceviche-de-camar-n(/?)",
+      "destination": "/ro/retete/ceviche/",
+      "permanent": true
+    }
+  ]
+}
