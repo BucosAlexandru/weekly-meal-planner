@@ -66,6 +66,16 @@ async function logAttempt(email, outcome) {
   }
 }
 
+// EML-001: language of the code email (Supabase Auth user metadata `lang`,
+// read by the OP-13 templates). Body `lang` first, else the X-MP-Lang header;
+// anything outside the 14 page languages -> 'en'.
+const EMAIL_LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
+function emailLang(req, body) {
+  const raw = body.lang !== undefined && body.lang !== null && body.lang !== '' ? body.lang : req.headers?.['x-mp-lang'];
+  const lang = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  return EMAIL_LANGS.includes(lang) ? lang : 'en';
+}
+
 function clientIp(req) {
   const fwd = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
   return fwd || req.socket?.remoteAddress || 'unknown';
@@ -116,7 +126,7 @@ export default async function handler(req, res) {
     if (body.step === 'request') {
       if (limited(res, `del-req-ip:${clientIp(req)}`, IP_REQUEST_MAX)) return;
       if (limited(res, `del-req:${email}`, REQUEST_MAX)) { await logAttempt(email, 'rate_limited'); return; }
-      const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { lang: emailLang(req, body) } } });
       if (error) {
         console.error('[delete-my-data] code not sent:', error.message);
         await logAttempt(email, 'code_send_failed');

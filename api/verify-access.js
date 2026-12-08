@@ -42,6 +42,16 @@ const REFRESH_IP_MAX = 60;  // refreshes per client IP per hour
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_RE = /^\d{6,10}$/;
 
+// EML-001: language of the code email (Supabase Auth user metadata `lang`,
+// read by the OP-13 templates). Body `lang` first, else the X-MP-Lang header;
+// anything outside the 14 page languages -> 'en'.
+const EMAIL_LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
+function emailLang(req, body) {
+  const raw = body.lang !== undefined && body.lang !== null && body.lang !== '' ? body.lang : req.headers?.['x-mp-lang'];
+  const lang = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  return EMAIL_LANGS.includes(lang) ? lang : 'en';
+}
+
 function clientIp(req) {
   const fwd = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
   return fwd || req.socket?.remoteAddress || 'unknown';
@@ -100,7 +110,7 @@ export default async function handler(req, res) {
         return res.status(503).json({ error: 'verification_unavailable' });
       }
       if (!rows || rows.length === 0) return res.status(200).json({ sent: true }); // same answer, nothing sent
-      const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { lang: emailLang(req, body) } } });
       if (error) {
         console.error('[verify-access] code not sent:', error.message);
         return res.status(503).json({ error: 'verification_unavailable' });

@@ -1030,3 +1030,30 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-07T20:12Z · r-20261207-195327-6e3f · REC-001 · **REVIEW PASS** · Review-1 PASS 5/5 (code, 14-language strings read); review-2 PASS (attempt-2 delta: byte-identical code, sitemap = 14 homepage lastmod). Lows: legacy email-only
 - 2026-12-07T20:12Z · r-20261207-195327-6e3f · REC-001 · **DONE** · uncommitted wt:e43303cf71, gate full PASS, review PASS
 - 2026-12-07T20:13Z · r-20261207-195327-6e3f · — · **RUN END** · REC-001 DONE (OP-15), no commit; tasks: REC-001
+- 2026-12-08T06:36Z · human · EML-001 · **RUN APPROVED (risk=high)** · Owner 2026-12-08: 'Yes, OP-13' + 14-language rule. Local only, no commit.
+- 2026-12-08T06:36Z · human · EML-001 · **GRANT** · api/verify-access.js, api/delete-my-data.js — EML-001 edits API files changed by AC-003/GDPR-002 (uncommitted).
+- 2026-12-08T06:36Z · human · — · **BATCH STAGED** · OP13: EML-001
+- 2026-12-08T06:36Z · human · — · **BATCH ACTIVE** · OP13: Owner 2026-12-08: OP-13
+- 2026-12-08T06:36Z · r-20261208-063609-1005 · — · **RUN START** · clean start
+- 2026-12-08T06:36Z · r-20261208-063609-1005 · EML-001 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-08T06:36Z · r-20261208-063609-1005 · EML-001 · **BLOCKED** · grant missed public/js/pro-recovery.js (REC-001, uncommitted); restart before any edit
+- 2026-12-08T06:37Z · r-20261208-063609-1005 · — · **RUN END** · EML-001 restart (grant); tasks: EML-001
+- 2026-12-08T06:37Z · human · EML-001 · **GRANT** · api/verify-access.js, api/delete-my-data.js, public/js/pro-recovery.js — EML-001 edits API files (AC-003/GDPR-002) and pro-recovery.js (REC-001), all uncommitted.
+- 2026-12-08T06:37Z · human · EML-001 · **UNBLOCKED** · restart with full grant, no work lost (repair budget kept: 0/2)
+- 2026-12-08T06:37Z · human · — · **BATCH STAGED** · OP13b: EML-001
+- 2026-12-08T06:37Z · human · — · **BATCH ACTIVE** · OP13b: Owner 2026-12-08: OP-13
+- 2026-12-08T06:37Z · r-20261208-063710-99a5 · — · **RUN START** · clean start
+- 2026-12-08T06:37Z · r-20261208-063710-99a5 · EML-001 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-08T06:49Z · r-20261208-063710-99a5 · EML-001 · **BLOCKED** · AC1/AC2 changed in the backlog after start (header design, no test edit) → backlog FOREIGN; restart with work re-applied unchanged
+- 2026-12-08T06:49Z · r-20261208-063710-99a5 · — · **RUN END** · EML-001 restart (AC edit); tasks: EML-001
+- 2026-12-08T06:49Z · human · EML-001 · **UNBLOCKED** · restart after AC edit; work re-applied byte-identical (repair budget kept: 0/2)
+- 2026-12-08T06:49Z · human · — · **BATCH STAGED** · OP13c: EML-001
+- 2026-12-08T06:49Z · human · — · **BATCH ACTIVE** · OP13c: Owner 2026-12-08: OP-13
+- 2026-12-08T06:49Z · r-20261208-064940-fd40 · — · **RUN START** · clean start
+- 2026-12-08T06:50Z · r-20261208-064940-fd40 · EML-001 · **START** · attempt 3, base 31dde5ccaf
+- 2026-12-08T06:56Z · r-20261208-064940-fd40 · EML-001 · **GATE FAIL** · full; failed: no secrets committed
+- 2026-12-08T07:02Z · r-20261208-064940-fd40 · EML-001 · **GATE PASS** · full
+- 2026-12-08T07:05Z · r-20261208-064940-fd40 · EML-001 · **REVIEW** · submitted wt:80ba95a213
+- 2026-12-08T07:05Z · r-20261208-064940-fd40 · EML-001 · **REVIEW PASS** · Review-1 PASS 4/4 (all 14 languages read in both templates); review-2 PASS (delta: secret-scanner-safe assertion, identical pattern). Low: eq on missing .Data.l
+- 2026-12-08T07:06Z · r-20261208-064940-fd40 · EML-001 · **DONE** · uncommitted wt:80ba95a213, gate full PASS, review PASS
+- 2026-12-08T07:06Z · r-20261208-064940-fd40 · — · **RUN END** · EML-001 DONE (OP-13 code part), no commit; tasks: EML-001

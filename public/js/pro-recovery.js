@@ -25,6 +25,7 @@ export const RESEND_MS = 60 * 1000;
 export const HOUR_MS = 60 * 60 * 1000;
 export const MAX_CODES_PER_HOUR = 3;
 export const ENDPOINT = '/api/verify-access';
+export const LANG_HEADER = 'X-MP-Lang'; // EML-001: page language for the code email
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_RE = /^\d{6}$/;
 
@@ -770,10 +771,12 @@ export function createProRecovery({ lang = 'en', fetch: fetchFn, storage, now = 
   }
   function clearSession() { store.del(SESSION_KEY); }
 
-  async function post(body) {
+  // EML-001: `extraHeaders` carries X-MP-Lang on the `request` step only, so the
+  // code email arrives in the page language; the JSON bodies stay unchanged.
+  async function post(body, extraHeaders = {}) {
     let res;
     try {
-      res = await fetchFn(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      res = await fetchFn(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', ...extraHeaders }, body: JSON.stringify(body) });
     } catch (_) { return { status: 0, data: {} }; }
     let data = {};
     try { data = (await res.json()) || {}; } catch (_) { data = {}; }
@@ -821,7 +824,7 @@ export function createProRecovery({ lang = 'en', fetch: fetchFn, storage, now = 
     }
     const from = state.view;
     set({ email, emailInvalid: false, busy: true, msg: null });
-    const r = await post({ step: 'request', email });
+    const r = await post({ step: 'request', email }, { [LANG_HEADER]: curLang });
     if (r.status === 200 && r.data.sent === true) {
       const t = now();
       const codeTimes = [...state.codeTimes.filter(x => t - x < HOUR_MS), t];

@@ -1712,3 +1712,21 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/planner/pro-recovery.test.mjs`
 
 **Sources:** owner chat 2026-12-07; mockup docs/mockups/v2-pro-recovery-2026-12-07.html; api/verify-access.js; docs/ai/RELEASE_ACCEPTANCE_2026-12-02.md (M4); docs/ai/PREGATIRE_OP-11_OP-13_OP-14_2026-12-07.md (OP-13 email in 14 languages is a separate step).
+
+### EML-001 — Verification-code email in all 14 languages (OP-13 code part)
+
+**Meta:** area=X · priority=P1 · risk=high · deps=REC-001 · gate=full · autonomy=auto
+**Scope:** `api/verify-access.js`, `api/delete-my-data.js`, `public/js/pro-recovery.js`, `tests/security/**`, `tests/planner/**`, `docs/autonomous/reports/staged/OP-13/**`
+
+**Goal.** Owner, 2026-12-07/08 ("everything must be available in all languages"; "Yes, OP-13"; test SMTP = Mailtrap): the 6-digit code email that Supabase Auth sends for Pro recovery (REC-001) and data deletion must arrive in the user's page language. Supabase has one template per project, so the language travels as Auth user metadata and the template picks the text with Go template conditionals.
+
+**Acceptance criteria:**
+1. `api/verify-access.js` (step `request`) and `api/delete-my-data.js` (code request) accept an optional language from the JSON body field `lang` or, if absent, the request header `X-MP-Lang`, validated against exactly the 14 codes (ro, en, es, fr, de, pt, ru, ar, zh, ja, hi, tr, it, ko; anything else → `en`), and pass it as `options: { shouldCreateUser: true, data: { lang } }` to `signInWithOtp`. Nothing else in their behaviour, responses or rate limits changes; existing security tests unchanged and passing.
+2. `public/js/pro-recovery.js` sends the page language as the request header `X-MP-Lang` on the `request` step only; the JSON bodies of request/confirm/refresh stay exactly as they are (REC-001 tests pin them; no existing test is changed).
+3. `docs/autonomous/reports/staged/OP-13/` contains ready-to-paste Supabase Auth templates for **Magic Link** and **Confirm signup**: subject and HTML body, no links, no images, the code `{{ .Token }}` large and identical for everyone, and a short text block (your code / expires soon / single use / ignore if you did not ask) in **all 14 languages** selected with `{{ if eq .Data.lang "xx" }} … {{ else if … }} … {{ else }}` English `{{ end }}`; Arabic block `dir="rtl"`. Plus a README: where to paste them, OTP length 6, expiry, Mailtrap SMTP fields (no credentials), and the known limit: Supabase keeps the metadata from the user's FIRST code request, so a later request in another language still uses the first language (fallback English when unknown).
+4. Tests: verify-access/delete-my-data pass the validated lang to the (stubbed) Auth client, unknown/missing lang → `en`; pro-recovery sends lang; a template test parses the staged HTML and checks every one of the 14 codes has a non-empty block, the else-branch is English, `{{ .Token }}` appears, and there is no `href`/`<img`. Full gate passes; no existing test weakened.
+
+**Test commands:**
+- `node --test tests/security/eml001-code-email-lang.test.mjs`
+
+**Sources:** owner chat 2026-12-07/08; docs/ai/PREGATIRE_OP-11_OP-13_OP-14_2026-12-07.md (OP-13 section, session worktree).
