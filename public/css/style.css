@@ -1523,6 +1523,61 @@ button#manage-subscription:hover {
 
 .access-result { margin-top: 12px; font-size: 0.875rem; }
 
+/* REC-001: recover Pro on another device (mockup v2-pro-recovery-2026-12-07).
+   #access-card hosts the email → 6-digit code → session flow drawn by
+   public/js/pro-recovery.js. Logical properties only, so Arabic mirrors. */
+.pr-head--ok   { background: linear-gradient(135deg, var(--color-brand-light) 0%, var(--color-brand-soft) 100%); border-bottom-color: #bbf7d0; color: var(--color-brand); }
+.pr-head--warn { background: #fffbeb; border-bottom-color: #fde68a; color: #7a4a0c; }
+.pr-steps { font-size: 0.7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); margin-block-end: 8px; }
+.pr-lead  { font-size: 0.9rem; color: var(--ink-2); margin: 0 0 12px; overflow-wrap: anywhere; }
+.pr-form  { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.pr-form .access-input { min-width: 180px; }
+.pr-input--err { border-color: #b91c1c; background: #fef2f2; }
+.pr-otp {
+  font: 700 1.5rem/1 ui-monospace, Consolas, monospace;
+  letter-spacing: .5em;
+  text-align: center;
+  inline-size: 11.5ch;
+  padding-block: 10px;
+  padding-inline: .5em 0;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.pr-otp:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+.pr-meta  { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--ink-3); margin-block-start: 10px; }
+.pr-row   { display: flex; flex-wrap: wrap; gap: 10px; margin-block-end: 4px; }
+.pr-link {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: 0.82rem; font-weight: 600;
+  color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px;
+}
+.pr-link--muted { color: var(--ink-3); font-weight: 500; }
+.pr-link[hidden], .pr-timer[hidden], .pr-entry[hidden] { display: none; }
+.pr-msg { border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; margin-block-start: 12px; }
+.pr-msg .pr-link { margin-inline-start: 6px; }
+.pr-msg--info { background: var(--blue-light); color: #1e3a8a; }
+.pr-msg--err  { background: #fef2f2; color: #b91c1c; }
+.pr-msg--warn { background: #fffbeb; color: #7a4a0c; }
+.pr-small { font-size: 0.75rem; color: var(--ink-3); margin: 10px 0 0; }
+.pr-small--warn { color: #7a4a0c; font-weight: 600; }
+.pr-pill { display: inline-block; background: var(--color-brand-soft); color: var(--color-brand); font-weight: 700; font-size: 0.75rem; border-radius: var(--r-full); padding: 3px 10px; }
+.pr-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pr-entry {
+  flex-basis: 100%;
+  text-align: end;
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .pr-form { flex-direction: column; align-items: stretch; }
+  .pr-form .access-input, .pr-form .btn { inline-size: 100%; }
+  .pr-otp { inline-size: 100%; }
+  .pr-row .btn { inline-size: 100%; justify-content: center; }
+  .pr-entry { text-align: center; }
+}
+
 /* ================================================
    SEO PARAGRAPH
    ================================================ */

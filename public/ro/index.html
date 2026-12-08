@@ -331,33 +331,9 @@
         <div id="pdf-list"></div>
       </div>
 
-      <!-- ── Premium Access ── -->
-      <section class="access-section no-print" id="access-card" aria-label="Premium access">
-        <div class="access-header">
-          <i class="bi bi-gem" aria-hidden="true"></i>
-          <span data-i18n="banner.unlock">Already paid? Unlock unlimited PDF downloads</span>
-        </div>
-        <div class="access-body">
-          <div class="access-form">
-            <input type="email"
-                   id="emailInput"
-                   class="access-input"
-                   data-i18n-placeholder="input.email"
-                   placeholder="your@email.com"
-                   autocomplete="email"
-                   aria-label="Email address for premium access">
-            <button id="verifyBtn" class="btn btn-verify" type="button" data-i18n="btn.verify">
-              Verifică Email
-            </button>
-          </div>
-          <div id="result" class="access-result" role="status" aria-live="polite"></div>
-          <button id="manage-subscription" class="btn btn-manage-sub mt-2" type="button"
-                  style="display:none" data-i18n="btn.manage">
-            <i class="bi bi-gear-fill" aria-hidden="true"></i>
-            Manage subscription
-          </button>
-        </div>
-      </section>
+      <!-- REC-001:pro-recovery:start -->
+      <section class="access-section pro-recovery no-print" id="access-card" data-pr-root lang="ro" dir="ltr" aria-labelledby="pr-head"><div class="access-header pr-head" id="pr-head">💎 Recuperează Pro pe acest dispozitiv</div><div class="access-body pr-body"><div class="pr-steps">Pasul 1 din 2</div><p class="pr-lead">Scrie emailul cu care ai plătit. Îți trimitem un cod din 6 cifre.</p><form class="pr-form" data-pr-form="email" novalidate><label class="pr-sr" for="pr-email">Emailul folosit la plată</label><input id="pr-email" class="access-input pr-input" type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="Emailul folosit la plată" value=""><button type="submit" class="btn btn-verify pr-send">Trimite codul</button></form><div class="pr-live" aria-live="polite"></div><p class="pr-small">Nu e nevoie de parolă sau de o plată nouă. Folosim emailul doar ca să trimitem codul.</p></div></section>
+      <!-- REC-001:pro-recovery:end -->
 
       <!-- ── SEO Paragraph ── -->
       <div class="seo-paragraph" id="seo-paragraph">

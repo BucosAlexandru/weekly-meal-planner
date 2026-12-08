@@ -1686,3 +1686,29 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node scripts/smoke-analytics.mjs`
 
 **Sources:** owner chat 2026-12-07; PAY-001 evidence.
+
+### REC-001 — Recover Pro on another device: email → 6-digit code → session (OP-15, 14 languages)
+
+**Meta:** area=X · priority=P1 · risk=high · deps=AC-003 · gate=full · autonomy=auto
+**Scope:** `public/js/pro-recovery.js`, `public/js/app.js`, `public/js/i18n.js`, `public/css/style.css`, `public/css/style.min.css`, `scripts/generate-content.mjs`, `public/index.html`, `public/*/index.html`, `public/sitemap.xml`, `scripts/sitemap-lastmod.json`, `tests/planner/**`, `tests/security/**`
+
+**Goal.** Owner, 2026-12-07: approved the mockup `docs/mockups/v2-pro-recovery-2026-12-07.html` (session worktree claude/unruffled-babbage-3e8a3d) with its 5 decisions as proposed ("Mockup + push A3"), and requires that Pro recovery "and all the rest" exist in **all 14 languages**. The backend `/api/verify-access` (AC-003: steps `request` → `confirm`, `refresh`) is done, but no screen uses it (release report M4).
+
+**Approved decisions (from the mockup):**
+1. Entry point: a link "Ai deja Pro? Recuperează-l" (14 languages) under the Pay & Download button; the code flow **replaces** the current `#access-card` "Verifică Email" box (email-only unlock via `/api/check-access` is no longer offered to users as a way to unlock Pro on a new device).
+2. After "Send code": the same neutral text for every address ("If this address has Pro, we sent you a code"), matching the backend's `{sent:true}` for unknown emails.
+3. Code: 6 digits, auto-submit on the 6th digit; "resend" enabled after 60 s; client-side hint of at most 3 codes per hour; `429 rate_limited` shows the wait from `retryAfterSec`.
+4. After success: store the returned session; refresh it with `step: 'refresh'` on later visits; a link "Sign out on this device" clears it locally (no server sign-out exists).
+5. Expired Pro (`found:true, active:false`): show the end date and a Renew button (opens the normal checkout), not an error.
+
+**Acceptance criteria:**
+1. New module `public/js/pro-recovery.js` (ES module, imported by `app.js`) implements decisions 1–5 against the real `/api/verify-access` contract (request/confirm/refresh bodies and every response listed in the mockup's mapping table: 200 sent, 400 invalid_email / invalid_code, 429 rate_limited, 503 verification_unavailable, 401 invalid_session, 500 / network). Wrong and expired code share one message (the backend cannot tell them apart).
+2. **Every user-facing string of the feature (link, titles, labels, buttons, hints, all error and success texts, sign-out, renew) exists in all 14 languages** (ro, en, es, fr, de, pt, ru, ar, zh, ja, hi, tr, it, ko) in `i18n.js` (or one map in the module), chosen by the page language; Arabic renders RTL. A test checks that every key has exactly the 14 codes, none empty, none a copy of the English text outside `en`.
+3. `#access-card` in the generated homepages (via `scripts/generate-content.mjs`) and in `app.js` hosts the new flow; all affected pages regenerated (`npm run content`), page/sitemap counts unchanged; CSS follows the mockup and the 375 px mobile layout; `style.min.css` rebuilt if CSS changes.
+4. Premium gating stays server-verified: Pro is shown only from a `verify-access` answer with `active:true` (or an existing valid session refresh); no client-only unlock is added; the session token is never logged or sent anywhere but `/api/verify-access`; no email or code in analytics events.
+5. Offline tests in `tests/planner/` (DOM via the existing test helpers, `fetch` stubbed): request → confirm success; neutral text for unknown email; invalid code; 429 with retry text; 503; expired Pro → renew; refresh on reload; sign-out clears storage; 6-digit auto-submit; 60 s resend lock. Full gate passes; no existing test weakened.
+
+**Test commands:**
+- `node --test tests/planner/pro-recovery.test.mjs`
+
+**Sources:** owner chat 2026-12-07; mockup docs/mockups/v2-pro-recovery-2026-12-07.html; api/verify-access.js; docs/ai/RELEASE_ACCEPTANCE_2026-12-02.md (M4); docs/ai/PREGATIRE_OP-11_OP-13_OP-14_2026-12-07.md (OP-13 email in 14 languages is a separate step).

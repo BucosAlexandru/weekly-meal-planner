@@ -319,33 +319,9 @@
         <div id="pdf-list"></div>
       </div>
 
-      <!-- ── Premium Access ── -->
-      <section class="access-section no-print" id="access-card" aria-label="Premium access">
-        <div class="access-header">
-          <i class="bi bi-gem" aria-hidden="true"></i>
-          <span data-i18n="banner.unlock">Already paid? Unlock unlimited PDF downloads</span>
-        </div>
-        <div class="access-body">
-          <div class="access-form">
-            <input type="email"
-                   id="emailInput"
-                   class="access-input"
-                   data-i18n-placeholder="input.email"
-                   placeholder="your@email.com"
-                   autocomplete="email"
-                   aria-label="Email address for premium access">
-            <button id="verifyBtn" class="btn btn-verify" type="button" data-i18n="btn.verify">
-              Verifică Email
-            </button>
-          </div>
-          <div id="result" class="access-result" role="status" aria-live="polite"></div>
-          <button id="manage-subscription" class="btn btn-manage-sub mt-2" type="button"
-                  style="display:none" data-i18n="btn.manage">
-            <i class="bi bi-gear-fill" aria-hidden="true"></i>
-            Manage subscription
-          </button>
-        </div>
-      </section>
+      <!-- REC-001:pro-recovery:start -->
+      <section class="access-section pro-recovery no-print" id="access-card" data-pr-root lang="ko" dir="ltr" aria-labelledby="pr-head"><div class="access-header pr-head" id="pr-head">💎 이 기기에서 Pro 복원</div><div class="access-body pr-body"><div class="pr-steps">1/2단계</div><p class="pr-lead">결제할 때 사용한 이메일을 입력하세요. 6자리 코드를 보내 드립니다.</p><form class="pr-form" data-pr-form="email" novalidate><label class="pr-sr" for="pr-email">결제에 사용한 이메일</label><input id="pr-email" class="access-input pr-input" type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="결제에 사용한 이메일" value=""><button type="submit" class="btn btn-verify pr-send">코드 보내기</button></form><div class="pr-live" aria-live="polite"></div><p class="pr-small">비밀번호도, 새 결제도 필요 없습니다. 이메일은 코드 전송에만 사용합니다.</p></div></section>
+      <!-- REC-001:pro-recovery:end -->
 
       <!-- ── SEO Paragraph ── -->
       <div class="seo-paragraph" id="seo-paragraph">

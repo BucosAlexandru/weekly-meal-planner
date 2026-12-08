@@ -25,6 +25,7 @@ import { RATINGS_KEY, parseRatings, ratingOf, sortByRating } from './ratings.js'
 import { panelHtml } from './recipe-panel.js';
 import { availableCriteria, filterByCriterion } from './reroll-criteria.js';
 import { HOUSEHOLD_KEY, parseHousehold, stepHousehold, canStep, recipeFactor, scaledCost } from './household.js';
+import { mountProRecovery } from './pro-recovery.js'; // REC-001
 
 // ===== Live counts (single source of truth for discovery/FAQ/stats copy)
 // Round recipes down to the nearest 100 so the "X+" marketing copy stays
@@ -381,6 +382,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const langSwitcher = document.getElementById('lang-switcher');
   const resultDiv    = document.getElementById('result');
   const currencySelUI = document.getElementById('currency-select');
+  // REC-001: Pro recovery card controller (mounted further down, next to the
+  // premium-access code); declared here so earlier calls see null, not a TDZ.
+  let _proRecovery = null;
+  let _proFromSession = false;
   // ---------- PLAN MODE: 'meal' | 'day' | 'week' ----------
   window._planMode = window._planMode || 'week';
   // PL-004 (D13): up to 10 undoable planner steps, page memory only. Declared
@@ -3897,6 +3902,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Keep the gold upsell strip in sync with premium state (removed once paid).
   if (typeof enhanceExportSection === 'function') enhanceExportSection();
+  // REC-001: the "Already have Pro?" link under Pay & Download hides with Pro.
+  if (_proRecovery) _proRecovery.sync();
 }
 (function setSeasonTheme(){
   const now = new Date();
@@ -6537,6 +6544,8 @@ function applyTranslations() {
   if (manageBtn) {
     manageBtn.textContent = i18n[lang]["btn.manage"] || "Manage subscription";
   }
+  // REC-001: the Pro recovery card draws its own 14-language strings.
+  if (_proRecovery) _proRecovery.setLang(lang);
   // 4) Titlul paginii
   if (i18n[lang].title) {
     document.title = i18n[lang].title;
@@ -6623,13 +6632,13 @@ function applyTranslations() {
     if (stripeSessionId && !knownEmail) {
       fetch(`/api/check-access?session_id=${encodeURIComponent(stripeSessionId)}`)
         .then(r => r.json())
-        .then(({ active, email }) => {
+        .then(({ active, email, until }) => {
           if (!active || !email) return;
           try { localStorage.setItem('mp:lastEmail', email); } catch (_) {}
           window.verifiedEmail = email;
           const emailField = document.getElementById('emailInput');
           if (emailField && !emailField.value) emailField.value = email;
-          if (typeof revealSwitchAccount === 'function') revealSwitchAccount();
+          if (typeof revealSwitchAccount === 'function') revealSwitchAccount(until);
           const manage = document.getElementById('manage-subscription');
           if (manage) manage.style.display = 'inline-block';
         })
@@ -6904,6 +6913,11 @@ function switchAccount() {
   try { localStorage.removeItem('mp:lastEmail'); } catch (_) {}
   window.hasUnlimited = false;
   window.verifiedEmail = null;
+  window.currentUserEmail = null;
+  // REC-001: also drop the verified Pro session of this browser and put the
+  // recovery card back on step 1 (no server sign-out exists).
+  _proFromSession = false;
+  if (_proRecovery) _proRecovery.clear();
   // Drop the cached Stripe customer so a new checkout/portal isn't opened
   // against the forgotten account's customer id.
   window.currentStripeCustomerId = null;
@@ -6935,7 +6949,12 @@ function switchAccount() {
 // Lazily create the small "Switch account" control (once), placed right
 // after Manage subscription, and reveal it. Shown only while premium is
 // active in this tab; hidden again by switchAccount() and on re-verify.
-function revealSwitchAccount() {
+function revealSwitchAccount(until) {
+  // REC-001: the recovery card shows the active state and its own "Sign out on
+  // this device" link (which runs switchAccount); portal.js reads
+  // currentUserEmail now that the old #emailInput is gone.
+  if (window.verifiedEmail) window.currentUserEmail = window.verifiedEmail;
+  if (_proRecovery) _proRecovery.markActive({ email: window.verifiedEmail || null, until });
   if (!manageBtn || !manageBtn.parentNode) return;
   let btn = document.getElementById('switch-account');
   if (!btn) {
@@ -6965,7 +6984,7 @@ function revealSwitchAccount() {
   // SEC-003: email in a POST body, never in the URL (logs, history, Referer)
   fetch('/api/check-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: hintEmail }) })
     .then(r => r.json())
-    .then(({ active }) => {
+    .then(({ active, until }) => {
       if (!active) {
         try { localStorage.removeItem('mp:lastEmail'); } catch (_) {}
         return;
@@ -6978,13 +6997,65 @@ function revealSwitchAccount() {
       // Premium preview panel only makes sense for non-premium users.
       document.getElementById('hp-premium-preview')?.remove();
       if (manageBtn) manageBtn.style.display = 'inline-block';
-      revealSwitchAccount();
+      revealSwitchAccount(until);
       if (typeof updateButtonState === 'function') updateButtonState();
       if (typeof updateContentNav === 'function') updateContentNav(lang);
       if (typeof refreshStickyUpgrade === 'function') refreshStickyUpgrade();
     })
     .catch(() => { /* network blip — user can re-verify manually */ });
 })();
+
+// ── REC-001 (OP-15): recover Pro on another device ─────────────────────────
+// #access-card hosts the email → 6-digit code → session flow of
+// public/js/pro-recovery.js (POST /api/verify-access only). Pro is switched on
+// here ONLY from a verify-access answer with active:true (confirm, or the
+// refresh of the session stored in this browser) — never from the client.
+// The session token stays inside the module (never on window, never logged).
+function applyProFromSession(email) {
+  _proFromSession = true;
+  window.hasUnlimited = true;
+  // The PDF endpoint still authorises by email (legacy path): hand it the
+  // verified address, and portal.js the same for Manage subscription.
+  window.verifiedEmail = email || null;
+  window.currentUserEmail = email || null;
+  const pricingEl = document.getElementById('pricing-section');
+  if (pricingEl) pricingEl.style.display = 'none';
+  document.getElementById('hp-premium-preview')?.remove();
+  if (typeof updateButtonState === 'function') updateButtonState();
+  if (typeof updateContentNav === 'function') updateContentNav(lang);
+  if (typeof refreshStickyUpgrade === 'function') refreshStickyUpgrade();
+}
+function dropProFromSession() {
+  // Only undo what the session itself switched on (fails closed).
+  if (!_proFromSession) return;
+  _proFromSession = false;
+  window.hasUnlimited = false;
+  window.verifiedEmail = null;
+  window.currentUserEmail = null;
+  const pricingEl = document.getElementById('pricing-section');
+  if (pricingEl) pricingEl.style.display = '';
+  if (typeof renderPremiumPreview === 'function') renderPremiumPreview();
+  if (typeof setupScrollFadeIn === 'function') setupScrollFadeIn();
+  if (typeof updateButtonState === 'function') updateButtonState();
+  if (typeof updateContentNav === 'function') updateContentNav(lang);
+  if (typeof refreshStickyUpgrade === 'function') refreshStickyUpgrade();
+}
+_proRecovery = mountProRecovery({
+  lang,
+  hooks: {
+    isPremium: () => !!window.hasUnlimited,
+    onAccess: ({ active, email }) => { if (active) applyProFromSession(email); else dropProFromSession(); },
+    onSessionEnded: () => dropProFromSession(),
+    onSignOut: () => switchAccount(),
+    // Expired Pro → the normal checkout (checkout.js owns #pay-btn).
+    onRenew: () => document.getElementById('pay-btn')?.click(),
+    onPdf: () => {
+      if (lang === 'ar') return; // same temporary Arabic PDF block as the other buttons
+      if (window.mpTrack) window.mpTrack('pdf_click', { tier: 'premium' });
+      exportShoppingListToPDF();
+    },
+  },
+});
 
 // Sticky upgrade pill — wire observers once. applyTranslations() handles
 // the text + visibility refresh on every language switch and on premium
@@ -7066,7 +7137,7 @@ if (verifyBtn && emailInput && resultDiv) {
       // Manage-subscription click is wired globally in public/js/portal.js
       // (delegated handler). Just toggle visibility here.
       if (manageBtn) manageBtn.style.display = 'inline-block';
-      revealSwitchAccount();
+      revealSwitchAccount(until);
       // Drop the premium preview panel — paying users don't need the upsell.
       document.getElementById('hp-premium-preview')?.remove();
       if (typeof updateButtonState === 'function') updateButtonState();

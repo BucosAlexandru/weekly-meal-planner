@@ -29,6 +29,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { splitLongIngredients, howToSteps } from './lib/recipe-jsonld.mjs'; // SEO-001
+import { cardSectionHtml as proRecoveryCardHtml } from '../public/js/pro-recovery.js'; // REC-001
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT      = path.resolve(__dirname, '..');
@@ -5461,6 +5462,38 @@ function injectPremiumHead(filePath) {
   return false;
 }
 
+// REC-001 (OP-15): the homepage #access-card hosts the Pro recovery flow
+// (email → 6-digit code → session, public/js/pro-recovery.js) instead of the
+// old email-only "Verifică Email" box. The first build replaces the legacy
+// hand-written block (from its "Premium Access" comment to the end of the
+// section); later builds replace the content between the REC-001 markers, so
+// re-runs are idempotent. The markup is the module's own step-1 render, so the
+// first paint matches what the module draws.
+const PRO_RECOVERY_START = '<!-- REC-001:pro-recovery:start -->';
+const PRO_RECOVERY_END   = '<!-- REC-001:pro-recovery:end -->';
+function injectProRecoveryCard(filePath, lc_code) {
+  if (!fs.existsSync(filePath)) return false;
+  let html = fs.readFileSync(filePath, 'utf8');
+  const original = html;
+  const block = PRO_RECOVERY_START + '\n      ' + proRecoveryCardHtml(lc_code) + '\n      ' + PRO_RECOVERY_END;
+  const s0 = html.indexOf(PRO_RECOVERY_START);
+  const e0 = html.indexOf(PRO_RECOVERY_END);
+  if (s0 !== -1 && e0 > s0) {
+    html = html.slice(0, s0) + block + html.slice(e0 + PRO_RECOVERY_END.length);
+  } else {
+    const legacyStart = html.indexOf('<!-- ── Premium Access ── -->');
+    const cardIdx = html.indexOf('id="access-card"');
+    const legacyEnd = cardIdx === -1 ? -1 : html.indexOf('</section>', cardIdx);
+    if (legacyStart === -1 || legacyEnd === -1 || legacyStart > cardIdx) return false;
+    html = html.slice(0, legacyStart) + block + html.slice(legacyEnd + '</section>'.length);
+  }
+  if (html !== original) {
+    fs.writeFileSync(filePath, html, 'utf8');
+    return true;
+  }
+  return false;
+}
+
 /* ════════════════════════════════════════════════════════════════
    WRITE ALL FILES
    ════════════════════════════════════════════════════════════════ */
@@ -5554,6 +5587,14 @@ for (const lc_code of Object.keys(LANG_CONFIGS)) {
 }
 if (injectPremiumHead(path.join(PUBLIC, 'index.html'))) premiumHeadInjected++;
 console.log(`✅ ${premiumHeadInjected}/15 SPA homepages got the premium head (theme-color + Fraunces + premium-polish.css)`);
+
+// ── REC-001: Pro recovery card in #access-card, ALL 14 SPA homes + root (ro) ──
+let proRecoveryCards = 0;
+for (const lc_code of Object.keys(LANG_CONFIGS)) {
+  if (injectProRecoveryCard(path.join(PUBLIC, lc_code, 'index.html'), lc_code)) proRecoveryCards++;
+}
+if (injectProRecoveryCard(path.join(PUBLIC, 'index.html'), 'ro')) proRecoveryCards++;
+console.log(`✅ ${proRecoveryCards}/15 SPA homepages updated with the Pro recovery card`);
 
 // Image-resolution summary. Not a build error — degraded UX, but pages still
 // render. Some of these are rescued at runtime by content.js's parallel IMG
