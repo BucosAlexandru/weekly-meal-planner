@@ -1730,3 +1730,21 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/security/eml001-code-email-lang.test.mjs`
 
 **Sources:** owner chat 2026-12-07/08; docs/ai/PREGATIRE_OP-11_OP-13_OP-14_2026-12-07.md (OP-13 section, session worktree).
+
+### UI-002 — Homepage header stays sticky under the winter theme
+
+**Meta:** area=X · priority=P1 · risk=low · deps=none · gate=full · autonomy=auto
+**Scope:** `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-08: on the homepage the menu scrolls away, while on every other page it stays stuck at the top. Cause: the Dec–Jan winter theme (`theme-winter`, set by `app.js` only on the homepage/planner) puts `.app-header` in the `position: relative; z-index: 2` rule, which overrides `.app-header { position: sticky; top: 0; z-index: 200 }`. Same one-rule fix as the production hotfix on `main` (b771f2a513).
+
+**Acceptance criteria:**
+1. `body.theme-winter .app-header` is no longer in the `position: relative` rule; a separate rule sets `position: sticky; top: 0; z-index: 200` (above the snow layers at z-index 0/1). `.app-main` and `.hero` keep `position: relative; z-index: 2`.
+2. Snow layers, print and pdf-exporting rules unchanged.
+3. `public/css/style.min.css` rebuilt with `npm run build:css`.
+4. New `tests/planner/winter-sticky-header.test.mjs` checks both points in `style.css` and `style.min.css`. Full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/winter-sticky-header.test.mjs`
+
+**Sources:** owner chat 2026-12-08; production hotfix b771f2a513.

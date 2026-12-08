@@ -2559,8 +2559,9 @@ body.theme-winter:not(.pdf-exporting)::after {
 }
 
 body.theme-winter .app-main,
-body.theme-winter .hero,
-body.theme-winter .app-header { position: relative; z-index: 2; }
+body.theme-winter .hero { position: relative; z-index: 2; }
+/* Header stays sticky in winter too (above the snow layers at z-index 0/1). */
+body.theme-winter .app-header { position: sticky; top: 0; z-index: 200; }
 
 @media print {
   body.theme-winter::before,

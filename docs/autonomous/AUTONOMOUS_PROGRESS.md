@@ -1057,3 +1057,13 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-08T07:05Z · r-20261208-064940-fd40 · EML-001 · **REVIEW PASS** · Review-1 PASS 4/4 (all 14 languages read in both templates); review-2 PASS (delta: secret-scanner-safe assertion, identical pattern). Low: eq on missing .Data.l
 - 2026-12-08T07:06Z · r-20261208-064940-fd40 · EML-001 · **DONE** · uncommitted wt:80ba95a213, gate full PASS, review PASS
 - 2026-12-08T07:06Z · r-20261208-064940-fd40 · — · **RUN END** · EML-001 DONE (OP-13 code part), no commit; tasks: EML-001
+- 2026-12-08T13:21Z · human · UI-002 · **GRANT** · public/css/style.css, public/css/style.min.css — owner 2026-12-08: winter sticky header fix touches the shared stylesheet
+- 2026-12-08T13:21Z · human · — · **BATCH STAGED** · ui-002-winter-sticky: UI-002
+- 2026-12-08T13:21Z · human · — · **BATCH ACTIVE** · ui-002-winter-sticky: owner 2026-12-08: apply the winter sticky header fix to the preview version
+- 2026-12-08T13:21Z · r-20261208-132123-c927 · — · **RUN START** · clean start
+- 2026-12-08T13:22Z · r-20261208-132123-c927 · UI-002 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-08T13:27Z · r-20261208-132123-c927 · UI-002 · **GATE PASS** · full
+- 2026-12-08T13:28Z · r-20261208-132123-c927 · UI-002 · **REVIEW** · submitted wt:fe45ae5f4c
+- 2026-12-08T13:31Z · r-20261208-132123-c927 · UI-002 · **REVIEW PASS** · Independent review: 4/4 AC met; min matches esbuild; test meaningful; modals z>=1040 stay above header
+- 2026-12-08T13:32Z · r-20261208-132123-c927 · UI-002 · **DONE** · uncommitted wt:fe45ae5f4c, gate full PASS, review PASS
+- 2026-12-08T13:32Z · r-20261208-132123-c927 · — · **RUN END** · UI-002 DONE (winter sticky header); tasks: UI-002
