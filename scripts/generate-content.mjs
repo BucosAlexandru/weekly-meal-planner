@@ -2302,6 +2302,7 @@ ${makeNav(lc, NAV_URL_FOR.planIndex())}
 </main>
 ${makeFooter(lc, NAV_URL_FOR.planIndex())}
 <script src="/js/analytics.min.js" data-page-type="plan_index" defer></script>
+<script type="module" src="/js/holiday-plans.js"></script>
 </body></html>`;
 }
 

@@ -2482,35 +2482,79 @@ body.theme-winter:not(.pdf-exporting)::before {
   opacity: .9;
 }
 
-body.theme-winter:not(.pdf-exporting)::after {
+/* XMAS-001 snow (from V2 UI-003). It lives on html::after because
+   premium-polish.css owns body::after (mouse-follow glow, opacity 0), which hid
+   the old snow rule. Above the content (150), below the sticky header (200);
+   clicks pass through. */
+html:has(body.theme-winter:not(.pdf-exporting))::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 150;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.85) 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255,255,255,.65) 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255,255,255,.45) 1px, transparent 1.6px);
-  background-size: 120px 120px, 170px 170px, 240px 240px;
-  background-position: 0 0, 40px 60px, 80px 20px;
-  animation: snowFall 14s linear infinite;
-  opacity: .85;
+    radial-gradient(circle, rgba(255,255,255,.95) 2px, rgba(255,255,255,0) 3px),
+    radial-gradient(circle, rgba(170,200,230,.75) 1.5px, rgba(170,200,230,0) 2.5px),
+    radial-gradient(circle, rgba(255,255,255,.8) 1.5px, rgba(255,255,255,0) 2.5px),
+    radial-gradient(circle, rgba(150,185,220,.55) 1px, rgba(150,185,220,0) 2px);
+  background-size: 180px 180px, 230px 230px, 140px 140px, 300px 300px;
+  background-position: 0 0, 60px 90px, 30px 40px, 120px 10px;
+  filter: drop-shadow(0 0 1px rgba(90,120,160,.35));
+  animation: winterSnowFall 18s linear infinite;
+  opacity: .9;
 }
 
-@keyframes snowFall {
-  0%   { transform: translateY(-12vh); }
-  100% { transform: translateY(110vh); }
+@keyframes winterSnowFall {
+  0%   { background-position: 0 0, 60px 90px, 30px 40px, 120px 10px; }
+  100% { background-position: 40px 180px, 20px 320px, 70px 180px, 90px 310px; }
 }
+
+/* XMAS-001 holiday lights (V2 UI-004, owner's variant A), 1 Dec - 6 Jan:
+   blurred red/gold/green spots with a slow pulse, below the snow and header. */
+html:has(body.theme-holiday:not(.pdf-exporting))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 140;
+  background:
+    radial-gradient(circle at  8% 22%, rgba(255,90,80,.30) 0 10px, rgba(255,90,80,0) 26px),
+    radial-gradient(circle at 21% 68%, rgba(255,200,90,.30) 0 12px, rgba(255,200,90,0) 30px),
+    radial-gradient(circle at 34% 12%, rgba(120,210,130,.26) 0 9px, rgba(120,210,130,0) 24px),
+    radial-gradient(circle at 47% 84%, rgba(255,90,80,.24) 0 11px, rgba(255,90,80,0) 28px),
+    radial-gradient(circle at 58% 35%, rgba(255,210,110,.26) 0 8px, rgba(255,210,110,0) 22px),
+    radial-gradient(circle at 71% 74%, rgba(120,210,130,.26) 0 12px, rgba(120,210,130,0) 30px),
+    radial-gradient(circle at 83% 18%, rgba(255,200,90,.30) 0 10px, rgba(255,200,90,0) 26px),
+    radial-gradient(circle at 93% 56%, rgba(255,90,80,.26) 0 9px, rgba(255,90,80,0) 24px),
+    radial-gradient(circle at 15% 92%, rgba(255,210,110,.22) 0 8px, rgba(255,210,110,0) 22px),
+    radial-gradient(circle at 64%  6%, rgba(255,90,80,.22) 0 8px, rgba(255,90,80,0) 22px);
+  filter: blur(3px);
+  animation: holidayGlow 5s ease-in-out infinite alternate;
+}
+
+@keyframes holidayGlow {
+  0%   { opacity: .55; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Same selectors as above (equal specificity, later rule wins). */
+  html:has(body.theme-winter:not(.pdf-exporting))::after { animation: none; }
+  html:has(body.theme-holiday:not(.pdf-exporting))::before { animation: none; opacity: .8; }
+}
+
 
 body.theme-winter .app-main,
 body.theme-winter .hero { position: relative; z-index: 2; }
-/* Header stays sticky in winter too (above the snow layers at z-index 0/1). */
+/* Header stays sticky in winter too (above the snow layer at z-index 150). */
 body.theme-winter .app-header { position: sticky; top: 0; z-index: 200; }
 
 @media print {
   body.theme-winter::before,
-  body.theme-winter::after { display: none !important; }
+  body.theme-winter::after,
+  html:has(body.theme-winter)::after,
+  html:has(body.theme-holiday)::before,
+  .holiday-menu { display: none !important; }
 }
 body.pdf-exporting.theme-winter::before,
 body.pdf-exporting.theme-winter::after { display: none !important; }
@@ -3335,3 +3379,159 @@ a.btn-recipe-primary.pw-cart-in:hover {
 .mp-back-to-top:focus-visible { outline:2px solid var(--color-brand); outline-offset:2px; }
 @media print { .mp-back-to-top { display:none !important; } }
 body.pdf-exporting .mp-back-to-top { display:none !important; }
+
+/* ================================================
+   XMAS-001 HOLIDAY MENU (1 Dec - 6 Jan, Europe/Bucharest)
+   Each dish shows the recipe's own catalog photo, exactly as its recipe page
+   shows it (owner rule: no AI images; existing photos are never altered).
+   Festive decoration is CSS only.
+   ================================================ */
+.holiday-menu {
+  --hm-bg: #1f1a14;
+  --hm-bg2: #2b2219;
+  --hm-ink: #fbf5e8;
+  --hm-muted: #d8ccb6;
+  --hm-gold: #e2b450;
+  --hm-line: rgba(226,180,80,.28);
+  position: relative;
+  z-index: 2;
+  color: var(--hm-ink);
+  background:
+    radial-gradient(38rem 18rem at 12% 0%, rgba(226,180,80,.16), transparent 70%),
+    radial-gradient(30rem 16rem at 92% 100%, rgba(185,60,45,.16), transparent 70%),
+    linear-gradient(180deg, var(--hm-bg) 0%, var(--hm-bg2) 100%);
+}
+.holiday-menu--home { padding: clamp(40px, 6vw, 72px) 20px; }
+.holiday-menu--card {
+  grid-column: 1 / -1;
+  border-radius: 18px;
+  padding: clamp(24px, 4vw, 40px);
+  box-shadow: 0 12px 34px rgba(31,26,20,.28);
+}
+.holiday-menu .holiday-menu-inner { max-width: 1080px; margin: 0 auto; }
+.holiday-menu .holiday-menu-head { text-align: center; margin-bottom: 28px; }
+.holiday-menu .holiday-menu-eyebrow {
+  margin: 0;
+  font: 600 .74rem/1.2 Inter, system-ui, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--hm-gold);
+}
+.holiday-menu .holiday-menu-eyebrow::before,
+.holiday-menu .holiday-menu-eyebrow::after { content: "\2726"; margin: 0 .6em; opacity: .8; }
+.holiday-menu .holiday-menu-title {
+  margin: .45rem 0 .5rem;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+  line-height: 1.15;
+  color: #fff8ea;
+  text-align: center;
+  display: block;
+}
+.holiday-menu .holiday-menu-sub { margin: 0 auto; max-width: 40rem; color: var(--hm-muted); font-size: 1rem; line-height: 1.55; }
+.holiday-menu .holiday-menu-courses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--hm-line);
+  border-bottom: 1px solid var(--hm-line);
+}
+.holiday-menu .holiday-course { padding: 20px 18px; text-align: center; }
+.holiday-menu .holiday-course + .holiday-course { border-inline-start: 1px solid var(--hm-line); }
+.holiday-menu .holiday-course-name {
+  margin: 0 0 10px;
+  font: 600 .78rem/1.2 Inter, system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hm-gold);
+}
+.holiday-menu .holiday-course-dishes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+/* Dish card: the recipe's own catalog photo (4:3, cover) + its name. */
+.holiday-menu .holiday-dish-link {
+  display: block;
+  color: var(--hm-ink);
+  text-decoration: none;
+  border-radius: 14px;
+}
+.holiday-menu .holiday-dish-photo {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(226,180,80,.18), rgba(185,60,45,.14));
+  box-shadow: 0 8px 22px rgba(0,0,0,.35), 0 0 0 1px rgba(226,180,80,.22);
+}
+.holiday-menu .holiday-dish-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+/* Neutral placeholder if a photo cannot load (CSS only, never a generated image). */
+.holiday-menu .holiday-dish-photo--none::after {
+  content: "\2726";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  color: rgba(226,180,80,.7);
+}
+.holiday-menu .holiday-dish-name {
+  display: block;
+  margin-top: 8px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-color: rgba(226,180,80,.45);
+  text-underline-offset: 4px;
+}
+.holiday-menu .holiday-dish-link:hover .holiday-dish-name { color: #fff; text-decoration-color: var(--hm-gold); }
+.holiday-menu .holiday-dish-link:hover .holiday-dish-photo img { transform: scale(1.04); }
+.holiday-menu .holiday-dish-link:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 4px; }
+.holiday-menu .holiday-menu-drinks {
+  margin: 24px auto 0;
+  max-width: 760px;
+  padding: 18px 20px;
+  border: 1px solid var(--hm-line);
+  border-radius: 14px;
+  background: rgba(255,248,234,.04);
+}
+.holiday-menu .holiday-drinks-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font: 600 .78rem/1.2 Inter, system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hm-gold);
+}
+.holiday-menu .holiday-drinks-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.holiday-menu .holiday-drinks-list dt { font-weight: 600; color: var(--hm-ink); }
+.holiday-menu .holiday-drinks-list dd { margin: 0; color: var(--hm-muted); }
+.holiday-menu .holiday-drinks-list .holiday-drinks-free { color: #bfe3c4; }
+.holiday-menu .holiday-drinks-note { margin: 12px 0 0; text-align: center; font-size: .78rem; color: rgba(216,204,182,.75); }
+@media (max-width: 860px) {
+  .holiday-menu .holiday-menu-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holiday-menu .holiday-course:nth-child(3) { border-inline-start: 0; }
+  .holiday-menu .holiday-course:nth-child(n+3) { border-top: 1px solid var(--hm-line); }
+}
+@media (max-width: 520px) {
+  .holiday-menu .holiday-menu-courses { grid-template-columns: 1fr; }
+  /* Phone: compact row cards (photo left, name right), easy to tap. */
+  .holiday-menu .holiday-dish-link { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 14px; min-height: 84px; text-align: start; }
+  .holiday-menu .holiday-dish-name { margin-top: 0; }
+  .holiday-menu .holiday-course + .holiday-course { border-inline-start: 0; border-top: 1px solid var(--hm-line); }
+  .holiday-menu .holiday-drinks-list { grid-template-columns: 1fr; gap: 2px; }
+  .holiday-menu .holiday-drinks-list dd { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-menu .holiday-dish-photo img { transition: none; }
+  .holiday-menu .holiday-dish-link:hover .holiday-dish-photo img { transform: none; }
+}
