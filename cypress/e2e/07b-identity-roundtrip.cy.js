@@ -2,6 +2,9 @@
 // their identity through restore → edit event → save (tr "Mercimek Çorbası"
 // = 329 AND 95; ar "شكشوكة" = 44 AND 179), and a stored recipe whose corpus is
 // not loaded (budget_007) must keep its id instead of becoming 231.
+// PL-011 / PL-005: the user starts a plan from the card's empty-state primary
+// button; the bar's #auto-menu-btn is hidden in every card mode.
+const GENERATE = '#pw-empty-state .pw-cta-generate[data-act="generate"]';
 const roundTrip = (lc, slot, recipeId, expectedText) => {
   cy.visit(`/${lc}/`, {
     onBeforeLoad(win) {
@@ -43,7 +46,7 @@ describe('Identity of a recipe whose corpus is not loaded', () => {
 describe('Generated menu slots carry their identity', () => {
   it('every slot filled by the generator has data-recipe-id matching its text', () => {
     cy.visit('/ar/');
-    cy.get('#auto-menu-btn').click();
+    cy.get(GENERATE).should('be.visible').click();
     cy.get('#plan-table input, #plan-cards input', { timeout: 20000 }).should($i => expect([...$i].every(i => i.value.trim())).to.equal(true));
     cy.loadPack('ar').then(recipes => {
       const byId = new Map(recipes.map(r => [String(r.id), r]));

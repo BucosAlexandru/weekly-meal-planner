@@ -22,6 +22,7 @@ import {
   ALWAYS_IN_SCOPE, BOOKKEEPING, PROTECTED_BRANCHES,
 } from './lib/context.mjs';
 import { isNoCommit, taskChanges, writeCheckpoint, snapshotBuffers, restoreBuffers, dirtyPaths, shortFp } from './lib/nocommit.mjs';
+import { cypressCommand, clearSummary, readSummary, judgeCypress } from './lib/cypress.mjs';
 
 const args = process.argv.slice(2);
 const flag = k => { const i = args.indexOf(`--${k}`); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
@@ -176,6 +177,22 @@ if (level === 'full') {
   if (pdfTouched.length) {
     check(`PDF regression suite (diff touches ${pdfTouched.join(', ')})`, () => { const r = sh('node --test tests/pdf/regression.test.mjs'); return { ok: r.ok, detail: tail(r.out) }; });
   }
+  // QA-008: the E2E suite runs on the fresh build. Any failed, skipped or
+  // pending test, or a runner that cannot start, fails the gate (never a WARN).
+  const cyCmd = cypressCommand();
+  let cyRetried = [];
+  check(`Cypress E2E (${cyCmd})`, () => {
+    clearSummary(ctx.root);
+    const r = sh(cyCmd);
+    const v = judgeCypress({ exitCode: r.code, summary: readSummary(ctx.root), out: r.out });
+    cyRetried = v.retried || [];
+    fs.appendFileSync(logFile, `
+[cypress] ${v.ok ? 'PASS' : 'FAIL'}: ${v.detail}
+`);
+    return { ok: v.ok, detail: v.detail };
+  });
+  // A test that only passed on a retry still passes, but it is reported.
+  check('Cypress: no test needed a retry', () => ({ ok: !cyRetried.length, detail: `passed only after a retry: ${cyRetried.join('; ')}` }), { warnOnly: true });
   check('generated output in sync with sources', () => {
     const after = statusEntries(ctx.root).filter(e => !before.has(e.file) && !BOOKKEEPING.includes(e.file) && !e.file.startsWith('docs/autonomous/'));
     const drift = after.filter(e => {
@@ -199,6 +216,14 @@ if (level === 'full') {
   for (const e of touched.filter(e => e.code === '??')) fs.rmSync(ctx.abs(e.file), { force: true });
   const restoredDirty = beforeBufs ? restoreBuffers(ctx, new Map([...beforeBufs].filter(([f]) => !BOOKKEEPING.includes(f) && !f.startsWith('docs/autonomous/')))) : [];
   if (touched.length || restoredDirty.length) console.log(`restored ${touched.length + restoredDirty.length} build-touched file(s)`);
+}
+
+if (level !== 'full') {
+  const note = 'Cypress E2E not run: quick gate (it runs in every full gate)';
+  console.log(`NOTE ${note}`);
+  fs.appendFileSync(logFile, `
+[cypress] ${note}
+`);
 }
 
 // ── verdict ──────────────────────────────────────────────────────────────────

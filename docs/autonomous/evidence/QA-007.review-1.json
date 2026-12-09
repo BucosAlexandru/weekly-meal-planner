@@ -1,0 +1,23 @@
+{
+  "task": "QA-007",
+  "head": "wt:4962b5bc14",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "docs/autonomous/evidence/QA-007.md lines 18-55: 34-row table (26 failed + 8 skipped) with spec, test, cause, verdict (all 'stale test') and PL-011/PL-005/REC-001/PAY-001 justification; causes match the diff (hidden #auto-menu-btn, missing #emailInput, checkout-config price source)." },
+    { "ac": 2, "met": true, "evidence": "factory diff QA-007: all new clicks target visible elements (.should('be.visible') first); removed old force clicks on #generate-btn/#emailInput/#verifyBtn/#pay-btn; no .skip added; no {force:true} added; slot, shopping-list, PDF-payload, SEC-003 email-in-body and hasUnlimited assertions preserved; expired case adds a Renew check. One assertion changed meaning (checkout b.email 'buyer@example.com' → null), consistent with public/js/checkout.js:98 reading the now-absent #emailInput and falling back to null. Remaining force uses (07, 07b:16/37, 07c:22-38, 10:13) are in lines not touched by this diff." },
+    { "ac": 3, "met": true, "evidence": "Evidence reports no product regression; diff touches only cypress/**, cypress.config.mjs and scripts/dev/run-cypress.mjs (no product code). The tests' selectors exist in public/js/app.js (7 matches) and public/js/pro-recovery.js (18 matches)." },
+    { "ac": 4, "met": true, "evidence": "cypress/results/local/summary-qa007-run{1,2,3}.json each: retries=0, attempts=85, totals 85/85 passed, 0 failed, 0 skipped. Reproduced: `npm run cy:local` → 85 passed exit 0; `node scripts/dev/run-cypress.mjs local --retries 0` → 85 passed, retries 0, attempts 85, exit 0." },
+    { "ac": 5, "met": true, "evidence": "Standalone gate.mjs --level full: npm test, build, validate:plans, validate:budget, smoke-analytics and sync PASS; only verify-corpus-counts failed because launched from PowerShell where 'wc' is not on PATH (gate log line 267); re-run from Bash → 'Corpus counts OK' (10768 pages / 10766 URLs within ±14). Evidence records builder's full gate PASS. No file under tests/ changed." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": false, "file": "docs/autonomous/AUTONOMOUS_STATE.json", "line": 531, "description": "Owner grant for 07b/07c/08 was recorded on the basis of a chat quote ('daca poți face singur asta îți autorizez') although grants are described as 'human-only' in the blocked note; cannot be confirmed by the reviewer that the owner really gave it.", "reproduction": "Read AUTONOMOUS_STATE.json:531-538 and evidence line 59." },
+    { "severity": "low", "verified": true, "file": "cypress.config.mjs", "line": 29, "description": "CY_RETRIES is parsed with Number() without validation; a non-numeric value set outside run-cypress.mjs yields NaN. run-cypress.mjs validates --retries, so the normal path is safe.", "reproduction": "Code reading: `Number(process.env.CY_RETRIES)` with no isInteger check in config." }
+  ],
+  "tests_run": [
+    { "command": "npm run cy:local", "exit": 0 },
+    { "command": "node scripts/dev/run-cypress.mjs local --retries 0", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (from PowerShell)", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (from Bash)", "exit": 0 }
+  ],
+  "notes": "Working-tree fingerprint matches submitted HEAD (wt:4962b5bc14...) and all changed files are within Scope globs. The single gate failure was environmental ('wc' missing in PowerShell PATH) and passes under Bash. A discarded earlier batch in the evidence notes one retry — a possible flake worth watching in QA-008."
+}

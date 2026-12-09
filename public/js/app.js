@@ -26,6 +26,7 @@ import { panelHtml } from './recipe-panel.js';
 import { availableCriteria, filterByCriterion } from './reroll-criteria.js';
 import { HOUSEHOLD_KEY, parseHousehold, stepHousehold, canStep, recipeFactor, scaledCost } from './household.js';
 import { mountProRecovery } from './pro-recovery.js'; // REC-001
+import { seasonFor, seasonNow } from './holiday-season.js'; // XMAS-001
 
 // ===== Live counts (single source of truth for discovery/FAQ/stats copy)
 // Round recipes down to the nearest 100 so the "X+" marketing copy stays
@@ -3905,12 +3906,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // REC-001: the "Already have Pro?" link under Pay & Download hides with Pro.
   if (_proRecovery) _proRecovery.sync();
 }
+// XMAS-001: seasonal theme by the Europe/Bucharest date (not the browser zone).
+// Snow Dec–Jan; lights + holiday menu 1 Dec – 6 Jan; back to normal on 7 Jan.
+const HOLIDAY_SEASON = seasonFor(seasonNow());
+// The menu module (14-language strings + dish data) is loaded only while a
+// holiday menu is active, so it costs nothing the rest of the year.
+let holidayMenuModule = null;
 (function setSeasonTheme(){
-  const now = new Date();
-  const m = now.getMonth(); // 0..11
-  const isWinter = (m === 11 || m === 0); // Decembrie sau Ianuarie
-  document.body.classList.toggle('theme-winter', isWinter);
+  document.body.classList.toggle('theme-winter', HOLIDAY_SEASON.winter);
+  document.body.classList.toggle('theme-holiday', HOLIDAY_SEASON.holiday);
+  // mountHolidayHome keeps the menu pinned directly under the hero even when
+  // landing sections are inserted after the hero later (some arrive async).
+  mountHolidayMenu();
 })();
+function mountHolidayMenu() {
+  if (!HOLIDAY_SEASON.menu) return;
+  holidayMenuModule = holidayMenuModule || import('./holiday-menu.js');
+  holidayMenuModule.then(m => m.mountHolidayHome(HOLIDAY_SEASON.menu, lang)).catch(() => {});
+}
 
 /* ─── LANDING PAGE SECTIONS ────────────────────────────────── */
 
@@ -6878,6 +6891,7 @@ function applyTranslations() {
       // is already in use (merged into the same objects once it lands).
       if (recipesMain.length) ensureMainRecipes();
       applyTranslations();
+      mountHolidayMenu(); // XMAS-001
       // applyTranslations() just rebuilt #hp-premium-preview from scratch —
       // the old node the funnel observer was watching is gone. Re-attach so
       // an in-page language switch doesn't silently kill premium_viewed.

@@ -1,0 +1,24 @@
+{
+  "task": "I18N-003",
+  "head": "wt:99646c6841",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "tests/i18n/fourteen-languages.test.mjs exists, node --test tests/i18n/ 11/11 pass; covers i18n/MOTIV/access/langNames/seoParagraphs/pdfMessages, HOLIDAY_STRINGS, PR_STRINGS, 118 inline 14-language tables (acorn scan, incl. copy-of-English), and OP-13 code email templates. Allow-list SAME_AS_EN_OK (scripts/audit/i18n-coverage.mjs:108-124) is broader than 'brand names and numbers only' (same-spelling words, proper nouns) — documented and justified in evidence; entries linguistically correct." },
+    { "ac": 2, "met": false, "evidence": "Scanner + report list 29 literals but miss public/js/portal.js:22 `alert(e.message || 'Eroare la deschiderea portalului.')` — a user-visible alert with a Romanian-only fallback that also displays the thrown error text verbatim (portal.js:16 'Portal session failed' / API error from create-portal-session.js:73). strVal() (i18n-coverage.mjs:63-72) returns null for LogicalExpression and `throw new Error(...)` messages are not scanned, though AC2 names thrown errors. Report also states the create-portal-session error is 'not shown', which is wrong (docs/ai/I18N_AUDIT_2026-12.md:64)." },
+    { "ac": 3, "met": true, "evidence": "i18n.js / holiday-strings.js untouched (factory diff --json: only 3 added files); tests confirm both tables complete. Arabic RTL claim from builder's browser check (not reproduced)." },
+    { "ac": 4, "met": true, "evidence": "Accepted from evidence file (local :4322, ar/ja/hi, Gudeg noted as F5); not reproduced in a browser by reviewer." },
+    { "ac": 5, "met": true, "evidence": "node scripts/factory/gate.mjs --level full → GATE PASS (13 checks, 273s); only WARN is pre-existing build-check.yml list gap for chat.js/check-token.js/coach.js (not in this task)." }
+  ],
+  "defects": [
+    { "severity": "medium", "verified": true, "file": "public/js/portal.js", "line": 22, "description": "AC2 gap: user-visible alert with hard-coded Romanian fallback that also surfaces server/thrown error text verbatim is neither moved to a table nor listed in docs/ai/I18N_AUDIT_2026-12.md; scanner skips `literal || literal` arguments and `throw new Error(...)` messages, so the guard test cannot catch it. Audit report line 64 also wrongly claims the create-portal-session error is 'not shown' (portal.js:16 throws it, :22 alerts it).", "reproduction": "Grep `\b(alert|confirm)\(` in public/js shows portal.js:22 `alert(e.message || 'Eroare la deschiderea portalului.');`; report contains only `public/js/portal.js:19`; test still passes because bypasses() uses strVal() which returns null for LogicalExpression (i18n-coverage.mjs:171-173)." },
+    { "severity": "low", "verified": true, "file": "scripts/audit/i18n-coverage.mjs", "line": 18, "description": "Imports `acorn`, which is not a declared dependency — only transitive via devDependency `vercel` (npm ls acorn → vercel > @vercel/nft > acorn@8.15.0). A change in vercel's tree could break the test.", "reproduction": "package.json has no acorn entry; `npm ls acorn` shows it only under vercel@48.10.2." },
+    { "severity": "low", "verified": true, "file": "scripts/audit/i18n-coverage.mjs", "line": 181, "description": "API scan only inspects `error`/`message` object properties; plain-text responses like `res.status(400).send('Missing signature or secret')` / `res.end('Method Not Allowed')` are not scanned (all observed are machine-facing, so impact is minor).", "reproduction": "Grep `.(send|end)('...')` in api/ finds 8 hits (e.g. stripe-webhook.js:235, :459) not in the report." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/i18n/", "exit": 0 },
+    { "command": "npm test", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff I18N-003 --json (fingerprint matches HEAD; 3 added files, all in scope, none foreign)", "exit": 0 }
+  ],
+  "notes": "Change is in scope, tests and full gate pass, but AC2's inventory misses a user-visible Romanian/raw-error alert at portal.js:22 (thrown errors not scanned), and the report misstates that error as not shown. AC3/AC4 browser evidence was taken from the evidence file, not reproduced."
+}

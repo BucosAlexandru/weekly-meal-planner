@@ -1080,3 +1080,89 @@ Append-only run log written by `scripts/factory/factory.mjs` (one line per event
 - 2026-12-08T14:09Z · r-20261208-135227-28f3 · UI-003 · **REVIEW PASS** · Re-review after repair: reduced-motion uses identical selector, animationName none when forced; min==esbuild; 10/10 tests
 - 2026-12-08T14:09Z · r-20261208-135227-28f3 · UI-003 · **DONE** · uncommitted wt:8ecd23f1e2, gate full PASS, review PASS
 - 2026-12-08T14:10Z · r-20261208-135227-28f3 · — · **RUN END** · UI-003 DONE (visible winter snow); tasks: UI-003
+- 2026-12-08T14:40Z · human · UI-004 · **GRANT** · public/js/app.js, public/css/style.css, public/css/style.min.css — owner 2026-12-08: holiday lights 1 Dec-6 Jan, snow to 31 Jan
+- 2026-12-08T14:40Z · human · — · **BATCH STAGED** · ui-004-holiday-lights: UI-004
+- 2026-12-08T14:40Z · human · — · **BATCH ACTIVE** · ui-004-holiday-lights: owner 2026-12-08: 'Doar ceva luminițe subtile în background'; 'Rămân fulgii până pe 31 ianuarie'
+- 2026-12-08T14:40Z · r-20261208-144010-0efb · — · **RUN START** · clean start
+- 2026-12-08T14:40Z · r-20261208-144010-0efb · UI-004 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-08T14:46Z · r-20261208-144010-0efb · UI-004 · **GATE PASS** · full
+- 2026-12-08T14:54Z · r-20261208-144010-0efb · UI-004 · **REVIEW** · submitted wt:0f7d98af99
+- 2026-12-08T14:57Z · r-20261208-144010-0efb · UI-004 · **REVIEW PASS** · 5/5 AC; d<=7 mutation caught; min==esbuild; html::before free; season-theme.js imports nothing
+- 2026-12-08T14:57Z · r-20261208-144010-0efb · UI-004 · **DONE** · uncommitted wt:0f7d98af99, gate full PASS, review PASS
+- 2026-12-08T14:57Z · r-20261208-144010-0efb · — · **RUN END** · UI-004 DONE (holiday lights A, 1 Dec-6 Jan); tasks: UI-004
+- 2026-12-09T05:24Z · human · — · **BATCH STAGED** · remediation-2026-12: XMAS-002, QA-007, QA-008, I18N-003, DOC-003
+- 2026-12-09T05:24Z · human · — · **BATCH ACTIVE** · remediation-2026-12: Owner 2026-12-09 chat: 'reluăm planul de remediere V2' + 'FACTORY V2 da' (audit §7 backlog)
+- 2026-12-09T05:24Z · r-20261209-052436-3ee8 · — · **RUN START** · clean start
+- 2026-12-09T05:25Z · r-20261209-052436-3ee8 · XMAS-002 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T05:26Z · r-20261209-052436-3ee8 · XMAS-002 · **BLOCKED** · needs owner grant for pre-existing files changed by UI-002/003/004, PL-011 and other DONE-but-uncommitted tasks (grant is human-only); no work done yet
+- 2026-12-09T05:26Z · r-20261209-052436-3ee8 · — · **RUN END** · XMAS-002 started then parked awaiting owner grant; backlog extended with 11 remediation tasks, batch remediation-2026-12 activated; tasks: XMAS-002
+- 2026-12-09T06:27Z · human · XMAS-002 · **UNBLOCKED** · grant given by owner 2026-12-09
+- 2026-12-09T06:27Z · human · XMAS-002 · **GRANT** · public/js/app.js, public/js/analytics.js, public/js/analytics.min.js, public/js/season-theme.js, public/css/style.css, public/css/style.min.css, scripts/generate-content.mjs, public/sitemap.xml, scripts/sitemap-lastmod.json, public/ar/khitat-usbuiya/index.html, public/de/wochenplan/index.html, public/en/weekly-meal-plan/index.html, public/es/plan-semanal/index.html, public/fr/plan-semaine/index.html, public/hi/weekly-plan/index.html, public/it/piano-settimanale/index.html, public/ja/weekly-menu/index.html, public/ko/jugan-menu/index.html, public/pt/plano-semanal/index.html, public/ro/meniu-saptamanal/index.html, public/ru/nedelnoe-menyu/index.html, public/tr/haftalik-menu/index.html, public/zh/zhoujicaidan/index.html, tests/planner/** — Owner 2026-12-09: XMAS-002 may port XMAS-001 onto files changed by other uncommitted V2 tasks
+- 2026-12-09T06:27Z · r-20261209-062738-1e03 · — · **RUN START** · clean start
+- 2026-12-09T06:28Z · r-20261209-062738-1e03 · XMAS-002 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-09T06:45Z · r-20261209-062738-1e03 · XMAS-002 · **GATE PASS** · full
+- 2026-12-09T06:46Z · r-20261209-062738-1e03 · XMAS-002 · **REVIEW** · submitted wt:5cfd3a36fa
+- 2026-12-09T07:00Z · r-20261209-062738-1e03 · XMAS-002 · **REVIEW PASS** · All 7 AC met; 8 holiday files byte-identical to main; gate full PASS; 1 low (analytics.js CRLF working copy, normalized by autocrlf)
+- 2026-12-09T07:01Z · r-20261209-062738-1e03 · XMAS-002 · **DONE** · uncommitted wt:5cfd3a36fa, gate full PASS, review PASS
+- 2026-12-09T07:01Z · r-20261209-062738-1e03 · — · **RUN END** · XMAS-002 DONE (review PASS, gate full PASS); tasks: XMAS-002
+- 2026-12-09T07:01Z · r-20261209-070136-b7e2 · — · **RUN START** · clean start
+- 2026-12-09T07:02Z · r-20261209-070136-b7e2 · QA-007 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T07:17Z · r-20261209-070136-b7e2 · QA-007 · **BLOCKED** · needs owner grant for cypress/e2e/07b-identity-roundtrip.cy.js, 07c-identity-edge-cases.cy.js, 08-user-flows.cy.js (uncommitted PL-006/QA-005 specs, pre-existing at task start; grant is human-only). Done so far: 01-homepages + 02-planner updated to the PL-011 flow, 29/29 pass; no product regression found yet
+- 2026-12-09T07:17Z · r-20261209-070136-b7e2 · — · **RUN END** · XMAS-002 done earlier; QA-007 BLOCKED on owner grant (3 spec files); tasks: QA-007
+- 2026-12-09T07:45Z · r-20261209-074522-4b57 · — · **RUN START** · clean start
+- 2026-12-09T07:47Z · r-20261209-074522-4b57 · I18N-003 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T07:58Z · r-20261209-074522-4b57 · I18N-003 · **GATE PASS** · full
+- 2026-12-09T07:58Z · r-20261209-074522-4b57 · I18N-003 · **REVIEW** · submitted wt:99646c6841
+- 2026-12-09T08:08Z · r-20261209-074522-4b57 · I18N-003 · **REVIEW FAIL** · AC2: portal.js:22 alert (Romanian fallback + raw error) missed; scanner skips || operands and thrown errors
+- 2026-12-09T08:15Z · r-20261209-074522-4b57 · I18N-003 · **GATE PASS** · full
+- 2026-12-09T08:16Z · r-20261209-074522-4b57 · I18N-003 · **REVIEW** · submitted wt:1cb337ccb0
+- 2026-12-09T08:24Z · r-20261209-074522-4b57 · I18N-003 · **REVIEW PASS** · All 5 AC met after repair 1; scanner covers ||/throw/send; 2 low (acorn undeclared, allow-list wider than AC wording, both documented)
+- 2026-12-09T08:24Z · r-20261209-074522-4b57 · I18N-003 · **DONE** · uncommitted wt:1cb337ccb0, gate full PASS, review PASS
+- 2026-12-09T08:25Z · r-20261209-074522-4b57 · — · **RUN END** · I18N-003 DONE (review 2 PASS after 1 repair); tasks: I18N-003
+- 2026-12-09T08:25Z · r-20261209-082507-f643 · — · **RUN START** · clean start
+- 2026-12-09T08:26Z · r-20261209-082507-f643 · DOC-003 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T08:32Z · r-20261209-082507-f643 · DOC-003 · **GATE PASS** · quick
+- 2026-12-09T08:32Z · r-20261209-082507-f643 · DOC-003 · **REVIEW** · submitted wt:0569553e93
+- 2026-12-09T08:38Z · r-20261209-082507-f643 · DOC-003 · **REVIEW FAIL** · AC2: UI-003 Later changes section lacks link to evidence/XMAS-002.md
+- 2026-12-09T08:42Z · r-20261209-082507-f643 · DOC-003 · **GATE PASS** · quick
+- 2026-12-09T08:43Z · r-20261209-082507-f643 · DOC-003 · **REVIEW** · submitted wt:3e23fc4416
+- 2026-12-09T08:49Z · r-20261209-082507-f643 · DOC-003 · **REVIEW PASS** · 3/3 AC after repair 1 (UI-003 link added); 1 low: evidence files are bookkeeping outside the fingerprint
+- 2026-12-09T08:49Z · r-20261209-082507-f643 · DOC-003 · **DONE** · uncommitted wt:3e23fc4416, gate quick PASS, review PASS
+- 2026-12-09T08:50Z · r-20261209-082507-f643 · — · **RUN END** · DOC-003 DONE (review 2 PASS after 1 repair); tasks: DOC-003
+- 2026-12-09T08:54Z · human · QA-007 · **GRANT** · cypress/e2e/07b-identity-roundtrip.cy.js, cypress/e2e/07c-identity-edge-cases.cy.js, cypress/e2e/08-user-flows.cy.js — Owner 2026-12-09 chat (away from laptop): 'daca poți face singur asta îți autorizez' — QA-007 may update the uncommitted PL-006/QA-005 Cypress specs to the PL-011/REC-001 flow
+- 2026-12-09T08:55Z · human · QA-007 · **UNBLOCKED** · Owner 2026-12-09 chat: 'daca poți face singur asta îți autorizez' — grant applied
+- 2026-12-09T08:55Z · r-20261209-085504-be20 · — · **RUN START** · clean start
+- 2026-12-09T08:55Z · r-20261209-085504-be20 · QA-007 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-09T09:20Z · r-20261209-085504-be20 · QA-007 · **GATE PASS** · full
+- 2026-12-09T09:21Z · r-20261209-085504-be20 · QA-007 · **REVIEW** · submitted wt:4962b5bc14
+- 2026-12-09T09:33Z · r-20261209-085504-be20 · QA-007 · **REVIEW PASS** · 5/5 AC; 3x85/85 retries 0 reproduced; no regression; 2 low (grant via owner chat quote, CY_RETRIES unvalidated)
+- 2026-12-09T09:33Z · r-20261209-085504-be20 · QA-007 · **DONE** · uncommitted wt:4962b5bc14, gate full PASS, review PASS
+- 2026-12-09T09:33Z · r-20261209-085504-be20 · — · **RUN END** · QA-007 DONE (review PASS); tasks: QA-007
+- 2026-12-09T09:34Z · r-20261209-093411-868b · — · **RUN START** · clean start
+- 2026-12-09T09:34Z · r-20261209-093411-868b · QA-008 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T09:35Z · r-20261209-093411-868b · QA-008 · **BLOCKED** · needs owner grant for scripts/factory/gate.mjs (pre-existing uncommitted factory changes; the gate must call Cypress). No work done yet.
+- 2026-12-09T09:35Z · r-20261209-093411-868b · — · **RUN END** · QA-008 BLOCKED on owner grant for scripts/factory/gate.mjs; tasks: QA-008
+- 2026-12-09T10:12Z · human · QA-008 · **GRANT** · scripts/factory/gate.mjs — Owner 2026-12-09 chat: 'Da, autorizez' (answering 'May I give QA-008 the grant on scripts/factory/gate.mjs?')
+- 2026-12-09T10:12Z · human · QA-008 · **UNBLOCKED** · Owner 2026-12-09 chat: 'Da, autorizez' — grant applied
+- 2026-12-09T10:12Z · r-20261209-101258-82ed · — · **RUN START** · clean start
+- 2026-12-09T10:13Z · r-20261209-101258-82ed · QA-008 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-09T10:32Z · r-20261209-101258-82ed · QA-008 · **GATE PASS** · full
+- 2026-12-09T10:32Z · r-20261209-101258-82ed · QA-008 · **REVIEW** · submitted wt:d72b5fe729
+- 2026-12-09T10:48Z · r-20261209-101258-82ed · QA-008 · **REVIEW PASS** · 5/5 AC; real full gate with Cypress PASS reproduced; 2 low (env override not test-only; 02-planner random-menu flake en/ro seen by the retry WARN)
+- 2026-12-09T10:49Z · r-20261209-101258-82ed · QA-008 · **DONE** · uncommitted wt:d72b5fe729, gate full PASS, review PASS
+- 2026-12-09T10:49Z · r-20261209-101258-82ed · — · **RUN END** · QA-008 DONE (review PASS); batch remediation-2026-12 complete; tasks: QA-008
+- 2026-12-09T11:49Z · human · — · **BATCH STAGED** · flake-2026-12: QA-009
+- 2026-12-09T11:49Z · human · — · **BATCH ACTIVE** · flake-2026-12: Owner 2026-12-09 chat: 'Da, pornește-l' (answering 'Should I put QA-009 in a batch and start it now?')
+- 2026-12-09T11:49Z · r-20261209-114916-a77d · — · **RUN START** · clean start
+- 2026-12-09T11:49Z · r-20261209-114916-a77d · QA-009 · **START** · attempt 1, base 31dde5ccaf
+- 2026-12-09T11:56Z · r-20261209-114916-a77d · QA-009 · **BLOCKED** · root cause found (test heuristic flags savoury pastries 629/630/671 as desserts; report docs/autonomous/reports/QA-009_FLAKE_2026-12-09.md); fix is in cypress/e2e/02-planner.cy.js, pre-existing uncommitted QA-007 file → needs owner grant
+- 2026-12-09T11:56Z · r-20261209-114916-a77d · — · **RUN END** · QA-009 BLOCKED on owner grant for 02-planner.cy.js; root cause documented; tasks: QA-009
+- 2026-12-09T13:21Z · human · QA-009 · **GRANT** · cypress/e2e/02-planner.cy.js — Owner 2026-12-09 chat: 'Da, autorizez' (answering 'May I give QA-009 the grant on cypress/e2e/02-planner.cy.js?')
+- 2026-12-09T13:21Z · human · QA-009 · **UNBLOCKED** · Owner 2026-12-09 chat: 'Da, autorizez' — grant applied
+- 2026-12-09T13:21Z · r-20261209-132106-6c9d · — · **RUN START** · clean start
+- 2026-12-09T13:21Z · r-20261209-132106-6c9d · QA-009 · **START** · attempt 2, base 31dde5ccaf
+- 2026-12-09T13:42Z · r-20261209-132106-6c9d · QA-009 · **GATE PASS** · full
+- 2026-12-09T13:42Z · r-20261209-132106-6c9d · QA-009 · **REVIEW** · submitted wt:2bb622170c
+- 2026-12-09T13:53Z · r-20261209-132106-6c9d · QA-009 · **REVIEW PASS** · 5/5 AC; cause confirmed on corpus (3 savoury pastries); test not weakened; 10x spec + 3x full retries 0; 2 low doc issues
+- 2026-12-09T13:53Z · r-20261209-132106-6c9d · QA-009 · **DONE** · uncommitted wt:2bb622170c, gate full PASS, review PASS
+- 2026-12-09T13:53Z · r-20261209-132106-6c9d · — · **RUN END** · QA-009 DONE (review PASS); tasks: QA-009

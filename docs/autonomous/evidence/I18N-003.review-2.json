@@ -1,0 +1,24 @@
+{
+  "task": "I18N-003",
+  "head": "wt:1cb337ccb0",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "New tests/i18n/fourteen-languages.test.mjs, node --test tests/i18n/ 12/12; covers i18n/MOTIV/access key-by-key, langNames/seoParagraphs/pdfMessages non-empty and not copies of English, HOLIDAY_STRINGS, PR_STRINGS (recovery screens), 118 inline 14-language tables in public/js + api (incl. i18n.js itself = 7 tables, holiday-strings.js, checkout.js CHECKOUT_ERROR), and OP-13 code-email templates. Verified tableProblems() catches missing language, empty value and copy-of-English on a synthetic table (all 3 reported). Allow-list SAME_AS_EN_OK (scripts/audit/i18n-coverage.mjs:108-124) is broader than 'brand names and numbers only' (same-spelling words/proper nouns correct in those languages, e.g. fr Dessert, de Details) — documented." },
+    { "ac": 2, "met": true, "evidence": "Scanner now covers ||/??/?: operands, `throw new …Error`, API send()/end(); test 'every user-visible literal outside the tables is listed in the audit report' passes. Manual grep of alert/confirm/prompt/textContent=/innerText= in public/js: every hit is either listed in docs/ai/I18N_AUDIT_2026-12.md F3 (app.js:2188, 2208, 2800, 2828; portal.js:19, 22) or uses t()/empty/symbol values. Review-1 defect (portal.js:22, create-portal-session.js:73 'shown') fixed in report lines 44 and 57." },
+    { "ac": 3, "met": true, "evidence": "i18n.js and holiday-strings.js untouched (factory diff lists only 3 added files) and tests show both tables complete, so nothing to fix. Arabic RTL wiring present: public/ar/index.html:2 `<html lang=\"ar\" dir=\"rtl\">`, pro-recovery.js:735/953 sets dir=rtl for ar. Not re-run in a browser." },
+    { "ac": 4, "met": true, "evidence": "Accepted from evidence file (local :4322, ar/ja/hi, homepage, holiday menu, planner states, recovery card, checkout error alert); only Latin leftover 'Gudeg' is recipe-corpus data logged as F5. Not reproduced in a browser." },
+    { "ac": 5, "met": true, "evidence": "node scripts/factory/gate.mjs --level full in PowerShell: all checks PASS except verify-corpus-counts, which failed only because `wc` is not on PATH there ('wc' is not recognized); re-run of node scripts/verify-corpus-counts.mjs under Git Bash → '✓ Corpus counts OK' (10768 pages vs expected 10767 ±14, 10766 URLs). Builder's full gate at wt:1cb337ccb0 also PASS. npm test PASS inside the gate." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "scripts/audit/i18n-coverage.mjs", "line": 18, "description": "Scanner imports `acorn`, only a transitive dependency (via devDependency vercel), not declared in package.json; acknowledged in the audit report's tooling note; package.json is outside this task's scope.", "reproduction": "package.json has no acorn entry (carried over from review-1, unchanged)." },
+    { "severity": "low", "verified": true, "file": "scripts/audit/i18n-coverage.mjs", "line": 108, "description": "SAME_AS_EN_OK allow-list exceeds AC1's literal 'brand names and numbers only' wording (includes same-spelling words, proper nouns, dish names); documented and linguistically correct, but a strict reading deviates from the AC text.", "reproduction": "Read i18n-coverage.mjs:108-124." }
+  ],
+  "tests_run": [
+    { "command": "node --test tests/i18n/", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff I18N-003 --stat / --json (3 added files, all in scope; fingerprint wt:1cb337ccb0bf… matches HEAD; no FOREIGN)", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (PowerShell; npm test PASS inside)", "exit": 1 },
+    { "command": "node scripts/verify-corpus-counts.mjs (Git Bash; re-run of the only gate check that failed, environmental: wc missing in PowerShell)", "exit": 0 },
+    { "command": "node -e tableProblems synthetic mutation (missing / empty / copy-of-English all detected)", "exit": 0 }
+  ],
+  "notes": "Change is 3 new in-scope files; test, scanner and report now cover the portal.js:22 alert, thrown errors and API send/end bodies flagged in review-1. The reviewer's gate failure was environmental (no `wc` in PowerShell), not caused by the change; the check passes under Git Bash. AC3/AC4 browser checks not reproduced in a browser."
+}

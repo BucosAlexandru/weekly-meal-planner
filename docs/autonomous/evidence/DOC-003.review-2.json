@@ -1,0 +1,20 @@
+{
+  "task": "DOC-003",
+  "head": "wt:3e23fc4416",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "UI-002.md:9-12, UI-003.md:9-13, UI-004.md:9-13: every AC line ✅ with a '**Proof:**' pointer (gate log path, gate table @ fingerprint, review timestamp). Only ⏳ left is the template instruction on line 7 of each file (not a criterion). All four referenced gate logs exist (ls of the three run dirs). Review timestamps match the Review sections in the same files." },
+    { "ac": 2, "met": true, "evidence": "Each file has 'Later changes (DOC-003, 2026-12-09)' (UI-002.md:18-20, UI-003.md:19-21, UI-004.md:19-21) with the Markdown link [evidence/XMAS-002.md](XMAS-002.md); review-1 UI-003 defect fixed; evidence/XMAS-002.md exists. Original Gate runs / Review / AC-evidence sections intact. Spot checks: 5beeead2d4 is 'feat(seasonal) … (XMAS-001)'; season-theme.js:6-9 re-exports seasonFor; XMAS-002.md AC4/AC7 match cited content." },
+    { "ac": 3, "met": true, "evidence": "node scripts/factory/factory.mjs validate → 'VALID: 98 tasks, state consistent'." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/DOC-003_EVIDENCE_BOOKKEEPING_2026-12-09.md", "line": 1, "description": "The fingerprinted task diff contains only the report file; the real edits to evidence/UI-002/003/004.md are untracked bookkeeping files outside the fingerprint, so their pre-task state / 'history not rewritten' cannot be verified against a baseline; reviewed on current content.", "reproduction": "factory diff DOC-003 --json → files: [docs/autonomous/reports/DOC-003_EVIDENCE_BOOKKEEPING_2026-12-09.md] only, fingerprint wt:3e23fc4416b7… == submitted; git status --porcelain shows evidence/UI-00{2,3,4}.md as ??." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs show DOC-003", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff DOC-003 --json (fingerprint matches submitted wt:3e23fc4416…, no FOREIGN)", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs validate", "exit": 0 },
+    { "command": "npm test (all suites green)", "exit": 0 }
+  ],
+  "notes": "Docs-only change within docs/autonomous/** scope; fingerprint matches, no foreign files, validate and npm test pass. Review-1 defect (missing UI-003 link to XMAS-002) is fixed; only a low-severity limitation remains about untracked evidence files being outside the fingerprint."
+}

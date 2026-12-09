@@ -24,7 +24,10 @@ export default defineConfig({
     screenshotsFolder: `cypress/results/${target}/screenshots`,
     // One retry in run mode absorbs network blips on the public site; a real
     // defect fails twice and is reported.
-    retries: { runMode: 1, openMode: 0 },
+    // QA-007: CY_RETRIES (set by run-cypress.mjs --retries N) overrides it, so
+    // acceptance runs can prove a suite is green with no retries at all.
+    retries: process.env.CY_RETRIES !== undefined && process.env.CY_RETRIES !== ''
+      ? Number(process.env.CY_RETRIES) : { runMode: 1, openMode: 0 },
     env: { target },
   },
 });

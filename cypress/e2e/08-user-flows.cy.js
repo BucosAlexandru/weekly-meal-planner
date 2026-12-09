@@ -2,6 +2,36 @@
 // just that a page loads). Every /api/* call is stubbed (support/e2e.js +
 // per-test intercepts): nothing reaches Stripe, Supabase or OpenAI.
 const MEALS = '#plan-table input, #plan-cards input';
+// PL-011: generate from the empty-state primary button (the bar's #auto-menu-btn
+// is hidden in card modes) and download from the "Ready? Next step" PDF button
+// (AC3: it runs the existing PDF flow).
+const GENERATE = '#pw-empty-state .pw-cta-generate[data-act="generate"]';
+const PDF = '#pw-next-step .pw-cta-pdf[data-act="pdf"]';
+// REC-001: Pro is unlocked on a device only by email → 6-digit code → session
+// (POST /api/verify-access, stubbed here); the old #emailInput box is gone.
+const recoverPro = (email, confirmBody) => {
+  cy.intercept('POST', '**/api/verify-access*', req => {
+    const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    if (b.step === 'request') req.alias = 'prRequest', req.reply({ statusCode: 200, body: { sent: true } });
+    else if (b.step === 'confirm') req.alias = 'prConfirm', req.reply({ statusCode: 200, body: confirmBody });
+    else req.reply({ statusCode: 401, body: { error: 'invalid_session' } });
+  });
+  cy.get('[data-pr-entry]', { timeout: 20000 }).should('be.visible').click();
+  cy.get('#pr-email').should('be.visible').type(email);
+  cy.get('#access-card .pr-send').click();
+  cy.wait('@prRequest').then(({ request }) => {
+    // SEC-003: the email travels in the POST body, never in the URL
+    expect(request.url, 'no email in the URL').not.to.match(/email=|@/i);
+    const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
+    expect(body.email).to.equal(email);
+  });
+  cy.get('#pr-code').should('be.visible').type('123456'); // auto-submits on the 6th digit
+  cy.wait('@prConfirm').then(({ request }) => {
+    const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
+    expect(body).to.deep.equal({ step: 'confirm', email, code: '123456' });
+  });
+};
+const SESSION = { access_token: 'stub-access', refresh_token: 'stub-refresh', expires_at: Math.floor(Date.now() / 1000) + 3600 };
 const PRICE = 'price_1RvvfCH2AzHMl4LgJDB1QS8O';
 const savePlan = slots => win => win.localStorage.setItem('mp:plan', JSON.stringify({ v: 1, savedAt: Date.now(), slots }));
 const isVeg = r => (r.tags || []).some(t => t === 'vegetarian' || t === 'vegan');
@@ -11,7 +41,7 @@ describe('Generator + diet restriction', () => {
     cy.visit('/en/');
     cy.get('.filter-chip[data-filter="vegetarian"]', { timeout: 20000 }).click();
     cy.get('.filter-chip[data-filter="vegetarian"]').should('have.attr', 'aria-pressed', 'true');
-    cy.get('#auto-menu-btn').click();
+    cy.get(GENERATE).should('be.visible').click();
     cy.get(MEALS, { timeout: 20000 }).should($i => expect([...$i].filter(i => i.value.trim()).length).to.be.at.least(2));
     cy.loadPack('en').then(recipes => {
       const byName = new Map(recipes.map(r => [String(r.name?.en || '').toLowerCase(), r]));
@@ -65,12 +95,12 @@ describe('PDF export (request payload, server stubbed)', () => {
   it('free user: the request carries the 2 free days with real meals in the page language', () => {
     cy.intercept('POST', '**/api/generate-pdf', { statusCode: 418, body: { error: 'stubbed-by-cypress' } }).as('pdf');
     cy.visit('/en/');
-    cy.get('#auto-menu-btn').click();
+    cy.get(GENERATE).should('be.visible').click();
     cy.get(MEALS, { timeout: 20000 }).should($i => expect([...$i].every(i => i.value.trim())).to.equal(true));
     // the planned meals of days 1-2, as shown in the slots
     cy.get('#d1l').invoke('val').as('d1l'); cy.get('#d1c').invoke('val').as('d1c');
     cy.get('#d2l').invoke('val').as('d2l'); cy.get('#d2c').invoke('val').as('d2c');
-    cy.get('#generate-btn').click({ force: true });
+    cy.get(PDF).should('be.visible').click();
     cy.wait('@pdf', { timeout: 15000 }).then(function ({ request }) {
       const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
       expect(body.lang, 'payload language').to.equal('en');
@@ -95,23 +125,15 @@ describe('PDF export (request payload, server stubbed)', () => {
   });
 });
 
-describe('Premium (mocked check-access)', () => {
+describe('Premium (mocked Pro recovery, REC-001)', () => {
   it('an active subscription unlocks the 7-day PDF payload', () => {
-    cy.intercept('POST', '**/api/check-access*', { statusCode: 200, body: { active: true, found: true, until: Date.now() + 30 * 864e5 } }).as('access');
     cy.intercept('POST', '**/api/generate-pdf', { statusCode: 418, body: { error: 'stubbed-by-cypress' } }).as('pdf');
     cy.visit('/en/');
-    cy.get('#emailInput').type('premium.user@example.com', { force: true });
-    cy.get('#verifyBtn').click({ force: true });
-    // SEC-003: the email travels in the POST body, never in the URL
-    cy.wait('@access').then(({ request }) => {
-      expect(request.url, 'no email in the URL').not.to.match(/email=|premium\.user/i);
-      const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
-      expect(body.email).to.equal('premium.user@example.com');
-    });
+    recoverPro('premium.user@example.com', { active: true, found: true, verified: true, until: Date.now() + 30 * 864e5, session: SESSION });
     cy.window().its('hasUnlimited').should('equal', true);
-    cy.get('#auto-menu-btn').click();
+    cy.get(GENERATE).should('be.visible').click();
     cy.get(MEALS, { timeout: 20000 }).should($i => expect([...$i].every(i => i.value.trim())).to.equal(true));
-    cy.get('#generate-btn').click({ force: true });
+    cy.get(PDF).should('be.visible').click();
     cy.wait('@pdf', { timeout: 15000 }).then(({ request }) => {
       const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
       const days = body.days || body.plan?.days || body.payload?.days;
@@ -120,26 +142,28 @@ describe('Premium (mocked check-access)', () => {
   });
 
   it('an inactive email keeps the free tier', () => {
-    cy.intercept('POST', '**/api/check-access*', { statusCode: 200, body: { active: false, found: true, until: Date.now() - 864e5 } }).as('access');
     cy.visit('/en/');
-    cy.get('#emailInput').type('expired.user@example.com', { force: true });
-    cy.get('#verifyBtn').click({ force: true });
-    cy.wait('@access');
+    recoverPro('expired.user@example.com', { active: false, found: true, verified: true, until: Date.now() - 864e5, session: SESSION });
     cy.window().its('hasUnlimited').should('equal', false);
+    // REC-001 decision 5: expired Pro shows Renew (normal checkout), not an error
+    cy.get('#access-card [data-pr-act="renew"]').should('be.visible');
   });
 });
 
 describe('Stripe checkout request (mocked, no real session)', () => {
   it('sends the allowed priceId and same-origin return URLs in the page language', () => {
+    // PAY-001: the client takes the environment's price from /api/checkout-config
+    cy.intercept('GET', '**/api/checkout-config*', { statusCode: 200, body: { priceId: PRICE } }).as('config');
     cy.intercept('POST', '**/api/create-checkout-session', { statusCode: 200, body: { url: '/en/?stub-checkout=1', id: 'cs_test_stub' } }).as('checkout');
     cy.visit('/en/');
-    cy.get('#emailInput').type('buyer@example.com', { force: true });
-    cy.get('#pay-btn').click({ force: true });
+    cy.get('#pay-btn').scrollIntoView().should('be.visible').click();
     cy.wait('@checkout').then(({ request }) => {
       const b = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
       const origin = Cypress.config('baseUrl');
       expect(b.priceId).to.equal(PRICE);
-      expect(b.email).to.equal('buyer@example.com');
+      // REC-001 removed the on-site email box: no unverified email is sent; the
+      // buyer types it at Stripe and the success page resolves it from session_id.
+      expect(b.email ?? null, 'no unverified email in the checkout request').to.equal(null);
       expect(b.locale).to.equal('en');
       expect(b.successUrl).to.equal(`${origin}/en/?success=true&session_id={CHECKOUT_SESSION_ID}`);
       expect(b.cancelUrl.startsWith(origin)).to.equal(true);

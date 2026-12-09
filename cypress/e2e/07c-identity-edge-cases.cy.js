@@ -1,6 +1,9 @@
 // PL-006 review-2 lows, verified in the real app: day-mode lunch identity,
 // undo restores a pending identity (recipe not loaded), typing the
 // case-variant twin drops the old identity.
+// PL-011 / PL-005: the user starts a plan from the card's empty-state primary
+// button; the bar's #auto-menu-btn is hidden in every card mode.
+const GENERATE = '#pw-empty-state .pw-cta-generate[data-act="generate"]';
 const plan = slots => win => win.localStorage.setItem('mp:plan', JSON.stringify({ v: 1, savedAt: Date.now(), slots }));
 const stored = slot => cy.window().its('localStorage').invoke('getItem', 'mp:plan').then(raw => JSON.parse(raw || '{"slots":{}}').slots[slot]);
 
@@ -8,7 +11,7 @@ describe('Identity edge cases (PL-006 review-2)', () => {
   it('day mode: both lunch and dinner carry their recipe identity', () => {
     cy.visit('/ar/');
     cy.get('.mode-btn[data-mode="day"]', { timeout: 20000 }).click();
-    cy.get('#auto-menu-btn').click();
+    cy.get(GENERATE).should('be.visible').click(); // day mode: "✨ Generate the day"
     cy.get('#d1l', { timeout: 20000 }).should($i => expect($i.val().trim()).not.to.equal(''));
     ['#d1l', '#d1c'].forEach(sel => cy.get(sel).should('have.attr', 'data-recipe-id'));
   });

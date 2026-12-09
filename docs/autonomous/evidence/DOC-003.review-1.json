@@ -1,0 +1,21 @@
+{
+  "task": "DOC-003",
+  "head": "wt:0569553e93",
+  "verdict": "FAIL",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "UI-002.md:9-12, UI-003.md:9-13, UI-004.md:9-13: every AC line is now ✅ with a '**Proof:**' pointer (gate log path, gate table @ fingerprint, review timestamp); only remaining ⏳ is the template instruction on line 7 of each file. All referenced gate logs exist (ls of the three run dirs lists gate-UI-002-2026-12-08T132243187Z.log, gate-UI-003-...135454215Z.log, gate-UI-003-...140310618Z.log, gate-UI-004-...144141472Z.log). Original Gate runs / Review / AC-evidence sections unchanged." },
+    { "ac": 2, "met": false, "evidence": "All three have a new 'Later changes (DOC-003, 2026-12-09)' section and history is kept. UI-002.md:20 and UI-004.md:21 link evidence/XMAS-002.md, but UI-003.md:21 only names XMAS-001/XMAS-002 with no link (Grep 'XMAS-002\.md' → 1 match UI-002, 1 UI-004, 0 UI-003). AC requires a link in each file. Content claims verified: season-theme.js:6-10 re-exports seasonFor, app.js:3911 uses seasonFor(seasonNow()), XMAS-002.md:15 AC7 cites the winter-sticky-header test." },
+    { "ac": 3, "met": true, "evidence": "factory validate → 'VALID: 98 tasks, state consistent'." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/evidence/UI-003.md", "line": 21, "description": "Later changes section names XMAS-001/XMAS-002 but does not link to the supersession evidence (evidence/XMAS-002.md) as AC2 '(link)' requires for each file; DOC-003.md:10 claims each file links 'XMAS-001 / evidence/XMAS-002.md', which is untrue for UI-003.", "reproduction": "Grep pattern 'XMAS-002\.md' glob UI-00[234].md in docs/autonomous/evidence, count mode → UI-002.md:1, UI-004.md:1, UI-003.md no match." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/DOC-003_EVIDENCE_BOOKKEEPING_2026-12-09.md", "line": 1, "description": "Fingerprinted task diff contains only the report file; the actual edits to evidence/UI-002/003/004.md are untracked bookkeeping files outside the diff, so their 'before' state cannot be verified against the fingerprint (reviewed as current content).", "reproduction": "factory diff DOC-003 --json → files: [reports/DOC-003_EVIDENCE_BOOKKEEPING_2026-12-09.md] only; git status shows evidence/UI-00{2,3,4}.md as ?? (untracked)." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs show DOC-003", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs diff DOC-003 --json (fingerprint wt:0569553e930c... == submitted)", "exit": 0 },
+    { "command": "node scripts/factory/factory.mjs validate", "exit": 0 },
+    { "command": "npm test", "exit": 0 }
+  ],
+  "notes": "Docs-only change within docs/autonomous/** scope; fingerprint matches, no FOREIGN files, npm test and validate pass. Verdict FAIL solely because the UI-003 evidence file lacks the link to the supersession evidence required by AC2; adding a pointer to evidence/XMAS-002.md in UI-003.md:21 would satisfy it."
+}

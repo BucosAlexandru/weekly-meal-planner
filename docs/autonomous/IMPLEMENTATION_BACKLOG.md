@@ -1767,3 +1767,236 @@ For the 15 identical-name pairs (e.g. tr "Mercimek Çorbası" 329 / 95, ar "شك
 - `node --test tests/planner/winter-snow.test.mjs tests/planner/winter-sticky-header.test.mjs`
 
 **Sources:** owner chat 2026-12-08 (prototype screenshot on meal-planner.ro/ro/).
+
+### UI-004 — Subtle holiday lights 1 Dec – 6 Jan (snow stays until 31 Jan)
+
+**Meta:** area=X · priority=P2 · risk=low · deps=UI-003 · gate=full · autonomy=auto
+**Scope:** `public/js/season-theme.js`, `public/js/app.js`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** Owner, 2026-12-08: add only subtle lights in the background for the holidays (no Santa hat, no greeting text); everything Christmas-related must disappear on 7 January; the snow stays until 31 January. Owner saw the in-tab prototype (blurred red/gold/green lights, slow pulse).
+
+**Acceptance criteria:**
+1. New pure module `public/js/season-theme.js` exports `seasonFlags(date)` → `{ winter, holiday }`, using the visitor's local date: `winter` = December or January (unchanged behaviour); `holiday` = 1 December to 6 January inclusive (false from 7 January).
+2. `app.js` uses it: toggles `theme-winter` as before and a new `theme-holiday` class on `<body>`; the old inline month check is gone.
+3. CSS: `html:has(body.theme-holiday:not(.pdf-exporting))::before` draws ~10 blurred light spots (red, gold, green), fixed, `pointer-events: none`, `z-index: 140` (below the snow at 150 and the header at 200), slow opacity pulse; `prefers-reduced-motion: reduce` (same selector, later) stops the pulse; print hides it; PDF export excluded by the selector. No text, no Santa hat.
+4. `public/css/style.min.css` rebuilt with `npm run build:css`.
+5. New `tests/planner/season-theme.test.mjs`: boundary dates (30 Nov, 1 Dec, 24 Dec, 31 Dec, 1 Jan, 6 Jan 23:59, 7 Jan 00:00, 31 Jan, 1 Feb), app.js wiring, and the CSS rules in both files. UI-002/UI-003 tests still pass. Full gate passes; no existing test changed.
+
+**Test commands:**
+- `node --test tests/planner/season-theme.test.mjs tests/planner/winter-snow.test.mjs tests/planner/winter-sticky-header.test.mjs`
+
+**Sources:** owner chat 2026-12-08.
+
+## Post-audit remediation (owner 2026-12-09: "reluăm planul de remediere V2" — FACTORY V2)
+
+Source: `docs/ai/AUDIT_FINAL_V2_2026-12-08.md` §7 (corrected backlog) in the main repo worktree. XMAS-001 itself shipped to production on `main` (`5beeead2d4`, 2026-12-09) outside the factory; XMAS-002 brings it into V2 so the V2 release cannot regress it.
+
+### XMAS-002 — Port the production holiday package (XMAS-001) into V2
+
+**Meta:** area=X · priority=P1 · risk=low · deps=UI-004 · gate=full · autonomy=auto
+**Scope:** `public/js/holiday-season.js`, `public/js/holiday-strings.js`, `public/js/holiday-menus.generated.js`, `public/js/holiday-menu.js`, `public/js/holiday-plans.js`, `public/js/season-theme-site.js`, `public/js/season-theme.js`, `public/js/app.js`, `public/js/analytics.js`, `public/js/analytics.min.js`, `public/css/style.css`, `public/css/style.min.css`, `scripts/build-holiday-menus.mjs`, `scripts/generate-content.mjs`, `public/sitemap.xml`, `scripts/sitemap-lastmod.json`, `public/ar/khitat-usbuiya/index.html`, `public/de/wochenplan/index.html`, `public/en/weekly-meal-plan/index.html`, `public/es/plan-semanal/index.html`, `public/fr/plan-semaine/index.html`, `public/hi/weekly-plan/index.html`, `public/it/piano-settimanale/index.html`, `public/ja/weekly-menu/index.html`, `public/ko/jugan-menu/index.html`, `public/pt/plano-semanal/index.html`, `public/ro/meniu-saptamanal/index.html`, `public/ru/nedelnoe-menyu/index.html`, `public/tr/haftalik-menu/index.html`, `public/zh/zhoujicaidan/index.html`, `tests/holiday/**`, `tests/planner/**`
+
+**Goal.** Production (`main` @ `5beeead2d4`) now has the owner-approved holiday package XMAS-001: Christmas menu 1–26 Dec and New Year's Eve menu 27 Dec–6 Jan (Europe/Bucharest), 8 + 5 real catalog recipes with their own photos, drinks with alcohol-free alternatives in 14 languages, menu under the homepage hero and in place of the Family Weekend card on the 14 plan-index pages, snow (1 Dec–31 Jan) and lights (1 Dec–6 Jan) on every page via `analytics.min.js`. The factory still has the older UI-003/UI-004 versions (visitor-local dates, homepage only, no menu). Bring V2 to exactly the production behaviour. The owner's XMAS-001 decision (Bucharest time zone, site-wide atmosphere) supersedes UI-004's local-date `seasonFlags`.
+
+**Acceptance criteria:**
+1. The 7 XMAS-001 files (`holiday-season.js`, `holiday-strings.js`, `holiday-menus.generated.js`, `holiday-menu.js`, `holiday-plans.js`, `season-theme-site.js`, `scripts/build-holiday-menus.mjs`) and `tests/holiday/holiday.test.mjs` are byte-identical to `main` @ `5beeead2d4` (LF), except where the factory's generated pages force a documented difference (none expected).
+2. `app.js` (V2 version) applies the theme with `seasonFor(seasonNow())` from `holiday-season.js` and mounts the holiday menu exactly as in `main` (dynamic import only in season, `let holidayMenuModule` declared before use, re-mount after a language switch). `season-theme.js` is removed, or kept only as a re-export of `holiday-season.js`; `tests/planner/season-theme.test.mjs` is updated accordingly (owner decision XMAS-001 supersedes UI-004 AC1–AC2; the boundary dates are now Europe/Bucharest).
+3. `analytics.js` imports `./season-theme-site.js` as in `main`; `analytics.min.js` rebuilt with `npm run build:js`; `smoke-analytics` still passes.
+4. CSS: the snow, lights, holiday-menu (even card grid) and print/reduced-motion rules match `main`; no duplicate or conflicting UI-003/UI-004 rules remain; `style.min.css` rebuilt with `npm run build:css`.
+5. `generate-content.mjs` adds the `holiday-plans.js` script tag to the 14 plan-index pages only; after `npm run build` the only generated-page changes are those 14 pages plus their `sitemap.xml`/`sitemap-lastmod.json` entries.
+6. Browser check on the local build (desktop 1280 and mobile 375, `?season-date=` 2026-12-15, 2026-12-31, 2027-01-07, 2027-02-01): homepage menu right under the hero with 8 (Christmas) / 5 (New Year) photos, plan-index card swap, snow + lights on a recipe page, Arabic RTL, no horizontal overflow, 0 JS errors; the V2 planner states (PL-011) and the recipe panel (PL-016) still work in season.
+7. `tests/holiday` (27), UI-002/UI-003 tests and the full gate pass.
+
+**Test commands:**
+- `node --test tests/holiday/ tests/planner/winter-sticky-header.test.mjs tests/planner/winter-snow.test.mjs tests/planner/season-theme.test.mjs`
+
+**Sources:** owner chat 2026-12-08/09; `docs/ai/XMAS_HOTFIX_PACKAGE_2026-12-08.md`; `main` @ `5beeead2d4`.
+
+### QA-007 — Repair the Cypress E2E suite (26 FAIL after PL-011 / REC-001)
+
+**Meta:** area=X · priority=P1 · risk=low · deps=none · gate=full · autonomy=auto
+**Scope:** `cypress/**`, `scripts/dev/run-cypress.mjs`, `cypress.config.mjs`
+
+**Goal.** Audit 2026-12-08: local Cypress (mocked APIs) = 51 PASS / 26 FAIL / 8 SKIPPED of 85; the last documented run was 85/85. Cause 1 (22 FAIL + 8 SKIP): `#auto-menu-btn` is `display:none` on load under the PL-011 state-driven planner. Cause 2 (3 FAIL): `#emailInput` no longer exists (REC-001 replaced the old box). Decide per failure whether the test is stale or the product regressed, fix stale tests, and stop for regressions.
+
+**Acceptance criteria:**
+1. The evidence file has a table of all 26 failing + 8 skipped tests: spec, test name, cause, verdict **stale test** or **product regression**, with the PL-011/REC-001 spec line that justifies "stale".
+2. Every stale test is updated to the current UI flow (the PL-011 state the user actually sees, the REC-001 recovery entry) without weakening what it asserts: same user outcome checked, no `{ force: true }` clicks on hidden elements, no deleted assertions, no new `.skip`.
+3. Any product regression found is NOT fixed here: it is listed in the evidence with reproduction steps and the task stops (BLOCKED) so the owner can open a fix task.
+4. `npm run cy:local` passes 85/85 (or the new total if a spec legitimately splits) with 0 skipped, three consecutive runs, with `retries` set to 0 for those runs; logs saved under `cypress/results/local/`.
+5. Full gate passes; no unit test changed.
+
+**Test commands:**
+- `npm run cy:local`
+
+**Sources:** `docs/ai/AUDIT_FINAL_V2_2026-12-08.md` §3; `cypress/results/local/summary.json` (2026-12-08 17:14).
+
+### QA-008 — Cypress becomes part of the factory's full gate
+
+**Meta:** area=X · priority=P1 · risk=medium · deps=QA-007 · gate=full · autonomy=auto
+**Scope:** `scripts/factory/**`, `tests/factory/**`
+
+**Goal.** The factory reported 87/87 DONE while 26 E2E tests failed, because the gate never runs Cypress. Close the process gap.
+
+**Acceptance criteria:**
+1. `gate=full` runs `npm run cy:local` after the build; any Cypress failure or skipped test makes the gate FAIL (not WARN), with the failing spec names in the gate log.
+2. `gate=quick` is unchanged (fast loop stays fast); the gate log states that Cypress was not run for quick gates.
+3. If Cypress cannot start (missing binary, no display), the full gate FAILS with a clear reason; it never silently passes.
+4. `tests/factory/` gains tests for 1–3 (with a stubbed Cypress runner); all existing factory tests pass unchanged.
+5. A real full gate on the current tree runs Cypress and passes (after QA-007).
+
+**Test commands:**
+- `node --test tests/factory/`
+
+**Sources:** `docs/ai/AUDIT_FINAL_V2_2026-12-08.md` §3 and §7.
+
+### I18N-003 — Cross-cutting audit of the 14-language rule (screens, alerts, emails)
+
+**Meta:** area=X · priority=P1 · risk=low · deps=none · gate=full · autonomy=auto
+**Scope:** `tests/i18n/**`, `scripts/audit/**`, `public/js/i18n.js`, `public/js/holiday-strings.js`, `docs/ai/I18N_AUDIT_*.md`
+
+**Goal.** Owner rule (2026-12-07): every UI string, alert, error and email ships in all 14 languages (`ro, en, es, fr, de, pt, ru, ar, zh, ja, hi, tr, it, ko`). Only PAY-002, REC-001 and EML-001 checked it so far. Build a global guard and fix the gaps that live in the translation tables.
+
+**Acceptance criteria:**
+1. New `tests/i18n/fourteen-languages.test.mjs`: every key of every translation table used by the client (`i18n.js` UI strings, alerts/toasts, checkout errors, recovery/GDPR screens, holiday strings, PDF messages) and every server message/email (verification-code email subject and body, API error messages shown to users) has a non-empty value in all 14 languages, and non-English values are not identical to English (documented allow-list for brand names and numbers only).
+2. A scan of `public/js/**/*.js` and `api/**/*.js` lists user-visible literals that bypass the tables (`alert(`, `confirm(`, `textContent =`/`innerText =` with a hard-coded natural-language string, thrown errors returned to the client); each one is either moved to a table in this task (if it lives in `i18n.js`) or listed in `docs/ai/I18N_AUDIT_2026-12.md` with file:line as a follow-up.
+3. Every gap fixed in `i18n.js` / `holiday-strings.js` has real translations (no English placeholders, no machine-garbled text); Arabic strings render RTL in the browser check.
+4. Browser spot check in 3 scripts (ar, ja, hi): homepage, planner states, recovery screen, checkout error, holiday menu — no English leftovers in what the user sees.
+5. Full gate passes.
+
+**Test commands:**
+- `node --test tests/i18n/`
+
+**Sources:** owner rule 2026-12-07 (memory "All 14 languages"); audit §1 N5.
+
+### DOC-003 — Evidence bookkeeping for UI-002, UI-003, UI-004
+
+**Meta:** area=X · priority=P3 · risk=low · deps=none · gate=quick · autonomy=auto
+**Scope:** `docs/autonomous/**`
+
+**Goal.** Audit: the evidence files of UI-002/UI-003/UI-004 still show acceptance criteria as ⏳ although gate and review passed. Fill them from the existing gate logs and review reports.
+
+**Acceptance criteria:**
+1. Each AC line in `evidence/UI-002.md`, `UI-003.md`, `UI-004.md` points to its proof (gate log path, review report, test name) and is ✅, or is ❌ with the reason; no ⏳ remains.
+2. Each file notes that XMAS-001/XMAS-002 later superseded parts of the behaviour (link), without rewriting the history.
+3. `factory validate` stays green.
+
+**Test commands:**
+- `node scripts/factory/factory.mjs validate`
+
+**Sources:** audit §7.
+
+### QA-009 — Stabilise the flaky planner E2E test (02-planner "random menu fills every slot", en/ro)
+
+**Meta:** area=X · priority=P2 · risk=low · deps=QA-008 · gate=full · autonomy=auto
+**Scope:** `cypress/**`, `docs/autonomous/reports/**`
+
+**Goal.** Owner, 2026-12-09 ("Da, adaugă-l"): the QA-008 review's full gate showed `02-planner.cy.js › Planner (en|ro) › random menu fills every slot with a known recipe, no desserts` passing only on the 2nd attempt (the new "Cypress: no test needed a retry" WARN caught it); QA-007 saw one unexplained retry too. Find the cause and make the test deterministic without weakening it.
+
+**Acceptance criteria:**
+1. Root cause written in `docs/autonomous/reports/QA-009_FLAKE_<date>.md`: the failing assertion and error of the first attempt (from `cypress/results/local/summary*.json` with per-test attempts), and why it fails intermittently (e.g. waiting on slot values before the recipe pack/identity lands, a name lookup against a pack that has not loaded, or a timing race with the PL-011 state switch).
+2. The test waits on the real readiness signal (an element/state the user sees, or the recipe pack request) instead of timing; same assertions (every slot filled, every name a known recipe, no desserts) — none deleted, no `.skip`, no `{ force: true }`, no longer timeouts as the only fix.
+3. If the cause is a product bug (e.g. a slot briefly shows a non-recipe name), do NOT fix it here: document reproduction steps and stop (BLOCKED) for an owner fix task.
+4. `node scripts/dev/run-cypress.mjs local --retries 0 --spec cypress/e2e/02-planner.cy.js` passes 10 consecutive runs, then the full suite with `--retries 0` passes 3 consecutive runs (85/85, attempts = 85 each); summaries saved under `cypress/results/local/`.
+5. Full gate passes with "Cypress: no test needed a retry" PASS (not WARN).
+
+**Test commands:**
+- `node scripts/dev/run-cypress.mjs local --retries 0 --spec cypress/e2e/02-planner.cy.js`
+
+**Sources:** owner chat 2026-12-09; evidence/QA-008.review-1.json (low defect 2); evidence/QA-007.md (implementation notes).
+
+### ACC-004 — Homepage FAQ in 14 languages + end date for the legacy email-only unlock
+
+**Meta:** area=2 · priority=P1 · risk=low · deps=REC-001 · gate=full · autonomy=human
+**Scope:** `public/js/i18n.js`, `public/js/app.js`, `scripts/generate-content.mjs`, `public/*/index.html`, `public/index.html`, `tests/planner/**`
+
+**Goal.** Owner decision 2026-12-08 ("Keep it for now") kept the legacy email-only unlock next to REC-001. The homepage FAQ still describes the old box. Needs the owner's review/removal date before it can run (autonomy=human until then).
+
+**Acceptance criteria:**
+1. The FAQ answer about restoring Premium describes the REC-001 flow (email → 6-digit code) and the legacy path, in all 14 languages.
+2. The legacy path's review or removal date chosen by the owner is recorded in OWNER_DECISIONS.md and in code next to the legacy handler.
+3. Homepages regenerated; only the FAQ text changes; full gate passes.
+
+**Test commands:**
+- `node --test tests/planner/`
+
+**Sources:** audit §1 N4.
+
+### UX-005 — Personal 👍/★ ratings: restore an input path or remove the dead code
+
+**Meta:** area=8 · priority=P2 · risk=low · deps=UI-001 · gate=full · autonomy=human
+**Scope:** `public/js/app.js`, `public/js/**`, `public/css/style.css`, `public/css/style.min.css`, `tests/planner/**`
+
+**Goal.** UI-001 removed the rating controls from the planner card, so RD-002/AW-002 ("prefer what I like") can never receive input. The owner must choose: (A) an input path (e.g. in the PL-016 recipe panel), or (B) remove RD-002/AW-002 code. autonomy=human until chosen.
+
+**Acceptance criteria:**
+1. The owner's choice is recorded in OWNER_DECISIONS.md.
+2. (A) the user can rate from the chosen place in 14 languages and the next generation prefers liked dishes (test), or (B) the dead code and its tests are removed with no behaviour change elsewhere.
+3. Full gate passes.
+
+**Test commands:**
+- `node --test tests/planner/`
+
+**Sources:** audit §5 item 4, §7.
+
+### GDPR-004 — Public privacy/terms pages in 14 languages + public deletion form
+
+**Meta:** area=X · priority=P1 · risk=high · deps=GDPR-003 · gate=full · autonomy=human
+**Scope:** `public/**`, `scripts/generate-content.mjs`, `tests/**`
+
+**Goal.** D10 step 2 (DECIZII_PRODUS_V2 §5): needs the lawyer's sign-off on the GDPR-003 drafts and the company data. Blocked on the owner.
+
+**Acceptance criteria:**
+1. Lawyer-approved texts published in 14 languages, linked from every page footer, with canonical/hreflang.
+2. Public deletion form wired to the existing GDPR-002 flow.
+3. Full gate passes.
+
+**Test commands:**
+- `npm test`
+
+**Sources:** audit §1 N6.
+
+### RT-003 — Activate public recipe ratings
+
+**Meta:** area=9 · priority=P3 · risk=high · deps=RT-002 · gate=full · autonomy=human
+**Scope:** `public/js/recipe-ratings.js`, `api/**`, `supabase/**`, `tests/ratings/**`
+
+**Goal.** Optional after launch: the A/B/C decision, migration, salt and switch from `staged/RT-002/LAUNCH.md`. Owner only.
+
+**Acceptance criteria:**
+1. Owner decision recorded; steps of `staged/RT-002/LAUNCH.md` executed with approval; deletion included in the GDPR flow.
+
+**Test commands:**
+- `node --test tests/ratings/`
+
+**Sources:** audit §1 N7.
+
+### SEC-007 — Durable rate limit (Supabase table)
+
+**Meta:** area=X · priority=P3 · risk=high · deps=none · gate=full · autonomy=human
+**Scope:** `api/_lib/rateLimiter.js`, `supabase/**`, `tests/security/**`
+
+**Goal.** Optional after launch: apply `rate_limit.sql` (variant B) and wire it, with approval for the migration.
+
+**Acceptance criteria:**
+1. Migration applied with owner approval; limiter survives function restarts (test); fallback to in-memory if the table is unreachable.
+
+**Test commands:**
+- `node --test tests/security/`
+
+**Sources:** audit §1 N8.
+
+### PDF-006 — Arabic PDF through a browser engine + missing glyphs
+
+**Meta:** area=X · priority=P3 · risk=medium · deps=PDF-005 · gate=full · autonomy=human
+**Scope:** `api/generate-pdf.js`, `api/_lib/**`, `tests/pdf/**`
+
+**Goal.** Optional: lift `PDF_BLOCKED_LANGS=['ar']` with correct shaping and fix the Hindi copy/search and 37 lost glyphs. Needs an owner decision on the rendering engine.
+
+**Acceptance criteria:**
+1. Owner engine decision recorded; Arabic PDF shaped and selectable; Hindi copy/search works for the 14 test words; the PDF ratchet is updated only where the defect is fixed.
+
+**Test commands:**
+- `node --test tests/pdf/`
+
+**Sources:** audit §5 items 1 and 9.

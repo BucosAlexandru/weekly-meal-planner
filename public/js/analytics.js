@@ -7,6 +7,8 @@
 // The only identifier is an anonymous, random id kept in localStorage —
 // never an email. subscription_active is recorded server-side by the Stripe
 // webhook, not here.
+import './season-theme-site.js'; // XMAS-001: site-wide winter atmosphere (bundled by build:js)
+
 (function () {
   'use strict';
 

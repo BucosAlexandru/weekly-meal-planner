@@ -1,0 +1,24 @@
+{
+  "task": "QA-009",
+  "head": "wt:2bb622170c",
+  "verdict": "PASS",
+  "acceptance": [
+    { "ac": 1, "met": true, "evidence": "docs/autonomous/reports/QA-009_FLAKE_2026-12-09.md documents the failing assertion ('desserts at lunch/dinner: expected [ '671 Vol-au-vent' ] to deeply equal []', and 629 Kulebyaka) and the intermittency cause (isDessertLike matched 'pastry'). Independently confirmed on the corpus (scratch_phase2/review/qa009-corpus.mjs, recipe-packs/en.js + meal-category.js): exactly 3 recipes have 'pastry' in category.en and isMainMealCandidate=true — 629 Kulebyaka (fish), 630 Cornish Pasty (meat), 671 Vol-au-vent (meat) — flagged by the old heuristic, so failures depend on random generation picking one. The 'from cypress/results/local/summary*.json' first-attempt excerpt cannot be traced to a file because those probe summaries were deleted (low defect 1)." },
+    { "ac": 2, "met": true, "evidence": "Only code change is cypress/e2e/02-planner.cy.js:15-20; all three assertions unchanged (lines 33-34, 42, 44); no .skip, no force, no timeout change in the diff. Cause was not timing, so the readiness-wait wording of AC2 is not applicable. Corpus diff: the narrowed heuristic changes the result only for 629/630/671; every tipType=dessert pastry/pie/tart/bun (269, 468, 593, 622, 634, 638, 648, 652, 660, 664) is still flagged, and dessert/cake/sweet still flag on their own." },
+    { "ac": 3, "met": true, "evidence": "Not a product bug: the three recipes are savoury (tipType meat/fish, category 'Fish pastry'/'Meat pastry'/chicken vol-au-vent) and PL-001 correctly allows them; no product code touched in the diff." },
+    { "ac": 4, "met": true, "evidence": "cypress/results/local/summary-qa009-spec{1..10}.json each: retries 0, totals 12/12 passed, attempts 12 (13:22-13:27); summary-qa009-full{1,2,3}.json each: retries 0, spec 'all', totals 85/85, attempts 85 (13:29-13:33). Reviewer's own run with --retries 0 on the spec: 12/12 (summary-qa009-review1.json)." },
+    { "ac": 5, "met": true, "evidence": "Reviewer's standalone `node scripts/factory/gate.mjs --level full`: 'GATE PASS (full, 15 checks, 410s)' with 'PASS Cypress: no test needed a retry'; only WARN is the pre-existing CI node --check list gap (api/chat.js, check-token.js, coach.js), unrelated (no api files touched)." }
+  ],
+  "defects": [
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/QA-009_FLAKE_2026-12-09.md", "line": 6, "description": "The 10 probe summaries containing the original failures were deleted, so the quoted first-attempt errors and the '6 of 120 executions failed' count cannot be verified against summary*.json as AC1 phrases it (the report acknowledges this). Root cause independently confirmed from the corpus.", "reproduction": "Glob cypress/results/local/** → no qa009-probe* summaries or logs; only qa009-spec*, qa009-full* and qa007-*." },
+    { "severity": "low", "verified": true, "file": "docs/autonomous/reports/QA-009_FLAKE_2026-12-09.md", "line": 52, "description": "Stale closing sentence: says the fix 'needs an owner grant before QA-009 may change it', but the grant has since been applied and the fix made.", "reproduction": "factory diff QA-009 --json shows cypress/e2e/02-planner.cy.js granted:true; evidence/QA-009.md line 17 records the grant." }
+  ],
+  "tests_run": [
+    { "command": "node scripts/factory/factory.mjs diff QA-009 --json (fingerprint matches HEAD wt:2bb622170c..., no FOREIGN, 2 files in scope)", "exit": 0 },
+    { "command": "node scripts/dev/run-cypress.mjs local --retries 0 --spec cypress/e2e/02-planner.cy.js --label qa009-review1", "exit": 0 },
+    { "command": "node scratch_phase2/review/qa009-corpus.mjs", "exit": 0 },
+    { "command": "node scratch_phase2/review/qa009-summaries.mjs + totals check on summary-qa009-*.json", "exit": 0 },
+    { "command": "node scripts/factory/gate.mjs --level full (includes npm test, build, Cypress E2E, retry check)", "exit": 0 }
+  ],
+  "notes": "Minimal, in-scope change (one Cypress heuristic + one report under docs/autonomous/reports); working-tree fingerprint matches the submitted HEAD. The heuristic narrowing removes exactly the three savoury false positives while every real dessert stays flagged, so the test is not weakened. Both defects are low-severity documentation issues."
+}
