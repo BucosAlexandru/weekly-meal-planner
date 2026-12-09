@@ -24,7 +24,11 @@ const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-
 // Courses: existing recipes only (owner, 2026-12-08). International menus.
 export const MENU_PLAN = {
   christmas: {
-    courses: [['starters', [625, 40]], ['soup', [31]], ['main', [238, 178]], ['dessert', [425, 654]]],
+    // 8 dishes, each a documented Christmas dish (research 2026-12-08): pierogi (Polish Wigilia),
+    // borscht (Polish/Ukrainian Christmas Eve), Jansson's temptation (Swedish julbord), stuffed
+    // cabbage (Hungary, Romania), roast pork (Central/Northern Europe), bolo rei (Portugal),
+    // makowiec (Poland), paprenjak (Croatia).
+    courses: [['starters', [40]], ['soup', [14]], ['warm', [418]], ['main', [340, 238]], ['dessert', [579, 648, 679]]],
     drinks: ['starters', 'main', 'dessert'],
   },
   newyear: {

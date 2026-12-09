@@ -63,7 +63,7 @@ export function buildHolidayMenu(menuKey, rawLang, { tag = 'section', id = 'holi
   head.append(h, el('p', 'holiday-menu-sub', S.sub[menuKey]));
   inner.append(head);
 
-  const courses = el('ol', 'holiday-menu-courses');
+  const courses = el('ol', 'holiday-menu-courses holiday-menu-courses--' + menu.courses.length);
   for (const { course, dishes } of menu.courses) {
     const li = el('li', 'holiday-course');
     li.dataset.course = course;

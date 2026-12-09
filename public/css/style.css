@@ -3440,6 +3440,7 @@ body.pdf-exporting .mp-back-to-top { display:none !important; }
   border-top: 1px solid var(--hm-line);
   border-bottom: 1px solid var(--hm-line);
 }
+.holiday-menu .holiday-menu-courses--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .holiday-menu .holiday-course { padding: 20px 18px; text-align: center; }
 .holiday-menu .holiday-course + .holiday-course { border-inline-start: 1px solid var(--hm-line); }
 .holiday-menu .holiday-course-name {
@@ -3519,11 +3520,13 @@ body.pdf-exporting .mp-back-to-top { display:none !important; }
 .holiday-menu .holiday-drinks-note { margin: 12px 0 0; text-align: center; font-size: .78rem; color: rgba(216,204,182,.75); }
 @media (max-width: 860px) {
   .holiday-menu .holiday-menu-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .holiday-menu .holiday-course:nth-child(3) { border-inline-start: 0; }
+  .holiday-menu .holiday-menu-courses--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holiday-menu .holiday-course:nth-child(odd) { border-inline-start: 0; }
   .holiday-menu .holiday-course:nth-child(n+3) { border-top: 1px solid var(--hm-line); }
 }
 @media (max-width: 520px) {
-  .holiday-menu .holiday-menu-courses { grid-template-columns: 1fr; }
+  .holiday-menu .holiday-menu-courses,
+  .holiday-menu .holiday-menu-courses--5 { grid-template-columns: 1fr; }
   /* Phone: compact row cards (photo left, name right), easy to tap. */
   .holiday-menu .holiday-dish-link { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 14px; min-height: 84px; text-align: start; }
   .holiday-menu .holiday-dish-name { margin-top: 0; }

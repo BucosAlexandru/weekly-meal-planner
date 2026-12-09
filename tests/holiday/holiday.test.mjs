@@ -85,7 +85,10 @@ test('strings: translated, not English copies (titles, subs, labels, alcohol-fre
 
 test('menus: complete courses and alcohol-free alternatives for both menus', () => {
   const courses = m => HOLIDAY_MENUS[m].courses.map(c => c.course);
-  assert.deepEqual(courses('christmas'), ['starters', 'soup', 'main', 'dessert']);
+  assert.deepEqual(courses('christmas'), ['starters', 'soup', 'warm', 'main', 'dessert']);
+  assert.equal(HOLIDAY_MENUS.christmas.courses.flatMap(c => c.dishes).length, 8, 'Christmas menu has 8 dishes');
+  const xmas = HOLIDAY_MENUS.christmas.courses.flatMap(c => c.dishes.map(d => d.name.en));
+  for (const want of ['Pierogi', 'Borscht', "Jansson's Temptation", 'Töltött Káposzta', 'Roasted Pork Loin', 'Bolo Rei', 'Makowiec', 'Paprenjak']) assert.ok(xmas.includes(want), want);
   assert.deepEqual(courses('newyear'), ['starters', 'warm', 'main', 'dessert']);
   assert.deepEqual(HOLIDAY_MENUS.newyear.drinks, ['toast', 'starters', 'main', 'dessert']);
   for (const m of ['christmas', 'newyear']) for (const c of HOLIDAY_MENUS[m].courses) assert.ok(c.dishes.length >= 1);
@@ -107,7 +110,7 @@ test('menus: every dish link is a real recipe page in all 14 languages, with tha
       n++;
     }
   }
-  assert.equal(n, 12 * 14);
+  assert.equal(n, (8 + 5) * 14); // Christmas 8 dishes + New Year 5, 14 languages
 });
 
 test('generated menu data is in sync with scripts/build-holiday-menus.mjs', () => {
@@ -132,7 +135,7 @@ test('every dish shows the same photo (and fallback) as its own recipe page', ()
     else assert.match(src, /^https:\/\/(upload\.wikimedia\.org|img\.spoonacular\.com)\//, `${src}: same external host the page already uses`);
     n++;
   }
-  assert.equal(n, 12);
+  assert.equal(n, 8 + 5);
 });
 
 test('the hotfix adds no image files and the menu creates images only from those photos', () => {

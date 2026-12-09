@@ -24,30 +24,6 @@ export const HOLIDAY_MENUS = {
         "course": "starters",
         "dishes": [
           {
-            "id": 625,
-            "slug": "olivier-salad",
-            "name": {
-              "ro": "Salata Olivier",
-              "en": "Olivier Salad",
-              "es": "Ensalada Olivier",
-              "fr": "Salade Olivier",
-              "de": "Olivier-Salat",
-              "pt": "Salada Olivier",
-              "ru": "Салат Оливье",
-              "ar": "سلطة أوليفييه",
-              "zh": "奥利维耶沙拉",
-              "ja": "オリビエサラダ",
-              "hi": "ओलिवियर सलाद",
-              "tr": "Olivier Salatası",
-              "it": "Insalata Olivier",
-              "ko": "올리비에 샐러드"
-            },
-            "photo": {
-              "src": "/images/olivier-salad.webp",
-              "fallback": null
-            }
-          },
-          {
             "id": 40,
             "slug": "pierogi",
             "name": {
@@ -77,26 +53,55 @@ export const HOLIDAY_MENUS = {
         "course": "soup",
         "dishes": [
           {
-            "id": 31,
-            "slug": "french-onion-soup",
+            "id": 14,
+            "slug": "borscht",
             "name": {
-              "ro": "Supă de ceapă franțuzească",
-              "en": "French Onion Soup",
-              "es": "Sopa de cebolla francesa",
-              "fr": "Soupe à l'oignon",
-              "de": "Französische Zwiebelsuppe",
-              "pt": "Sopa de cebola francesa",
-              "ru": "Французский луковый суп",
-              "ar": "حساء البصل الفرنسي",
-              "zh": "法式洋葱汤",
-              "ja": "フレンチオニオンスープ",
-              "hi": "फ्रेंच प्याज सूप",
-              "tr": "Fransız Soğan Çorbası",
-              "it": "Zuppa di cipolle alla francese",
-              "ko": "프렌치 어니언 수프"
+              "ro": "Bors",
+              "en": "Borscht",
+              "es": "Borscht",
+              "fr": "Bortsch",
+              "de": "Borschtsch",
+              "pt": "Borsch",
+              "ru": "Борщ",
+              "ar": "بورشت",
+              "zh": "罗宋汤",
+              "ja": "ボルシチ",
+              "hi": "बोर्श",
+              "tr": "Borscht",
+              "it": "Borscht",
+              "ko": "보르시"
             },
             "photo": {
-              "src": "https://img.spoonacular.com/recipes/643362-312x231.jpg",
+              "src": "https://img.spoonacular.com/recipes/664396-312x231.jpg",
+              "fallback": null
+            }
+          }
+        ]
+      },
+      {
+        "course": "warm",
+        "dishes": [
+          {
+            "id": 418,
+            "slug": "jansson-s-temptation",
+            "name": {
+              "ro": "Ispita lui Jansson",
+              "en": "Jansson's Temptation",
+              "es": "Tentación de Jansson",
+              "fr": "Tentation de Jansson",
+              "de": "Janssons Versuchung",
+              "pt": "Tentação de Jansson",
+              "ru": "Искушение Янссона",
+              "ar": "إغراء يانسون",
+              "zh": "杨森的诱惑",
+              "ja": "ヤンソンの誘惑",
+              "hi": "जानसन का प्रलोभन",
+              "tr": "Jansson'un Ayartması",
+              "it": "Tentazione di Jansson",
+              "ko": "얀손의 유혹"
+            },
+            "photo": {
+              "src": "/images/jansson-s-temptation.webp",
               "fallback": null
             }
           }
@@ -105,6 +110,30 @@ export const HOLIDAY_MENUS = {
       {
         "course": "main",
         "dishes": [
+          {
+            "id": 340,
+            "slug": "t-lt-tt-k-poszta",
+            "name": {
+              "ro": "Sarmale ungurești",
+              "en": "Töltött Káposzta",
+              "es": "Töltött Káposzta",
+              "fr": "Töltött Káposzta",
+              "de": "Töltött Káposzta",
+              "pt": "Töltött Káposzta",
+              "ru": "Тёльтётт капоста",
+              "ar": "تولتوت كابوستا",
+              "zh": "匈牙利卷心菜卷",
+              "ja": "トルテット・カポスタ",
+              "hi": "टोल्तोत काप्रोस्ता",
+              "tr": "Töltött Káposzta",
+              "it": "Töltött Káposzta",
+              "ko": "퇼퇴트 카포스타"
+            },
+            "photo": {
+              "src": "/images/t-lt-tt-k-poszta.jpg",
+              "fallback": null
+            }
+          },
           {
             "id": 238,
             "slug": "roasted-pork-loin",
@@ -128,30 +157,6 @@ export const HOLIDAY_MENUS = {
               "src": "/images/roasted-pork-loin.webp",
               "fallback": null
             }
-          },
-          {
-            "id": 178,
-            "slug": "boeuf-bourguignon",
-            "name": {
-              "ro": "Boeuf Bourguignon",
-              "en": "Boeuf Bourguignon",
-              "es": "Boeuf Bourguignon",
-              "fr": "Boeuf Bourguignon",
-              "de": "Boeuf Bourguignon",
-              "pt": "Boeuf Bourguignon",
-              "ru": "Бёф бургиньон",
-              "ar": "بوف بورغينيون",
-              "zh": "红酒炖牛肉",
-              "ja": "ブッフ・ブルギニヨン",
-              "hi": "बोफ बुर्गिनियों",
-              "tr": "Boeuf Bourguignon",
-              "it": "Boeuf Bourguignon",
-              "ko": "뵈프 부르기뇽"
-            },
-            "photo": {
-              "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Beef_bourguignon_NYT.jpg/330px-Beef_bourguignon_NYT.jpg",
-              "fallback": "https://en.wikipedia.org/wiki/Special:FilePath/Beef_bourguignon_NYT.jpg?width=330"
-            }
           }
         ]
       },
@@ -159,50 +164,74 @@ export const HOLIDAY_MENUS = {
         "course": "dessert",
         "dishes": [
           {
-            "id": 425,
-            "slug": "sticky-toffee-pudding",
+            "id": 579,
+            "slug": "bolo-rei",
             "name": {
-              "ro": "Sticky Toffee Pudding",
-              "en": "Sticky Toffee Pudding",
-              "es": "Pudín de Toffee Pegajoso",
-              "fr": "Pudding au Toffee Collant",
-              "de": "Sticky Toffee Pudding",
-              "pt": "Pudim de Toffee Pegajoso",
-              "ru": "Липкий тоффи-пудинг",
-              "ar": "بودينغ التوفي اللزج",
-              "zh": "太妃糖黏糕布丁",
-              "ja": "スティッキー・トフィー・プディング",
-              "hi": "स्टिकी टॉफी पुडिंग",
-              "tr": "Yapışkan Toffee Puding",
-              "it": "Budino Sticky Toffee",
-              "ko": "스티키 토피 푸딩"
+              "ro": "Bolo Rei",
+              "en": "Bolo Rei",
+              "es": "Bolo Rei",
+              "fr": "Bolo Rei",
+              "de": "Bolo Rei",
+              "pt": "Bolo Rei",
+              "ru": "Боло Рей",
+              "ar": "بولو ري",
+              "zh": "葡式国王蛋糕",
+              "ja": "ボロ・レイ",
+              "hi": "बोलो रेइ",
+              "tr": "Bolo Rei",
+              "it": "Bolo Rei",
+              "ko": "볼루 레이"
             },
             "photo": {
-              "src": "/images/sticky-toffee-pudding.webp",
+              "src": "/images/bolo-rei.webp",
               "fallback": null
             }
           },
           {
-            "id": 654,
-            "slug": "basler-l-ckerli",
+            "id": 648,
+            "slug": "makowiec",
             "name": {
-              "ro": "Turtă Läckerli de Basel",
-              "en": "Basler Läckerli",
-              "es": "Basler Läckerli",
-              "fr": "Basler Läckerli",
-              "de": "Basler Läckerli",
-              "pt": "Basler Läckerli",
-              "ru": "Базельские лекерли",
-              "ar": "لاكرلي بازل",
-              "zh": "巴塞尔香料饼",
-              "ja": "バーゼルのレッカーリ",
-              "hi": "बासलर लैकरली",
-              "tr": "Basel Läckerli",
-              "it": "Läckerli di Basilea",
-              "ko": "바젤 래커를리"
+              "ro": "Makowiec",
+              "en": "Makowiec",
+              "es": "Makowiec",
+              "fr": "Makowiec",
+              "de": "Makowiec",
+              "pt": "Makowiec",
+              "ru": "Маковец",
+              "ar": "ماكوفيتس",
+              "zh": "波兰罂粟籽卷",
+              "ja": "マコヴィエツ",
+              "hi": "माकोविएत्स",
+              "tr": "Makowiec",
+              "it": "Makowiec",
+              "ko": "마코비에츠"
             },
             "photo": {
-              "src": "/images/basler-l-ckerli.webp",
+              "src": "/images/makowiec.webp",
+              "fallback": null
+            }
+          },
+          {
+            "id": 679,
+            "slug": "paprenjak",
+            "name": {
+              "ro": "Paprenjak",
+              "en": "Paprenjak",
+              "es": "Paprenjak",
+              "fr": "Paprenjak",
+              "de": "Paprenjak",
+              "pt": "Paprenjak",
+              "ru": "Папреняк",
+              "ar": "بابرينياك",
+              "zh": "克罗地亚胡椒蜜饼",
+              "ja": "パプレニャク",
+              "hi": "पाप्रेन्याक",
+              "tr": "Paprenjak",
+              "it": "Paprenjak",
+              "ko": "파프레냐크"
+            },
+            "photo": {
+              "src": "/images/paprenjak.webp",
               "fallback": null
             }
           }
