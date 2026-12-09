@@ -88,7 +88,7 @@ test('menus: complete courses and alcohol-free alternatives for both menus', () 
   assert.deepEqual(courses('christmas'), ['starters', 'soup', 'warm', 'main', 'dessert']);
   assert.equal(HOLIDAY_MENUS.christmas.courses.flatMap(c => c.dishes).length, 8, 'Christmas menu has 8 dishes');
   const xmas = HOLIDAY_MENUS.christmas.courses.flatMap(c => c.dishes.map(d => d.name.en));
-  for (const want of ['Pierogi', 'Borscht', "Jansson's Temptation", 'Töltött Káposzta', 'Roasted Pork Loin', 'Bolo Rei', 'Makowiec', 'Paprenjak']) assert.ok(xmas.includes(want), want);
+  for (const want of ['Pierogi', 'Borscht', "Jansson's Temptation", 'Töltött Káposzta', 'Cochinillo Asado', 'Bolo Rei', 'Makowiec', 'Potica']) assert.ok(xmas.includes(want), want);
   assert.deepEqual(courses('newyear'), ['starters', 'warm', 'main', 'dessert']);
   assert.deepEqual(HOLIDAY_MENUS.newyear.drinks, ['toast', 'starters', 'main', 'dessert']);
   for (const m of ['christmas', 'newyear']) for (const c of HOLIDAY_MENUS[m].courses) assert.ok(c.dishes.length >= 1);
@@ -200,4 +200,36 @@ test('plan index pages (14) load the holiday script; other pages do not', () => 
   }
   assert.doesNotMatch(read('public/en/weekly-meal-plan/family-sunday/index.html'), /holiday-plans\.js/);
   assert.doesNotMatch(read('public/en/recipes/beef-wellington/index.html'), /holiday-plans\.js/);
+});
+
+// Site-wide atmosphere: every generated page loads analytics.min.js, which
+// bundles season-theme-site.js, so snow and lights show beyond the homepage.
+test('site-wide theme: same date windows on every page, via the shared analytics bundle', async () => {
+  const { applySeasonTheme } = await import('../../public/js/season-theme-site.js');
+  const fakeDoc = () => {
+    const set = new Set();
+    return { set, body: { classList: { toggle: (c, on) => (on ? set.add(c) : set.delete(c)) } } };
+  };
+  for (const [iso, want] of [
+    ['2026-11-30T21:59:59Z', []],
+    ['2026-12-15T10:00:00Z', ['theme-holiday', 'theme-winter']],
+    ['2027-01-06T21:59:59Z', ['theme-holiday', 'theme-winter']], // 6 Jan 23:59:59 Bucharest
+    ['2027-01-06T22:00:00Z', ['theme-winter']], // 7 Jan 00:00 Bucharest: lights off, snow on
+    ['2027-01-31T21:59:59Z', ['theme-winter']],
+    ['2027-01-31T22:00:00Z', []],
+  ]) {
+    const d = fakeDoc();
+    applySeasonTheme(d, new Date(iso));
+    assert.deepEqual([...d.set].sort(), want, iso);
+  }
+  assert.equal(applySeasonTheme({ body: null }), null, 'no body yet: no crash');
+
+  assert.match(read('public/js/analytics.js'), /^import '\.\/season-theme-site\.js';/m);
+  const min = read('public/js/analytics.min.js');
+  assert.ok(min.includes('theme-winter') && min.includes('theme-holiday') && min.includes('Europe/Bucharest'),
+    'analytics.min.js is rebuilt with the theme (npm run build:js)');
+  for (const page of ['public/en/recipes/pierogi/index.html', 'public/en/pricing/index.html',
+    'public/en/weekly-meal-plan/asian-fusion/index.html', 'public/ro/retete/poland/index.html', 'public/ar/wasafat/pierogi/index.html']) {
+    assert.match(read(page), /<script src="\/js\/analytics\.min\.js"/, `${page} loads the shared bundle`);
+  }
 });

@@ -26,9 +26,9 @@ export const MENU_PLAN = {
   christmas: {
     // 8 dishes, each a documented Christmas dish (research 2026-12-08): pierogi (Polish Wigilia),
     // borscht (Polish/Ukrainian Christmas Eve), Jansson's temptation (Swedish julbord), stuffed
-    // cabbage (Hungary, Romania), roast pork (Central/Northern Europe), bolo rei (Portugal),
-    // makowiec (Poland), paprenjak (Croatia).
-    courses: [['starters', [40]], ['soup', [14]], ['warm', [418]], ['main', [340, 238]], ['dessert', [579, 648, 679]]],
+    // cabbage (Hungary, Romania), roast suckling pig (Christmas Eve centrepiece), bolo rei
+    // (Portugal), makowiec (Poland), potica (Slovenia).
+    courses: [['starters', [40]], ['soup', [14]], ['warm', [418]], ['main', [340, 542]], ['dessert', [579, 648, 153]]],
     drinks: ['starters', 'main', 'dessert'],
   },
   newyear: {

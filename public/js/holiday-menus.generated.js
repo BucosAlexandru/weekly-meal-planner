@@ -135,26 +135,26 @@ export const HOLIDAY_MENUS = {
             }
           },
           {
-            "id": 238,
-            "slug": "roasted-pork-loin",
+            "id": 542,
+            "slug": "cochinillo-asado",
             "name": {
-              "ro": "Mușchi de porc la cuptor",
-              "en": "Roasted Pork Loin",
-              "es": "Mușchi de porc la cuptor",
-              "fr": "Mușchi de porc la cuptor",
-              "de": "Schweinelende aus dem Ofen",
-              "pt": "Lombo de Porco Assado",
-              "ru": "Мушкь де порк ла куптор",
-              "ar": "خاصرة لحم خنزير محمّرة في الفرن",
-              "zh": "烤猪里脊",
-              "ja": "豚ロースのオーブン焼き",
-              "hi": "ओवन में भुना सूअर का मांस",
-              "tr": "Fırında Domuz Bonfilesi",
-              "it": "Lombo di maiale al forno",
-              "ko": "오븐에 구운 돼지 등심"
+              "ro": "Cochinillo Asado",
+              "en": "Cochinillo Asado",
+              "es": "Cochinillo Asado",
+              "fr": "Cochinillo Asado",
+              "de": "Cochinillo Asado",
+              "pt": "Cochinillo Asado",
+              "ru": "Кочинильо Асадо",
+              "ar": "خنزير الحليب المشوي",
+              "zh": "烤乳猪",
+              "ja": "コチニージョ・アサード",
+              "hi": "कोचिनियो असाडो",
+              "tr": "Cochinillo Asado",
+              "it": "Cochinillo Asado",
+              "ko": "코치니요 아사도"
             },
             "photo": {
-              "src": "/images/roasted-pork-loin.webp",
+              "src": "/images/cochinillo-asado.webp",
               "fallback": null
             }
           }
@@ -212,27 +212,27 @@ export const HOLIDAY_MENUS = {
             }
           },
           {
-            "id": 679,
-            "slug": "paprenjak",
+            "id": 153,
+            "slug": "potica",
             "name": {
-              "ro": "Paprenjak",
-              "en": "Paprenjak",
-              "es": "Paprenjak",
-              "fr": "Paprenjak",
-              "de": "Paprenjak",
-              "pt": "Paprenjak",
-              "ru": "Папреняк",
-              "ar": "بابرينياك",
-              "zh": "克罗地亚胡椒蜜饼",
-              "ja": "パプレニャク",
-              "hi": "पाप्रेन्याक",
-              "tr": "Paprenjak",
-              "it": "Paprenjak",
-              "ko": "파프레냐크"
+              "ro": "Potica",
+              "en": "Potica",
+              "es": "Potica",
+              "fr": "Potica",
+              "de": "Potica",
+              "pt": "Potica",
+              "ru": "Потица",
+              "ar": "بوتيتسا",
+              "zh": "斯洛文尼亚核桃卷",
+              "ja": "ポティツァ",
+              "hi": "पोटिका",
+              "tr": "Potica",
+              "it": "Potica",
+              "ko": "포티차"
             },
             "photo": {
-              "src": "/images/paprenjak.webp",
-              "fallback": null
+              "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/MintpoticabySara.jpg/330px-MintpoticabySara.jpg",
+              "fallback": "https://en.wikipedia.org/wiki/Special:FilePath/MintpoticabySara.jpg?width=330"
             }
           }
         ]

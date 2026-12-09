@@ -63,25 +63,22 @@ export function buildHolidayMenu(menuKey, rawLang, { tag = 'section', id = 'holi
   head.append(h, el('p', 'holiday-menu-sub', S.sub[menuKey]));
   inner.append(head);
 
-  const courses = el('ol', 'holiday-menu-courses holiday-menu-courses--' + menu.courses.length);
-  for (const { course, dishes } of menu.courses) {
-    const li = el('li', 'holiday-course');
-    li.dataset.course = course;
-    li.append(el('h3', 'holiday-course-name', S.course[course]));
-    const ul = el('ul', 'holiday-course-dishes');
-    for (const d of dishes) {
-      const item = el('li', 'holiday-dish');
-      const a = el('a', 'holiday-dish-link');
-      a.href = recipeHref(lang, d);
-      a.dataset.recipeId = String(d.id);
-      a.append(dishPhoto(d), el('span', 'holiday-dish-name', d.name[lang] || d.name.en));
-      item.append(a);
-      ul.append(item);
-    }
-    li.append(ul);
-    courses.append(li);
+  // One flat, even grid of dish cards in serving order; each card names its course.
+  const all = menu.courses.flatMap(({ course, dishes }) => dishes.map(d => ({ course, d })));
+  const list = el('ol', 'holiday-menu-dishes holiday-menu-dishes--' + all.length);
+  for (const { course, d } of all) {
+    const item = el('li', 'holiday-dish');
+    item.dataset.course = course;
+    const a = el('a', 'holiday-dish-link');
+    a.href = recipeHref(lang, d);
+    a.dataset.recipeId = String(d.id);
+    const text = el('span', 'holiday-dish-text');
+    text.append(el('span', 'holiday-dish-course', S.course[course]), el('span', 'holiday-dish-name', d.name[lang] || d.name.en));
+    a.append(dishPhoto(d), text);
+    item.append(a);
+    list.append(item);
   }
-  inner.append(courses);
+  inner.append(list);
 
   const drinks = el('aside', 'holiday-menu-drinks');
   drinks.append(el('h3', 'holiday-drinks-title', S.drinks));
