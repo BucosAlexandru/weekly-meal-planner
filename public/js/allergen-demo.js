@@ -18,6 +18,8 @@ import { EU14_ALLERGENS, ALLERGEN_STATES, ingredientLinesEn, preclassifyAllergen
 
 export function isAllergenDemoHost(loc) {
   const host = String((loc && loc.hostname) || '').toLowerCase();
+  // Vercel shortens long branch aliases: the alias of preview/factory-v3-2026-12-01 is exactly this one.
+  if (host === 'weekly-meal-planner-git-pre-74fcec-alexandrus-projects-4ba17acc.vercel.app') return true;
   if (/-git-preview-[a-z0-9-]+\.vercel\.app$/.test(host)) return true;
   if (host === 'localhost' || host === '127.0.0.1') {
     try { return new URLSearchParams((loc && loc.search) || '').get('allergenDemo') === '1'; } catch (_) { return false; }
