@@ -27,6 +27,8 @@ import { availableCriteria, filterByCriterion } from './reroll-criteria.js';
 import { HOUSEHOLD_KEY, parseHousehold, stepHousehold, canStep, recipeFactor, scaledCost } from './household.js';
 import { mountProRecovery } from './pro-recovery.js'; // REC-001
 import { seasonFor, seasonNow } from './holiday-season.js'; // XMAS-001
+import { isAllergenDemoHost, demoAllergenViolations, DEMO_ALLERGEN_LABELS, DEMO_ALLERGEN_EMOJI, DEMO_TEXT } from './allergen-demo.js'; // Preview-only demo
+import { EU14_ALLERGENS } from './diet-filter.js';
 
 // ===== Live counts (single source of truth for discovery/FAQ/stats copy)
 // Round recipes down to the nearest 100 so the "X+" marketing copy stays
@@ -1250,11 +1252,20 @@ document.addEventListener('DOMContentLoaded', () => {
     return { diets: getActiveFilterIds().filter(isDietConstraint), allergens: [] };
   }
   const HARD_ACCESSORS = Object.freeze({ tagsOf: r => (r && r.tags) || [], verifiedOf: () => null });
+  // PREVIEW-ONLY allergen demo (allergen-demo.js; owner 2026-12-10). Off on every
+  // production host, so these helpers then reduce to the strict SF-004 engine.
+  const ALLERGEN_DEMO = isAllergenDemoHost(window.location);
+  window._demoAllergens = [];
+  const demoAllergens = () => (ALLERGEN_DEMO ? window._demoAllergens : []);
+  const anyHardRestriction = () => hasHardConstraints(activeHardConstraints()) || demoAllergens().length > 0;
   function hardFilter(pool) {
-    return applyHardConstraints(pool, activeHardConstraints(), HARD_ACCESSORS);
+    const strict = applyHardConstraints(pool, activeHardConstraints(), HARD_ACCESSORS);
+    const ids = demoAllergens();
+    return ids.length ? strict.filter(r => demoAllergenViolations(r, ids).length === 0) : strict;
   }
   function passesHardConstraints(rec) {
     const c = activeHardConstraints();
+    if (demoAllergens().length && demoAllergenViolations(rec, demoAllergens()).length) return false;
     return !hasHardConstraints(c) || isHardEligible(rec, c, HARD_ACCESSORS);
   }
   // SF-004 (owner 2026-11-28): the single gate for every path where the user
@@ -1263,6 +1274,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // severe) or unknown restriction ⇒ blocked, no bypass. true = may insert.
   function confirmExplicitPick(rec) {
     const policy = explicitPickPolicy(rec, activeHardConstraints(), HARD_ACCESSORS);
+    if (demoAllergens().length && demoAllergenViolations(rec, demoAllergens()).length) { window.alert(constraintText().pickBlocked); return false; }
     if (policy.action === 'block') { window.alert(constraintText().pickBlocked); return false; }
     if (policy.action === 'confirm' && !window.confirm(constraintText().pickConfirm)) return false;
     return true;
@@ -1411,9 +1423,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // shortage: null (notice only) | { filled, total } | { none: true }
   function renderConstraintNote(shortage = null) {
     let note = document.getElementById('diet-constraint-note');
-    if (!hasHardConstraints(activeHardConstraints())) { if (note) note.remove(); return; }
+    if (!anyHardRestriction()) { if (note) note.remove(); return; }
     if (!note) {
-      const row = document.getElementById('filter-chip-row');
+      const row = document.getElementById('allergen-demo-row') || document.getElementById('filter-chip-row');
       if (!row) return;
       note = document.createElement('div');
       note.id = 'diet-constraint-note';
@@ -3473,7 +3485,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (s && s.raw) {
         // free text the user typed: no recipe to check, so it is only put
         // back while no hard restriction is active
-        if (hard) skipped++; else value = s.raw;
+        if (demoAllergens().length) skipped++; // Preview-only allergen demo
+        else if (hard) skipped++; else value = s.raw;
       }
       if (input.value !== value || (input.dataset.recipeId || null) !== (rec ? String(rec.id) : null)) setSlotValue(input, value, rec || null);
     }
@@ -3638,6 +3651,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // PREVIEW-ONLY: 14 EU allergen chips + an always-visible DEMO banner, placed
+  // under the filter chips. Static strings only, built as DOM nodes.
+  function renderAllergenDemoRow(chipRow) {
+    let wrap = document.getElementById('allergen-demo-row');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'allergen-demo-row';
+      wrap.className = 'allergen-demo-row';
+      wrap.style.cssText = 'margin:.6rem 0 0;padding:.6rem .7rem;border:2px dashed #c2410c;border-radius:10px;background:rgba(194,65,12,.06);text-align:start';
+      chipRow.insertAdjacentElement('afterend', wrap);
+    }
+    const T = DEMO_TEXT[lang] || DEMO_TEXT.en;
+    wrap.replaceChildren();
+    const head = document.createElement('strong');
+    head.textContent = T.heading;
+    head.style.cssText = 'display:block;font-size:.85rem;margin:0 0 .3rem';
+    const banner = document.createElement('p');
+    banner.className = 'allergen-demo-banner';
+    banner.setAttribute('role', 'note');
+    banner.textContent = '⚠️ ' + T.banner;
+    banner.style.cssText = 'margin:0 0 .5rem;font-size:.78rem;line-height:1.4;color:#9a3412;font-weight:600';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem';
+    for (const id of EU14_ALLERGENS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'filter-chip allergen-demo-chip';
+      b.dataset.allergen = id;
+      const on = window._demoAllergens.includes(id);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = `${DEMO_ALLERGEN_EMOJI[id] || ''} ${(DEMO_ALLERGEN_LABELS[id] || {})[lang] || DEMO_ALLERGEN_LABELS[id].en}`;
+      b.addEventListener('click', () => {
+        const cur = window._demoAllergens;
+        window._demoAllergens = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+        const now = window._demoAllergens.includes(id);
+        b.classList.toggle('active', now);
+        b.setAttribute('aria-pressed', String(now));
+        renderConstraintNote();
+      });
+      row.appendChild(b);
+    }
+    wrap.append(head, banner, row);
+  }
+
   function attachAutoMenuBtn() {
     const bar = document.getElementById('auto-menu-bar');
     if (!bar) return;
@@ -3755,6 +3813,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
     refreshChipStates();
+    if (ALLERGEN_DEMO) renderAllergenDemoRow(chipRow);
 
     // ── Generate button ───────────────────────────────────────
     let autoBtn = document.getElementById('auto-menu-btn');
