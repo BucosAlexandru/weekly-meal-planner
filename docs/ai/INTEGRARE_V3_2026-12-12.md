@@ -103,6 +103,20 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 5. Webhook-ul Stripe de test trebuie să trimită la Preview evenimentele deja folosite (`checkout.session.completed`, `customer.subscription.*`, `invoice.*`).
 6. Pentru verificarea unui Pro de test (până există panoul tău): în Supabase TEST, `professional_profiles.status = 'verified'` pentru contul de test.
 
+## 3f. Pachetul V3-F-ADMIN: panoul de verificare a profesioniștilor (12.12.2026, local, necomis)
+
+| Ce | Stare |
+|---|---|
+| `api/admin-pro.js`: listă pe stări (de verificat / verificați / respinși / neterminați), aprobare, respingere cu motiv, retragerea verificării; acces doar pentru e-mailurile din `ADMIN_EMAILS` (setat de tine în Vercel, nicio adresă în cod), după logarea normală cu cod; oricine altcineva primește același 404 | gata, 7 teste |
+| Migrația staged `V3-F1`: jurnal `pro_reviews` (cine, când, de ce), doar adăugare, invizibil pentru utilizatori; funcția `v3_pro_review` scrie decizia și jurnalul **în aceeași tranzacție**, doar din starea așteptată (două decizii simultane nu se pot suprapune); reverificare la 12 luni (D-6) | gata, 6 teste pe PostgreSQL |
+| Pagina `/admin/pro/`: nelistată, `noindex`, fără referrer, în afara sitemap-ului, 14 limbi, confirmare înainte de aprobare, motivul tastat rămâne pe ecran după eroare | gata, 10 teste |
+| Test în browser (server local): utilizator obișnuit → „Nu ai acces”; proprietar → listă; respingere fără motiv refuzată; respingere cu motiv; aprobare cu confirmare; tab-urile Verificați / Respinși cu istoricul; araba (RTL) | trecut; reparat pe loc: etichete proprii panoului (nu cele ale formularului Pro) și butonul „Aprobă” de lățime normală |
+| Suita completă | 759/760 (eșecul rămas: testul I18N existent) |
+
+**Ce faci tu pe Preview, în plus față de §3e:** rulezi `V3-F1` (01 → 02 → 03) pe Supabase TEST și setezi în Vercel Preview `ADMIN_EMAILS=<adresa ta>`. Apoi deschizi `/admin/pro/` pe Preview și intri cu codul.
+
+**Încă nefăcut:** e-mailul automat către profesionist când e aprobat sau respins (cere SMTP de producție); încărcarea documentelor (le vezi apoi în panou).
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Meal-Planner · Pro</title>
+  <!-- V3 owner panel: Pro verification. Unlisted (no link from the site, not in
+       the sitemap). Access is decided by the server (api/admin-pro.js,
+       ADMIN_EMAILS); this page alone shows nothing private. -->
+  <link rel="stylesheet" href="/css/style.min.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <style>
+    body { background: var(--bg, #f5f9f5); margin: 0; }
+    .ap-head, .ap-main { max-width: 860px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
+    .ap-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ap-head h1 { font-size: 1.4rem; margin: 0; }
+    .ap-main form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; }
+    .ap-main form label { flex-basis: 100%; font-weight: 600; font-size: .9rem; }
+    .ap-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .ap-tabs button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line, #e5e7eb); background: #fff; cursor: pointer; font: inherit; }
+    .ap-tabs button[aria-selected="true"] { border-color: var(--color-brand, #24712A); background: var(--color-brand-light, #f0fdf4); font-weight: 700; }
+    .ap-bar { display: flex; gap: 16px; margin: 6px 0 12px; }
+    .ap-card { background: #fff; border-radius: 12px; padding: 16px 18px; margin: 0 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .ap-card h2 { font-size: 1.1rem; margin: 0 0 2px; }
+    .ap-prof { font-size: .8rem; font-weight: 600; color: var(--color-brand, #24712A); margin-inline-start: 6px; }
+    .ap-mail { margin: 0 0 8px; color: #6b7280; font-size: .9rem; }
+    .ap-card dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 12px; margin: 0; }
+    .ap-row { display: contents; }
+    .ap-card dt { color: #6b7280; font-size: .85rem; }
+    .ap-card dd { margin: 0; font-size: .9rem; word-break: break-word; }
+    .ap-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .ap-actions > .btn-verify { align-self: flex-start; min-height: 44px; padding-inline: 22px; }
+    .ap-reason .access-input { flex: 1 1 220px; min-height: 40px; }
+    .btn-ap-reject, .btn-ap-revoke { background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+    .ap-empty { color: #6b7280; }
+    @media (max-width: 600px) { .ap-card dl { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="ap-root"></div>
+  <script type="module" src="/js/admin-pro-page.js"></script>
+</body>
+</html>

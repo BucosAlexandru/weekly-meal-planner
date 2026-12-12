@@ -81,6 +81,7 @@ jobs:
             api/verify-access.js \
             api/account.js \
             api/pro-checkout.js \
+            api/admin-pro.js \
             api/_lib/accountRoute.js \
             api/_lib/features.js \
             api/_lib/rateLimiter.js \
