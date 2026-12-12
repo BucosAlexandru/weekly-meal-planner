@@ -1,0 +1,90 @@
+/* public/css/account.css — V3 account box + questionnaire dialog.
+   Loaded by public/js/account.js only when the `accounts` switch is on, so the
+   production homepage is untouched. The box itself reuses the approved
+   .access-section / .pr-* styles of style.css; only the extras live here.
+   Logical properties (inline/block) keep Arabic (RTL) correct. */
+
+.acct-box .acct-mail { color: var(--ink-3, #6b7280); font-size: .85rem; word-break: break-all; }
+.acct-box .acct-status { margin-block: 4px 12px; font-size: .85rem; }
+.acct-box .acct-actions { align-items: center; gap: 14px; }
+.pr-msg--ok { background: var(--color-brand-light, #f0fdf4); color: var(--color-brand-dark, #1f5e22); }
+
+.acct-dialog {
+  box-sizing: border-box; /* padding inside the width: never wider than the screen */
+  inline-size: min(560px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: 28px 26px 22px;
+  border: 0; border-radius: var(--r-lg, 16px);
+  background: var(--surface, #fff); color: var(--ink, #111827);
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,.08));
+  font-family: var(--font, system-ui, sans-serif);
+  overflow: auto;
+}
+.acct-dialog::backdrop { background: rgba(17, 24, 39, .45); }
+.acct-dialog[open] { animation: acct-in .18s ease-out; }
+@keyframes acct-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .acct-dialog[open] { animation: none; } }
+
+.acct-x {
+  position: absolute; inset-block-start: 10px; inset-inline-end: 12px;
+  inline-size: 40px; block-size: 40px; border: 0; border-radius: 50%;
+  background: none; font-size: 1.6rem; line-height: 1; color: var(--ink-3, #6b7280); cursor: pointer;
+}
+.acct-x:hover, .acct-x:focus-visible { background: var(--line, #e5e7eb); outline: none; }
+
+.acct-title { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 6px; padding-inline-end: 36px; }
+/* the title receives focus by script (screen readers announce it); no ring needed */
+.acct-title:focus { outline: none; }
+.acct-dialog *, .acct-dialog *::before, .acct-dialog *::after { box-sizing: border-box; }
+.acct-sub { font-size: 1rem; margin: 18px 0 6px; }
+.acct-lead { color: var(--ink-2, #374151); margin: 0 0 18px; line-height: 1.5; }
+.acct-dialog .pr-steps { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3, #6b7280); margin: 0 0 4px; }
+
+.acct-field { display: flex; flex-direction: column; gap: 6px; margin-block-end: 14px; flex: 1 1 0; min-inline-size: 0; }
+.acct-field label { font-weight: 600; font-size: .9rem; }
+.acct-field .access-input { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; }
+.acct-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.acct-row[hidden] { display: none; }
+
+.acct-seg { display: flex; gap: 10px; flex-wrap: wrap; border: 0; padding: 0; margin: 0 0 16px; }
+.acct-seg--col { flex-direction: column; }
+.acct-seg label, .acct-chip, .acct-check {
+  display: flex; align-items: center; gap: 10px; min-block-size: 44px;
+  padding: 10px 14px; border: 1.5px solid var(--line, #e5e7eb); border-radius: var(--r-md, 12px);
+  cursor: pointer; background: var(--surface, #fff);
+}
+.acct-seg label:has(input:checked), .acct-chip:has(input:checked), .acct-check:has(input:checked) {
+  border-color: var(--color-brand, #24712A); background: var(--color-brand-light, #f0fdf4);
+}
+.acct-seg input, .acct-chip input, .acct-check input { inline-size: 18px; block-size: 18px; accent-color: var(--color-brand, #24712A); flex: none; }
+.acct-chips { display: flex; flex-wrap: wrap; gap: 10px; border: 0; padding: 0; margin: 0 0 16px; }
+.acct-check { align-items: flex-start; line-height: 1.45; margin-block-end: 10px; }
+.acct-check input { margin-block-start: 2px; }
+
+.acct-choices { display: grid; gap: 12px; }
+.acct-choice {
+  display: flex; flex-direction: column; gap: 4px; text-align: start;
+  padding: 16px 18px; border: 1.5px solid var(--line, #e5e7eb); border-radius: var(--r-md, 12px);
+  background: var(--surface, #fff); font: inherit; color: inherit; cursor: pointer;
+}
+.acct-choice b { font-size: 1.05rem; }
+.acct-choice span { color: var(--ink-3, #6b7280); font-size: .9rem; line-height: 1.4; }
+.acct-choice:hover, .acct-choice:focus-visible { border-color: var(--color-brand, #24712A); outline: none; box-shadow: var(--shadow-brand, none); }
+
+.acct-about { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.6; }
+
+.acct-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-block-start: 20px; }
+.acct-nav-r { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
+.acct-nav .btn { min-block-size: 44px; }
+.acct-dialog .pr-msg { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--r-sm, 6px); font-size: .88rem; }
+
+@media (max-width: 600px) {
+  .acct-dialog {
+    inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh;
+    margin: 0; border-radius: 0; padding: 24px 18px 18px;
+  }
+  .acct-nav { flex-direction: column-reverse; align-items: stretch; }
+  .acct-nav-r { flex-direction: column-reverse; align-items: stretch; margin-inline-start: 0; }
+  .acct-nav .btn { inline-size: 100%; }
+  .acct-nav .pr-link { align-self: center; padding: 8px; }
+}

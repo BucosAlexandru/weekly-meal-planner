@@ -29,7 +29,8 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { splitLongIngredients, howToSteps } from './lib/recipe-jsonld.mjs'; // SEO-001
-import { cardSectionHtml as proRecoveryCardHtml } from '../public/js/pro-recovery.js'; // REC-001
+import { boxSectionHtml as accountBoxHtml } from '../public/js/account.js'; // V3 accounts
+import { parseFeatures } from '../api/_lib/features.js'; // V3 switches (MP_FEATURES)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT      = path.resolve(__dirname, '..');
@@ -5463,35 +5464,80 @@ function injectPremiumHead(filePath) {
   return false;
 }
 
-// REC-001 (OP-15): the homepage #access-card hosts the Pro recovery flow
-// (email → 6-digit code → session, public/js/pro-recovery.js) instead of the
-// old email-only "Verifică Email" box. The first build replaces the legacy
-// hand-written block (from its "Premium Access" comment to the end of the
-// section); later builds replace the content between the REC-001 markers, so
-// re-runs are idempotent. The markup is the module's own step-1 render, so the
-// first paint matches what the module draws.
+// #access-card on the 15 SPA homepages (owner decisions 12.12.2026):
+//   - MP_FEATURES without `accounts` (production today): the production box,
+//     byte for byte ("Ai plătit deja? Deblochează", email-only unlock). The
+//     homepage stays exactly as it is until the owner switches accounts on.
+//   - MP_FEATURES with `accounts` (Preview first): the V3 account box
+//     (public/js/account.js, email + 6-digit code for Premium and Pro alike),
+//     between V3 markers, rendered by the module itself so the first paint
+//     matches what it draws.
+// The REC-001 card (public/js/pro-recovery.js) is no longer written: account
+// sign-in covers recovery for buyers. Every build rewrites the region it finds
+// (V3 markers, REC-001 markers, or the production block), so re-runs and
+// switch changes are idempotent in both directions.
+const ACCOUNT_START = '<!-- V3:account-box:start -->';
+const ACCOUNT_END   = '<!-- V3:account-box:end -->';
 const PRO_RECOVERY_START = '<!-- REC-001:pro-recovery:start -->';
 const PRO_RECOVERY_END   = '<!-- REC-001:pro-recovery:end -->';
-function injectProRecoveryCard(filePath, lc_code) {
+const LEGACY_ACCESS_START = '<!-- ── Premium Access ── -->';
+// The production box (main, 12.12.2026). Root (ro) carries the Romanian banner,
+// the language homepages the English one (the page's i18n replaces it at runtime).
+function legacyAccessCardHtml(bannerText) {
+  return [
+    LEGACY_ACCESS_START,
+    '      <section class="access-section no-print" id="access-card" aria-label="Premium access">',
+    '        <div class="access-header">',
+    '          <i class="bi bi-gem" aria-hidden="true"></i>',
+    `          <span data-i18n="banner.unlock">${bannerText}</span>`,
+    '        </div>',
+    '        <div class="access-body">',
+    '          <div class="access-form">',
+    '            <input type="email"',
+    '                   id="emailInput"',
+    '                   class="access-input"',
+    '                   data-i18n-placeholder="input.email"',
+    '                   placeholder="your@email.com"',
+    '                   autocomplete="email"',
+    '                   aria-label="Email address for premium access">',
+    '            <button id="verifyBtn" class="btn btn-verify" type="button" data-i18n="btn.verify">',
+    '              Verifică Email',
+    '            </button>',
+    '          </div>',
+    '          <div id="result" class="access-result" role="status" aria-live="polite"></div>',
+    '          <button id="manage-subscription" class="btn btn-manage-sub mt-2" type="button"',
+    '                  style="display:none" data-i18n="btn.manage">',
+    '            <i class="bi bi-gear-fill" aria-hidden="true"></i>',
+    '            Manage subscription',
+    '          </button>',
+    '        </div>',
+    '      </section>',
+  ].join('\n');
+}
+const LEGACY_BANNER = { root: 'Ai plătit deja? Deblochează descărcări nelimitate PDF', lang: 'Already paid? Unlock unlimited PDF downloads' };
+
+function findAccessRegion(html) {
+  for (const [a, b] of [[ACCOUNT_START, ACCOUNT_END], [PRO_RECOVERY_START, PRO_RECOVERY_END]]) {
+    const s0 = html.indexOf(a), e0 = html.indexOf(b);
+    if (s0 !== -1 && e0 > s0) return [s0, e0 + b.length];
+  }
+  const s0 = html.indexOf(LEGACY_ACCESS_START);
+  const cardIdx = html.indexOf('id="access-card"');
+  const e0 = cardIdx === -1 ? -1 : html.indexOf('</section>', cardIdx);
+  if (s0 === -1 || e0 === -1 || s0 > cardIdx) return null;
+  return [s0, e0 + '</section>'.length];
+}
+
+function injectAccessCard(filePath, lc_code, { accounts, root }) {
   if (!fs.existsSync(filePath)) return false;
-  let html = fs.readFileSync(filePath, 'utf8');
-  const original = html;
-  const block = PRO_RECOVERY_START + '\n      ' + proRecoveryCardHtml(lc_code) + '\n      ' + PRO_RECOVERY_END;
-  const s0 = html.indexOf(PRO_RECOVERY_START);
-  const e0 = html.indexOf(PRO_RECOVERY_END);
-  if (s0 !== -1 && e0 > s0) {
-    html = html.slice(0, s0) + block + html.slice(e0 + PRO_RECOVERY_END.length);
-  } else {
-    const legacyStart = html.indexOf('<!-- ── Premium Access ── -->');
-    const cardIdx = html.indexOf('id="access-card"');
-    const legacyEnd = cardIdx === -1 ? -1 : html.indexOf('</section>', cardIdx);
-    if (legacyStart === -1 || legacyEnd === -1 || legacyStart > cardIdx) return false;
-    html = html.slice(0, legacyStart) + block + html.slice(legacyEnd + '</section>'.length);
-  }
-  if (html !== original) {
-    fs.writeFileSync(filePath, html, 'utf8');
-    return true;
-  }
+  const original = fs.readFileSync(filePath, 'utf8');
+  const region = findAccessRegion(original);
+  if (!region) return false;
+  const block = accounts
+    ? ACCOUNT_START + '\n      ' + accountBoxHtml(lc_code) + '\n      ' + ACCOUNT_END
+    : legacyAccessCardHtml(root ? LEGACY_BANNER.root : LEGACY_BANNER.lang);
+  const html = original.slice(0, region[0]) + block + original.slice(region[1]);
+  if (html !== original) { fs.writeFileSync(filePath, html, 'utf8'); return true; }
   return false;
 }
 
@@ -5589,13 +5635,14 @@ for (const lc_code of Object.keys(LANG_CONFIGS)) {
 if (injectPremiumHead(path.join(PUBLIC, 'index.html'))) premiumHeadInjected++;
 console.log(`✅ ${premiumHeadInjected}/15 SPA homepages got the premium head (theme-color + Fraunces + premium-polish.css)`);
 
-// ── REC-001: Pro recovery card in #access-card, ALL 14 SPA homes + root (ro) ──
-let proRecoveryCards = 0;
+// ── #access-card on ALL 14 SPA homes + root (ro): production box or V3 account box ──
+const ACCOUNTS_ON = parseFeatures(process.env.MP_FEATURES).has('accounts');
+let accessCards = 0;
 for (const lc_code of Object.keys(LANG_CONFIGS)) {
-  if (injectProRecoveryCard(path.join(PUBLIC, lc_code, 'index.html'), lc_code)) proRecoveryCards++;
+  if (injectAccessCard(path.join(PUBLIC, lc_code, 'index.html'), lc_code, { accounts: ACCOUNTS_ON, root: false })) accessCards++;
 }
-if (injectProRecoveryCard(path.join(PUBLIC, 'index.html'), 'ro')) proRecoveryCards++;
-console.log(`✅ ${proRecoveryCards}/15 SPA homepages updated with the Pro recovery card`);
+if (injectAccessCard(path.join(PUBLIC, 'index.html'), 'ro', { accounts: ACCOUNTS_ON, root: true })) accessCards++;
+console.log(`✅ #access-card: ${ACCOUNTS_ON ? 'V3 account box (MP_FEATURES has accounts)' : 'production box (accounts switch off)'}; ${accessCards}/15 homepages rewritten`);
 
 // Image-resolution summary. Not a build error — degraded UX, but pages still
 // render. Some of these are rescued at runtime by content.js's parallel IMG

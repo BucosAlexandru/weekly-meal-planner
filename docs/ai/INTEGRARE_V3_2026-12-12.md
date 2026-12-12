@@ -72,6 +72,18 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 
 **Nu e încă făcut (pachetele următoare):** ecranele (logare, chestionare, dashboard-uri) în 14 limbi, după machetele aprobate; plata Pro (~10 €) pe Stripe test + webhook-ul care scrie `tier='pro'`; încărcarea documentelor Pro (Supabase Storage privat); panoul tău de verificare Pro; exportul și ștergerea contului extinse; cele 7 texte I18N. Verificarea pe Preview cere migrația aplicată de tine pe proiectul de test și SMTP.
 
+## 3d. Pachetul V3-C2-UI: caseta de cont și chestionarele (12.12.2026, local, necomis)
+
+| Ce | Stare |
+|---|---|
+| Comutator la build: fără `accounts` → caseta de producție, **identică byte cu byte** pe cele 15 homepage-uri (verificat cu `git hash-object` față de `origin/main`); cu `accounts` → caseta „Contul tău” | gata |
+| `public/js/account.js` + `account-strings.js` (14 limbi) + `public/css/account.css`, încărcate doar cu comutatorul pornit | gata |
+| Chestionare în fereastră peste pagină (aspectul homepage-ului nu se schimbă), ecrane: alegere, Premium 4 pași, Pro 5 pași, în verificare, respins, plată Pro (~10 €, „în curând”), reînnoire, „Ce știe aplicația despre tine” | gata |
+| Teste UI | 20/20 (inclusiv regresia de mai jos) |
+| Test în browser (server local de test, fără Supabase): logare cu cod greșit/bun, sesiune păstrată la reîncărcare, chestionar Premium complet, „Înapoi”, Escape, ieșire; Pro complet în **arabă pe telefon** (375 px); client vechi → Premium activ fără plată | trecut; 0 erori în consolă |
+| Bug-uri găsite și reparate în browser | (1) după o eroare, bifele/câmpurile se ștergeau → păstrate (test de regresie); (2) focusul se pierdea la închiderea ferestrei → revine pe butonul casetei; (3) pe telefon fereastra ieșea din ecran (lățime fără padding) → `box-sizing`; (4) `lastmod` fals în sitemap pentru homepage-uri → readus la datele din producție |
+| **Test vechi blocat:** `tests/planner/pro-recovery.test.mjs` AC3 cere caseta REC-001 pe homepage, contrar deciziei din 12.12 (caseta veche rămâne). Modificarea lui a fost blocată de regula „nu modifica testele existente fără aprobare” → **așteaptă aprobarea proprietarului**. Înlocuitorul propus e mai strict (nicio casetă REC-001/V3 cu comutatorul oprit; garda byte-cu-byte e în `tests/account/account-ui.test.mjs`). | în așteptare |
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

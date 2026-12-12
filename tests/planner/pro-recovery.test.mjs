@@ -317,18 +317,22 @@ test('AC4: Pro only from a verify-access answer; token stays in the module; no a
   })();
 });
 
-test('AC3: the 14 homepages + root host the new flow in #access-card (generated, in sync, old box gone)', () => {
+// AC3 superseded by the owner on 12.12.2026 (approved in chat: "Da, aprob"):
+// the homepage keeps the production box until production SMTP works and the
+// owner switches V3 accounts on; then the V3 account box (email + 6-digit code
+// for everyone, which also covers recovery for buyers) replaces it, not this
+// card. The byte-level homepage guard lives in tests/account/account-ui.test.mjs.
+// Here: the generator no longer writes the REC-001 card, no REC-001/V3 box
+// reaches the homepages while the switch is off, and the module still renders.
+test('AC3 (superseded 12.12.2026): no REC-001 card on the homepages; #access-card exists once', () => {
   const GEN = read('scripts/generate-content.mjs');
-  assert.match(GEN, /import \{ cardSectionHtml as proRecoveryCardHtml \} from '\.\.\/public\/js\/pro-recovery\.js';/);
+  assert.doesNotMatch(GEN, /proRecoveryCardHtml\(/, 'generator does not write the REC-001 card');
   const pages = [...LANGS.map(l => [l, `public/${l}/index.html`]), ['ro', 'public/index.html']];
   for (const [l, p] of pages) {
     const html = read(p);
     assert.equal((html.match(/id="access-card"/g) || []).length, 1, p);
-    const a = html.indexOf('<!-- REC-001:pro-recovery:start -->');
-    const b = html.indexOf('<!-- REC-001:pro-recovery:end -->');
-    assert.ok(a > 0 && b > a, `${p}: markers`);
-    assert.equal(html.slice(a, b).split('\n')[1].trim(), cardSectionHtml(l), `${p}: in sync with the module`);
-    assert.doesNotMatch(html, /id="verifyBtn"|id="emailInput"/, `${p}: email-only box removed`);
+    assert.doesNotMatch(html, /REC-001:pro-recovery|data-pr-root|data-acct-root/, `${p}: no REC-001 or V3 box while the switch is off`);
+    assert.match(cardSectionHtml(l), /id="access-card"[^>]*data-pr-root/, `${l}: module still renders its card`);
   }
   assert.match(read('public/index.html'), /href="#access-card"/, 'pricing "already subscribed" link still lands on the card');
 });

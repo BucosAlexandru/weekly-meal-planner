@@ -1,0 +1,563 @@
+// public/js/account.js — V3 account box + questionnaires (plan phase C/D,
+// spec V3 §10, owner-approved prototype docs/mockups/v3/prototip-inscriere.html).
+//
+// Loaded ONLY when the homepage #access-card carries data-acct-root, which the
+// build writes only when MP_FEATURES contains `accounts` (scripts/generate-content.mjs).
+// With the switch off this file is never requested and the homepage is the
+// production one, byte for byte.
+//
+// Flow: email → 6-digit code (POST /api/verify-access, purpose 'account') →
+// session (kept in localStorage, like REC-001) → GET /api/account → the box
+// shows who you are; the questionnaire / status screens open in a <dialog>
+// over the page, so the homepage layout never changes.
+// The server decides everything (access, screen, validation); the client only
+// mirrors the checks to give early messages. The session token never leaves
+// this module (not on window, never logged).
+import { ACCT_LANGS, acctLang, acctT } from './account-strings.js';
+
+export const ACCT_SESSION_KEY = 'mp:acctSession';
+export const VERIFY_ENDPOINT = '/api/verify-access';
+export const ACCOUNT_ENDPOINT = '/api/account';
+export const RESEND_MS = 60 * 1000;
+export const GOALS = ['save', 'balanced', 'quick', 'variety', 'kids'];
+export const GOAL_KEY = { save: 'gSave', balanced: 'gBalanced', quick: 'gQuick', variety: 'gVariety', kids: 'gKids' };
+export const PROFESSIONS = ['dietitian', 'nutritionist', 'trainer'];
+export const CLIENT_COUNTS = ['1-10', '11-30', '31-100', '100+'];
+export const CURRENCIES = ['RON', 'EUR', 'USD', 'GBP', 'CHF', 'PLN', 'HUF', 'BGN', 'TRY', 'RUB', 'INR', 'JPY', 'CNY', 'KRW', 'BRL', 'AED'];
+export const TIMES = [15, 30, 45, 60, 90];
+// Premium shows 4 steps (step 3, allergies, stays hidden until tier C3).
+export const PREMIUM_VISIBLE = [1, 2, 4, 5];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LANG_NAMES = { ro: 'Română', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ar: 'العربية', zh: '中文', ja: '日本語', hi: 'हिन्दी', tr: 'Türkçe', it: 'Italiano', ko: '한국어' };
+
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function formatDate(ms, lang) {
+  try { return new Date(ms).toLocaleDateString(acctLang(lang), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return new Date(ms).toISOString().slice(0, 10); }
+}
+
+/** One status line for the signed-in box. */
+export function statusLine(account, L) {
+  if (!account) return '';
+  const pro = account.profile?.kind === 'pro' ? (account.next?.screen || '') : '';
+  if (pro === 'pro-pending') return acctT(L, 'proPending');
+  if (pro === 'pro-rejected') return acctT(L, 'proRejected');
+  if (pro === 'pro-pay') return acctT(L, 'proPay');
+  if (pro.startsWith('dashboard-')) return acctT(L, 'proActive');
+  const p = account.premium || {};
+  if (p.active) return p.until ? acctT(L, 'premiumUntil', { date: formatDate(p.until, L) }) : acctT(L, 'premiumLife');
+  if (p.found) return acctT(L, 'premiumExpired');
+  return acctT(L, 'free');
+}
+
+// ── the box (#access-card) ──────────────────────────────────────────────────
+export function renderBox(state, lang, now = Date.now()) {
+  const L = acctLang(lang);
+  const head = `<div class="access-header pr-head${state.view === 'in' ? ' pr-head--ok' : ''}" id="acct-head">${esc(acctT(L, 'title'))}</div>`;
+  let body;
+  if (state.view === 'loading') {
+    body = `<p class="pr-lead" aria-busy="true">${esc(acctT(L, 'checking'))}</p>`;
+  } else if (state.view === 'email') {
+    body = `<p class="pr-lead">${esc(acctT(L, 'lead'))}</p>`
+      + `<form class="pr-form" data-acct-form="email" novalidate>`
+      + `<label class="pr-sr" for="acct-email">${esc(acctT(L, 'emailLabel'))}</label>`
+      + `<input id="acct-email" class="access-input pr-input${state.emailInvalid ? ' pr-input--err' : ''}" type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="${esc(acctT(L, 'emailLabel'))}" value="${esc(state.email)}"${state.emailInvalid ? ' aria-invalid="true"' : ''}>`
+      + `<button type="submit" class="btn btn-verify pr-send"${state.busy ? ' disabled' : ''}>${esc(acctT(L, state.busy ? 'sending' : 'send'))}</button>`
+      + `</form>${msgHtml(state, L)}`;
+  } else if (state.view === 'code') {
+    const left = Math.max(0, state.resendAt - now);
+    body = `<p class="pr-lead">${esc(acctT(L, 'sent', { email: '\u0000' })).replace('\u0000', `<b dir="ltr">${esc(state.email)}</b>`)}</p>`
+      + `<form class="pr-form pr-form--code" data-acct-form="code" novalidate>`
+      + `<label class="pr-sr" for="acct-code">${esc(acctT(L, 'codeLabel'))}</label>`
+      + `<input id="acct-code" class="access-input pr-input pr-otp${state.codeInvalid ? ' pr-input--err' : ''}" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" placeholder="••••••" value="${esc(state.code)}"${state.codeInvalid ? ' aria-invalid="true"' : ''}>`
+      + `<button type="submit" class="btn btn-verify pr-send"${state.busy ? ' disabled' : ''}>${esc(acctT(L, state.busy ? 'checking' : 'confirm'))}</button>`
+      + `</form>${msgHtml(state, L)}`
+      + `<div class="pr-row"><span class="pr-small" data-acct-timer${left > 0 ? '' : ' hidden'}>${esc(acctT(L, 'resendIn', { t: clock(left) }))}</span>`
+      + `<button type="button" class="pr-link" data-acct-act="resend"${left > 0 ? ' hidden' : ''}>${esc(acctT(L, 'resend'))}</button>`
+      + `<button type="button" class="pr-link" data-acct-act="other">${esc(acctT(L, 'otherEmail'))}</button></div>`;
+  } else {
+    const a = state.account || {};
+    const name = a.profile?.display_name || (a.pro?.full_name || '');
+    const unfinished = a.next?.screen === 'onboarding' || a.next?.screen === 'choose';
+    body = `<p class="pr-lead"><b>${esc(name ? acctT(L, 'hello', { name }) : acctT(L, 'helloAnon'))}</b> <span dir="ltr" class="acct-mail">${esc(a.email || '')}</span></p>`
+      + `<p class="pr-small acct-status">${esc(statusLine(a, L))}</p>${msgHtml(state, L)}`
+      + `<div class="pr-row acct-actions">`
+      + `<button type="button" class="btn btn-verify" data-acct-act="open">${esc(acctT(L, unfinished ? 'continueSignup' : 'openProfile'))}</button>`
+      + `<button type="button" class="pr-link" data-acct-act="signout">${esc(acctT(L, 'signOut'))}</button>`
+      + `<button type="button" class="pr-link" data-acct-act="signout-all">${esc(acctT(L, 'signOutAll'))}</button></div>`;
+  }
+  return head + `<div class="access-body pr-body">${body}</div>`;
+}
+
+function msgHtml(state, L) {
+  const m = state.msg;
+  return `<div class="pr-live" aria-live="polite">${m ? `<p class="pr-msg pr-msg--${m.kind === 'ok' ? 'ok' : 'err'}">${esc(acctT(L, m.key, m.vars || {}))}</p>` : ''}</div>`;
+}
+
+function clock(ms) {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** The static first paint the build writes into #access-card (state 'email'). */
+export function boxSectionHtml(lang) {
+  const L = acctLang(lang);
+  return `<section class="access-section pro-recovery acct-box no-print" id="access-card" data-acct-root lang="${L}" dir="${L === 'ar' ? 'rtl' : 'ltr'}" aria-labelledby="acct-head">`
+    + renderBox({ view: 'email', email: '', busy: false, msg: null }, L) + `</section>`;
+}
+
+// ── the dialog (questionnaires and status screens) ─────────────────────────
+function stepLabel(L, kind, step) {
+  if (kind === 'premium') return acctT(L, 'stepOf', { n: PREMIUM_VISIBLE.indexOf(step) + 1, m: PREMIUM_VISIBLE.length });
+  return acctT(L, 'stepOf', { n: step, m: 5 });
+}
+const field = (id, label, input, hint = '') => `<div class="acct-field"><label for="${id}">${label}</label>${input}${hint}</div>`;
+const optList = (values, cur, labelFn) => values.map(v => `<option value="${esc(v)}"${String(cur ?? '') === String(v) ? ' selected' : ''}>${esc(labelFn(v))}</option>`).join('');
+function nav(L, { back = true, nextKey = 'next', busy = false } = {}) {
+  return `<div class="acct-nav">${back ? `<button type="button" class="pr-link" data-acct-act="back">${esc(acctT(L, 'back'))}</button>` : '<span></span>'}`
+    + `<span class="acct-nav-r"><button type="button" class="pr-link" data-acct-act="later">${esc(acctT(L, 'later'))}</button>`
+    + `<button type="submit" class="btn btn-verify"${busy ? ' disabled' : ''}>${esc(acctT(L, busy ? 'saving' : nextKey))}</button></span></div>`;
+}
+const errLine = (L, d) => (d.error ? `<p class="pr-msg pr-msg--err" role="alert">${esc(acctT(L, d.error))}</p>` : '');
+
+export function renderDialog(dlg, account, lang) {
+  const L = acctLang(lang);
+  // values on screen: what the person just typed (draft, kept through errors)
+  // over what the server has saved
+  const p = { ...(account?.profile || {}), ...(dlg.draft || {}) };
+  const pro = { ...(account?.pro || {}), ...(dlg.draft || {}) };
+  const head = (titleKey, leadKey, extra = '') => `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(acctT(L, titleKey))}</h2>${leadKey ? `<p class="acct-lead">${esc(acctT(L, leadKey))}</p>` : ''}${extra}`;
+  const close = `<button type="button" class="acct-x" data-acct-act="close" aria-label="${esc(acctT(L, 'close'))}">×</button>`;
+  let html = '';
+  const s = dlg.screen;
+  if (s === 'choose') {
+    html = head('chooseTitle', 'chooseLead')
+      + `<div class="acct-choices"><button type="button" class="acct-choice" data-acct-act="start" data-kind="premium"><b>${esc(acctT(L, 'choosePremium'))}</b><span>${esc(acctT(L, 'choosePremiumD'))}</span></button>`
+      + (account?.features?.pro ? `<button type="button" class="acct-choice" data-acct-act="start" data-kind="pro"><b>${esc(acctT(L, 'choosePro'))}</b><span>${esc(acctT(L, 'chooseProD'))}</span></button>` : '')
+      + `</div>${errLine(L, dlg)}`;
+  } else if (s === 'onboarding' && dlg.kind === 'premium') {
+    const st = dlg.step;
+    const top = `<p class="pr-steps">${esc(stepLabel(L, 'premium', st))}</p>`;
+    if (st === 1) {
+      const fam = p.for_whom === 'family';
+      html = top + head('p1Title', 'p1Lead') + `<form data-acct-form="p1" novalidate>`
+        + field('acct-name', esc(acctT(L, 'nameLabel')), `<input id="acct-name" name="display_name" class="access-input" maxlength="80" autocomplete="given-name" value="${esc(p.display_name || '')}">`)
+        + `<fieldset class="acct-seg"><legend class="pr-sr">${esc(acctT(L, 'p1Title'))}</legend>`
+        + `<label><input type="radio" name="for_whom" value="self"${fam ? '' : ' checked'}> ${esc(acctT(L, 'forSelf'))}</label>`
+        + `<label><input type="radio" name="for_whom" value="family"${fam ? ' checked' : ''}> ${esc(acctT(L, 'forFamily'))}</label></fieldset>`
+        + `<div class="acct-row" data-acct-family${fam ? '' : ' hidden'}>`
+        + field('acct-adults', esc(acctT(L, 'adults')), `<input id="acct-adults" name="adults" type="number" min="1" max="12" inputmode="numeric" class="access-input" value="${esc(p.adults ?? 2)}">`)
+        + field('acct-children', esc(acctT(L, 'children')), `<input id="acct-children" name="children" type="number" min="0" max="12" inputmode="numeric" class="access-input" value="${esc(p.children ?? 0)}">`)
+        + `</div>${errLine(L, dlg)}${nav(L, { back: false, busy: dlg.busy })}</form>`;
+    } else if (st === 2) {
+      const cur = new Set(p.goals || []);
+      html = top + head('p2Title', 'p2Lead') + `<form data-acct-form="p2" novalidate><fieldset class="acct-chips"><legend class="pr-sr">${esc(acctT(L, 'p2Title'))}</legend>`
+        + GOALS.map(g => `<label class="acct-chip"><input type="checkbox" name="goals" value="${g}"${cur.has(g) ? ' checked' : ''}> ${esc(acctT(L, GOAL_KEY[g]))}</label>`).join('')
+        + `</fieldset>${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+    } else if (st === 4) {
+      html = top + head('p4Title', 'p4Lead') + `<form data-acct-form="p4" novalidate>`
+        + field('acct-time', esc(acctT(L, 'maxTime')), `<select id="acct-time" name="max_minutes" class="access-input"><option value="">${esc(acctT(L, 'anyTime'))}</option>${optList(TIMES, p.max_minutes, n => acctT(L, 'minutes', { n }))}</select>`)
+        + `<div class="acct-row">`
+        + field('acct-budget', esc(acctT(L, 'budget')), `<input id="acct-budget" name="weekly_budget" type="number" min="0" max="100000" inputmode="numeric" class="access-input" value="${esc(p.weekly_budget ?? '')}">`)
+        + field('acct-cur', esc(acctT(L, 'currency')), `<select id="acct-cur" name="budget_currency" class="access-input">${optList(CURRENCIES, p.budget_currency || (L === 'ro' ? 'RON' : 'EUR'), c => c)}</select>`)
+        + `</div>`
+        + field('acct-city', esc(acctT(L, 'city')), `<input id="acct-city" name="city" class="access-input" maxlength="80" autocomplete="address-level2" value="${esc(p.city || '')}">`)
+        + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+    } else {
+      html = top + head('p5Title', 'p5Lead')
+        + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="back">${esc(acctT(L, 'back'))}</button><span class="acct-nav-r">`
+        + `<button type="button" class="pr-link" data-acct-act="later">${esc(acctT(L, 'p5Later'))}</button>`
+        + `<button type="button" class="btn btn-verify" data-acct-act="pay">${esc(acctT(L, 'p5Pay'))}</button></span></div>`;
+    }
+  } else if (s === 'onboarding' && dlg.kind === 'pro') {
+    const st = dlg.step;
+    const top = `<p class="pr-steps">${esc(stepLabel(L, 'pro', st))}</p>`;
+    if (st === 1) {
+      html = top + head('r1Title', 'r1Lead') + `<form data-acct-form="r1" novalidate><fieldset class="acct-seg acct-seg--col"><legend class="pr-sr">${esc(acctT(L, 'r1Title'))}</legend>`
+        + PROFESSIONS.map(v => `<label><input type="radio" name="profession" value="${v}"${pro.profession === v ? ' checked' : ''}> ${esc(acctT(L, v))}</label>`).join('')
+        + `</fieldset>${errLine(L, dlg)}${nav(L, { back: false, busy: dlg.busy })}</form>`;
+    } else if (st === 2) {
+      const diet = pro.profession === 'dietitian';
+      html = top + head('r2Title', 'r2Lead') + `<form data-acct-form="r2" novalidate>`
+        + field('acct-fn', `${esc(acctT(L, 'fullName'))} *`, `<input id="acct-fn" name="full_name" class="access-input" maxlength="120" autocomplete="name" required value="${esc(pro.full_name || '')}">`)
+        + field('acct-reg', `${esc(acctT(L, 'regNo'))}${diet ? ' *' : ''}`, `<input id="acct-reg" name="registration_no" class="access-input" maxlength="60" dir="ltr"${diet ? ' required' : ''} value="${esc(pro.registration_no || '')}">`)
+        + field('acct-org', esc(acctT(L, 'organization')), `<input id="acct-org" name="organization" class="access-input" maxlength="160" value="${esc(pro.organization || '')}">`)
+        + field('acct-pcity', esc(acctT(L, 'city')), `<input id="acct-pcity" name="city" class="access-input" maxlength="80" value="${esc(pro.city || '')}">`)
+        + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+    } else if (st === 3) {
+      html = top + head('r3Title', 'r3Lead') + `<form data-acct-form="r3" novalidate>`
+        + `<label class="acct-check"><input type="checkbox" name="declaration" value="1"${pro.declaration_at || pro.declaration ? ' checked' : ''}> ${esc(acctT(L, 'declaration'))}</label>`
+        + `<p class="pr-small">${esc(acctT(L, 'docsNote'))}</p>${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+    } else if (st === 4) {
+      html = top + head('r4Title', 'r4Lead') + `<form data-acct-form="r4" novalidate>`
+        + field('acct-prac', esc(acctT(L, 'practiceName')), `<input id="acct-prac" name="practice_name" class="access-input" maxlength="120" value="${esc(pro.practice_name || '')}">`)
+        + field('acct-plang', esc(acctT(L, 'practiceLang')), `<select id="acct-plang" name="practice_lang" class="access-input">${optList(ACCT_LANGS, pro.practice_lang || L, v => LANG_NAMES[v])}</select>`)
+        + field('acct-cc', esc(acctT(L, 'clientCount')), `<select id="acct-cc" name="client_count" class="access-input"><option value="">${esc(acctT(L, 'choose'))}</option>${optList(CLIENT_COUNTS, pro.client_count, v => v)}</select>`)
+        + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+    } else {
+      html = top + head('r5Title', 'r5Lead') + `<form data-acct-form="r5" novalidate>${errLine(L, dlg)}${nav(L, { nextKey: 'submit', busy: dlg.busy })}</form>`;
+    }
+  } else if (s === 'pro-pending') {
+    html = head('pendingTitle', 'pendingLead') + `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` + closeRow(L);
+  } else if (s === 'pro-rejected') {
+    html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(acctT(L, 'rejectedTitle'))}</h2><p class="acct-lead">${esc(acctT(L, 'rejectedLead', { reason: account?.next?.reason || '—' }))}</p>`
+      + `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="fix">${esc(acctT(L, 'fix'))}</button></div>`;
+  } else if (s === 'pro-pay' || s === 'pro-renew') {
+    html = head(s === 'pro-pay' ? 'payTitle' : 'proRenewTitle', 'payLead') + closeRow(L);
+  } else if (s === 'renew') {
+    html = head('renewTitle', 'renewLead') + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="close">${esc(acctT(L, 'continueFree'))}</button><button type="button" class="btn btn-verify" data-acct-act="renew">${esc(acctT(L, 'renew'))}</button></div>`;
+  } else {
+    // dashboard-* : "Ce știe aplicația despre tine" (spec §10.3)
+    const isPro = s === 'dashboard-dietitian' || s === 'dashboard-trainer';
+    const lines = [];
+    if (!isPro) {
+      lines.push(p.for_whom === 'family' ? acctT(L, 'aboutFamily', { a: p.adults ?? 0, c: p.children ?? 0 }) : acctT(L, 'aboutSelf'));
+      if (p.goals?.length) lines.push(acctT(L, 'aboutGoals', { list: p.goals.map(g => acctT(L, GOAL_KEY[g] || g)).join(', ') }));
+      if (p.max_minutes) lines.push(acctT(L, 'aboutTime', { n: p.max_minutes }));
+      if (p.weekly_budget != null && p.budget_currency) lines.push(acctT(L, 'aboutBudget', { n: p.weekly_budget, cur: p.budget_currency }));
+      if (p.city) lines.push(acctT(L, 'aboutCity', { city: p.city }));
+    }
+    html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(p.display_name ? acctT(L, 'hello', { name: p.display_name }) : acctT(L, 'helloAnon'))}</h2>`
+      + `<p class="acct-lead">${esc(statusLine(account, L))}</p>`
+      + (isPro ? '' : `<h3 class="acct-sub">${esc(acctT(L, 'aboutTitle'))}</h3><ul class="acct-about">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`)
+      + `<p class="pr-small">${esc(acctT(L, isPro ? 'proDashSoon' : 'dashSoon'))}</p>`
+      + `<div class="acct-nav">${isPro ? '<span></span>' : `<button type="button" class="pr-link" data-acct-act="edit">${esc(acctT(L, 'editProfile'))}</button>`}`
+      + `<button type="button" class="btn btn-verify" data-acct-act="planner">${esc(acctT(L, 'openPlanner'))}</button></div>`;
+  }
+  return close + html;
+}
+const closeRow = L => `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="close">${esc(acctT(L, 'close'))}</button></div>`;
+
+/** Turn a submitted form into the API `answers` (mirrors api/account.js validateStep). */
+export function answersFrom(formName, fd) {
+  const get = k => { const v = fd.get(k); return v === null ? '' : String(v).trim(); };
+  const num = k => (get(k) === '' ? null : Number(get(k)));
+  switch (formName) {
+    case 'p1': {
+      const fw = get('for_whom') || 'self';
+      const a = { for_whom: fw, display_name: get('display_name') || null };
+      if (fw === 'family') { a.adults = num('adults'); a.children = num('children') ?? 0; }
+      return { step: 1, answers: a };
+    }
+    case 'p2': return { step: 2, answers: { goals: fd.getAll('goals').map(String) } };
+    case 'p4': {
+      const budget = num('weekly_budget');
+      const a = { max_minutes: num('max_minutes'), city: get('city') || null, weekly_budget: budget };
+      if (budget !== null) a.budget_currency = get('budget_currency');
+      return { step: 4, answers: a };
+    }
+    case 'r1': return { step: 1, answers: { profession: get('profession') || null } };
+    case 'r2': return { step: 2, answers: { full_name: get('full_name') || null, registration_no: get('registration_no') || null, organization: get('organization') || null, city: get('city') || null } };
+    case 'r3': return { step: 3, answers: { declaration: fd.get('declaration') === '1' } };
+    case 'r4': return { step: 4, answers: { practice_name: get('practice_name') || null, practice_lang: get('practice_lang') || null, client_count: get('client_count') || null } };
+    default: return null;
+  }
+}
+
+/** Client-side checks with the server's rules; returns a string key or null. */
+export function checkAnswers(formName, a, ctx = {}) {
+  const ans = a.answers;
+  const intIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  if (formName === 'p1' && ans.for_whom === 'family') {
+    if (!intIn(ans.adults, 1, 12) || !intIn(ans.children, 0, 12)) return 'required';
+    if (ans.adults + ans.children < 2) return 'familyMin';
+  }
+  if (formName === 'p2' && (ans.goals.length < 1 || ans.goals.length > 2)) return ans.goals.length ? 'max2' : 'required';
+  if (formName === 'p4') {
+    if (ans.weekly_budget !== null && !intIn(ans.weekly_budget, 0, 100000)) return 'required';
+  }
+  if (formName === 'r1' && !ans.profession) return 'required';
+  if (formName === 'r2') {
+    if (!ans.full_name) return 'required';
+    if (ctx.profession === 'dietitian' && !ans.registration_no) return 'regRequired';
+  }
+  if (formName === 'r3' && !ans.declaration) return 'required';
+  return null;
+}
+
+const API_ERROR_KEY = { registration_required: 'regRequired', declaration_required: 'required', missing_field: 'required', invalid_field: 'required', incomplete: 'required', rate_limited: 'rate' };
+
+// ── controller (no DOM; tested in tests/account/account-ui.test.mjs) ───────
+export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () => Date.now(), ui = {}, hooks = {} } = {}) {
+  let L = acctLang(lang);
+  const state = { view: 'email', email: '', code: '', busy: false, msg: null, resendAt: 0, account: null, emailInvalid: false, codeInvalid: false };
+  let dlg = null; // { screen, kind, step, busy, error, editing }
+  const draw = focus => ui.render && ui.render(state, focus);
+  const drawDlg = () => ui.renderDialog && ui.renderDialog(dlg, state.account);
+
+  const readSession = () => { try { const s = JSON.parse(storage?.getItem(ACCT_SESSION_KEY) || 'null'); return s && s.access_token && s.refresh_token ? s : null; } catch (_) { return null; } };
+  const writeSession = s => { try { if (s) storage?.setItem(ACCT_SESSION_KEY, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at ?? null })); else storage?.removeItem(ACCT_SESSION_KEY); } catch (_) { /* private mode */ } };
+
+  async function call(url, { method = 'POST', body, token, headers = {} } = {}) {
+    const h = { ...headers };
+    if (body !== undefined) h['Content-Type'] = 'application/json';
+    if (token) h.Authorization = `Bearer ${token}`;
+    try {
+      const r = await fetchFn(url, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin' });
+      let data = null; try { data = await r.json(); } catch (_) { data = null; }
+      return { status: r.status, body: data || {} };
+    } catch (_) { return { status: 0, body: {} }; }
+  }
+  const failMsg = r => (r.status === 0 ? { key: 'offline' } : r.status === 429 ? { key: 'rate', vars: { min: Math.max(1, Math.ceil((r.body.retryAfterSec || 60) / 60)) } } : r.status === 503 ? { key: 'unavailable' } : { key: 'generic' });
+
+  async function refresh() {
+    const s = readSession();
+    if (!s) return false;
+    const r = await call(VERIFY_ENDPOINT, { body: { step: 'refresh', refresh_token: s.refresh_token } });
+    if (r.status === 200 && r.body.session) { writeSession(r.body.session); return true; }
+    if (r.status === 401 || r.status === 400) writeSession(null);
+    return false;
+  }
+
+  async function account(method = 'GET', body, retried = false) {
+    const s = readSession();
+    if (!s) return { status: 401, body: {} };
+    const r = await call(ACCOUNT_ENDPOINT, { method, body, token: s.access_token });
+    if (r.status === 401 && !retried && await refresh()) return account(method, body, true);
+    return r;
+  }
+
+  function applyAccount(acc) {
+    state.account = acc;
+    state.view = 'in';
+    const active = !!(acc?.premium?.active || acc?.proAccess?.active);
+    if (hooks.onAccess) hooks.onAccess({ active, email: acc?.email || null });
+  }
+
+  function endLocal(msg = null) {
+    const had = !!state.account;
+    writeSession(null);
+    state.account = null; state.view = 'email'; state.code = ''; state.msg = msg;
+    if (dlg) { dlg = null; drawDlg(); }
+    if (had && hooks.onSessionEnded) hooks.onSessionEnded();
+    draw();
+  }
+
+  async function load() {
+    const r = await account('GET');
+    if (r.status === 200) { applyAccount(r.body); draw(); return true; }
+    if (r.status === 401 || r.status === 404) { endLocal(); return false; }
+    state.msg = failMsg(r); draw(); return false;
+  }
+
+  return {
+    state, getLang: () => L,
+    setLang(next) { L = acctLang(next); draw(); if (dlg) drawDlg(); },
+    getDialog: () => dlg,
+
+    async init() {
+      if (!readSession()) { draw(); return; }
+      state.view = 'loading'; draw();
+      await load();
+    },
+
+    async request(emailRaw) {
+      const email = String(emailRaw || '').trim().toLowerCase();
+      state.email = email; state.msg = null;
+      if (!EMAIL_RE.test(email)) { state.emailInvalid = true; state.msg = { key: 'badEmail' }; draw('email'); return; }
+      state.emailInvalid = false; state.busy = true; draw();
+      const r = await call(VERIFY_ENDPOINT, { body: { step: 'request', email, purpose: 'account', lang: L }, headers: { 'X-MP-Lang': L } });
+      state.busy = false;
+      if (r.status === 200) { state.view = 'code'; state.code = ''; state.resendAt = now() + RESEND_MS; draw('code'); return; }
+      state.msg = r.status === 400 ? { key: 'badEmail' } : failMsg(r); draw('email');
+    },
+
+    async confirm(codeRaw) {
+      const code = String(codeRaw || '').replace(/\D/g, '');
+      state.code = code; state.msg = null;
+      if (code.length !== 6) { state.codeInvalid = true; state.msg = { key: 'badCode' }; draw('code'); return; }
+      state.codeInvalid = false; state.busy = true; draw();
+      const r = await call(VERIFY_ENDPOINT, { body: { step: 'confirm', email: state.email, code } });
+      if (r.status === 200 && r.body.session) {
+        writeSession(r.body.session);
+        const ok = await load();
+        state.busy = false;
+        if (ok && hooks.onSignedIn) hooks.onSignedIn();
+        draw();
+        // a person who still has to choose or finish signing up sees the questionnaire at once
+        if (ok && ['choose', 'onboarding'].includes(state.account?.next?.screen)) this.openDialog();
+        return;
+      }
+      state.busy = false;
+      state.codeInvalid = r.status === 400;
+      state.msg = r.status === 400 ? { key: 'badCode' } : failMsg(r); draw('code');
+    },
+
+    async resend() { if (now() >= state.resendAt) await this.request(state.email); },
+    other() { state.view = 'email'; state.code = ''; state.msg = null; draw('email'); },
+
+    openDialog() {
+      const n = state.account?.next || { screen: 'choose' };
+      dlg = { screen: n.screen, kind: n.kind, step: n.step, busy: false, error: null, editing: false };
+      drawDlg();
+    },
+    closeDialog() { dlg = null; drawDlg(); },
+
+    async start(kind) {
+      if (!dlg) return;
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await account('POST', { action: 'start', kind, lang: L });
+      if (r.status === 200) { applyAccount(r.body); dlg = { ...r.body.next, busy: false, error: null, editing: false }; draw(); drawDlg(); return; }
+      if (r.status === 401) return endLocal();
+      dlg.busy = false; dlg.error = failMsg(r).key; drawDlg();
+    },
+
+    async save(formName, fd) {
+      if (!dlg) return;
+      if (formName === 'r5') return this.submitPro();
+      const a = answersFrom(formName, fd);
+      if (!a) return;
+      // keep what the person typed/ticked on screen through errors and the busy state
+      dlg.draft = a.answers;
+      const local = checkAnswers(formName, a, { profession: state.account?.pro?.profession });
+      if (local) { dlg.error = local; drawDlg(); return; }
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await account('POST', { action: 'save', ...a });
+      if (r.status === 200) {
+        applyAccount(r.body); draw();
+        const next = r.body.next;
+        if (dlg.kind === 'pro') {
+          // walk forward one step (also when correcting after a rejection); step 5 = submit
+          dlg = { ...dlg, step: a.step + 1, busy: false, error: null, draft: null };
+        } else {
+          const seq = dlg.editing ? PREMIUM_VISIBLE.filter(s => s < 5) : PREMIUM_VISIBLE;
+          const i = seq.indexOf(a.step);
+          const following = i >= 0 && i < seq.length - 1 ? seq[i + 1] : null;
+          // the server's answer wins when it leaves the questionnaire (e.g. a buyer
+          // who already paid lands on the dashboard instead of the payment step)
+          dlg = following && (dlg.editing || next.screen === 'onboarding')
+            ? { ...dlg, step: following, busy: false, error: null, draft: null }
+            : { ...next, busy: false, error: null, editing: false };
+        }
+        drawDlg(); return;
+      }
+      if (r.status === 401) return endLocal();
+      dlg.busy = false; dlg.error = API_ERROR_KEY[r.body.error] || failMsg(r).key; drawDlg();
+    },
+
+    async submitPro() {
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await account('POST', { action: 'submit_pro' });
+      if (r.status === 200) { applyAccount(r.body); dlg = { ...r.body.next, busy: false, error: null }; draw(); drawDlg(); return; }
+      if (r.status === 401) return endLocal();
+      dlg.busy = false; dlg.error = API_ERROR_KEY[r.body.error] || failMsg(r).key; drawDlg();
+    },
+
+    back() {
+      if (!dlg || dlg.screen !== 'onboarding') return;
+      if (dlg.kind === 'premium') { const i = PREMIUM_VISIBLE.indexOf(dlg.step); if (i > 0) dlg.step = PREMIUM_VISIBLE[i - 1]; }
+      else if (dlg.step > 1) dlg.step -= 1;
+      dlg.error = null; drawDlg();
+    },
+    edit() { dlg = { screen: 'onboarding', kind: 'premium', step: 1, busy: false, error: null, editing: true }; drawDlg(); },
+    fix() { dlg = { screen: 'onboarding', kind: 'pro', step: 1, busy: false, error: null, editing: false }; drawDlg(); },
+
+    signOut() { endLocal(); },
+    async signOutAll() {
+      const r = await account('POST', { action: 'logout_all' });
+      if (r.status === 200 || r.status === 401) return endLocal({ key: 'signedOutAll', kind: 'ok' });
+      state.msg = failMsg(r); draw();
+    },
+  };
+}
+
+// ── DOM wiring ──────────────────────────────────────────────────────────────
+export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !== 'undefined' ? document : null), win = (typeof window !== 'undefined' ? window : null) } = {}) {
+  if (!doc) return null;
+  const root = doc.getElementById('access-card');
+  if (!root || !root.hasAttribute('data-acct-root')) return null;
+  if (!doc.querySelector('link[data-acct-css]')) {
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet'; link.href = '/css/account.css'; link.setAttribute('data-acct-css', '');
+    doc.head.appendChild(link);
+  }
+  let storage = null;
+  try { storage = win && win.localStorage; } catch (_) { storage = null; }
+  let dialog = null;
+  let timer = null;
+  let ctl = null;
+
+  function ensureDialog() {
+    if (dialog) return dialog;
+    dialog = doc.createElement('dialog');
+    dialog.className = 'acct-dialog no-print';
+    dialog.setAttribute('aria-labelledby', 'acct-dlg-title');
+    doc.body.appendChild(dialog);
+    dialog.addEventListener('click', onClick);
+    dialog.addEventListener('submit', onSubmit);
+    dialog.addEventListener('change', e => {
+      if (e.target.name === 'for_whom') { const f = dialog.querySelector('[data-acct-family]'); if (f) f.hidden = e.target.value !== 'family'; }
+    });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); ctl.closeDialog(); });
+    return dialog;
+  }
+
+  const ui = {
+    render(state, focus) {
+      const L = ctl ? ctl.getLang() : acctLang(lang);
+      root.setAttribute('lang', L); root.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
+      root.innerHTML = renderBox(state, L);
+      if (focus) root.querySelector(focus === 'code' ? '#acct-code' : '#acct-email')?.focus();
+      if (timer) { clearInterval(timer); timer = null; }
+      if (state.view === 'code' && state.resendAt > Date.now()) {
+        timer = setInterval(() => {
+          const left = state.resendAt - Date.now();
+          const t = root.querySelector('[data-acct-timer]'); const b = root.querySelector('[data-acct-act="resend"]');
+          if (t) { t.textContent = acctT(ctl.getLang(), 'resendIn', { t: clock(Math.max(0, left)) }); t.hidden = left <= 0; }
+          if (b) b.hidden = left > 0;
+          if (left <= 0) { clearInterval(timer); timer = null; }
+        }, 1000);
+      }
+    },
+    renderDialog(dlg, account) {
+      const d = ensureDialog();
+      if (!dlg) {
+        if (d.open) {
+          d.close();
+          // the box was re-rendered meanwhile, so the native focus return has no
+          // target: put keyboard focus back on the box's main button
+          (root.querySelector('[data-acct-act="open"]') || root.querySelector('input,button'))?.focus();
+        }
+        return;
+      }
+      const L = ctl.getLang();
+      d.setAttribute('lang', L); d.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
+      d.innerHTML = renderDialog(dlg, account, L);
+      if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+      (d.querySelector('.pr-msg--err') ? d.querySelector('input,select,button[type=submit]') : d.querySelector('input,select') || d.querySelector('.acct-title'))?.focus?.();
+    },
+  };
+
+  function onSubmit(e) {
+    const form = e.target.closest('form');
+    if (!form) return;
+    e.preventDefault();
+    const name = form.getAttribute('data-acct-form');
+    if (name === 'email') return ctl.request(form.elements.email.value);
+    if (name === 'code') return ctl.confirm(form.elements.code.value);
+    return ctl.save(name, new FormData(form));
+  }
+  function onClick(e) {
+    const btn = e.target.closest('[data-acct-act]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-acct-act');
+    const map = {
+      resend: () => ctl.resend(), other: () => ctl.other(), open: () => ctl.openDialog(),
+      signout: () => ctl.signOut(), 'signout-all': () => ctl.signOutAll(),
+      close: () => ctl.closeDialog(), later: () => ctl.closeDialog(), back: () => ctl.back(),
+      start: () => ctl.start(btn.getAttribute('data-kind')), edit: () => ctl.edit(), fix: () => ctl.fix(),
+      pay: () => { ctl.closeDialog(); hooks.onPay && hooks.onPay(); },
+      renew: () => { ctl.closeDialog(); hooks.onRenew && hooks.onRenew(); },
+      planner: () => { ctl.closeDialog(); hooks.onPlanner && hooks.onPlanner(); },
+    };
+    if (map[act]) { e.preventDefault(); map[act](); }
+  }
+  root.addEventListener('submit', onSubmit);
+  root.addEventListener('click', onClick);
+
+  ctl = createAccount({ lang, fetch: (u, o) => win.fetch(u, o), storage, ui, hooks });
+  ctl.init();
+  return ctl;
+}

@@ -389,6 +389,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // premium-access code); declared here so earlier calls see null, not a TDZ.
   let _proRecovery = null;
   let _proFromSession = false;
+  // V3 accounts (switch `accounts`): controller of public/js/account.js, set
+  // only when the build wrote the account box into #access-card.
+  let _account = null;
   // ---------- PLAN MODE: 'meal' | 'day' | 'week' ----------
   window._planMode = window._planMode || 'week';
   // PL-004 (D13): up to 10 undoable planner steps, page memory only. Declared
@@ -6618,6 +6621,7 @@ function applyTranslations() {
   }
   // REC-001: the Pro recovery card draws its own 14-language strings.
   if (_proRecovery) _proRecovery.setLang(lang);
+  if (_account) _account.setLang(lang);
   // 4) Titlul paginii
   if (i18n[lang].title) {
     document.title = i18n[lang].title;
@@ -7129,6 +7133,26 @@ _proRecovery = mountProRecovery({
     },
   },
 });
+
+// ── V3 accounts (switch `accounts`, owner 12.12.2026) ──────────────────────
+// The build writes data-acct-root into #access-card only when MP_FEATURES has
+// `accounts`; otherwise the production box stays and this module is never
+// downloaded. Premium is switched on here ONLY from a server answer
+// (/api/account via a verified session), exactly like REC-001 above.
+if (document.getElementById('access-card')?.hasAttribute('data-acct-root')) {
+  import('./account.js').then(m => {
+    _account = m.mountAccount({
+      lang,
+      hooks: {
+        onAccess: ({ active, email }) => { if (active) applyProFromSession(email); else dropProFromSession(); },
+        onSessionEnded: () => dropProFromSession(),
+        onPay: () => document.getElementById('pay-btn')?.click(),
+        onRenew: () => document.getElementById('pay-btn')?.click(),
+        onPlanner: () => document.getElementById('planner-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      },
+    });
+  }).catch(err => console.warn('[account] module not loaded:', err?.message));
+}
 
 // Sticky upgrade pill — wire observers once. applyTranslations() handles
 // the text + visibility refresh on every language switch and on premium
