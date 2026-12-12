@@ -80,6 +80,15 @@
 .acct-docs-add:focus-within { outline: 3px solid var(--blue, #3b82f6); outline-offset: 2px; }
 .acct-docs-add.is-busy { opacity: .7; cursor: progress; }
 
+.acct-nav--start { justify-content: flex-start; margin-block-start: 4px; }
+.acct-danger { margin-block-start: 22px; padding-block-start: 14px; border-block-start: 1px solid var(--line, #e5e7eb); }
+.acct-danger form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 8px; }
+.btn-danger, .btn-danger-outline { min-block-size: 44px; padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.btn-danger { background: #b91c1c; color: #fff; border: 1.5px solid #b91c1c; }
+.btn-danger-outline { background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; }
+.btn-danger:focus-visible, .btn-danger-outline:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+.btn-danger[disabled], .btn-danger-outline[disabled] { opacity: .6; cursor: progress; }
+
 .acct-about { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.6; }
 
 .acct-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-block-start: 20px; }

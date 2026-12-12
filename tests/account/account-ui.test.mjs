@@ -384,3 +384,63 @@ test('documents: step 3 cannot continue without at least one document', async ()
   await e.ctl.save('r3', fd({ declaration: '1' }));
   assert.equal(e.ctl.getDialog().error, 'docsRequired'); assert.equal(e.calls.length, n, 'nothing sent');
 });
+
+// ── my data: export + delete (GDPR) ─────────────────────────────────────────
+test('"My data" screen renders in every language; delete is a two-step, code-confirmed action', () => {
+  const acc = ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org' });
+  for (const l of LANGS) {
+    const a = renderDialog({ screen: 'data' }, acc, l);
+    assert.match(a, /data-acct-act="export"/); assert.match(a, /data-acct-act="delete-send"/);
+    assert.doesNotMatch(a, /data-acct-form="delete"/, 'no code field before the code was sent');
+    const b = renderDialog({ screen: 'data', delStep: 'code' }, acc, l);
+    assert.match(b, /data-acct-form="delete"/); assert.match(b, /ana@example\.org/);
+    assert.doesNotMatch(a + b, /undefined|\{\w+\}/);
+  }
+  assert.match(renderBox({ view: 'in', account: acc }, 'ro'), /data-acct-act="data"/);
+});
+
+test('export: server JSON is handed to the browser as a local file; errors are explained', async () => {
+  const downloads = [];
+  const answers = [[200, ACC({ screen: 'dashboard-user' })], [200, { format: 'meal-planner-account-export', account: { email: 'ana@example.org' } }], [503, {}]];
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers });
+  // add the download hook to this controller
+  const ctl = createAccount({ lang: 'ro', fetch: async (u, o) => { const a = answers.shift(); return { status: a[0], json: async () => a[1] }; }, storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), now: () => Date.UTC(2026, 11, 12), hooks: { onDownload: (t, f) => downloads.push([JSON.parse(t), f]) } });
+  await ctl.init(); ctl.openData();
+  await ctl.exportData();
+  assert.equal(downloads.length, 1); assert.equal(downloads[0][1], 'meal-planner-data-2026-12-12.json');
+  assert.equal(downloads[0][0].account.email, 'ana@example.org');
+  assert.equal(ctl.getDialog().notice, 'exportReady');
+  await ctl.exportData();
+  assert.equal(ctl.getDialog().error, 'unavailable'); assert.equal(downloads.length, 1);
+  void e;
+});
+
+test('delete: code to the ACCOUNT email (never a typed one) → confirm → signed out with a message', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: false, found: true } })],
+    [200, { sent: true }], [400, { error: 'invalid_code' }], [200, { deleted: true }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend();
+  assert.deepEqual(e.calls.at(-1).body, { step: 'request', email: 'ana@example.org', lang: 'ro' });
+  assert.equal(e.calls.at(-1).url, '/api/delete-my-data');
+  assert.equal(e.ctl.getDialog().delStep, 'code');
+  await e.ctl.deleteConfirm('12'); assert.equal(e.ctl.getDialog().error, 'badCode'); // local
+  await e.ctl.deleteConfirm('111111'); assert.equal(e.ctl.getDialog().error, 'badCode'); // server
+  await e.ctl.deleteConfirm('123456');
+  assert.deepEqual(e.calls.at(-1).body, { step: 'confirm', email: 'ana@example.org', code: '123456' });
+  assert.equal(e.storage.getItem(ACCT_SESSION_KEY), null);
+  assert.equal(e.ctl.state.view, 'email'); assert.equal(e.ctl.state.msg.key, 'deleted');
+  assert.equal(e.ctl.getDialog(), null);
+});
+
+test('delete with an active subscription: explained, account kept, still signed in', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: true, found: true } })],
+    [200, { sent: true }], [409, { error: 'active_subscription' }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend(); await e.ctl.deleteConfirm('123456');
+  assert.equal(e.ctl.getDialog().error, 'deleteActive');
+  assert.equal(e.ctl.state.view, 'in'); assert.ok(e.storage.getItem(ACCT_SESSION_KEY));
+});

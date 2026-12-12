@@ -100,6 +100,27 @@ function isActive(rows) {
   });
 }
 
+// V3 tables may not exist yet (migrations staged, applied by the owner):
+// "relation does not exist" means "no V3 data", any other error is an error.
+const MISSING_TABLE = new Set(['42P01', 'PGRST205', 'PGRST202']);
+const DOCS_BUCKET = 'pro-documents';
+
+/** True when this Auth user owns a V3 account (a profiles row). */
+async function hasAccount(user) {
+  if (!user?.id) return false;
+  const { data, error } = await supabase.from('profiles').select('user_id').eq('user_id', user.id).limit(1);
+  if (error) return !MISSING_TABLE.has(error.code); // unsure → keep the user (never delete an account by accident)
+  return !!data?.length;
+}
+
+/** Storage paths of the user's Pro documents; [] when none; null when unknown (error). */
+async function documentPaths(user) {
+  if (!user?.id) return [];
+  const { data, error } = await supabase.from('pro_documents').select('object_path').eq('user_id', user.id);
+  if (error) return MISSING_TABLE.has(error.code) ? [] : null;
+  return (data || []).map(d => d.object_path).filter(p => typeof p === 'string' && p.startsWith(`${user.id}/`));
+}
+
 // Best effort: the deletion that matters (tokens, events) is already done; a
 // leftover temporary auth user must not turn that into an error for the user.
 async function removeAuthUser(user) {
@@ -154,9 +175,29 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'database_error' });
     }
     if (rows?.length && isActive(rows)) {
-      await removeAuthUser(user);
+      // V3: the Auth user may be a real account (profile, consents, Pro data,
+      // all ON DELETE CASCADE). A refused deletion must leave it untouched;
+      // only the temporary user created for this confirmation goes.
+      if (!(await hasAccount(user))) await removeAuthUser(user);
       await logAttempt(email, 'blocked_active_subscription');
       return res.status(409).json({ error: 'active_subscription', requiresCancellation: true });
+    }
+
+    // V3-F2: a professional's uploaded documents live in Storage, outside the
+    // database cascade. Delete the files FIRST; if that fails, stop before
+    // anything else is deleted (fails closed, the request can be repeated).
+    const files = await documentPaths(user);
+    if (files === null) {
+      await logAttempt(email, 'documents_cleanup_failed');
+      return res.status(503).json({ error: 'deletion_unavailable' });
+    }
+    if (files.length) {
+      const { error: rmError } = await supabase.storage.from(DOCS_BUCKET).remove(files);
+      if (rmError) {
+        console.error('[delete-my-data] documents removal failed:', rmError.message);
+        await logAttempt(email, 'documents_cleanup_failed');
+        return res.status(503).json({ error: 'deletion_unavailable' });
+      }
     }
 
     if (rows?.length) {

@@ -131,6 +131,16 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 
 **De reținut pentru pachetul „export și ștergere cont”:** ștergerea contului trebuie să șteargă și fișierele din `pro-documents` (rândurile din tabel dispar automat; fișierele din Storage nu).
 
+## 3h. Pachetul V3-C4: exportul și ștergerea contului (12.12.2026, local, necomis)
+
+| Ce | Stare |
+|---|---|
+| **Bug prevenit:** ștergerea existentă (GDPR-002) trata utilizatorul de logare ca temporar și îl ștergea și când refuza cererea (abonament activ). Cu conturile V3 asta ar fi șters tot contul (profil, consimțăminte, date Pro). Acum un cont V3 rămâne neatins la refuz; utilizatorul temporar de confirmare se șterge ca înainte. Testat și prin mutație. | reparat |
+| Ștergerea contului: fișierele Pro din Storage se șterg **primele**; dacă Storage nu răspunde → 503 și nu se șterge nimic (cererea se poate repeta); apoi achizițiile, evenimentele analitice și contul (restul datelor V3 dispar în cascadă). Funcționează și înainte de migrațiile V3. | gata, 6 teste |
+| Exportul (`/api/account` `export`): profil, date Pro, consimțăminte, abonamente, achiziții, lista documentelor, istoricul verificării; fără id-uri interne, fără e-mailul administratorului, nimic al altcuiva | gata, testat |
+| „Datele mele” în caseta de cont: descărcare JSON (fișier făcut local în browser) și ștergere confirmată cu cod trimis la e-mailul **contului** (nu la unul tastat), în 14 limbi | gata, testat în browser |
+| Suita completă | 791/791 |
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

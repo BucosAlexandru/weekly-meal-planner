@@ -20,6 +20,7 @@ export const VERIFY_ENDPOINT = '/api/verify-access';
 export const ACCOUNT_ENDPOINT = '/api/account';
 export const PRO_CHECKOUT_ENDPOINT = '/api/pro-checkout';
 export const DOCS_ENDPOINT = '/api/pro-documents';
+export const DELETE_ENDPOINT = '/api/delete-my-data';
 export const RESEND_MS = 60 * 1000;
 export const GOALS = ['save', 'balanced', 'quick', 'variety', 'kids'];
 export const GOAL_KEY = { save: 'gSave', balanced: 'gBalanced', quick: 'gQuick', variety: 'gVariety', kids: 'gKids' };
@@ -87,6 +88,7 @@ export function renderBox(state, lang, now = Date.now()) {
       + `<p class="pr-small acct-status">${esc(statusLine(a, L))}</p>${msgHtml(state, L)}`
       + `<div class="pr-row acct-actions">`
       + `<button type="button" class="btn btn-verify" data-acct-act="open">${esc(acctT(L, unfinished ? 'continueSignup' : 'openProfile'))}</button>`
+      + `<button type="button" class="pr-link" data-acct-act="data">${esc(acctT(L, 'myData'))}</button>`
       + `<button type="button" class="pr-link" data-acct-act="signout">${esc(acctT(L, 'signOut'))}</button>`
       + `<button type="button" class="pr-link" data-acct-act="signout-all">${esc(acctT(L, 'signOutAll'))}</button></div>`;
   }
@@ -210,6 +212,21 @@ export function renderDialog(dlg, account, lang) {
     html = head(s === 'pro-pay' ? 'payTitle' : 'proRenewTitle', 'payLead') + errLine(L, dlg)
       + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="close">${esc(acctT(L, 'later'))}</button>`
       + `<button type="button" class="btn btn-verify" data-acct-act="pro-pay"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'checking' : 'proPayBtn'))}</button></div>`;
+  } else if (s === 'data') {
+    // GDPR: download everything (art. 15/20) or delete the account (art. 17),
+    // the deletion confirmed with a code sent to the account's own email
+    const email = account?.email || '';
+    const ok = dlg.notice ? `<p class="pr-msg pr-msg--ok" role="status">${esc(acctT(L, dlg.notice))}</p>` : '';
+    html = head('dataTitle', 'dataLead') + ok
+      + `<div class="acct-nav acct-nav--start"><button type="button" class="btn btn-verify" data-acct-act="export"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, 'exportBtn'))}</button></div>`
+      + `<section class="acct-danger" aria-labelledby="acct-del-t"><h3 class="acct-sub" id="acct-del-t">${esc(acctT(L, 'deleteTitle'))}</h3><p class="pr-small">${esc(acctT(L, 'deleteLead'))}</p>`
+      + (dlg.delStep === 'code'
+        ? `<p>${esc(acctT(L, 'deleteCodeLead', { email: '\u0000' })).replace('\u0000', `<b dir="ltr">${esc(email)}</b>`)}</p>`
+          + `<form data-acct-form="delete" novalidate><label class="pr-sr" for="acct-del-code">${esc(acctT(L, 'codeLabel'))}</label>`
+          + `<input id="acct-del-code" name="code" class="access-input pr-input pr-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="••••••">`
+          + `<button type="submit" class="btn btn-danger"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'checking' : 'deleteConfirm'))}</button></form>`
+        : `<button type="button" class="btn btn-danger-outline" data-acct-act="delete-send"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'sending' : 'deleteSend'))}</button>`)
+      + errLine(L, dlg) + `</section>` + closeRow(L);
   } else if (s === 'renew') {
     html = head('renewTitle', 'renewLead') + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="close">${esc(acctT(L, 'continueFree'))}</button><button type="button" class="btn btn-verify" data-acct-act="renew">${esc(acctT(L, 'renew'))}</button></div>`;
   } else {
@@ -541,6 +558,43 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     },
     notePaid() { state.msg = { key: 'proPaid', kind: 'ok' }; draw(); },
 
+    // ── my data: export + delete (GDPR) ──
+    openData() { dlg = { screen: 'data', busy: false, error: null, delStep: null, notice: null }; drawDlg(); },
+    async exportData() {
+      if (!dlg) return;
+      dlg.busy = true; dlg.error = null; dlg.notice = null; drawDlg();
+      const r = await account('POST', { action: 'export' });
+      if (!dlg) return;
+      dlg.busy = false;
+      if (r.status === 200 && r.body && r.body.format) {
+        const day = new Date(now()).toISOString().slice(0, 10);
+        if (hooks.onDownload) hooks.onDownload(JSON.stringify(r.body, null, 2), `meal-planner-data-${day}.json`);
+        dlg.notice = 'exportReady';
+      } else if (r.status === 401) { return endLocal(); } else dlg.error = failMsg(r).key;
+      drawDlg();
+    },
+    async deleteSend() {
+      if (!dlg || !state.account?.email) return;
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await call(DELETE_ENDPOINT, { body: { step: 'request', email: state.account.email, lang: L }, headers: { 'X-MP-Lang': L } });
+      if (!dlg) return;
+      dlg.busy = false;
+      if (r.status === 200) dlg.delStep = 'code'; else dlg.error = failMsg(r).key;
+      drawDlg();
+    },
+    async deleteConfirm(codeRaw) {
+      if (!dlg || !state.account?.email) return;
+      const code = String(codeRaw || '').replace(/\D/g, '');
+      if (code.length !== 6) { dlg.error = 'badCode'; drawDlg(); return; }
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await call(DELETE_ENDPOINT, { body: { step: 'confirm', email: state.account.email, code } });
+      if (!dlg) return;
+      dlg.busy = false;
+      if (r.status === 200 && r.body.deleted) return endLocal({ key: 'deleted', kind: 'ok' });
+      dlg.error = r.status === 409 ? 'deleteActive' : r.status === 400 ? 'badCode' : failMsg(r).key;
+      drawDlg();
+    },
+
     signOut() { endLocal(); },
     async signOutAll() {
       const r = await account('POST', { action: 'logout_all' });
@@ -632,6 +686,7 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     const name = form.getAttribute('data-acct-form');
     if (name === 'email') return ctl.request(form.elements.email.value);
     if (name === 'code') return ctl.confirm(form.elements.code.value);
+    if (name === 'delete') return ctl.deleteConfirm(form.elements.code.value);
     return ctl.save(name, new FormData(form));
   }
   function onClick(e) {
@@ -648,6 +703,7 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       planner: () => { ctl.closeDialog(); hooks.onPlanner && hooks.onPlanner(); },
       'pro-pay': () => ctl.proPay(),
       'doc-remove': () => ctl.removeDoc(Number(btn.getAttribute('data-id'))),
+      data: () => ctl.openData(), export: () => ctl.exportData(), 'delete-send': () => ctl.deleteSend(),
     };
     if (map[act]) { e.preventDefault(); map[act](); }
   }
@@ -655,7 +711,17 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
   root.addEventListener('click', onClick);
 
   ctl = createAccount({ lang, fetch: (u, o) => win.fetch(u, o), storage, ui,
-    hooks: { onRedirect: url => win.location.assign(url), ...hooks } });
+    hooks: {
+      onRedirect: url => win.location.assign(url),
+      // GDPR export: a local file made in the browser (nothing is uploaded anywhere)
+      onDownload: (text, filename) => {
+        const url = win.URL.createObjectURL(new win.Blob([text], { type: 'application/json' }));
+        const a = doc.createElement('a'); a.href = url; a.download = filename; a.rel = 'noopener';
+        doc.body.appendChild(a); a.click(); a.remove();
+        win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
+      },
+      ...hooks,
+    } });
   const back = new URLSearchParams(win.location?.search || '').get('pro');
   ctl.init().then(() => { if (back === 'success' && ctl.state.view === 'in') ctl.notePaid(); });
   return ctl;
