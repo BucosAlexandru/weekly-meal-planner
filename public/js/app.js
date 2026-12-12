@@ -2198,9 +2198,16 @@ document.addEventListener('DOMContentLoaded', () => {
     closePwPicker();
   }
 
+  // I18N-003 follow-up: every message the user sees comes from i18n.js (all 14
+  // languages, guarded by tests/i18n/fourteen-languages.test.mjs); English is
+  // the fallback for a missing key, never a hard-coded sentence.
+  function uiText(key) {
+    return (i18n[lang] && i18n[lang][key]) || (i18n.en && i18n.en[key]) || key;
+  }
+
   function startDictation(inputId) {
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-      alert('Dictarea nu este suportată de browserul tău!');
+      alert(uiText('voice.unsupported'));
       return;
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2220,7 +2227,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
     recognition.onerror = (event) => {
-      alert('Eroare la dictare: ' + event.error);
+      console.warn('[dictation] error:', event.error); // technical code stays in the console
+      alert(uiText('voice.error'));
       if (micBtn) micBtn.classList.remove('mic-active');
     };
     recognition.start();
@@ -2400,7 +2408,13 @@ document.addEventListener('DOMContentLoaded', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!resp.ok) throw new Error('pdfv2 endpoint returned ' + resp.status);
+    if (!resp.ok) {
+      // no sentence in the error: the user sees uiText('pdf.failed'); the
+      // status goes to the console and to telemetry via err.status
+      const err = new Error(String(resp.status));
+      err.status = resp.status;
+      throw err;
+    }
     const blob = await resp.blob();
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
@@ -2812,9 +2826,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // a visible note (updateButtonState); this alert is the belt-and-braces
       // path for any other entry point into the exporter.
       try {
-        alert((i18n[lang] && i18n[lang]['pdf.tempUnavailable'])
-           || (i18n['en'] && i18n['en']['pdf.tempUnavailable'])
-           || 'PDF export is temporarily unavailable for this language.');
+        alert(uiText('pdf.tempUnavailable'));
       } catch (_) {}
       return;
     }
@@ -2840,7 +2852,7 @@ document.addEventListener('DOMContentLoaded', () => {
         errorMessage: (err && err.message) ? String(err.message).slice(0, 200)
                                             : String(err).slice(0, 200),
       });
-      try { alert('PDF generation failed: ' + (err && err.message ? err.message : err) + '\n\nPlease try again in a moment.'); } catch (_) {}
+      try { alert(uiText('pdf.failed')); } catch (_) {}
     }
   }
 // (legacy html2pdf helpers buildCleanPdfNode/maybeCompactToTwoPages/paginateCleanNode removed)
@@ -6617,7 +6629,7 @@ function applyTranslations() {
     _payBtn.innerHTML = '<i class="bi bi-cart-check-fill"></i> ' + (i18n[lang]["btn.pay"] || "Plătește & Descarcă");
   }
   if (manageBtn) {
-    manageBtn.textContent = i18n[lang]["btn.manage"] || "Manage subscription";
+    manageBtn.textContent = uiText('btn.manage');
   }
   // REC-001: the Pro recovery card draws its own 14-language strings.
   if (_proRecovery) _proRecovery.setLang(lang);
@@ -6688,7 +6700,7 @@ function applyTranslations() {
     localStorage.setItem('pdfCount', '0');
     localStorage.setItem('pdfFirst', Date.now());
     const generateBtn = document.getElementById('generate-btn');
-    if (statusEl) statusEl.innerHTML = i18n[lang]["payment.success"] || '✅ Plata a fost realizată cu succes!';
+    if (statusEl) statusEl.textContent = uiText('payment.success');
     if (generateBtn) generateBtn.style.display = 'inline-block';
     updateButtonState(); // ← adăugare, ca să ascundă galbenul + selectorul
     // Drop the upsell panel and flip the nav badge to "Active" right away.
@@ -7042,9 +7054,7 @@ function revealSwitchAccount(until) {
     btn.setAttribute('data-i18n', 'btn.switchAccount');
     btn.style.cssText = 'display:block;background:none;border:none;padding:4px 8px;' +
       'margin-top:6px;font-size:0.82rem;color:#6b7280;text-decoration:underline;cursor:pointer;';
-    btn.textContent = (i18n[lang] && i18n[lang]['btn.switchAccount'])
-      || (i18n['en'] && i18n['en']['btn.switchAccount'])
-      || 'Switch account';
+    btn.textContent = uiText('btn.switchAccount');
     btn.addEventListener('click', switchAccount);
     manageBtn.insertAdjacentElement('afterend', btn);
   }
