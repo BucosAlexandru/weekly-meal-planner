@@ -23,6 +23,8 @@ const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, det
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUSES = ['pending', 'verified', 'rejected', 'draft'];
 export const REVERIFY_MONTHS = 12;
+export const DOCS_BUCKET = 'pro-documents';
+export const DOC_URL_SECONDS = 300; // a document link opened by the owner works for 5 minutes
 const FIELDS = 'user_id, profession, full_name, organization, registration_no, city, practice_name, practice_lang, client_count, declaration_at, status, rejection_reason, verified_by, verified_at, reverify_by, created_at, updated_at';
 
 export function adminEmails(env = process.env) {
@@ -72,7 +74,15 @@ export function createAdminPro({ env = process.env, now = () => new Date() } = {
           let email = null;
           try { const { data: u } = await db.auth.admin.getUserById(row.user_id); email = u?.user?.email || null; } catch (_) { email = null; }
           const { data: history } = await db.from('pro_reviews').select('action, reason, admin_email, created_at').eq('user_id', row.user_id).order('created_at', { ascending: false }).limit(10);
-          items.push({ ...row, email, history: history || [] });
+          // V3-F2: the professional's documents, each with a signed URL valid DOC_URL_SECONDS
+          const { data: docs } = await db.from('pro_documents').select('original_name, mime, size_bytes, created_at, object_path').eq('user_id', row.user_id).order('created_at', { ascending: true });
+          const documents = [];
+          for (const d of docs || []) {
+            let url = null;
+            try { const { data: s } = await db.storage.from(DOCS_BUCKET).createSignedUrl(d.object_path, DOC_URL_SECONDS); url = s?.signedUrl || null; } catch (_) { url = null; }
+            documents.push({ name: d.original_name, mime: d.mime, size: d.size_bytes, created_at: d.created_at, url });
+          }
+          items.push({ ...row, email, history: history || [], documents });
         }
         return res.status(200).json({ status, items });
       }

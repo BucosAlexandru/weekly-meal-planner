@@ -26,6 +26,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname.startsWith('/auth/v1/admin/users/')) return json(200, { id: A, email: 'pro@example.org' });
   if (u.pathname === '/rest/v1/professional_profiles') return json(200, rows.filter(r => u.searchParams.get('status') === `eq.${r.status}`));
   if (u.pathname === '/rest/v1/pro_reviews') return json(200, []);
+  if (u.pathname === '/rest/v1/pro_documents') return json(200, u.searchParams.get('user_id') === `eq.${A}` ? [{ original_name: 'atestat.pdf', mime: 'application/pdf', size_bytes: 2048, created_at: '2026-12-12', object_path: `${A}/x.pdf` }] : []);
+  if (u.pathname.startsWith('/storage/v1/object/sign/pro-documents/')) return json(200, { signedURL: `/object/sign/pro-documents/${A}/x.pdf?token=t&e=${body.expiresIn}` });
   if (u.pathname === '/rest/v1/rpc/v3_pro_review') return json(200, rpcAnswer);
   return json(404, {});
 };
@@ -100,4 +102,13 @@ test('addMonths keeps month ends valid', () => {
   assert.equal(addMonths(new Date('2027-01-31T00:00:00Z'), 1).toISOString().slice(0, 10), '2027-02-28');
   assert.equal(addMonths(new Date('2028-02-29T00:00:00Z'), 12).toISOString().slice(0, 10), '2029-02-28');
   assert.equal(addMonths(new Date('2026-12-12T00:00:00Z'), 12).toISOString().slice(0, 10), '2027-12-12');
+});
+
+test('owner: each request lists its documents with a signed link valid 5 minutes', async () => {
+  const r = await call('at_owner', { query: { status: 'pending' } });
+  const docs = r.body.items[0].documents;
+  assert.equal(docs.length, 1);
+  assert.equal(docs[0].name, 'atestat.pdf'); assert.equal(docs[0].size, 2048);
+  assert.match(docs[0].url, /^http:\/\/127\.0\.0\.1:9\/storage\/v1\/object\/sign\/pro-documents\/.+&e=300$/);
+  assert.equal('object_path' in docs[0], false, 'the storage path is never sent to the browser');
 });

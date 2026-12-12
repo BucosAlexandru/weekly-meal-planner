@@ -117,6 +117,20 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 
 **Încă nefăcut:** e-mailul automat către profesionist când e aprobat sau respins (cere SMTP de producție); încărcarea documentelor (le vezi apoi în panou).
 
+## 3g. Pachetul V3-F-DOCS: documentele profesioniștilor (12.12.2026, local, necomis)
+
+| Ce | Stare |
+|---|---|
+| Migrația staged `V3-F2`: bucket **privat** `pro-documents` (10 MB, doar PDF/JPEG/PNG), fără nicio regulă de acces direct; tabel `pro_documents` (doar serverul scrie; profesionistul își vede doar lista lui; fiecare rând doar în folderul proprietarului; maximum 5) | gata, 5 teste pe PostgreSQL |
+| `api/pro-documents.js`: link semnat de încărcare pe o cale aleasă de server → serverul descarcă fișierul și verifică **primii octeți** (semnătura PDF/JPEG/PNG, nu numele) și mărimea reală; un fișier fals e șters; documentele se pot schimba doar cât profilul e ciornă sau respins | gata, 8 teste (inclusiv un program `.exe` redenumit `.pdf`) |
+| Pasul 3 Pro: „Documentele tale”, adăugare / ștergere, limitele verificate și în browser, cel puțin un document obligatoriu înainte de trimitere (și pe server: `documents_required`), în 14 limbi | gata, testat în browser |
+| Panoul tău: documentele fiecărei cereri, „Deschide” cu link temporar de 5 minute, tab nou fără referrer; doar linkuri http(s) | gata, testat în browser |
+| Suita completă | **780/780** |
+
+**Ce faci tu pe Preview:** rulezi `V3-F2` (01 → 02 → 03) pe Supabase TEST, după `V3-C1` și `V3-F1`.
+
+**De reținut pentru pachetul „export și ștergere cont”:** ștergerea contului trebuie să șteargă și fișierele din `pro-documents` (rândurile din tabel dispar automat; fișierele din Storage nu).
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

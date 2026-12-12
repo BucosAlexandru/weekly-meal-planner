@@ -123,7 +123,7 @@ function memoryStorage(init = {}) {
 function env({ answers = [], storage = memoryStorage(), lang = 'ro' } = {}) {
   const calls = []; const queue = [...answers]; const events = []; const draws = []; const dialogs = [];
   const fetch = async (url, opts) => {
-    calls.push({ url, method: opts.method, body: opts.body ? JSON.parse(opts.body) : undefined, auth: opts.headers.Authorization || null, lang: opts.headers['X-MP-Lang'] || null });
+    calls.push({ url, method: opts.method, body: typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body, auth: opts.headers.Authorization || null, lang: opts.headers['X-MP-Lang'] || null });
     const a = queue.shift();
     if (!a || a === 'offline') throw new TypeError('Failed to fetch');
     return { status: a[0], json: async () => a[1] };
@@ -330,4 +330,57 @@ test('app.js loads the account module only when the build wrote the account box'
   const APP = read('public/js/app.js');
   assert.match(APP, /if \(document\.getElementById\('access-card'\)\?\.hasAttribute\('data-acct-root'\)\) \{\n\s*import\('\.\/account\.js'\)/);
   assert.doesNotMatch(APP, /^import .*account\.js/m, 'never a static import');
+});
+
+// ── Pro documents (V3-F2) ───────────────────────────────────────────────────
+import { docsHtml } from '../../public/js/account.js';
+test('documents box: 14 languages, names escaped, no add button at 5 documents', () => {
+  const evil = '"><img src=x onerror=alert(1)>.pdf';
+  for (const l of LANGS) {
+    const h = docsHtml({ docs: [{ id: 1, name: evil, size: 2048 }] }, l);
+    assert.doesNotMatch(h, /<img/); assert.match(h, /data-acct-file/); assert.match(h, /data-acct-act="doc-remove" data-id="1"/);
+    assert.doesNotMatch(h, /undefined|\{\w+\}/);
+  }
+  const five = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, name: `d${i}.pdf`, size: 1 }));
+  assert.doesNotMatch(docsHtml({ docs: five }, 'ro'), /data-acct-file/);
+  assert.match(docsHtml({ docs: [] }, 'ro'), new RegExp(ACCT_STRINGS.ro.docsEmpty));
+});
+
+test('documents: upload = signed URL → PUT the file to Storage → server check; local limits first', async () => {
+  const proAcc = ACC({ screen: 'onboarding', kind: 'pro', step: 3 }, { profile: { kind: 'pro' }, pro: { status: 'draft', profession: 'trainer' } });
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, proAcc], [200, { documents: [] }],                                   // init, docs list on step 3
+    [200, { path: 'u/x.pdf', signedUrl: 'https://proj.supabase.co/storage/v1/object/upload/sign/pro-documents/u/x.pdf?token=t' }],
+    [200, {}],                                                                 // the PUT to Storage
+    [200, { documents: [{ id: 7, name: 'atestat.pdf', size: 1000 }] }],         // register
+    [400, { error: 'bad_file' }],                                              // second upload: url…
+  ] });
+  await e.ctl.init(); e.ctl.openDialog();
+  await new Promise(r => setImmediate(r));
+  assert.equal(e.calls[1].url, '/api/pro-documents'); assert.equal(e.calls[1].method, 'GET');
+  // local refusals: nothing sent
+  const before = e.calls.length;
+  await e.ctl.uploadDoc({ name: 'a.gif', type: 'image/gif', size: 10 }); assert.equal(e.ctl.getDialog().docError, 'docsBadType');
+  await e.ctl.uploadDoc({ name: 'big.pdf', type: 'application/pdf', size: 11 * 1024 * 1024 }); assert.equal(e.ctl.getDialog().docError, 'docsTooBig');
+  assert.equal(e.calls.length, before);
+  // happy path
+  await e.ctl.uploadDoc({ name: 'atestat.pdf', type: 'application/pdf', size: 1000 });
+  const [urlCall, put, reg] = e.calls.slice(before);
+  assert.deepEqual(urlCall.body, { action: 'upload_url', name: 'atestat.pdf', mime: 'application/pdf', size: 1000 });
+  assert.equal(put.method, 'PUT'); assert.match(put.url, /\/upload\/sign\/pro-documents\//);
+  assert.equal(put.auth, null, 'the Storage PUT never carries the session token');
+  assert.deepEqual(reg.body, { action: 'register', path: 'u/x.pdf', name: 'atestat.pdf' });
+  assert.deepEqual(e.ctl.getDialog().docs, [{ id: 7, name: 'atestat.pdf', size: 1000 }]);
+  // server refusal is explained
+  await e.ctl.uploadDoc({ name: 'x.pdf', type: 'application/pdf', size: 5 });
+  assert.equal(e.ctl.getDialog().docError, 'docsBadFile');
+});
+
+test('documents: step 3 cannot continue without at least one document', async () => {
+  const proAcc = ACC({ screen: 'onboarding', kind: 'pro', step: 3 }, { profile: { kind: 'pro' }, pro: { status: 'draft' } });
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [[200, proAcc], [200, { documents: [] }]] });
+  await e.ctl.init(); e.ctl.openDialog(); await new Promise(r => setImmediate(r));
+  const n = e.calls.length;
+  await e.ctl.save('r3', fd({ declaration: '1' }));
+  assert.equal(e.ctl.getDialog().error, 'docsRequired'); assert.equal(e.calls.length, n, 'nothing sent');
 });

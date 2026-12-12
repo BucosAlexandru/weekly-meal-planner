@@ -71,6 +71,15 @@
 .acct-choice span { color: var(--ink-3, #6b7280); font-size: .9rem; line-height: 1.4; }
 .acct-choice:hover, .acct-choice:focus-visible { border-color: var(--color-brand, #24712A); outline: none; box-shadow: var(--shadow-brand, none); }
 
+.acct-docs-box { margin: 0 0 16px; padding: 12px 14px; border: 1.5px dashed var(--line, #e5e7eb); border-radius: var(--r-md, 12px); }
+.acct-docs-box .acct-sub { margin-top: 0; }
+.acct-docs { list-style: none; margin: 8px 0; padding: 0; }
+.acct-docs li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-block-end: 1px solid var(--line, #e5e7eb); }
+.acct-doc-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-docs-add { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 8px; cursor: pointer; }
+.acct-docs-add:focus-within { outline: 3px solid var(--blue, #3b82f6); outline-offset: 2px; }
+.acct-docs-add.is-busy { opacity: .7; cursor: progress; }
+
 .acct-about { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.6; }
 
 .acct-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-block-start: 20px; }

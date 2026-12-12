@@ -14,7 +14,7 @@ Object.assign(process.env, { SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SERVIC
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const auth = { codes: new Map(), users: new Map(), sessions: new Map(), sent: [], revoked: [] };
-const tables = { tokens: [], profiles: [], professional_profiles: [], consents: [], subscriptions: [] };
+const tables = { tokens: [], profiles: [], professional_profiles: [], consents: [], subscriptions: [], pro_documents: [] };
 const calls = []; // { table, method, as }
 let nextId = 1;
 
@@ -67,6 +67,10 @@ globalThis.fetch = async (url, init = {}) => {
   if (as === 'invalid') return json(401, { code: 'PGRST301', message: 'JWT invalid' });
   const fs = filters(u);
   let out = [];
+  if (method === 'HEAD') { // select(..., { count: 'exact', head: true })
+    const n = rows.filter(r => match(r, fs)).length;
+    return new Response(null, { status: 200, headers: { 'content-range': `*/${n}` } });
+  }
   if (method === 'GET') out = rows.filter(r => match(r, fs));
   else if (method === 'PATCH') { out = rows.filter(r => match(r, fs)); out.forEach(r => Object.assign(r, body)); }
   else if (method === 'POST') {
@@ -263,6 +267,10 @@ test('Pro: hidden without the pro switch; full questionnaire → pending; paymen
   assert.equal((await call('POST', tok, { action: 'submit_pro' })).body.error, 'incomplete');
   await call('POST', tok, { action: 'save', step: 3, answers: { declaration: true } });
   await call('POST', tok, { action: 'save', step: 4, answers: { practice_name: 'Nutriție Ana', practice_lang: 'ro', client_count: '11-30' } });
+  // spec §10.2 step 3: at least one checked document before verification
+  assert.equal((await call('POST', tok, { action: 'submit_pro' })).body.error, 'documents_required');
+  const uid = auth.users.get(email).id;
+  tables.pro_documents.push({ id: nextId++, user_id: uid, object_path: `${uid}/x.pdf`, original_name: 'atestat.pdf', mime: 'application/pdf', size_bytes: 1000 });
   r = await call('POST', tok, { action: 'submit_pro' });
   assert.equal(r.statusCode, 200, JSON.stringify(r.body));
   assert.deepEqual(r.body.next, { screen: 'pro-pending' });

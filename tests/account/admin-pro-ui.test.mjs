@@ -111,3 +111,15 @@ test('sign-in from the panel uses the normal account code flow', async () => {
   assert.equal(e.calls[2].auth, 'Bearer at9');
   assert.equal(t('xx', 'title'), ADMIN_STRINGS.en.title);
 });
+
+import { docsList } from '../../public/js/admin-pro-page.js';
+test('owner panel: documents open only http(s) links, in a new tab without opener; names escaped', () => {
+  const h = docsList([
+    { name: '"><img src=x>', size: 2048, url: 'https://proj.supabase.co/storage/v1/object/sign/pro-documents/a.pdf?token=t' },
+    { name: 'evil.pdf', size: 10, url: 'javascript:alert(1)' },
+  ], 'ro');
+  assert.doesNotMatch(h, /<img|javascript:/);
+  assert.equal((h.match(/<a /g) || []).length, 1);
+  assert.match(h, /target="_blank" rel="noopener noreferrer"/);
+  for (const l of LANGS) assert.doesNotMatch(docsList([], l), /undefined|\{\w+\}/);
+});

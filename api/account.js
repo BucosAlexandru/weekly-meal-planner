@@ -258,6 +258,10 @@ export default async function handler(req, res) {
         if (p.status !== 'draft' && p.status !== 'rejected') return fail(res, 409, 'already_submitted');
         if (!p.profession || !p.full_name || !p.declaration_at) return fail(res, 400, 'incomplete');
         if (p.profession === 'dietitian' && !p.registration_no) return fail(res, 400, 'registration_required');
+        // at least one checked document (V3-F2, api/pro-documents.js) — spec §10.2 step 3
+        const { count, error: cErr } = await db.from('pro_documents').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
+        if (cErr) return fail(res, 503, 'unavailable');
+        if (!count) return fail(res, 400, 'documents_required');
         const { error } = await db.from('professional_profiles').update({ status: 'pending' }).eq('user_id', user.id);
         if (error) return fail(res, 503, 'write_failed');
         const { error: e2 } = await db.from('profiles').update({ onboarding_done: true }).eq('user_id', user.id);

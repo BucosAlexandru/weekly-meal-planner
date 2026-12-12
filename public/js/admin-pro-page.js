@@ -39,6 +39,7 @@ export function cardHtml(item, tab, L, ui = {}) {
     + row(t(L, 'fRegNo'), item.registration_no) + row(t(L, 'fOrg'), item.organization) + row(t(L, 'fCity'), item.city)
     + row(t(L, 'fPractice'), item.practice_name) + row(t(L, 'fLang'), item.practice_lang ? LANG_NAMES[item.practice_lang] || item.practice_lang : '')
     + row(t(L, 'fClients'), item.client_count) + `</dl>`
+    + docsList(item.documents, L)
     + `<p class="pr-small">${esc(t(L, 'declared', { date: fmt(item.declaration_at, L) }))} · ${esc(t(L, 'submitted', { date: fmt(item.updated_at, L) }))}</p>`
     + (tab === 'verified' ? `<p class="pr-small">${esc(t(L, 'verifiedOn', { who: item.verified_by || '—', date: fmt(item.verified_at, L), until: fmt(item.reverify_by, L) }))}</p>` : '')
     + (tab === 'rejected' && item.rejection_reason ? `<p class="pr-small">${esc(t(L, 'reasonShown', { reason: item.rejection_reason }))}</p>` : '')
@@ -47,6 +48,22 @@ export function cardHtml(item, tab, L, ui = {}) {
     + (ui.errorFor === item.user_id && ui.error ? `<p class="pr-msg pr-msg--err" role="alert">${esc(t(L, ui.error))}</p>` : '')
     + `</article>`;
 }
+// The professional's documents. A link is shown only for an http(s) URL from the
+// server (a signed Storage URL valid 5 minutes); opened in a new tab without
+// referrer or opener.
+export function docsList(docs, L) {
+  const list = Array.isArray(docs) ? docs : [];
+  const kb = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((n || 0) / 1024))} KB`);
+  const safe = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
+  const items = list.map(d => {
+    const url = safe(d.url);
+    return `<li><span dir="auto">${esc(d.name || '—')}</span> <span class="pr-small">${esc(kb(d.size))}</span>`
+      + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t(L, 'aOpen'))}</a>` : '') + `</li>`;
+  }).join('');
+  return `<div class="ap-docs"><h3>${esc(t(L, 'aDocs'))}</h3>`
+    + (items ? `<ul>${items}</ul><p class="pr-small">${esc(t(L, 'aLinkNote'))}</p>` : `<p class="pr-small">${esc(t(L, 'aNoDocs'))}</p>`) + `</div>`;
+}
+
 function reasonForm(id, action, L, ui) {
   return `<form class="ap-reason" data-ap-form="${action}" data-id="${id}" novalidate>`
     + `<label for="ap-r-${action}-${id}">${esc(t(L, 'reasonLabel'))}</label>`

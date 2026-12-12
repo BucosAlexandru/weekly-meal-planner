@@ -19,6 +19,7 @@ export const ACCT_SESSION_KEY = 'mp:acctSession';
 export const VERIFY_ENDPOINT = '/api/verify-access';
 export const ACCOUNT_ENDPOINT = '/api/account';
 export const PRO_CHECKOUT_ENDPOINT = '/api/pro-checkout';
+export const DOCS_ENDPOINT = '/api/pro-documents';
 export const RESEND_MS = 60 * 1000;
 export const GOALS = ['save', 'balanced', 'quick', 'variety', 'kids'];
 export const GOAL_KEY = { save: 'gSave', balanced: 'gBalanced', quick: 'gQuick', variety: 'gVariety', kids: 'gKids' };
@@ -188,9 +189,9 @@ export function renderDialog(dlg, account, lang) {
         + field('acct-pcity', esc(acctT(L, 'city')), `<input id="acct-pcity" name="city" class="access-input" maxlength="80" value="${esc(pro.city || '')}">`)
         + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
     } else if (st === 3) {
-      html = top + head('r3Title', 'r3Lead') + `<form data-acct-form="r3" novalidate>`
+      html = top + head('r3Title', 'r3Lead') + docsHtml(dlg, L) + `<form data-acct-form="r3" novalidate>`
         + `<label class="acct-check"><input type="checkbox" name="declaration" value="1"${pro.declaration_at || pro.declaration ? ' checked' : ''}> ${esc(acctT(L, 'declaration'))}</label>`
-        + `<p class="pr-small">${esc(acctT(L, 'docsNote'))}</p>${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
+        + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>`;
     } else if (st === 4) {
       html = top + head('r4Title', 'r4Lead') + `<form data-acct-form="r4" novalidate>`
         + field('acct-prac', esc(acctT(L, 'practiceName')), `<input id="acct-prac" name="practice_name" class="access-input" maxlength="120" value="${esc(pro.practice_name || '')}">`)
@@ -231,6 +232,28 @@ export function renderDialog(dlg, account, lang) {
   }
   return close + html;
 }
+// Pro step 3: the professional's documents (api/pro-documents.js). Names and
+// sizes only; files are never shown back here (only the owner opens them).
+export function docsHtml(dlg, L) {
+  const docs = dlg.docs || [];
+  const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const items = docs.length
+    ? `<ul class="acct-docs">${docs.map(d => `<li><span class="acct-doc-name" dir="auto">${esc(d.name)}</span> <span class="pr-small">${esc(size(d.size))}</span>`
+      + `<button type="button" class="pr-link" data-acct-act="doc-remove" data-id="${esc(d.id)}"${dlg.docBusy ? ' disabled' : ''}>${esc(acctT(L, 'docsRemove'))}</button></li>`).join('')}</ul>`
+    : `<p class="pr-small">${esc(acctT(L, 'docsEmpty'))}</p>`;
+  const full = docs.length >= DOCS_MAX;
+  return `<section class="acct-docs-box" aria-labelledby="acct-docs-t"><h3 class="acct-sub" id="acct-docs-t">${esc(acctT(L, 'docsTitle'))}</h3>`
+    + `<p class="pr-small">${esc(acctT(L, 'docsHint'))}</p>${items}`
+    + (full ? '' : `<label class="btn btn-verify acct-docs-add${dlg.docBusy ? ' is-busy' : ''}">${esc(acctT(L, dlg.docBusy ? 'docsUploading' : 'docsAdd'))}`
+      + `<input type="file" class="pr-sr" data-acct-file accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"${dlg.docBusy ? ' disabled' : ''}></label>`)
+    + (dlg.docError ? `<p class="pr-msg pr-msg--err" role="alert">${esc(acctT(L, dlg.docError))}</p>` : '')
+    + `</section>`;
+}
+export const DOCS_MAX = 5;
+export const DOCS_MAX_BYTES = 10 * 1024 * 1024;
+export const DOCS_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const DOC_ERROR_KEY = { too_big: 'docsTooBig', bad_type: 'docsBadType', bad_size: 'docsBadFile', bad_file: 'docsBadFile', not_uploaded: 'generic', too_many: 'docsTooMany', locked: 'docsLocked', documents_required: 'docsRequired' };
+
 const closeRow = L => `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="close">${esc(acctT(L, 'close'))}</button></div>`;
 
 /** Turn a submitted form into the API `answers` (mirrors api/account.js validateStep). */
@@ -280,7 +303,7 @@ export function checkAnswers(formName, a, ctx = {}) {
   return null;
 }
 
-const API_ERROR_KEY = { registration_required: 'regRequired', declaration_required: 'required', missing_field: 'required', invalid_field: 'required', incomplete: 'required', rate_limited: 'rate' };
+const API_ERROR_KEY = { registration_required: 'regRequired', declaration_required: 'required', missing_field: 'required', invalid_field: 'required', incomplete: 'required', rate_limited: 'rate', documents_required: 'docsRequired' };
 
 // ── controller (no DOM; tested in tests/account/account-ui.test.mjs) ───────
 export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () => Date.now(), ui = {}, hooks = {} } = {}) {
@@ -288,7 +311,18 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
   const state = { view: 'email', email: '', code: '', busy: false, msg: null, resendAt: 0, account: null, emailInvalid: false, codeInvalid: false };
   let dlg = null; // { screen, kind, step, busy, error, editing }
   const draw = focus => ui.render && ui.render(state, focus);
-  const drawDlg = () => ui.renderDialog && ui.renderDialog(dlg, state.account);
+  const drawDlg = () => {
+    if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+    // Pro step 3 shows the professional's documents: load the list once per visit
+    if (dlg && dlg.screen === 'onboarding' && dlg.kind === 'pro' && dlg.step === 3 && !dlg.docsLoaded) { dlg.docsLoaded = true; loadDocs(); }
+  };
+  async function loadDocs() {
+    const r = await account('GET', undefined, false, DOCS_ENDPOINT);
+    if (!dlg) return;
+    if (r.status === 200) dlg.docs = Array.isArray(r.body.documents) ? r.body.documents : [];
+    else dlg.docError = r.status === 401 ? 'generic' : failMsg(r).key;
+    if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+  }
 
   const readSession = () => { try { const s = JSON.parse(storage?.getItem(ACCT_SESSION_KEY) || 'null'); return s && s.access_token && s.refresh_token ? s : null; } catch (_) { return null; } };
   const writeSession = s => { try { if (s) storage?.setItem(ACCT_SESSION_KEY, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at ?? null })); else storage?.removeItem(ACCT_SESSION_KEY); } catch (_) { /* private mode */ } };
@@ -414,7 +448,8 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       if (!a) return;
       // keep what the person typed/ticked on screen through errors and the busy state
       dlg.draft = a.answers;
-      const local = checkAnswers(formName, a, { profession: state.account?.pro?.profession });
+      const local = checkAnswers(formName, a, { profession: state.account?.pro?.profession })
+        || (formName === 'r3' && dlg.docsLoaded && !(dlg.docs || []).length ? 'docsRequired' : null);
       if (local) { dlg.error = local; drawDlg(); return; }
       dlg.busy = true; dlg.error = null; drawDlg();
       const r = await account('POST', { action: 'save', ...a });
@@ -454,6 +489,37 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       else if (dlg.step > 1) dlg.step -= 1;
       dlg.error = null; drawDlg();
     },
+    // Pro documents: checked here for an early message, decided by the server
+    // (type by real bytes, size, count, own folder) in api/pro-documents.js.
+    async uploadDoc(file) {
+      if (!dlg || !file) return;
+      dlg.docError = null;
+      if (!DOCS_TYPES.includes(file.type)) { dlg.docError = 'docsBadType'; drawDlg(); return; }
+      if (file.size > DOCS_MAX_BYTES) { dlg.docError = 'docsTooBig'; drawDlg(); return; }
+      if (!file.size) { dlg.docError = 'docsBadFile'; drawDlg(); return; }
+      if ((dlg.docs || []).length >= DOCS_MAX) { dlg.docError = 'docsTooMany'; drawDlg(); return; }
+      dlg.docBusy = true; drawDlg();
+      const done = (key = null) => { if (!dlg) return; dlg.docBusy = false; dlg.docError = key; drawDlg(); };
+      const u = await account('POST', { action: 'upload_url', name: file.name, mime: file.type, size: file.size }, false, DOCS_ENDPOINT);
+      if (u.status !== 200 || typeof u.body.signedUrl !== 'string') return done(DOC_ERROR_KEY[u.body.error] || failMsg(u).key);
+      let put = null;
+      try { put = await fetchFn(u.body.signedUrl, { method: 'PUT', headers: { 'content-type': file.type, 'x-upsert': 'false' }, body: file }); } catch (_) { put = null; }
+      if (!put || put.status < 200 || put.status >= 300) return done(put ? 'generic' : 'offline');
+      const reg = await account('POST', { action: 'register', path: u.body.path, name: file.name }, false, DOCS_ENDPOINT);
+      if (reg.status === 200 && dlg) { dlg.docs = reg.body.documents || []; if (dlg.error === 'docsRequired') dlg.error = null; return done(); }
+      return done(DOC_ERROR_KEY[reg.body.error] || failMsg(reg).key);
+    },
+    async removeDoc(id) {
+      if (!dlg) return;
+      dlg.docBusy = true; dlg.docError = null; drawDlg();
+      const r = await account('POST', { action: 'delete', id }, false, DOCS_ENDPOINT);
+      if (!dlg) return;
+      dlg.docBusy = false;
+      if (r.status === 200) dlg.docs = r.body.documents || [];
+      else dlg.docError = DOC_ERROR_KEY[r.body.error] || failMsg(r).key;
+      drawDlg();
+    },
+
     edit() { dlg = { screen: 'onboarding', kind: 'premium', step: 1, busy: false, error: null, editing: true }; drawDlg(); },
     fix() { dlg = { screen: 'onboarding', kind: 'pro', step: 1, busy: false, error: null, editing: false }; drawDlg(); },
 
@@ -510,6 +576,14 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     dialog.addEventListener('submit', onSubmit);
     dialog.addEventListener('change', e => {
       if (e.target.name === 'for_whom') { const f = dialog.querySelector('[data-acct-family]'); if (f) f.hidden = e.target.value !== 'family'; }
+      if (e.target.matches('[data-acct-file]') && e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        // keep what the person already typed/ticked in the step-3 form across the re-render
+        const decl = dialog.querySelector('form[data-acct-form="r3"] input[name="declaration"]');
+        if (decl && ctl.getDialog()) ctl.getDialog().draft = { ...(ctl.getDialog().draft || {}), declaration: decl.checked };
+        e.target.value = '';
+        ctl.uploadDoc(file);
+      }
     });
     dialog.addEventListener('cancel', e => { e.preventDefault(); ctl.closeDialog(); });
     return dialog;
@@ -573,6 +647,7 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       renew: () => { ctl.closeDialog(); hooks.onRenew && hooks.onRenew(); },
       planner: () => { ctl.closeDialog(); hooks.onPlanner && hooks.onPlanner(); },
       'pro-pay': () => ctl.proPay(),
+      'doc-remove': () => ctl.removeDoc(Number(btn.getAttribute('data-id'))),
     };
     if (map[act]) { e.preventDefault(); map[act](); }
   }
