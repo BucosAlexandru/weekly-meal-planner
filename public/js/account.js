@@ -18,6 +18,7 @@ import { ACCT_LANGS, acctLang, acctT } from './account-strings.js';
 export const ACCT_SESSION_KEY = 'mp:acctSession';
 export const VERIFY_ENDPOINT = '/api/verify-access';
 export const ACCOUNT_ENDPOINT = '/api/account';
+export const PRO_CHECKOUT_ENDPOINT = '/api/pro-checkout';
 export const RESEND_MS = 60 * 1000;
 export const GOALS = ['save', 'balanced', 'quick', 'variety', 'kids'];
 export const GOAL_KEY = { save: 'gSave', balanced: 'gBalanced', quick: 'gQuick', variety: 'gVariety', kids: 'gKids' };
@@ -205,7 +206,9 @@ export function renderDialog(dlg, account, lang) {
     html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(acctT(L, 'rejectedTitle'))}</h2><p class="acct-lead">${esc(acctT(L, 'rejectedLead', { reason: account?.next?.reason || '—' }))}</p>`
       + `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="fix">${esc(acctT(L, 'fix'))}</button></div>`;
   } else if (s === 'pro-pay' || s === 'pro-renew') {
-    html = head(s === 'pro-pay' ? 'payTitle' : 'proRenewTitle', 'payLead') + closeRow(L);
+    html = head(s === 'pro-pay' ? 'payTitle' : 'proRenewTitle', 'payLead') + errLine(L, dlg)
+      + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="close">${esc(acctT(L, 'later'))}</button>`
+      + `<button type="button" class="btn btn-verify" data-acct-act="pro-pay"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'checking' : 'proPayBtn'))}</button></div>`;
   } else if (s === 'renew') {
     html = head('renewTitle', 'renewLead') + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="close">${esc(acctT(L, 'continueFree'))}</button><button type="button" class="btn btn-verify" data-acct-act="renew">${esc(acctT(L, 'renew'))}</button></div>`;
   } else {
@@ -311,11 +314,11 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     return false;
   }
 
-  async function account(method = 'GET', body, retried = false) {
+  async function account(method = 'GET', body, retried = false, url = ACCOUNT_ENDPOINT) {
     const s = readSession();
     if (!s) return { status: 401, body: {} };
-    const r = await call(ACCOUNT_ENDPOINT, { method, body, token: s.access_token });
-    if (r.status === 401 && !retried && await refresh()) return account(method, body, true);
+    const r = await call(url, { method, body, token: s.access_token });
+    if (r.status === 401 && !retried && await refresh()) return account(method, body, true, url);
     return r;
   }
 
@@ -454,6 +457,24 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     edit() { dlg = { screen: 'onboarding', kind: 'premium', step: 1, busy: false, error: null, editing: true }; drawDlg(); },
     fix() { dlg = { screen: 'onboarding', kind: 'pro', step: 1, busy: false, error: null, editing: false }; drawDlg(); },
 
+    // Pro subscription: the server decides (verified Pro, price configured, not
+    // already active) and answers with the Stripe Checkout URL.
+    async proPay() {
+      if (!dlg) return;
+      dlg.busy = true; dlg.error = null; drawDlg();
+      const r = await account('POST', { locale: L }, false, PRO_CHECKOUT_ENDPOINT);
+      if (r.status === 200 && typeof r.body.url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(r.body.url)) {
+        if (hooks.onRedirect) hooks.onRedirect(r.body.url);
+        return;
+      }
+      if (r.status === 401) return endLocal();
+      if (r.status === 409) { dlg = null; drawDlg(); await load(); return; } // already active: show the real state
+      dlg.busy = false;
+      dlg.error = r.status === 503 && r.body.error === 'pro_price_missing' ? 'proPayClosed' : failMsg(r).key;
+      drawDlg();
+    },
+    notePaid() { state.msg = { key: 'proPaid', kind: 'ok' }; draw(); },
+
     signOut() { endLocal(); },
     async signOutAll() {
       const r = await account('POST', { action: 'logout_all' });
@@ -551,13 +572,16 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       pay: () => { ctl.closeDialog(); hooks.onPay && hooks.onPay(); },
       renew: () => { ctl.closeDialog(); hooks.onRenew && hooks.onRenew(); },
       planner: () => { ctl.closeDialog(); hooks.onPlanner && hooks.onPlanner(); },
+      'pro-pay': () => ctl.proPay(),
     };
     if (map[act]) { e.preventDefault(); map[act](); }
   }
   root.addEventListener('submit', onSubmit);
   root.addEventListener('click', onClick);
 
-  ctl = createAccount({ lang, fetch: (u, o) => win.fetch(u, o), storage, ui, hooks });
-  ctl.init();
+  ctl = createAccount({ lang, fetch: (u, o) => win.fetch(u, o), storage, ui,
+    hooks: { onRedirect: url => win.location.assign(url), ...hooks } });
+  const back = new URLSearchParams(win.location?.search || '').get('pro');
+  ctl.init().then(() => { if (back === 'success' && ctl.state.view === 'in') ctl.notePaid(); });
   return ctl;
 }

@@ -84,6 +84,25 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 | Bug-uri găsite și reparate în browser | (1) după o eroare, bifele/câmpurile se ștergeau → păstrate (test de regresie); (2) focusul se pierdea la închiderea ferestrei → revine pe butonul casetei; (3) pe telefon fereastra ieșea din ecran (lățime fără padding) → `box-sizing`; (4) `lastmod` fals în sitemap pentru homepage-uri → readus la datele din producție |
 | **Test vechi blocat:** `tests/planner/pro-recovery.test.mjs` AC3 cere caseta REC-001 pe homepage, contrar deciziei din 12.12 (caseta veche rămâne). Modificarea lui a fost blocată de regula „nu modifica testele existente fără aprobare” → **așteaptă aprobarea proprietarului**. Înlocuitorul propus e mai strict (nicio casetă REC-001/V3 cu comutatorul oprit; garda byte-cu-byte e în `tests/account/account-ui.test.mjs`). | în așteptare |
 
+## 3e. Pachetul V3-F-PAY: plata Pro pe Stripe test (12.12.2026, local, necomis)
+
+| Ce | Stare |
+|---|---|
+| `api/pro-checkout.js`: Checkout Pro doar pentru un Pro **verificat**, cu sesiune validă; e-mailul vine din sesiune, prețul din `STRIPE_PRICE_PRO` (niciodată din cerere); refuză dublarea abonamentului; fără preț configurat → 503 explicat | gata, 6 teste |
+| `api/create-checkout-session.js`: checkout-ul Premium refuză prețul Pro chiar dacă ar fi pus din greșeală în allowlist | gata, testat |
+| `api/stripe-webhook.js`: abonamentul pe prețul Pro scrie `tier='pro'`; Premium se scrie **exact ca înainte** (fără cheia `tier`); un Pro nu preia niciodată un rând Premium făcut de mână (verificat prin mutație) | gata; cele 135 de teste de securitate existente trec neschimbate |
+| Ecranul „Profilul tău Pro e verificat” cu butonul de plată, în 14 limbi; urmează doar URL-uri `https://checkout.stripe.com/` | gata, testat în browser |
+| Suita completă | 736/737 (eșecul rămas: testul I18N existent) |
+
+### Ce faci tu ca să vezi plata Pro pe Preview (o singură dată, în ordinea asta)
+
+1. **Supabase, proiectul de TEST:** rulezi `docs/autonomous/reports/staged/V3-C1/01` → `02` → `03` (migrația conturilor și `tokens.tier`).
+2. **SMTP pe Supabase TEST** (OP-13): ca să primești codul pe e-mail.
+3. **Stripe, modul TEST:** creezi produsul „Meal Planner Pro”, preț lunar recurent (~10 €), și copiezi id-ul prețului (`price_…`).
+4. **Vercel, doar mediul Preview:** `STRIPE_PRICE_PRO=<id-ul de test>` și `MP_FEATURES=accounts,pro`. Producția rămâne neatinsă (fără aceste variabile).
+5. Webhook-ul Stripe de test trebuie să trimită la Preview evenimentele deja folosite (`checkout.session.completed`, `customer.subscription.*`, `invoice.*`).
+6. Pentru verificarea unui Pro de test (până există panoul tău): în Supabase TEST, `professional_profiles.status = 'verified'` pentru contul de test.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

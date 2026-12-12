@@ -76,6 +76,10 @@ export function createHandler({ stripe, env = process.env }) {
       const { email, priceId, customerId, successUrl, cancelUrl, anonId, locale } = req.body || {};
       if (!priceId) return res.status(400).json({ error: 'Missing priceId' });
       if (!allowedPriceIds(env).has(priceId)) return res.status(400).json({ error: 'Unknown priceId' });
+      // V3 Pro: the Pro price is sold ONLY through api/pro-checkout.js (verified
+      // professionals). Even if someone adds it to the allowlist by mistake,
+      // this generic checkout refuses it.
+      if (env.STRIPE_PRICE_PRO && priceId === String(env.STRIPE_PRICE_PRO).trim()) return res.status(400).json({ error: 'Unknown priceId' });
 
       const origin = trustedOrigin(req.headers?.origin, env) || SITE_ORIGINS[0];
       const safeLocale = (typeof locale === 'string' && STRIPE_LOCALES.has(locale)) ? locale : 'auto';

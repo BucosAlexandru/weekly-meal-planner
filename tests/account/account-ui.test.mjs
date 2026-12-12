@@ -129,7 +129,7 @@ function env({ answers = [], storage = memoryStorage(), lang = 'ro' } = {}) {
     return { status: a[0], json: async () => a[1] };
   };
   const ctl = createAccount({ lang, fetch, storage, now: () => 1_800_000_000_000, ui: { render: s => draws.push(JSON.parse(JSON.stringify(s))), renderDialog: d => dialogs.push(d && { ...d }) },
-    hooks: { onAccess: i => events.push(['access', i]), onSessionEnded: () => events.push(['ended']), onSignedIn: () => events.push(['in']) } });
+    hooks: { onAccess: i => events.push(['access', i]), onSessionEnded: () => events.push(['ended']), onSignedIn: () => events.push(['in']), onRedirect: u => events.push(['redirect', u]) } });
   return { ctl, calls, events, draws, dialogs, storage, queue };
 }
 const SESSION = { access_token: 'at1', refresh_token: 'rt1', expires_at: 1 };
@@ -254,6 +254,40 @@ test('Pro: 1 → 2 (dietitian needs a registration number, checked before sendin
   await e.ctl.save('r5', fd({}));
   assert.deepEqual(e.calls.at(-1).body, { action: 'submit_pro' });
   assert.equal(e.ctl.getDialog().screen, 'pro-pending');
+});
+
+test('Pro payment: only a Stripe Checkout URL is followed; closed price and errors are explained', async () => {
+  const verified = ACC({ screen: 'pro-pay' }, { profile: { kind: 'pro' }, pro: { status: 'verified', profession: 'trainer' } });
+
+  const mk = answers => {
+    const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers });
+    return e;
+  };
+  // 1. good answer → redirect to Stripe
+  let e = mk([[200, verified], [200, { url: 'https://checkout.stripe.com/c/pay/cs_test_1' }]]);
+  await e.ctl.init(); e.ctl.openDialog();
+
+  // hooks are fixed at creation; check through the request that was made and the dialog state
+  await e.ctl.proPay();
+  assert.equal(e.calls.at(-1).url, '/api/pro-checkout'); assert.equal(e.calls.at(-1).auth, 'Bearer at1');
+  assert.deepEqual(e.calls.at(-1).body, { locale: 'ro' });
+  assert.deepEqual(e.events.at(-1), ['redirect', 'https://checkout.stripe.com/c/pay/cs_test_1']);
+  // 2. a non-Stripe URL is never followed
+  e = mk([[200, verified], [200, { url: 'https://evil.example/phish' }]]);
+  await e.ctl.init(); e.ctl.openDialog(); await e.ctl.proPay();
+  assert.equal(e.ctl.getDialog().error, 'generic');
+  assert.equal(e.events.some(x => x[0] === 'redirect'), false);
+  // 3. price not configured → explained, nothing else
+  e = mk([[200, verified], [503, { error: 'pro_price_missing' }]]);
+  await e.ctl.init(); e.ctl.openDialog(); await e.ctl.proPay();
+  assert.equal(e.ctl.getDialog().error, 'proPayClosed');
+  // 4. already active → dialog closes and the account is reloaded
+  e = mk([[200, verified], [409, { error: 'already_active' }], [200, ACC({ screen: 'dashboard-trainer' }, { profile: { kind: 'pro' } })]]);
+  await e.ctl.init(); e.ctl.openDialog(); await e.ctl.proPay();
+  assert.equal(e.ctl.getDialog(), null); assert.equal(e.calls.at(-1).url, '/api/account');
+  // the Pro pay screen renders a real pay button in every language
+  for (const l of LANGS) assert.match(renderDialog({ screen: 'pro-pay' }, verified, l), new RegExp(`data-acct-act="pro-pay"[^>]*>${ACCT_STRINGS[l].proPayBtn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`));
+
 });
 
 test('sign out: local and everywhere; Premium switched off; storage cleared', async () => {

@@ -6,6 +6,12 @@ import crypto from 'crypto';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
+// V3 Pro price (env STRIPE_PRICE_PRO, set by the owner; unset = no Pro sales).
+export function isProPrice(priceId, env = process.env) {
+  const pro = String(env.STRIPE_PRICE_PRO || '').trim();
+  return !!pro && priceId === pro;
+}
+
 // Funnel analytics: pseudonymous, deterministic email id so subscription_active
 // rows can join the anonymous client funnel without ever storing the raw email.
 function hashEmail(email) {
@@ -152,6 +158,11 @@ function rowFor(sub, access) {
     price_id:               item?.price?.id   || null,
     product_id:             item?.price?.product || null,
   };
+  // V3 Pro (owner, 12.12.2026): a subscription on the Pro price is a Pro
+  // purchase. Only then is `tier` written (needs the V3-C1 column); every
+  // other row is written exactly as before and keeps the column default
+  // 'premium'. Decided from the price Stripe reports, never from the client.
+  if (isProPrice(row.price_id)) row.tier = 'pro';
   if (access.expiresAt !== undefined) row.expires_at = access.expiresAt;
   else console.error('[webhook] subscription without a period end — expires_at left unchanged', sub.id);
   return row;
@@ -336,7 +347,8 @@ export default async function handler(req, res) {
           if (!existing?.length) {
             // Legacy row created by hand for this email, not linked to Stripe yet
             let merged = false;
-            if (email && access.live) {
+            // (never for Pro: a hand-made Premium row must not become a Pro one)
+            if (email && access.live && row.tier !== 'pro') {
               const { data: byEmail } = await guardedUpdate(r => supabase.from('tokens')
                 .update({ stripe_customer_id: customerId, ...r })
                 .eq('email', email).is('stripe_customer_id', null).select('id'), row, readAt);
