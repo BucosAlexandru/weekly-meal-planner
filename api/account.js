@@ -1,0 +1,307 @@
+// /api/account.js
+// V3 accounts (plan phase C/D, spec V3 §2 and §10). Behind the `accounts`
+// feature switch (api/_lib/features.js): with the switch off every call
+// answers 404 { error: 'not_enabled' } and nothing is read or written.
+//
+// Sign-in itself is api/verify-access.js ({ step:'request', purpose:'account' }
+// then { step:'confirm' }): email + 6-digit code, no password, for Premium and
+// Pro alike. This route needs `Authorization: Bearer <access_token>` from that
+// session and never trusts an email or user id sent in the body.
+//
+//   GET                                   → the account: email, profile, pro
+//                                           profile, premium / pro access, and
+//                                           `next` = the screen to show (§10.3)
+//   POST { action:'start', kind }         → create the profile ('premium'|'pro');
+//                                           the kind can change until onboarding ends
+//   POST { action:'save', step, answers } → save one questionnaire step (§10.2);
+//                                           "Termin mai târziu" = just stop, the
+//                                           next sign-in resumes at that step
+//   POST { action:'submit_pro' }          → Pro: draft → pending (manual check)
+//   POST { action:'settings', lang?, plan_lang?, display_name? }
+//   POST { action:'consent', kind, text_version } / { action:'withdraw', id }
+//   POST { action:'logout_all' }          → revoke every session of this user
+//
+// Two independent layers decide who sees what:
+//   1. this handler only ever uses the user id of the verified session;
+//   2. personal tables are read and written with the USER's token, so the
+//      database's RLS policies and guard triggers apply (V3-C1 migration).
+// `tokens` is read with the service key (users cannot read it), filtered on the
+// verified email only (CA-1.4: an existing buyer keeps Premium).
+import { createClient } from '@supabase/supabase-js';
+import { checkRateLimit } from './_lib/rateLimiter.js';
+import { bearerToken, accessFromRows } from './_lib/verifiedIdentity.js';
+import { featureOn } from './_lib/features.js';
+import { accountRoute, PREMIUM_STEPS, PRO_STEPS } from './_lib/accountRoute.js';
+
+const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const service = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, NO_SESSION);
+// PostgREST takes the role from Authorization: with the user's token the
+// request runs as `authenticated`, auth.uid() = that user, RLS enforced.
+const asUser = token => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  ...NO_SESSION, global: { headers: { Authorization: `Bearer ${token}` } },
+});
+
+const HOUR = 60 * 60 * 1000;
+const WRITE_MAX = 120; // writes per user per hour (a questionnaire is ~10)
+
+export const LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
+export const GOALS = ['save', 'balanced', 'quick', 'variety', 'kids'];
+export const PROFESSIONS = ['dietitian', 'nutritionist', 'trainer'];
+export const CLIENT_COUNTS = ['1-10', '11-30', '31-100', '100+'];
+export const CONSENT_KINDS = ['terms', 'privacy', 'pro_terms', 'marketing']; // health_art9 only with tier C3
+const CUISINE_RE = /^[a-z0-9-]{2,40}$/;
+
+class Invalid extends Error { constructor(code) { super(code); this.code = code; } }
+
+const text = (v, max, { required = false } = {}) => {
+  if (v === undefined || v === null || v === '') { if (required) throw new Invalid('missing_field'); return null; }
+  if (typeof v !== 'string') throw new Invalid('invalid_field');
+  const s = v.trim().replace(/\s+/g, ' ');
+  if (!s) { if (required) throw new Invalid('missing_field'); return null; }
+  if (s.length > max || /[<>]/.test(s)) throw new Invalid('invalid_field');
+  return s;
+};
+const int = (v, min, max) => {
+  if (!Number.isInteger(v) || v < min || v > max) throw new Invalid('invalid_field');
+  return v;
+};
+const oneOf = (v, list) => { if (!list.includes(v)) throw new Invalid('invalid_field'); return v; };
+
+/**
+ * Validate one questionnaire step. Returns { profile?, pro?, nextStep }.
+ * Exported for the unit tests. Unknown keys are refused (no silent writes).
+ */
+export function validateStep(kind, step, answers) {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw new Invalid('invalid_answers');
+  const allow = keys => { for (const k of Object.keys(answers)) if (!keys.includes(k)) throw new Invalid('unknown_field'); };
+  if (kind === 'premium') {
+    if (step === 1) {
+      allow(['display_name', 'for_whom', 'adults', 'children']);
+      const forWhom = oneOf(answers.for_whom, ['self', 'family']);
+      const adults = forWhom === 'self' ? 1 : int(answers.adults, 1, 12);
+      const children = forWhom === 'self' ? 0 : int(answers.children ?? 0, 0, 12);
+      if (forWhom === 'family' && adults + children < 2) throw new Invalid('invalid_field');
+      return { profile: { display_name: text(answers.display_name, 80), for_whom: forWhom, adults, children }, nextStep: 2 };
+    }
+    if (step === 2) {
+      allow(['goals']);
+      const g = answers.goals;
+      if (!Array.isArray(g) || g.length < 1 || g.length > 2 || new Set(g).size !== g.length) throw new Invalid('invalid_field');
+      g.forEach(x => oneOf(x, GOALS));
+      // step 3 (allergies, art. 9) stays hidden until tier C3 (Q6): jump to 4
+      return { profile: { goals: g }, nextStep: 4 };
+    }
+    if (step === 3) throw new Invalid('step_not_available');
+    if (step === 4) {
+      allow(['cuisines', 'max_minutes', 'weekly_budget', 'budget_currency', 'city']);
+      const c = answers.cuisines ?? [];
+      if (!Array.isArray(c) || c.length > 20 || c.some(x => typeof x !== 'string' || !CUISINE_RE.test(x))) throw new Invalid('invalid_field');
+      const budget = answers.weekly_budget === undefined || answers.weekly_budget === null ? null : int(answers.weekly_budget, 0, 100000);
+      const currency = budget === null ? null : text(answers.budget_currency, 3, { required: true });
+      if (currency !== null && !/^[A-Z]{3}$/.test(currency)) throw new Invalid('invalid_field');
+      return {
+        profile: {
+          cuisines: [...new Set(c)],
+          max_minutes: answers.max_minutes === undefined || answers.max_minutes === null ? null : int(answers.max_minutes, 5, 240),
+          weekly_budget: budget, budget_currency: currency, city: text(answers.city, 80),
+        },
+        nextStep: PREMIUM_STEPS,
+      };
+    }
+    throw new Invalid('invalid_step');
+  }
+  if (kind === 'pro') {
+    if (step === 1) {
+      allow(['profession']);
+      return { pro: { profession: oneOf(answers.profession, PROFESSIONS) }, nextStep: 2 };
+    }
+    if (step === 2) {
+      allow(['full_name', 'organization', 'registration_no', 'city']);
+      return {
+        pro: {
+          full_name: text(answers.full_name, 120, { required: true }),
+          organization: text(answers.organization, 160),
+          registration_no: text(answers.registration_no, 60),
+          city: text(answers.city, 80),
+        },
+        nextStep: 3,
+      };
+    }
+    if (step === 3) {
+      allow(['declaration']);
+      if (answers.declaration !== true) throw new Invalid('declaration_required');
+      return { pro: { declaration_at: new Date().toISOString() }, nextStep: 4 };
+    }
+    if (step === 4) {
+      allow(['practice_name', 'practice_lang', 'client_count']);
+      return {
+        pro: {
+          practice_name: text(answers.practice_name, 120),
+          practice_lang: answers.practice_lang == null ? null : oneOf(answers.practice_lang, LANGS),
+          client_count: answers.client_count == null ? null : oneOf(answers.client_count, CLIENT_COUNTS),
+        },
+        nextStep: PRO_STEPS,
+      };
+    }
+    throw new Invalid('invalid_step');
+  }
+  throw new Invalid('invalid_kind');
+}
+
+async function sessionUser(token) {
+  try {
+    const { data, error } = await service().auth.getUser(token);
+    const u = data?.user;
+    if (error || !u?.id || !u?.email) return null;
+    return { id: u.id, email: String(u.email).trim().toLowerCase() };
+  } catch (_) { return null; }
+}
+
+// No .single() on tokens: an email may have several rows (renewals, two tiers).
+async function accessByTier(email) {
+  const { data, error } = await service().from('tokens').select('expires_at, tier').eq('email', email).order('expires_at', { ascending: false });
+  if (error) throw Object.assign(new Error('tokens lookup failed'), { status: 503 });
+  const rows = data || [];
+  return {
+    premium: accessFromRows(rows.filter(r => (r.tier || 'premium') === 'premium')),
+    pro: accessFromRows(rows.filter(r => r.tier === 'pro')),
+  };
+}
+
+async function loadAccount(db, user) {
+  const { data: profile, error: pErr } = await db.from('profiles').select('*').eq('user_id', user.id).maybeSingle();
+  if (pErr) throw Object.assign(new Error('profiles read failed'), { status: 503 });
+  let pro = null;
+  if (profile?.kind === 'pro') {
+    const { data, error } = await db.from('professional_profiles').select('*').eq('user_id', user.id).maybeSingle();
+    if (error) throw Object.assign(new Error('professional_profiles read failed'), { status: 503 });
+    pro = data || null;
+  }
+  const access = await accessByTier(user.email);
+  const proEnabled = featureOn('pro');
+  const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled });
+  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, features: { pro: proEnabled }, next };
+}
+
+function fail(res, status, error) { return res.status(status).json({ error }); }
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!featureOn('accounts')) return fail(res, 404, 'not_enabled');
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
+    return fail(res, 405, 'method_not_allowed');
+  }
+  const token = bearerToken(req);
+  if (!token) return fail(res, 401, 'invalid_session');
+  const user = await sessionUser(token);
+  if (!user) return fail(res, 401, 'invalid_session');
+  const db = asUser(token);
+
+  try {
+    if (req.method === 'GET') return res.status(200).json(await loadAccount(db, user));
+
+    const { allowed, retryAfterSec } = checkRateLimit(`acct-write:${user.id}`, WRITE_MAX, HOUR);
+    if (!allowed) { res.setHeader('Retry-After', String(retryAfterSec)); return res.status(429).json({ error: 'rate_limited', retryAfterSec }); }
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const current = await loadAccount(db, user);
+    const profile = current.profile;
+
+    switch (body.action) {
+      case 'start': {
+        const kind = body.kind;
+        if (kind !== 'premium' && kind !== 'pro') return fail(res, 400, 'invalid_kind');
+        if (kind === 'pro' && !featureOn('pro')) return fail(res, 404, 'not_enabled');
+        const lang = LANGS.includes(body.lang) ? body.lang : null;
+        if (!profile) {
+          const { error } = await db.from('profiles').insert({ user_id: user.id, kind, lang, plan_lang: lang, onboarding_step: 1 });
+          if (error) return fail(res, 503, 'write_failed');
+        } else if (profile.kind !== kind) {
+          if (profile.onboarding_done) return fail(res, 409, 'kind_locked');
+          const { error } = await db.from('profiles').update({ kind, onboarding_step: 1 }).eq('user_id', user.id);
+          if (error) return fail(res, 503, 'write_failed');
+        }
+        if (kind === 'pro') {
+          const { error } = await db.from('professional_profiles').upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
+          if (error) return fail(res, 503, 'write_failed');
+        }
+        break;
+      }
+      case 'save': {
+        if (!profile) return fail(res, 409, 'no_profile');
+        if (!Number.isInteger(body.step)) return fail(res, 400, 'invalid_step');
+        if (profile.kind === 'pro' && !featureOn('pro')) return fail(res, 404, 'not_enabled');
+        const proStatus = current.pro?.status || 'draft';
+        if (profile.kind === 'pro' && proStatus !== 'draft' && proStatus !== 'rejected' && body.step !== 2 && body.step !== 4) {
+          return fail(res, 409, 'pro_submitted'); // pending/verified: only data/practice edits (verified → re-verification)
+        }
+        const v = validateStep(profile.kind, body.step, body.answers);
+        if (v.pro && v.pro.registration_no === null && current.pro?.profession === 'dietitian' && body.step === 2) {
+          return fail(res, 400, 'registration_required');
+        }
+        if (v.pro) {
+          const { error } = await db.from('professional_profiles').update(v.pro).eq('user_id', user.id);
+          if (error) return fail(res, 503, 'write_failed');
+        }
+        const patch = { ...(v.profile || {}) };
+        if (!profile.onboarding_done) patch.onboarding_step = Math.max(profile.onboarding_step || 1, v.nextStep);
+        // Premium buyer reaching the payment step with access already active: done (CA-1.4)
+        if (profile.kind === 'premium' && v.nextStep >= PREMIUM_STEPS && current.premium.active) patch.onboarding_done = true;
+        const { error } = await db.from('profiles').update(patch).eq('user_id', user.id);
+        if (error) return fail(res, 503, 'write_failed');
+        break;
+      }
+      case 'submit_pro': {
+        if (profile?.kind !== 'pro' || !featureOn('pro')) return fail(res, 409, 'not_pro');
+        const p = current.pro || {};
+        if (p.status !== 'draft' && p.status !== 'rejected') return fail(res, 409, 'already_submitted');
+        if (!p.profession || !p.full_name || !p.declaration_at) return fail(res, 400, 'incomplete');
+        if (p.profession === 'dietitian' && !p.registration_no) return fail(res, 400, 'registration_required');
+        const { error } = await db.from('professional_profiles').update({ status: 'pending' }).eq('user_id', user.id);
+        if (error) return fail(res, 503, 'write_failed');
+        const { error: e2 } = await db.from('profiles').update({ onboarding_done: true }).eq('user_id', user.id);
+        if (e2) return fail(res, 503, 'write_failed');
+        break;
+      }
+      case 'settings': {
+        if (!profile) return fail(res, 409, 'no_profile');
+        const patch = {};
+        if (body.lang !== undefined) patch.lang = oneOf(body.lang, LANGS);
+        if (body.plan_lang !== undefined) patch.plan_lang = oneOf(body.plan_lang, LANGS);
+        if (body.display_name !== undefined) patch.display_name = text(body.display_name, 80);
+        if (!Object.keys(patch).length) return fail(res, 400, 'nothing_to_save');
+        const { error } = await db.from('profiles').update(patch).eq('user_id', user.id);
+        if (error) return fail(res, 503, 'write_failed');
+        break;
+      }
+      case 'consent': {
+        const kind = oneOf(body.kind, CONSENT_KINDS);
+        const version = text(body.text_version, 40, { required: true });
+        const { error } = await db.from('consents').insert({ user_id: user.id, kind, text_version: version });
+        if (error) return fail(res, 503, 'write_failed');
+        break;
+      }
+      case 'withdraw': {
+        if (!Number.isInteger(body.id) || body.id < 1) return fail(res, 400, 'invalid_field');
+        const { data, error } = await db.from('consents').update({ withdrawn_at: new Date().toISOString() })
+          .eq('id', body.id).eq('user_id', user.id).is('withdrawn_at', null).select('id');
+        if (error) return fail(res, 503, 'write_failed');
+        if (!data || data.length === 0) return fail(res, 404, 'not_found');
+        break;
+      }
+      case 'logout_all': {
+        const { error } = await service().auth.admin.signOut(token, 'global');
+        if (error) return fail(res, 503, 'logout_failed');
+        return res.status(200).json({ ok: true });
+      }
+      default:
+        return fail(res, 400, 'invalid_action');
+    }
+    return res.status(200).json(await loadAccount(db, user));
+  } catch (e) {
+    if (e instanceof Invalid) return fail(res, 400, e.code);
+    console.error('[account] error:', e?.message);
+    return fail(res, e?.status === 503 ? 503 : 500, e?.status === 503 ? 'unavailable' : 'internal_error');
+  }
+}

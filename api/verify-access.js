@@ -16,6 +16,9 @@
 //          `Authorization: Bearer <access_token>` to /api/check-access and to
 //          premium APIs (api/_lib/verifiedIdentity.js); the body email is then
 //          ignored.
+//   1b. V3 (feature `accounts`): POST { step: 'request', email, purpose: 'account' }
+//        → the code is sent to ANY valid address (account sign-in for Premium
+//          and Pro alike). Same { sent: true } answer, same rate limits.
 //   3. POST { step: 'refresh', refresh_token }
 //        → a new session + the current access status of the session's email.
 //
@@ -26,6 +29,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
 import { accessFromRows } from './_lib/verifiedIdentity.js';
+import { featureOn } from './_lib/features.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 // DB client: always the service key. The auth client is a fresh throw-away
@@ -109,7 +113,10 @@ export default async function handler(req, res) {
         console.error('[verify-access] lookup error:', dbError.message);
         return res.status(503).json({ error: 'verification_unavailable' });
       }
-      if (!rows || rows.length === 0) return res.status(200).json({ sent: true }); // same answer, nothing sent
+      // V3 accounts (feature `accounts`, off by default): everyone may sign in with a
+      // code, buyer or not (owner, 12.12.2026). Without the switch: buyers only.
+      const accountSignIn = body.purpose === 'account' && featureOn('accounts');
+      if (!accountSignIn && (!rows || rows.length === 0)) return res.status(200).json({ sent: true }); // same answer, nothing sent
       const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { lang: emailLang(req, body) } } });
       if (error) {
         console.error('[verify-access] code not sent:', error.message);

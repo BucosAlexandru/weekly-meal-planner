@@ -1,0 +1,89 @@
+# Integrarea V3: demo + machete + factory într-un singur produs
+
+**Data:** 12.12.2026 · **Ramura:** `integrare/v3` (locală, fără push) · **Bază:** planul aprobat `PLAN_IMPLEMENTARE_V3_2026-12-11.md` (inclusiv §10, standardul de calitate).
+
+Cerința proprietarului, 12.12.2026: „trebuie sa tii homepage si interfata asa cum este si faci ceea ce a fost propus in demo, mock plus factory intr-un singur produs, verificat, testat. local dupa global … tot ce ne-am propus inseamna tot … 100% … usor usor sa le punem cap la cap si sa le aplicam iar dupa cand o sa fie bune sa le pune in preview sa le testam si sa vedem ca dupa daca merg in productie.”
+
+## 1. Regula de bază
+
+- **Homepage-ul și interfața rămân cum sunt.** Funcțiile noi intră doar în locurile existente (caseta „Ai plătit deja? Deblochează”, panoul rețetei, lista de cumpărături, exportul), sau pe pagini noi, separate, aprobate prin machete. Nicio schimbare de aspect pe homepage. Garda automată: homepage-ul generat pe `integrare/v3` se compară cu cel de pe `main`.
+- **Ordinea:** local → Preview (cu servicii de test, fără Supabase/Stripe/OpenAI live) → producție. Fiecare trecere se face doar cu aprobarea ta.
+- **„Local după global”** se aplică în două sensuri: (1) **codul** pornește local, apoi pe Preview, apoi global în producție; (2) **bugetul și magazinele** pornesc cu Iașiul, apoi România (București, Cluj-Napoca), apoi restul lumii prin §5.8 (OpenStreetMap, decizie deschisă).
+
+## 2. Ce se pune cap la cap
+
+| Sursa | Ce conține | Stare | Unde intră |
+|---|---|---|---|
+| `main` (producție) | site-ul live, Crăciunul (XMAS-001), rotațiile săptămânale | live | baza |
+| Factory V2 (`preview/factory-v3-2026-12-01`) | **93 de task-uri DONE** (PDF, cămară, resturi, gust, istoric, undo, gospodărie de porții, alergeni, securitate, GDPR, plăți, e-mail, UI, QA), toate pe Preview, niciunul în producție | testat pe Preview | Faza B (lansarea V2) |
+| Factory V2, BLOCKED (6) | ACC-004 FAQ + data de final pentru deblocarea veche · UX-005 👍/★ · GDPR-004 pagini legale + formular de ștergere · RT-003 evaluări publice · SEC-007 limită durabilă de cereri · PDF-006 PDF în arabă | blocate de decizii sau de jurist | B4 (GDPR-004), C (ACC-004, SEC-007), D5 (UX-005, RT-003), B (PDF-006 dacă se deblochează) |
+| Demo-ul alergeni (Preview) | filtrarea celor 14 alergeni UE | doar pe Preview | rămâne pe Preview până la evaluarea de risc a alergenilor |
+| Machetele V3 aprobate | cont/profil/login, dashboard utilizator, gospodărie, dietolog, antrenor, buget și coș | aprobate 10–11.12 | Fazele C–G |
+| Macheta Homepage V3 | — | **nu se implementează** | nicăieri |
+
+## 2b. Modelul de abonament (proprietarul, 12.12.2026)
+
+„varianta de acum sa ramana pentru familii insa sa punem acelasi stil de "logare" cu codul de 6 cifre sa fie pentru toti, iar varianta pro … pentru antrenori si etc.”
+
+- **Premium (persoane și familii):** abonamentul de azi, neschimbat ca ofertă.
+- **Pro (profesioniști: antrenori, dietologi, medici):** abonament separat, nou (faza F), cu produs și preț Stripe propriu. Prețul propus de proprietar: „undeva la 10 euro” (12.12.2026; perioada, presupusă lunară, de confirmat).
+- **Ce se vede azi pe Preview** (verificat din captura proprietarului, 12.12.2026): doar REC-001 din V2 („Recover Pro on this device”, pasul 2 din 2). Contul, profilul și secțiunea Pro din V3 **nu sunt încă construite**: există doar ca machete aprobate. Codul nu sosește pentru că SMTP-ul nu e configurat pe proiectul Supabase de test (OP-13 în așteptare) și, în plus, Mailtrap Sandbox nu livrează în căsuțe reale. Răspunsul anti-enumerare („dacă … are Pro”) ascunde și cazul în care e-mailul nu are o plată în baza de test. Eticheta „Pro” din casetă e greșită pentru familii și se schimbă.
+- **Intrarea pentru toți:** e-mail + cod de 6 cifre, fără parolă. Caseta veche rămâne pe homepage până când SMTP-ul de producție funcționează și aprobi schimbarea. Textul casetei noi nu va spune „Pro” pentru familii, ci ceva de tipul „Intră în contul tău”.
+- **SMTP:** test = Mailtrap (OP-13, deja creat). Producție (OP-16): propunerea e platforma Zoho pe care o folosește deja proprietarul (ZeptoMail sau SMTP-ul Zoho Mail pe un plan plătit), de confirmat.
+
+## 3. Pașii, în ordine (fiecare: local → teste → Preview → aprobare → producție)
+
+1. **B1, reconcilierea** (în curs, 12.12): `main` unit cu ramura V2 pe `integrare/v3`. Singurul conflict în cod: importurile din `app.js` (rezolvat: ramura V2 conține deja Crăciunul). Restul conflictelor erau fișiere generate, refăcute prin `npm run build`. Verificări: CI complet local, `npm test`, numărătorile de pagini, garda homepage.
+2. **B2:** Cypress verde (QA-007/QA-008) pe ramura unită.
+3. **B3–B6:** migrația SEC-005 pe Preview, paginile legale, rotirea secretului, release-ul cu comutatoarele V2. Aici e nevoie de tine (migrații, webhook, telefon real).
+4. **C:** conturile (cod de 6 cifre pe e-mail, fără parolă), legarea plăților vechi, export și ștergere. Are nevoie de SMTP (OP-13/OP-16) și de textele juristului.
+5. **D:** profilul, dashboard-ul, sincronizarea, feedbackul privat = MVP-ul V3.
+6. **E:** gospodăria. **F:** pilotul Pro (dietolog, antrenor). **G:** buget și coș, Iași → România → global.
+
+Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare peste Preview.
+
+## 3b. Rezultatul B1 (12.12.2026, local, necomis)
+
+| Verificare | Rezultat |
+|---|---|
+| Unirea `main` → `integrare/v3` | 173 de conflicte: 1 în cod (`app.js`, importuri, rezolvat cu versiunea V2, care include deja Crăciunul), 172 în fișiere generate (luate din `main`, apoi refăcute prin build) |
+| `npm run build` | OK |
+| Numărul de pagini (`verify-corpus-counts`) | OK: 10.767 pagini, 10.766 URL-uri |
+| Ghilimele curbe în `recipes.js` | 0 |
+| `node --check` pe `api/` (14 fișiere) | OK |
+| Chei `sk_live_` / service role în cod | niciuna (singura potrivire e un regex din `scripts/factory/gate.mjs`) |
+| `npm test` | **1 suită pică, existentă deja pe ramura V2** (nu vine din unire): `tests/i18n/fourteen-languages.test.mjs` găsește 7 texte doar într-o limbă în `app.js` (dictare, erori PDF, „Manage subscription”, „Switch account”). Registrul `I18N_AUDIT_2026-12.md` le avea pe numerele de linie de dinainte de demo-ul alergeni (10.12), care a mutat liniile. Corect: cele 7 texte traduse în 14 limbi, nu doar numerele de linie actualizate. |
+| **Garda homepage** | **Nu e identic.** Cele 15 homepage-uri diferă de producție într-un singur loc: caseta „Ai plătit deja? Deblochează” e înlocuită de „Recuperează Pro pe acest dispozitiv” (REC-001, 2 pași, cod pe e-mail). REC-001 are nevoie de SMTP (OP-13), deci fără el caseta nouă nu ar funcționa. |
+| Cypress | încă nerulat pe ramura unită (pasul B2) |
+| Finaluri de rând | pe Windows, `core.autocrlf=true` strică testele care citesc sursa; copia de lucru a fost readusă la LF, ca în CI |
+
+## 3c. Pachetul V3-C1: fundația conturilor (12.12.2026, local, necomis)
+
+| Ce | Unde | Stare |
+|---|---|---|
+| Comutatoare (`MP_FEATURES=accounts,pro`), oprite implicit | `api/_lib/features.js` | gata, testat |
+| Logare cu cod pentru oricine (`purpose:'account'`), doar cu comutatorul pornit; REC-001 neschimbat | `api/verify-access.js` | gata, testat |
+| API cont: profil, chestionar Premium (pașii 1, 2, 4; pasul 3 alergii ascuns până la C3), chestionar Pro (4 pași + trimitere la verificare), setări, consimțăminte, ieșire de pe toate dispozitivele | `api/account.js` | gata, testat offline |
+| Rutarea după logare (spec §10.3), inclusiv Pro plătit **după** verificare | `api/_lib/accountRoute.js` | gata, testat |
+| Schema: `profiles`, `professional_profiles`, `consents`, `subscriptions`, `tokens.tier` (Premium/Pro), RLS + gărzi (un Pro nu se poate auto-verifica) | `docs/autonomous/reports/staged/V3-C1/` (01 precheck, 02 migrație, 03 postcheck, 04 rollback) | **staged, neaplicat** |
+| Teste RLS pe PostgreSQL real în memorie (PGlite, dependență doar de dezvoltare), cu verificare prin mutații: scoaterea RLS / gărzii / revoke face testele să pice | `tests/account/rls.test.mjs` | 8/8 |
+| Teste API | `tests/account/account-api.test.mjs` | 15/15 |
+| Suita completă | `npm test` | 705/706; singurul eșec e cel existent deja (I18N, §3b) |
+
+**Nu e încă făcut (pachetele următoare):** ecranele (logare, chestionare, dashboard-uri) în 14 limbi, după machetele aprobate; plata Pro (~10 €) pe Stripe test + webhook-ul care scrie `tier='pro'`; încărcarea documentelor Pro (Supabase Storage privat); panoul tău de verificare Pro; exportul și ștergerea contului extinse; cele 7 texte I18N. Verificarea pe Preview cere migrația aplicată de tine pe proiectul de test și SMTP.
+
+## 4. Ce te blochează pe tine (nu se poate face din cod)
+
+- SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.
+- Juristul: textele legale (GDPR-004, faza C), termenii pentru profesioniști (F), avizul pe sursele de prețuri (G).
+- Migrațiile Supabase și webhook-ul Stripe: le aplici tu, pe Preview întâi.
+- Deciziile deschise: prețurile Premium, cererea la Consiliul Concurenței, varianta A/B din §8.3, criteriul 4a → 4b, OpenStreetMap (§5.8).
+
+## 5. Idei în plus (propuneri, nimic nu intră fără aprobarea ta)
+
+1. **Pagina de stare pentru Preview:** o listă cu comutatoarele V2/V3 și ce e pornit, vizibilă doar pe Preview, ca să testezi ușor fiecare funcție.
+2. **Raport automat de predare pe pachet:** capturi desktop + telefon în 3 limbi (ro, en, ar), consola fără erori, Lighthouse, rezultatul testelor, generate la fiecare pachet.
+3. **Monitorizare după lansare:** alertă când erorile `/api/*` cresc față de săptămâna anterioară (pragul din faza B), plus un smoke test zilnic pe producție.
+4. **Mod offline pentru lista de cumpărături** (lista deja salvată merge fără semnal în magazin).
+5. **Calendar (.ics) pentru planul săptămânii**, cu memento pentru pregătirile cu o zi înainte (dezghețat, înmuiat).
+6. **„Ce am în frigider”:** planul pornește de la cămară și resturi (există deja cămara și resturile din V2; e doar o combinație a lor).
