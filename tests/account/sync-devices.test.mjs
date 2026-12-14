@@ -244,3 +244,49 @@ test('a plan cleared on one device LATER than an edit on another wins (it is no 
   const alts = parseHistory(a.get(HISTORY_KEY), HISTORY_SYNC_MAX).filter(x => x.alt !== undefined);
   assert.deepEqual(alts.map(x => x.slots.d1l.en), ['Sarmale'], 'A\'s edit is kept as another version');
 });
+
+test('Q1: importing into an account that already has a plan keeps the account plan, also after the next rounds (found on Preview)', async () => {
+  // Preview 2026-12-14: the import kept the account plan, but right after it the
+  // importing browser treated its own (already imported) plan as a fresh edit and
+  // pushed it, so it replaced the account plan on every device.
+  const w = await world();
+  const a = w.device({ [PLAN_KEY]: planText(S('Sarmale'), 1000) });
+  await a.round();
+  await a.ctl.importNow();
+  assert.equal(slotSig(a.plan().slots), slotSig(S('Sarmale')));
+  w.tick(60_000);
+  const c = w.device({ [PLAN_KEY]: planText(S('Tacos'), 2000), [FAV_KEY]: JSON.stringify([{ en: 'Paella', display: 'Paella' }]) });
+  await c.round();
+  assert.equal(c.state(), 'needsImport');
+  const r = await c.ctl.importNow();
+  assert.equal(r.ok, true);
+  assert.equal(r.counts.plan, false, 'the account plan was kept');
+  assert.equal(slotSig(c.plan().slots), slotSig(S('Sarmale')), 'this browser now shows the account plan');
+  for (let i = 0; i < 3; i++) { w.tick(5_000); await c.round(); }
+  assert.equal(slotSig(c.plan().slots), slotSig(S('Sarmale')), 'and keeps it: nothing was re-sent as a new edit');
+  const cur = await w.db.query(`select slots from public.sync_plan`);
+  assert.equal(slotSig(cur.rows[0].slots), slotSig(S('Sarmale')), 'the account plan is unchanged on the server');
+  await a.round();
+  assert.equal(slotSig(a.plan().slots), slotSig(S('Sarmale')), 'the other device keeps it too');
+  const hist = parseHistory(c.get(HISTORY_KEY), HISTORY_SYNC_MAX);
+  assert.ok(hist.some(h => slotSig(h.slots) === slotSig(S('Tacos'))), 'the imported plan is in "Planuri anterioare"');
+  assert.equal(JSON.parse(c.get(FAV_KEY))[0].en, 'Paella', 'what the import added stays');
+});
+
+test('Q1: a plan changed in this browser WHILE the import is on its way is kept and sent as a normal change', async () => {
+  const w = await world();
+  const a = w.device({ [PLAN_KEY]: planText(S('Sarmale'), 1000) });
+  await a.round();
+  await a.ctl.importNow();
+  w.tick(60_000);
+  const c = w.device({ [PLAN_KEY]: planText(S('Tacos'), 2000) });
+  await c.round();
+  // the change lands between the import push and the pull that follows it
+  const p = c.ctl.importNow();
+  c.set(PLAN_KEY, planText(S('Ramen'), 3000));
+  await p;
+  assert.equal(slotSig(c.plan().slots), slotSig(S('Ramen')), 'the change made meanwhile stays');
+  w.tick(5_000); await c.round();
+  const cur = await w.db.query(`select slots from public.sync_plan`);
+  assert.equal(slotSig(cur.rows[0].slots), slotSig(S('Ramen')), 'and is sent like any other change');
+});

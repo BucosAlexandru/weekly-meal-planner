@@ -16,7 +16,7 @@
 import { ACCT_SESSION_KEY, VERIFY_ENDPOINT } from './account.js';
 import {
   SYNC_KEY, SNAPSHOT_KEY, SYNCED_KEYS, readLocal, isEmptyLocal, emptyBase, parseState, serializeState,
-  diffLocal, importBatch, coveredBy, afterPush, keptPlan, applyPull, writesFor, makeSnapshot, parseSnapshot,
+  diffLocal, importBatch, importedBase, coveredBy, afterPush, keptPlan, applyPull, writesFor, makeSnapshot, parseSnapshot,
   importSummary,
 } from './sync-core.js';
 
@@ -201,7 +201,8 @@ export function startSync({ win = window, storage = null, now = () => Date.now()
       if (!p || !p.user || !status.premium) return { ok: false, error: 'not_ready' };
       // Q1 step 1: a full copy of this browser's data, before anything is sent
       if (!set(SNAPSHOT_KEY, makeSnapshot(get, p.user, now()))) return { ok: false, error: 'storage' };
-      const batch = importBatch(readLocal(get));
+      const sent = readLocal(get);
+      const batch = importBatch(sent);
       const r = await api('POST', '', { action: 'push', import: true, ...batch });
       if (r.status !== 200) {
         const s = r.status === 403 ? 'readOnly' : trouble(r);
@@ -217,7 +218,7 @@ export function startSync({ win = window, storage = null, now = () => Date.now()
       // merged with what is here NOW: a change made while the import was on
       // its way stays, and is sent like any other change
       const st0 = readState();
-      const res = applyPull(emptyBase(g.body.user), readLocal(get), { ...g.body, full: true });
+      const res = applyPull(importedBase(g.body.user, sent), readLocal(get), { ...g.body, full: true });
       writeModel(res.local, new Set(ALL_AREAS));
       writeState({ ...st0, ...res.base, v: 1, linked: true, user: g.body.user, lastOk: now(), declinedAt: undefined });
       const counts = importSummary(r.body.import?.counts);

@@ -179,6 +179,20 @@ export function importBatch(local) {
   return { plan, items, weeks };
 }
 
+/**
+ * The base right after an import: what this browser SENT counts as agreed, so
+ * the account's values replace it (the account plan stays, the imported one is
+ * in the history). Only what changed here while the import was on its way is a
+ * local change, kept and sent like any other.
+ */
+export function importedBase(user, sent) {
+  const b = emptyBase(user);
+  b.planSig = slotSig(sent.plan.slots);
+  b.items = Object.fromEntries(sent.items);
+  b.weeks = Object.fromEntries([...sent.weeks].map(([w, x]) => [w, slotSig(x.slots)]));
+  return b;
+}
+
 /** True when the account already holds everything this browser has (nothing to import). */
 export function coveredBy(local, pull) {
   const server = new Map((pull.items || []).filter(x => x.on).map(x => [itemKey(x.k, x.i), x.v ?? '']));
