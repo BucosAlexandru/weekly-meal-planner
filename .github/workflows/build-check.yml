@@ -84,12 +84,14 @@ jobs:
             api/admin-pro.js \
             api/pro-documents.js \
             api/household.js \
+            api/sync.js \
             api/_lib/accountRoute.js \
             api/_lib/features.js \
             api/_lib/household.js \
             api/_lib/rateLimiter.js \
             api/_lib/recipeRatings.js \
             api/_lib/requirePremium.js \
+            api/_lib/sync.js \
             api/_lib/verifiedIdentity.js; do
             if [ -f "$file" ]; then
               node --check "$file" && echo "OK: $file" || { echo "SYNTAX ERROR: $file"; exit 1; }

@@ -11,7 +11,7 @@ import { PGlite } from '@electric-sql/pglite';
 const ROOT = new URL('../../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, ROOT), 'utf8');
 
-const STUB = `
+export const STUB = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
 create table auth.users (id uuid primary key, email text);
@@ -29,13 +29,25 @@ alter default privileges in schema public grant execute on functions to anon, au
 `;
 
 // argument types for named-notation calls (jsonb and arrays need a cast)
-const CASTS = { p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
+// per-function casts where a name means different types (p_id: list item number vs import uuid)
+const FN_CASTS = { sync_undo_import: { p_id: 'uuid' } };
+const CASTS = { p_plan: 'jsonb', p_weeks: 'jsonb', p_since: 'bigint', p_import: 'boolean', p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
 
 export async function householdDb() {
   const db = new PGlite();
   await db.exec(STUB);
   await db.exec(read('docs/autonomous/reports/staged/V3-C1/02-migration.sql'));
   await db.exec(read('docs/autonomous/reports/staged/V3-E1/02-migration.sql'));
+  return db;
+}
+
+/** V3-C1 + V3-D3 (+ V3-E1 when `household` is true), for the sync API tests and the local server. */
+export async function syncDb({ household = false } = {}) {
+  const db = new PGlite();
+  await db.exec(STUB);
+  await db.exec(read('docs/autonomous/reports/staged/V3-C1/02-migration.sql'));
+  if (household) await db.exec(read('docs/autonomous/reports/staged/V3-E1/02-migration.sql'));
+  await db.exec(read('docs/autonomous/reports/staged/V3-D3/02-migration.sql'));
   return db;
 }
 
@@ -56,12 +68,13 @@ export function pgDeps(db, sessions) {
   return {
     async getUser(token) { const id = sessions.get(token); return id ? { id } : null; },
     async rpc(token, fn, args) {
-      if (!/^hh_[a-z_]+$/.test(fn)) throw new Error('unexpected function ' + fn);
+      if (!/^(hh|sync)_[a-z_]+$/.test(fn)) throw new Error('unexpected function ' + fn);
       const uid = token ? sessions.get(token) : null;
       if (token && !uid) return { data: null, error: { code: 'PGRST301', message: 'JWT expired' } };
       const keys = Object.keys(args);
-      const params = keys.map(k => (CASTS[k] === 'jsonb' ? JSON.stringify(args[k]) : args[k]));
-      const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${CASTS[k] ? '::' + CASTS[k] : ''}`).join(', ')}) as r`;
+      const casts = { ...CASTS, ...(FN_CASTS[fn] || {}) };
+      const params = keys.map(k => (casts[k] === 'jsonb' && args[k] !== null ? JSON.stringify(args[k]) : args[k]));
+      const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${casts[k] ? '::' + casts[k] : ''}`).join(', ')}) as r`;
       try {
         const rows = await db.transaction(async tx => {
           const claims = uid ? { sub: uid, role: 'authenticated' } : { role: 'service_role' };

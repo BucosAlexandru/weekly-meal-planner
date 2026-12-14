@@ -307,12 +307,18 @@ export default async function handler(req, res) {
         // and verification decisions through the service key, on this user only.
         const svc = service();
         const pick = async (q, label) => { const { data, error } = await q; if (error && !['42P01', 'PGRST205'].includes(error.code)) throw Object.assign(new Error(`${label} read failed`), { status: 503 }); return data || []; };
-        const [consents, subscriptions, documents, purchases, reviews] = await Promise.all([
+        const [consents, subscriptions, documents, purchases, reviews, syncPlan, syncWeeks, syncVersions, syncItems, syncImports] = await Promise.all([
           pick(db.from('consents').select('kind, text_version, granted_at, withdrawn_at').eq('user_id', user.id).order('granted_at'), 'consents'),
           pick(db.from('subscriptions').select('tier, linked_at').eq('user_id', user.id), 'subscriptions'),
           pick(db.from('pro_documents').select('original_name, mime, size_bytes, created_at').eq('user_id', user.id).order('created_at'), 'documents'),
           pick(svc.from('tokens').select('tier, subscription_status, expires_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at').eq('email', user.email).order('expires_at', { ascending: false }), 'purchases'),
           pick(svc.from('pro_reviews').select('action, reason, created_at').eq('user_id', user.id).order('created_at'), 'reviews'),
+          // V3-D3: the planner data synced with the account (missing tables = sync never installed)
+          pick(db.from('sync_plan').select('slots, saved_at, updated_at').eq('user_id', user.id), 'sync plan'),
+          pick(db.from('sync_weeks').select('week, slots, saved_at, updated_at').eq('user_id', user.id).eq('removed', false).order('week'), 'sync weeks'),
+          pick(db.from('sync_versions').select('slots, saved_at, reason, created_at').eq('user_id', user.id).eq('removed', false).order('id'), 'sync versions'),
+          pick(db.from('sync_items').select('kind, item, val, updated_at').eq('user_id', user.id).eq('active', true).order('kind'), 'sync items'),
+          pick(db.from('sync_imports').select('created_at, undone_at, counts').eq('user_id', user.id).order('created_at'), 'sync imports'),
         ]);
         const strip = o => { if (!o) return null; const { user_id, ...rest } = o; return rest; };
         return res.status(200).json({
@@ -322,6 +328,11 @@ export default async function handler(req, res) {
           consents, subscriptions, purchases, pro_documents: documents,
           // who verified is internal (the owner's email): only the decision, date and reason are yours
           pro_verification_history: reviews,
+          synced_planner: {
+            current_plan: syncPlan[0] || null, history_weeks: syncWeeks, other_versions: syncVersions,
+            favorites: syncItems.filter(i => i.kind === 'fav'), likes_dislikes: syncItems.filter(i => i.kind === 'taste'),
+            pantry: syncItems.filter(i => i.kind === 'pantry'), imports: syncImports,
+          },
           note: 'Payment and invoice records are kept by Stripe; files of uploaded documents are not included (only their list).',
         });
       }

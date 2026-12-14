@@ -378,8 +378,21 @@ test('app.js: inventory of slot-writing call sites is unchanged (new paths must 
   // PL-003 click-swap (1, not a recipe proposal: it only exchanges the two
   // slots' own meals already in the plan; owner-approved 2026-11-30) +
   // TC-003 leftovers (1, not a recipe proposal: copies the dinner's own recipe,
-  // already in the plan, into the next lunch; owner autonomy grant 2026-12-01)
-  assert.equal(sites.length, 20, `slot-write call sites changed (now ${sites.length}):\n${sites.map((m, k) => `${lineOf(m.index)}: ${ctx[k]}`).join('\n')}`);
+  // already in the plan, into the next lunch; owner autonomy grant 2026-12-01) +
+  // V3-D3 sync remote plan (1, not a recipe proposal: the account's own plan
+  // chosen on another device, applied like the saved-plan restore; emptying a
+  // slot would delete that meal on every device, so meals breaking a
+  // restriction active on this page are counted and the person is warned —
+  // see the next test; V3 autonomy grant, flagged to the owner for review)
+  assert.equal(sites.length, 21, `slot-write call sites changed (now ${sites.length}):\n${sites.map((m, k) => `${lineOf(m.index)}: ${ctx[k]}`).join('\n')}`);
+});
+
+test('V3-D3 remote plan: counts meals breaking an active restriction and the planner warns', () => {
+  const body = APP.slice(APP.indexOf('async function applyRemotePlan()'), APP.indexOf('window._mpSyncApply'));
+  assert.match(body, /if \(rec \? !passesHardConstraints\(rec\) : \(value && anyHardRestriction\(\)\)\) breaking\+\+;/);
+  assert.match(body, /return breaking;/);
+  const ui = fs.readFileSync(new URL('../../public/js/sync-ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /syncT\(L\(\), 'remoteConstraint', \{ n \}\)/);
 });
 
 test('warning text: the owner\'s Romanian text verbatim, 14 locales complete, no positive safety claim', () => {

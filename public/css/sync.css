@@ -1,0 +1,29 @@
+/* public/css/sync.css — V3-D3 sync: the planner banner and message, and the
+   "Sync" card on /cont/. Loaded only when sync shows something. Same green
+   and Inter as the planner and the dashboard; logical properties so Arabic
+   mirrors correctly. */
+.sy-banner { margin: 0 0 16px; padding: 16px 18px; background: #f0fdf4; border: 1px solid #bbe5c2; border-radius: 14px; color: #1d1812; font: 15px/1.5 Inter, 'Segoe UI', system-ui, sans-serif; }
+.sy-t { margin: 0 0 4px; font-weight: 700; font-size: 15.5px; }
+.sy-p { margin: 0 0 12px; color: #374151; font-size: 14.5px; }
+.sy-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sy-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 600 14.5px Inter, sans-serif; cursor: pointer; border: 1px solid #24712A; }
+.sy-btn.p { background: #24712A; color: #fff; }
+.sy-btn.p:hover { background: #1f5e22; }
+.sy-btn.o { background: #fff; color: #24712A; border-color: #cfe5d1; }
+.sy-btn:disabled { opacity: .65; cursor: progress; }
+.sy-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.sy-err { margin: 8px 0 0; color: #b42318; font-weight: 600; font-size: 14px; }
+.sy-note { margin: 0 0 12px; padding: 10px 14px; background: #ecfdf3; border-inline-start: 4px solid #24712A; border-radius: 10px; color: #14532d; font: 600 14px/1.45 Inter, sans-serif; }
+.sy-note[hidden] { display: none; }
+
+/* the card on /cont/ */
+.sy-card .sy-st { margin: 0 0 4px; font-weight: 600; }
+.sy-card .sy-st.sy-ok::before { content: '✓ '; color: #24712A; }
+.sy-card .sy-st.sy-offline, .sy-card .sy-st.sy-error { color: #92400e; }
+.sy-card .sy-imp { margin-top: 10px; }
+.sy-card .sy-msg { margin: 10px 0 0; color: #14532d; font-weight: 600; }
+.sy-confirm { margin-top: 10px; padding: 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; }
+.sy-confirm p { margin: 0; }
+@media (max-width: 520px) {
+  .sy-acts > * { flex: 1 1 100%; }
+}

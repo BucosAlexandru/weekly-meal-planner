@@ -15,7 +15,7 @@ import { filterMainMeals } from './meal-category.js';
 import { findRecipeByStoredRef, displayTags } from './recipe-lookup.js';
 import { createUndoStack, changedEntries, isTextEditingTarget, isUndoShortcut } from './plan-undo.js';
 import { HISTORY_KEY, SLOT_IDS, weekKey, weekRange, parseHistory, serializeHistory, upsertWeek, updateWeekIfPresent,
-  filledCount as historyFilled } from './plan-history.js';
+  filledCount as historyFilled, HISTORY_MAX_WEEKS, HISTORY_SYNC_MAX } from './plan-history.js';
 import { swapWrites, swapAction } from './plan-swap.js';
 import { PLAN_LANG_KEY, PLAN_LANGS, parsePlanLang } from './plan-lang.js';
 import { PANTRY_KEY, STAPLES, parsePantry, serializePantry, stapleLabel } from './pantry.js';
@@ -413,8 +413,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const hhFactor = rec => recipeFactor(_household, rec && rec.servings);
   // PS-002 (owner approval 2026-12-01): staples the user already has (local)
   let _pantry = new Set();
-  try { _pantry = parsePantry(localStorage.getItem(PANTRY_KEY)); } catch (_) { /* storage unavailable */ }
-  setShoppingPantry(_pantry);
+  // (re)load from storage: at page load and when sync (V3-D3) brought a change
+  function loadPantry() {
+    try { _pantry = parsePantry(localStorage.getItem(PANTRY_KEY)); } catch (_) { /* storage unavailable */ }
+    setShoppingPantry(_pantry);
+  }
+  loadPantry();
   // TC-003 (owner approval 2026-12-01): dinners cooked double (local)
   let _leftovers = [];
   try { _leftovers = parseLeftovers(localStorage.getItem(LEFTOVERS_KEY)); } catch (_) { /* storage unavailable */ }
@@ -758,7 +762,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btn.classList.contains('pw-history-btn')) {
           togglePwHistory(); // PL-002
         } else if (btn.classList.contains('pw-history-use')) {
-          applyHistoryWeek(btn.dataset.week);
+          applyHistoryWeek(btn.dataset.week, btn.dataset.alt ? Number(btn.dataset.alt) : undefined);
         } else if (btn.classList.contains('pw-history-close')) {
           closePwHistory(true);
         } else if (btn.classList.contains('pw-undo-btn')) {
@@ -3380,16 +3384,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // refresh that week's entry only if it exists (create:false). Nothing is
   // ever sent to a server; clearing the plan never deletes history.
   function readPlanHistory() {
-    try { return parseHistory(localStorage.getItem(HISTORY_KEY)); } catch (_) { return []; }
+    try { return parseHistory(localStorage.getItem(HISTORY_KEY), historyMax()); } catch (_) { return []; }
+  }
+  // V3-D3: a browser synced with an account keeps every week (and the other
+  // versions a conflict or an import left); alone it keeps the last 4.
+  function historyMax() {
+    try { const st = JSON.parse(localStorage.getItem('mp:sync') || 'null'); return st && st.v === 1 && st.linked === true ? HISTORY_SYNC_MAX : HISTORY_MAX_WEEKS; } catch (_) { return HISTORY_MAX_WEEKS; }
   }
   function recordPlanHistory({ create, slots = null }) {
     if ((window._planMode || 'week') !== 'week' || !document.getElementById('plan-cards')) return;
     const key = weekKey(new Date());
     const before = readPlanHistory();
-    if (!create && !before.some(w => w.week === key)) return;
+    if (!create && !before.some(w => w.week === key && w.alt === undefined)) return;
     const cur = slots || collectWeekSlots();
-    const next = create ? upsertWeek(before, key, cur) : updateWeekIfPresent(before, key, cur);
-    try { localStorage.setItem(HISTORY_KEY, serializeHistory(next)); } catch (_) { /* storage unavailable */ }
+    const max = historyMax();
+    const next = create ? upsertWeek(before, key, cur, Date.now(), max) : updateWeekIfPresent(before, key, cur, Date.now(), max);
+    try { localStorage.setItem(HISTORY_KEY, serializeHistory(next, max)); } catch (_) { /* storage unavailable */ }
     updatePwHistoryBtn();
   }
   function historyRangeLabel(key) {
@@ -3404,7 +3414,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!btn) return;
     // PL-012 (owner 2026-12-01): "Planuri anterioare" only with PAST weeks —
     // the week just generated is not a previous plan
-    const weeks = (window._planMode || 'week') === 'week' ? readPlanHistory().filter(w => w.week !== weekKey(new Date())) : []; // PL-005: week only
+    const weeks = (window._planMode || 'week') === 'week' ? readPlanHistory().filter(w => w.week !== weekKey(new Date()) || w.alt !== undefined) : []; // PL-005: week only; V3-D3: other versions too
     btn.disabled = !weeks.length;
     btn.title = weeks.length ? t('pw.history') : t('pw.historyEmpty');
     document.querySelector('#plan-cards .pw-es-hist')?.classList.toggle('pw-hidden', !weeks.length); // PL-011
@@ -3422,7 +3432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('pw-history-panel');
     const btn = document.getElementById('pw-history-btn');
     if (!panel || !btn) return;
-    const weeks = readPlanHistory().filter(w => w.week !== weekKey(new Date())); // PL-012: past weeks only
+    const weeks = readPlanHistory().filter(w => w.week !== weekKey(new Date()) || w.alt !== undefined); // PL-012: past weeks only (V3-D3: and other versions)
     if (!weeks.length) return;
     await ensureMainRecipes();
     const allSrc = [...recipesMain, ...recipesBudget];
@@ -3437,7 +3447,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const ul = el('ul', 'pw-history-list');
     for (const w of weeks) {
       const range = historyRangeLabel(w.week);
-      const weekText = t('pw.historyWeek').replace('{range}', range);
+      // V3-D3: a plan kept from another device / an import, marked as such
+      const weekText = t('pw.historyWeek').replace('{range}', range) + (w.alt !== undefined && window._mpSyncText ? ` · ${window._mpSyncText('historyAlt')}` : '');
       const n = historyFilled(w.slots);
       const names = SLOT_IDS.map(id => w.slots[id]).filter(Boolean).slice(0, 3).map(slot => {
         const r = (slot.en || slot.recipeId != null) ? findRecipeByStoredRef(slot, allSrc, { strictId: true }) : null;
@@ -3450,6 +3461,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const use = el('button', 'pw-history-use', t('pw.historyUse'));
       use.type = 'button';
       use.dataset.week = w.week;
+      if (w.alt !== undefined) use.dataset.alt = String(w.alt);
       use.setAttribute('aria-label', `${t('pw.historyUse')} — ${weekText}`);
       li.append(info, use);
       ul.appendChild(li);
@@ -3478,8 +3490,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // identity first (PL-006); a recipe that no longer exists or breaks an
   // active hard restriction (SF-004) is left empty and counted — never put
   // back silently. One undo step (PL-004).
-  async function applyHistoryWeek(key) {
-    const w = readPlanHistory().find(x => x.week === key);
+  async function applyHistoryWeek(key, alt) {
+    const w = readPlanHistory().find(x => x.week === key && x.alt === alt);
     if (!w) return;
     await ensureMainRecipes();
     if (Object.values(w.slots).some(sl => /^budget_/.test(String(sl.recipeId ?? '')))) await ensureBudgetRecipes();
@@ -3512,6 +3524,57 @@ document.addEventListener('DOMContentLoaded', () => {
     if (changed.length) showChangeToast({ bulk: changed, label: t('pw.actHistory'), text });
   }
   // ── end PL-002 ──
+
+  // ── V3-D3: the account's data changed this browser (another device, an
+  // import, an undo). sync.js has already written localStorage; the page
+  // only refreshes what it shows. Never touches the slot being typed in.
+  // SF-004: this is the account's own plan, chosen on another device (like the
+  // saved-plan restore), not a recipe the app proposes. It is applied as it
+  // is (emptying a slot here would delete that meal on every device); meals
+  // that break a restriction active on this page are counted and the person
+  // is told. Returns that count.
+  async function applyRemotePlan() {
+    if ((window._planMode || 'week') !== 'week' || !document.getElementById('plan-cards')) return 0;
+    let breaking = 0;
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem('mp:plan') || 'null'); } catch (_) {}
+    const slots = data && data.v === 1 && data.slots && typeof data.slots === 'object' ? data.slots : {};
+    await ensureMainRecipes();
+    if (Object.values(slots).some(sl => /^budget_/.test(String(sl?.recipeId ?? '')))) await ensureBudgetRecipes();
+    const allSrc = [...recipesMain, ...recipesBudget];
+    for (const id of SLOT_IDS) {
+      const input = document.getElementById(id);
+      if (!input || document.activeElement === input) continue;
+      const s = slots[id];
+      let value = '';
+      let rec = null;
+      if (s && (s.en || s.recipeId != null)) {
+        rec = findRecipeByStoredRef(s, allSrc, { strictId: true });
+        value = rec ? getRecipeText(rec, lang) : (typeof s.raw === 'string' ? s.raw : '');
+      } else if (s && typeof s.raw === 'string') value = s.raw;
+      if (rec ? !passesHardConstraints(rec) : (value && anyHardRestriction())) breaking++;
+      if (input.value === value && (input.dataset.recipeId || null) === (rec ? String(rec.id) : (input.dataset.recipeId || null))) continue;
+      // a recipe not loaded here keeps its identity (pending), like the restore
+      const keepId = !rec && value && s && s.recipeId != null;
+      setSlotValue(input, value, rec || (keepId ? s.recipeId : null), keepId ? { raw: value, en: s.en } : null);
+    }
+    return breaking;
+  }
+  window._mpSyncApply = async areas => {
+    let breaking = 0;
+    try {
+      if (areas.has('taste')) { _taste = parseTaste(localStorage.getItem(TASTE_KEY)); updateTasteMarks(); }
+      if (areas.has('pantry')) { loadPantry(); updatePwPantryBtn(); }
+      if (areas.has('plan')) breaking = await applyRemotePlan();
+      if (areas.has('history')) {
+        updatePwHistoryBtn();
+        const panel = document.getElementById('pw-history-panel');
+        if (panel && !panel.classList.contains('pw-hidden')) openPwHistory();
+      }
+      if (areas.has('pantry') && !areas.has('plan')) updateShoppingList();
+    } catch (err) { console.warn('[sync] refresh failed:', err?.message); }
+    return { breaking };
+  };
 
   // Restore the stored plan into the (freshly rendered, empty) week-card
   // inputs. Called from renderWeekCards(), which covers all three entry
@@ -7162,6 +7225,13 @@ if (document.getElementById('access-card')?.hasAttribute('data-acct-root')) {
       },
     });
   }).catch(err => console.warn('[account] module not loaded:', err?.message));
+  // V3-D3: the planner's data on every device of the account (switch `sync`;
+  // the server answers 404 without it and sync stops for this page)
+  import('./sync-ui.js').then(async m => {
+    const { syncT } = await import('./sync-strings.js');
+    window._mpSyncText = key => syncT(lang, key);
+    await m.mountPlannerSync({ getLang: () => lang, onChanged: areas => window._mpSyncApply?.(areas) });
+  }).catch(err => console.warn('[sync] module not loaded:', err?.message));
 }
 
 // Sticky upgrade pill — wire observers once. applyTranslations() handles

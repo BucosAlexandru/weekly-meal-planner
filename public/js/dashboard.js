@@ -7,7 +7,9 @@
 // "part of Premium"; questionnaire not finished → back to the account box.
 // The week itself comes from THIS browser (planner storage), read-only except
 // the private ★ ratings, which use the planner's own store ('mp:ratings').
-// Nothing about the plan is sent anywhere.
+// Nothing about the plan is sent anywhere by this page; with the `sync`
+// switch on, sync.js (V3-D3) keeps that same storage in step with the
+// account and this page shows its "Sync" card.
 import { ACCT_SESSION_KEY, VERIFY_ENDPOINT, ACCOUNT_ENDPOINT, GOAL_KEY, esc, statusLine } from './account.js';
 import { acctT, acctLang, ACCT_LANGS } from './account-strings.js';
 import { dashT } from './dashboard-strings.js';
@@ -21,9 +23,12 @@ import { RATINGS_KEY, parseRatings, serializeRatings, setRating, ratingOf } from
 import { HOUSEHOLD_KEY, parseHousehold } from './household.js';
 import { PANTRY_KEY, parsePantry } from './pantry.js';
 import { TAG_LABELS } from './recipe-labels.js';
+import { cardHtml as syncCardHtml, importDoneText, ensureCss as ensureSyncCss } from './sync-ui.js';
+import { syncT } from './sync-strings.js';
 
 const LANG_NAMES = { ro: 'Română', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ar: 'العربية', zh: '中文', ja: '日本語', hi: 'हिन्दी', tr: 'Türkçe', it: 'Italiano', ko: '한국어' };
 const LIST_PREVIEW = 6;
+const SYNCED = new Set(['ok', 'offline', 'error']);
 
 /** Which screen the page shows for a server answer (pure; tested). */
 export function pageState(status, account) {
@@ -93,7 +98,7 @@ function band(m) {
     + `<p class="d-eyebrow">${esc(eyebrow)}</p><h1 id="d-h1" dir="auto">${esc(hello)} ${esc(line)}</h1>`
     + (parts.length ? `<p class="d-prof">${esc(dashT(L, 'profileLead', { list: parts.join(', ') }))}</p>` : '')
     + `</div><div class="d-acts"><a class="d-btn p" href="/${L}/#planner-heading">📅 ${esc(acctT(L, 'openPlanner'))}</a></div></div>`
-    + `<p class="d-device">${esc(dashT(L, 'deviceNote'))}</p></section>`;
+    + `<p class="d-device">${esc(SYNCED.has(m.sync?.state) ? syncT(L, 'deviceNoteSync') : dashT(L, 'deviceNote'))}</p></section>`;
 }
 
 function kpis(m) {
@@ -247,7 +252,7 @@ export function renderPage(m) {
   if (m.state === 'pro') return header(m) + message(m, 'proSoon', `<a class="d-btn p" href="/${L}/">${esc(dashT(L, 'backHome'))}</a>`);
   return header(m) + `<main id="dash-main" tabindex="-1">` + band(m) + `<div class="d-wrap">` + kpis(m)
     + `<div class="d-cols"><div class="d-col">${todayCard(m)}${weekCard(m)}${rateCard(m)}${historyCard(m)}</div>`
-    + `<div class="d-col">${listCard(m)}${aboutCard(m)}${planCard(m)}</div></div></div></main>`;
+    + `<div class="d-col">${listCard(m)}${m.sync ? syncCardHtml(L, m.sync, m.syncUi || {}) : ''}${aboutCard(m)}${planCard(m)}</div></div></div></main>`;
 }
 
 /** Everything the page shows, from the account answer and browser storage (pure). */
@@ -279,6 +284,11 @@ export function mountDashboard({ win = window, doc = document } = {}) {
   let model = { L, state: 'loading' };
   let corpus = [];
   let images = null;
+  // V3-D3 sync: started once the page shows the dashboard
+  let syncCtl = null;
+  let syncStatus = null;
+  let syncUi = {};
+  const withSync = m => { if (m.state === 'ok' && syncStatus) { m.sync = syncStatus; m.syncUi = syncUi; } return m; };
 
   const setDoc = () => {
     doc.documentElement.lang = L;
@@ -287,8 +297,11 @@ export function mountDashboard({ win = window, doc = document } = {}) {
   };
   const draw = (focusMain = false) => {
     setDoc();
+    withSync(model);
+    const keep = doc.activeElement?.getAttribute?.('data-sync-act');
     root.innerHTML = renderPage(model);
     if (focusMain) doc.getElementById('dash-main')?.focus({ preventScroll: true });
+    else if (keep) (root.querySelector(`[data-sync-act="${keep}"]`) || root.querySelector('#dash-sync [data-sync-act]') || root.querySelector('#dash-sync'))?.focus?.();
   };
 
   const readSession = () => { try { const s = JSON.parse(read(ACCT_SESSION_KEY) || 'null'); return s && s.access_token && s.refresh_token ? s : null; } catch (_) { return null; } };
@@ -345,6 +358,56 @@ export function mountDashboard({ win = window, doc = document } = {}) {
     const listGroups = await listFor(base.week);
     model = buildModel({ L, account: r.body, state, corpus, store, images, listGroups });
     draw(true);
+    startSyncOnce();
+  }
+
+  async function startSyncOnce() {
+    if (syncCtl) return;
+    try {
+      const { startSync } = await import('./sync.js');
+      if (syncCtl) return;
+      ensureSyncCss(doc);
+      syncCtl = startSync({ win });
+    } catch (_) { /* sync not available: the card simply does not show */ }
+  }
+  // the planner data changed (another device, an import): show the fresh numbers
+  async function refreshFromStore() {
+    if (model.state !== 'ok') return;
+    const store = readStore();
+    try { await loadCorpus(parsePlan(store.plan)); } catch (_) { return; }
+    const base = buildModel({ L, account: model.account, state: model.state, corpus, store, images });
+    const listGroups = await listFor(base.week);
+    model = buildModel({ L, account: model.account, state: model.state, corpus, store, images, listGroups });
+    draw();
+  }
+  win.addEventListener('mp:sync', e => {
+    const { status, changed } = e.detail || {};
+    if (!status) return;
+    syncStatus = status;
+    if (status.state === 'off' || status.state === 'signedOut') syncStatus = null;
+    if (changed && changed.length) refreshFromStore(); else if (model.state === 'ok') draw();
+  });
+  async function syncAction(act) {
+    if (!syncCtl) return;
+    if (act === 'undo') { syncUi = { confirmUndo: true }; draw(); root.querySelector('[data-sync-act="undo-no"]')?.focus(); return; }
+    if (act === 'undo-no') { syncUi = {}; draw(); root.querySelector('[data-sync-act="undo"]')?.focus(); return; }
+    if (act === 'later') { syncUi = {}; syncCtl.decline(); return; }
+    if (act === 'enable') { syncUi = {}; await syncCtl.enable(); return; }
+    if (act === 'now') { syncUi = { busy: true }; draw(); await syncCtl.syncNow(); syncUi = {}; draw(); return; }
+    if (act === 'import') {
+      syncUi = { busy: true }; draw();
+      const r = await syncCtl.importNow();
+      syncUi = r.ok ? { msg: importDoneText(L, r.counts) } : { error: r.error === 'offline' ? 'offline' : 'failed' };
+      draw();
+      return;
+    }
+    if (act === 'undo-yes') {
+      syncUi = { busy: true, confirmUndo: true }; draw();
+      const r = await syncCtl.undoImport();
+      syncUi = r.ok ? { msg: syncT(L, 'undone') } : { error: r.error === 'offline' ? 'offline' : 'failed' };
+      draw();
+      root.querySelector('#dash-sync [data-sync-act]')?.focus();
+    }
   }
 
   async function manage() {
@@ -379,6 +442,8 @@ export function mountDashboard({ win = window, doc = document } = {}) {
       (box?.querySelector('button') || box)?.focus?.();
       return;
     }
+    const sAct = e.target.closest('[data-sync-act]')?.getAttribute('data-sync-act');
+    if (sAct) { syncAction(sAct); return; }
     const act = e.target.closest('[data-dash-act]')?.getAttribute('data-dash-act');
     if (act === 'retry') load();
     if (act === 'manage') manage();

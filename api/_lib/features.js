@@ -11,8 +11,10 @@
 //              onboarding questionnaires (plan phases C/D)
 //   pro       — the Pro tier for professionals (plan phase F); needs `accounts`
 //   household — the shared household (plan phase E, stage 3a); needs `accounts`
+//   sync      — the planner's data on every device of an account (plan phase D,
+//               package D3); needs `accounts`
 
-export const KNOWN_FEATURES = Object.freeze(['accounts', 'pro', 'household']);
+export const KNOWN_FEATURES = Object.freeze(['accounts', 'pro', 'household', 'sync']);
 
 /** Parse a MP_FEATURES value into the set of enabled, known features. */
 export function parseFeatures(raw) {
@@ -21,7 +23,7 @@ export function parseFeatures(raw) {
     const name = part.trim().toLowerCase();
     if (KNOWN_FEATURES.includes(name)) out.add(name);
   }
-  if (!out.has('accounts')) { out.delete('pro'); out.delete('household'); } // both depend on accounts
+  if (!out.has('accounts')) { out.delete('pro'); out.delete('household'); out.delete('sync'); } // all depend on accounts
   return out;
 }
 

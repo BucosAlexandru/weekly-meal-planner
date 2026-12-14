@@ -229,6 +229,48 @@ Corectat în timpul verificării: mesajul apărea doar sus, departe de butonul a
 
 Ce nu e încă în acest pachet: e-mailul de invitație trimis de server (acum se deschide programul tău de e-mail cu linkul), verificarea pe Preview, aplicarea migrației pe Supabase TEST (cere aprobarea ta). Cardul din „Tabloul meu” e verificat prin teste. În browser, contul de test încă nu terminase chestionarul, așa că s-a putut verifica doar linkul din meniu.
 
+## 3m. Pachetul D3: sincronizarea între dispozitive (14.12.2026, local)
+
+Etapa D3 din plan: planul, istoricul, favoritele, 👍/👎 și cămara sunt aceleași pe toate dispozitivele contului, iar istoricul nu mai are limita de 4 săptămâni (CA-2.4). Doar cu Premium; fără Premium, ce e deja în cont rămâne și se poate citi. Notele ★ rămân în browser (nu fac parte din D3).
+
+**Inclus în plus, pentru regula Q1:** importul sigur din D2. Fără el, sincronizarea ar fi amestecat datele din browser cu cele din cont fără să întrebe. Când un browser cu date proprii intră prima dată în cont, apare întrebarea „Adaugă în cont / Nu acum”. Înainte de import se face o copie completă a datelor din browser. Importul doar adaugă, nu șterge și nu înlocuiește nimic: dacă în cont e deja alt plan, acela rămâne, iar planul din browser ajunge în „Planuri anterioare”. „Anulează importul” merge 30 de zile, o singură dată, și scoate din cont exact ce a adăugat importul; browserul revine byte cu byte la copia de dinainte.
+
+**Baza de date (doar pregătită, NEAPLICATĂ):** `docs/autonomous/reports/staged/V3-D3/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabele `sync_*` care se pot doar citi prin RLS; scrierea trece numai prin funcțiile `sync_pull`, `sync_push`, `sync_undo_import` (SECURITY DEFINER, erori `sync:<cod>`). Conflict pe plan (CA-2.5): câștigă modificarea făcută mai târziu, iar cealaltă e păstrată ca „altă versiune” în istoric (maximum 100). Ștergerea contului le șterge în cascadă; exportul GDPR le include acum (`synced_planner`).
+
+**Server:** `api/sync.js` + `api/_lib/sync.js`, în spatele comutatorului nou `sync` (merge doar împreună cu `accounts`). Fără comutator, ruta răspunde 404, iar pagina oprește sincronizarea după primul răspuns.
+
+**Pagina:** `public/js/sync-core.js` (logica pură), `sync.js` (trimite modificările după ce rămân neschimbate două verificări la rând, adică ~6 s; ia modificările altor dispozitive la 30 s și la revenirea în filă; funcționează fără internet și trimite singur la revenire), `sync-ui.js` (bannerul din planner și cardul „Sincronizare” din „Tabloul meu”), `sync-strings.js` (32 de texte × 14 limbi), `public/css/sync.css`.
+
+| Verificare (server local de test, Postgres în memorie, fără servicii reale) | Rezultat |
+|---|---|
+| Teste noi: baza de date / API / logica pură / două dispozitive cap-coadă / texte și HTML | **PASS** 12/12 · 10/10 · 10/10 · 7/7 · 3/3 |
+| Suita completă (`npm test`), cu `CHROME_PATH` = Chrome | **PASS** – „all suites green” |
+| Dispozitivul A cu plan și favorit propriu: bannerul „Adaugă în cont / Nu acum” | **PASS** |
+| „Adaugă în cont”: copie făcută, browser legat, mesajul cu ce s-a adăugat | **PASS** |
+| Dispozitivul B gol: se leagă fără să întrebe, primește planul (sloturile completate) și favoritul | **PASS** |
+| Plan nou generat pe A → apare singur pe B, cu „Planul s-a actualizat de pe alt dispozitiv.” | **PASS** – B nu trimite nimic înapoi |
+| „Tabloul meu”: cardul cu starea, ultima sincronizare, importul și data până la care se poate anula | **PASS** |
+| „Anulează importul” → întrebare (focus pe „Nu”) → „Da, anulează” | **PASS** – A revine exact la datele de dinainte și oprește sincronizarea; pe B dispare favoritul adus de import, planul schimbat ulterior rămâne |
+| Arabă (RTL), telefon 375 px | **PASS** – fără derulare orizontală |
+| Consola | **PASS** – singurele erori sunt 503 de la `/api/event` (statistici, oprite intenționat pe serverul local) |
+
+Corectat în timpul lucrului:
+- două teste vechi rupte de mine. Ajutorul comun de test punea `p_id` ca uuid, iar gospodăria îl folosește ca număr. Simularea din testul de export nu avea tabelele noi; acum le are, iar testul verifică în plus datele sincronizate;
+- un plan schimbat fără internet era „înghițit” de planul din cont la revenire. Acum conflictul ajunge la server și ambele variante sunt păstrate;
+- textul de după import era confuz.
+
+**Pentru tine (SF-004, restricțiile alimentare):** testul care numără locurile unde aplicația scrie rețete în plan a crescut de la 20 la 21, cu motivarea scrisă în test. Planul venit de pe alt dispozitiv e alegerea ta, nu o propunere a aplicației, la fel ca planul salvat refăcut la încărcare. Dacă aș goli o masă care nu respectă o restricție pornită pe pagina asta, masa s-ar șterge de pe toate dispozitivele. De aceea planul se aplică așa cum e: dacă o restricție e activă și unele mese nu o respectă, apare un avertisment cu numărul lor, în 14 limbi. Am făcut asta în baza autorizației tale pentru V3, dar o marchez pentru confirmarea ta.
+
+**Revizuire independentă (§10.4):** un agent separat, care doar a citit codul. Nu a găsit nicio problemă de securitate: fiecare vede doar datele lui, scrierea cere Premium, iar căile de căutare ale funcțiilor sunt fixate. Nu a găsit nici `.single()` pe tabelul `tokens`, nici texte nesigure în pagină. A găsit patru erori, toate corectate și acoperite de teste noi:
+1. Două file deschise (de exemplu plannerul și „Tabloul meu”) se declanșau una pe alta la nesfârșit și ar fi atins limita de cereri în câteva minute. Acum o filă reacționează la cealaltă doar când se schimbă contul, legarea sau alegerea „Nu acum”.
+2. Un plan golit pierdea mereu un conflict, iar golirea era anulată în tăcere. Acum golirea poartă ora la care a fost făcută și câștigă dacă e mai nouă; cealaltă variantă rămâne în istoric.
+3. O modificare a planului făcută chiar în timpul trimiterii putea fi înlocuită. Acum se păstrează și se trimite la pasul următor.
+4. Importul și anularea lui nu foloseau blocarea comună, iar ce modificai în timpul importului se putea pierde. Acum rulează sub aceeași blocare, iar rezultatul importului se combină cu datele din browser din acel moment.
+
+Suita completă după corecturi: **PASS** („all suites green”); testele sincronizării: 45/45.
+
+Ce nu e încă în acest pachet: aplicarea migrațiilor V3-E1 și V3-D3 pe Supabase TEST (cere aprobarea ta; încercarea pentru E1 a eșuat: conectorul Supabase nu are drepturi, iar browserul nu a putut fi folosit), verificarea pe Preview.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

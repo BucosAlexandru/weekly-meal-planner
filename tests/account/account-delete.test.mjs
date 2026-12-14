@@ -12,7 +12,9 @@ const json = (s, b, h = {}) => new Response(JSON.stringify(b), { status: s, head
 const auth = { codes: new Map(), users: new Map(), sessions: new Map(), deleted: [] };
 let db, objects, order, fail;
 function reset() {
-  db = { tokens: [], events: [], profiles: [], professional_profiles: [], pro_documents: [], consents: [], subscriptions: [], pro_reviews: [] };
+  db = { tokens: [], events: [], profiles: [], professional_profiles: [], pro_documents: [], consents: [], subscriptions: [], pro_reviews: [],
+    // V3-D3 sync tables (the real tables exist only after that migration)
+    sync_plan: [], sync_weeks: [], sync_versions: [], sync_items: [], sync_imports: [] };
   objects = new Set(); order = []; fail = {};
 }
 reset();
@@ -141,6 +143,10 @@ test('export: everything of THIS account, nothing of anyone else, no internal id
   db.pro_documents.push({ user_id: u.id, original_name: 'atestat.pdf', mime: 'application/pdf', size_bytes: 10, created_at: '2026-12-12' });
   db.tokens.push({ email, tier: 'pro', expires_at: 1 }, { email: 'someone@else.org', tier: 'premium', expires_at: 2 });
   db.pro_reviews.push({ user_id: u.id, action: 'verify', reason: null, created_at: '2026-12-12' });
+  db.sync_plan.push({ user_id: u.id, slots: { d1l: { en: 'Sarmale' } }, saved_at: 1, updated_at: '2026-12-13' }, { user_id: other.id, slots: { d1l: { en: 'OtherPlan' } } });
+  db.sync_weeks.push({ user_id: u.id, week: '2026-12-07', slots: {}, removed: false }, { user_id: u.id, week: '2026-11-30', slots: {}, removed: true });
+  db.sync_items.push({ user_id: u.id, kind: 'fav', item: 'en:tacos', val: 'v', active: true }, { user_id: u.id, kind: 'pantry', item: 'salt', val: '', active: true },
+    { user_id: u.id, kind: 'taste', item: '7', val: 'like', active: false }, { user_id: other.id, kind: 'fav', item: 'en:OtherFav', val: 'v', active: true });
   // sign in through the real code flow to get a session token
   const { default: verifyAccess } = await import('../../api/verify-access.js');
   const va = async b => { const res = mkRes(); await quiet(() => verifyAccess({ method: 'POST', body: b, headers: { 'x-forwarded-for': `10.8.0.${++ip}` } }, res)); return res; };
@@ -156,6 +162,12 @@ test('export: everything of THIS account, nothing of anyone else, no internal id
   assert.equal(x.consents.length, 1); assert.equal(x.purchases.length, 1); assert.equal(x.purchases[0].tier, 'pro');
   assert.deepEqual(x.pro_documents.map(d => d.original_name), ['atestat.pdf']);
   assert.equal(x.pro_verification_history.length, 1);
+  // V3-D3: the synced planner data, only live rows, only this account
+  assert.equal(x.synced_planner.current_plan.slots.d1l.en, 'Sarmale');
+  assert.deepEqual(x.synced_planner.history_weeks.map(w => w.week), ['2026-12-07']);
+  assert.deepEqual(x.synced_planner.favorites.map(i => i.item), ['en:tacos']);
+  assert.deepEqual(x.synced_planner.pantry.map(i => i.item), ['salt']);
+  assert.deepEqual(x.synced_planner.likes_dislikes, []);
   const s = JSON.stringify(x);
   assert.doesNotMatch(s, /Other|someone@else|admin_email|object_path/);
 });
