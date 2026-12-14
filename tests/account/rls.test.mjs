@@ -33,8 +33,8 @@ grant execute on all functions in schema auth to anon, authenticated, service_ro
 create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint, token text);
 alter table public.tokens enable row level security;
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- like the preview project (API auto-grant OFF): no default privileges; tokens readable by the server only
+grant all on public.tokens to service_role;
 insert into auth.users values ('${A}', 'a@example.org'), ('${B}', 'b@example.org');
 insert into public.tokens (email, expires_at) values ('a@example.org', null), ('a@example.org', 1700000000);
 `;
@@ -84,8 +84,8 @@ test('profiles: A reads/writes only A; B sees nothing of A; anon sees nothing', 
   assert.equal((await as(db, B, `select * from public.profiles`)).rows.length, 0);
   const upd = await as(db, B, `update public.profiles set display_name='hacked' where user_id=$1 returning 1`, [A]);
   assert.equal(upd.rows.length, 0, 'B cannot update A');
-  const del = await as(db, A, `delete from public.profiles where user_id=$1 returning 1`, [A]);
-  assert.equal(del.rows.length, 0, 'no direct delete, even of your own row (account deletion goes through the API)');
+  // no direct delete, even of your own row (account deletion goes through the API): refused outright (no DELETE privilege)
+  await rejects(as(db, A, `delete from public.profiles where user_id=$1 returning 1`, [A]), /permission denied/);
   await rejects(as(db, 'anon', `select * from public.profiles`), /permission denied/);
   await rejects(as(db, A, `update public.profiles set user_id=$1 where user_id=$2`, [B, A]), /row-level security/);
 });
@@ -148,11 +148,11 @@ test('consents: append-only for the owner; only withdrawal, once', async () => {
 
 test('subscriptions: users read their own, only the server writes', async () => {
   const db = await freshDb();
-  await rejects(as(db, A, `insert into public.subscriptions (user_id, tier) values ($1, 'pro')`, [A]), /row-level security/);
+  await rejects(as(db, A, `insert into public.subscriptions (user_id, tier) values ($1, 'pro')`, [A]), /row-level security|permission denied/);
   await as(db, 'service', `insert into public.subscriptions (user_id, tier, token_email) values ($1, 'premium', 'a@example.org')`, [A]);
   assert.equal((await as(db, A, `select * from public.subscriptions`)).rows.length, 1);
   assert.equal((await as(db, B, `select * from public.subscriptions`)).rows.length, 0);
-  assert.equal((await as(db, A, `update public.subscriptions set tier='pro' returning 1`)).rows.length, 0, 'no user update');
+  await rejects(as(db, A, `update public.subscriptions set tier='pro' returning 1`), /permission denied/); // no user update at all
 });
 
 test('deleting the auth user removes all of their rows (account deletion)', async () => {

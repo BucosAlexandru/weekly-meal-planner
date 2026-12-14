@@ -141,6 +141,35 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 | „Datele mele” în caseta de cont: descărcare JSON (fișier făcut local în browser) și ștergere confirmată cu cod trimis la e-mailul **contului** (nu la unul tastat), în 14 limbi | gata, testat în browser |
 | Suita completă | 791/791 |
 
+## 3i. Constatare la pregătirea Preview (13.12.2026)
+
+`vercel.json` folosește `builds` cu `@vercel/static`: **Vercel nu rulează `npm run build`**, servește `public/` exact cum e comis. Deci comutatorul `MP_FEATURES` are două straturi:
+- **API-urile** (`/api/account`, `/api/pro-*`, `/api/admin-pro`, `verify-access`) citesc `MP_FEATURES` la rulare, din variabilele Vercel ale mediului → corect pe fiecare mediu.
+- **Caseta de pe homepage** e decisă de HTML-ul comis. Ramura `integrare/v3` (și, mai târziu, `main`) se comite cu comutatorul oprit = caseta de producție. Pentru Preview se adaugă **un singur commit doar pe ramura de preview**, generat cu `MP_FEATURES=accounts,pro`. La lansarea în producție, homepage-ul se regenerează cu comutatorul pornit doar când aprobi tu.
+
+Producția nu e afectată: HTML-ul comis are caseta veche, iar fără `MP_FEATURES` API-urile noi răspund 404.
+
+## 3j. Testul cap-coadă pe Preview (14.12.2026, Stripe Sandbox + Supabase TEST)
+
+Mediu: Preview `dpl_2qQQwJ2oNTdiezKt7qp3AkhhoSGf` (ramura `preview/factory-v3-2026-12-01`), Supabase TEST `patjphdnbcmryvugjewe`, Stripe Sandbox. Nimic din producție atins.
+
+| Ce | Rezultat |
+|---|---|
+| Abonament Pro (€10/lună) creat în Stripe Sandbox pentru `v3-pro-1@example.com`, fără card (factură trimisă) | **PASS** – Active. Prima încercare eșuase fără mesaj: „taxă automată” pornită, clientul fără adresă. Refăcut fără taxă automată. |
+| Webhook Stripe → `tokens` în Supabase TEST | **PASS** – rând nou `tier=pro`, `subscription_status=active` |
+| Logare cu cod pe Preview (`verify-access` request → confirm) | **PASS** – 200, sesiune emisă. *Codul nu a fost citit din Mailtrap* (Mailtrap cere verificarea Cloudflare „Verify you are human”, pe care nu o bifăm automat): am pus un cod cunoscut direct în `auth.users` / `auth.one_time_tokens` din TEST (hash sha224 email+cod, ca Supabase Auth). Trimiterea e-mailului a răspuns `sent:true`, dar sosirea lui în Mailtrap **nu** a fost verificată în acest test. |
+| `GET /api/account` pentru contul Pro | **PASS** – `proAccess.active=true`, `pro.status=verified`, `next.screen=dashboard-dietitian` |
+| Caseta de cont (ro) | **PASS** – „Bună, Dr. Test Pro!”, „Pro activ.”, butoanele Profilul meu / Datele mele / Ieși / Ieși de pe toate dispozitivele |
+| Export prin API (`action:'export'`) | **PASS** – 200, `no-store`, `format=meal-planner-account-export`, profil, date Pro, 1 achiziție, 1 document (doar lista), 1 intrare de istoric |
+| Export din „Datele mele” | **PASS** – fișier `meal-planner-data-2026-12-14.json` generat + mesajul „Fișierul cu datele tale a fost descărcat.” (salvarea pe disc interceptată în test) |
+| Ștergere cont Pro cu abonament activ (din interfață) | **PASS** – 409, mesaj „Ai un abonament activ. Anulează-l întâi din „Gestionează abonamentul”, apoi poți șterge contul.”; contul și datele Pro rămân neatinse (verificat în baza TEST) |
+| Ștergere cont fără abonament (`v3-del-1@example.com`: profil Pro în ciornă + 1 PDF încărcat prin URL semnat) | **PASS** – 200 `{deleted:true}`; sesiunea veche → 401; în TEST: 0 rânduri în auth.users, profiles, professional_profiles, pro_documents, consents și **0 fișiere** în Storage `pro-documents` |
+
+Observații (nu blochează):
+- Exportul are câmpul `note` doar în engleză (e un fișier de date, nu text de interfață); de decis dacă îl traducem.
+- `consents` e gol pentru contul Pro de test: declarația Pro e păstrată în `professional_profiles.declaration_at`, nu în `consents`. De confirmat că e intenționat.
+- De verificat separat, când Mailtrap e accesibil fără verificare Cloudflare: sosirea e-mailului cu cod, în cele 14 limbi.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

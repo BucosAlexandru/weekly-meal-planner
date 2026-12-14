@@ -19,6 +19,7 @@ create index if not exists pro_reviews_user_idx on public.pro_reviews (user_id, 
 
 alter table public.pro_reviews enable row level security;
 revoke all on public.pro_reviews from anon, authenticated;
+grant select, insert on public.pro_reviews to service_role; -- explicit (API auto-grant may be off)
 -- no policies: only the service role (which bypasses RLS) reads and inserts
 
 create or replace function public.v3_pro_reviews_append_only() returns trigger

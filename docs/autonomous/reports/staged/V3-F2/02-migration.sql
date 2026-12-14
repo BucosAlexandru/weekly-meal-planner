@@ -43,6 +43,10 @@ create trigger pro_documents_limit before insert on public.pro_documents
 
 alter table public.pro_documents enable row level security;
 revoke all on public.pro_documents from anon;
+-- explicit (API auto-grant may be off): owners read their list; only the server writes
+grant select on public.pro_documents to authenticated;
+grant select, insert, delete on public.pro_documents to service_role;
+revoke truncate, references, trigger on public.pro_documents from authenticated; -- least privilege (TRUNCATE ignores RLS)
 -- the owner of the documents may SEE the list of their own files (names, sizes);
 -- writes happen only through the server, which checks the file first
 drop policy if exists pro_documents_own_select on public.pro_documents;

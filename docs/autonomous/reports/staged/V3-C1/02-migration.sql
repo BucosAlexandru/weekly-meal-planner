@@ -169,6 +169,18 @@ alter table public.subscriptions          enable row level security;
 
 -- no access at all for anonymous visitors
 revoke all on public.profiles, public.professional_profiles, public.consents, public.subscriptions from anon;
+-- Explicit grants: projects with "automatically expose new tables to the API"
+-- turned OFF (the preview project, OP-01) give no privilege by default, so
+-- without these the server and the users would get "permission denied".
+-- RLS (below) still decides WHICH rows; these only allow the statement kinds.
+grant select, insert, update on public.profiles, public.professional_profiles to authenticated;
+grant select, insert, update on public.consents to authenticated;
+grant select on public.subscriptions to authenticated;
+grant all on public.profiles, public.professional_profiles, public.consents, public.subscriptions to service_role;
+-- least privilege: Supabase's default privileges also hand TRUNCATE / REFERENCES /
+-- TRIGGER to `authenticated` (found on the preview project, 13.12.2026);
+-- TRUNCATE ignores RLS, so take them away even though the API cannot issue it.
+revoke truncate, references, trigger on public.profiles, public.professional_profiles, public.consents, public.subscriptions from authenticated;
 
 drop policy if exists profiles_own_select on public.profiles;
 drop policy if exists profiles_own_insert on public.profiles;

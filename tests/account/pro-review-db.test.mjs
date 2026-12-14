@@ -22,8 +22,8 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint);
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- like the preview project (API auto-grant OFF): no default privileges; tokens readable by the server only
+grant all on public.tokens to service_role;
 insert into auth.users values ('${A}', 'a@example.org'), ('${B}', 'b@example.org');`;
 
 async function fresh() {
@@ -87,8 +87,10 @@ test('users cannot call the review function nor read or write the audit log', as
 test('the audit log is append-only, even for the server; account deletion still removes it', async () => {
   const db = await fresh();
   await review(db, 'service', A, 'verify');
-  await assert.rejects(as(db, 'service', `update public.pro_reviews set reason = 'edited'`), /append-only/);
-  await assert.rejects(as(db, 'service', `delete from public.pro_reviews`), /append-only/);
+  // refused twice over: no UPDATE/DELETE privilege for the server, and the append-only trigger
+  await assert.rejects(as(db, 'service', `update public.pro_reviews set reason = 'edited'`), /append-only|permission denied/);
+  await assert.rejects(as(db, 'service', `delete from public.pro_reviews`), /append-only|permission denied/);
+  await assert.rejects(db.query(`update public.pro_reviews set reason = 'edited'`), /append-only/, 'even the table owner hits the trigger');
   await db.query(`delete from auth.users where id = $1`, [A]);
   assert.equal((await db.query(`select count(*)::int n from public.pro_reviews`)).rows[0].n, 0, 'GDPR erasure cascades');
 });

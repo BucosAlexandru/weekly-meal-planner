@@ -23,8 +23,8 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint);
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- like the preview project (API auto-grant OFF): no default privileges; tokens readable by the server only
+grant all on public.tokens to service_role;
 insert into auth.users values ('${A}', 'a@example.org'), ('${B}', 'b@example.org');`;
 
 async function fresh() { const db = new PGlite(); await db.exec(STUB); await db.exec(C1); await db.exec(F2); return db; }
@@ -55,7 +55,7 @@ test('only the server writes; a professional sees only their own list', async ()
   await ins(db, 'service', A, doc(A, 1)); await ins(db, 'service', B, doc(B, 2));
   assert.equal((await as(db, A, `select * from public.pro_documents`)).rows.length, 1);
   assert.equal((await as(db, B, `select object_path from public.pro_documents`)).rows[0].object_path, doc(B, 2));
-  assert.equal((await as(db, A, `delete from public.pro_documents returning 1`)).rows.length, 0, 'no user delete');
+  await assert.rejects(as(db, A, `delete from public.pro_documents returning 1`), /permission denied/, 'no user delete');
   await assert.rejects(as(db, 'anon', `select * from public.pro_documents`), /permission denied/);
 });
 
