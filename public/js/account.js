@@ -37,6 +37,9 @@ export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+/** The V3 user dashboard (public/cont/), opened in the page language. */
+export const dashboardHref = L => `/cont/?lang=${encodeURIComponent(acctLang(L))}`;
+
 export function formatDate(ms, lang) {
   try { return new Date(ms).toLocaleDateString(acctLang(lang), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return new Date(ms).toISOString().slice(0, 10); }
 }
@@ -243,9 +246,12 @@ export function renderDialog(dlg, account, lang) {
     html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(p.display_name ? acctT(L, 'hello', { name: p.display_name }) : acctT(L, 'helloAnon'))}</h2>`
       + `<p class="acct-lead">${esc(statusLine(account, L))}</p>`
       + (isPro ? '' : `<h3 class="acct-sub">${esc(acctT(L, 'aboutTitle'))}</h3><ul class="acct-about">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`)
-      + `<p class="pr-small">${esc(acctT(L, isPro ? 'proDashSoon' : 'dashSoon'))}</p>`
+      + (isPro ? `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` : '')
       + `<div class="acct-nav">${isPro ? '<span></span>' : `<button type="button" class="pr-link" data-acct-act="edit">${esc(acctT(L, 'editProfile'))}</button>`}`
-      + `<button type="button" class="btn btn-verify" data-acct-act="planner">${esc(acctT(L, 'openPlanner'))}</button></div>`;
+      + (isPro
+        ? `<button type="button" class="btn btn-verify" data-acct-act="planner">${esc(acctT(L, 'openPlanner'))}</button>`
+        : `<a class="btn btn-verify" href="${esc(dashboardHref(L))}">${esc(acctT(L, 'dashOpen'))}</a>`)
+      + `</div>`;
   }
   return close + html;
 }
@@ -722,7 +728,16 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       },
       ...hooks,
     } });
-  const back = new URLSearchParams(win.location?.search || '').get('pro');
-  ctl.init().then(() => { if (back === 'success' && ctl.state.view === 'in') ctl.notePaid(); });
+  const params = new URLSearchParams(win.location?.search || '');
+  const back = params.get('pro');
+  // ?acct=edit: the dashboard's "Edit" link opens the profile questionnaire here
+  const wantsEdit = params.get('acct') === 'edit';
+  ctl.init().then(() => {
+    if (back === 'success' && ctl.state.view === 'in') ctl.notePaid();
+    if (wantsEdit) {
+      try { const u = new win.URL(win.location.href); u.searchParams.delete('acct'); win.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (_) { /* old browser */ }
+      if (ctl.state.view === 'in' && String(ctl.state.account?.next?.screen || '').startsWith('dashboard-') && ctl.state.account?.profile?.kind !== 'pro') ctl.edit();
+    }
+  });
   return ctl;
 }

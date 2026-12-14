@@ -7435,6 +7435,43 @@ if (verifyBtn && emailInput && resultDiv) {
     }, 300);
   }
 
+  // ---------- ?history= deep link (V3 dashboard "Use again", /cont/) --------
+  // Same path as the planner's own "Use again" button (PL-002): identity
+  // first, hard restrictions respected, one undo step with a toast. Runs after
+  // the stored plan is restored, so the undo brings that plan back.
+  const historyParam = new URLSearchParams(window.location.search).get('history');
+  if (historyParam && !mealParam && !autoplanParam) {
+    setTimeout(async () => {
+      try {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(historyParam) && (window._planMode || 'week') === 'week') {
+          await ensureMainRecipes();
+          if (window._pwRestorePromise) { try { await window._pwRestorePromise; } catch (_) {} }
+          await applyHistoryWeek(historyParam);
+          // Same target as the ?meal= link. Sections above the planner can
+          // still grow after this (images, lazy blocks), which leaves a
+          // smooth scroll short; one instant correction once things settle,
+          // skipped if the visitor has scrolled on their own meanwhile.
+          const target = () => document.getElementById('plan-table')?.closest('section') || document.getElementById('planner-heading');
+          target()?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          let moved = false;
+          const mark = () => { moved = true; };
+          window.addEventListener('wheel', mark, { once: true, passive: true });
+          window.addEventListener('touchmove', mark, { once: true, passive: true });
+          window.addEventListener('keydown', mark, { once: true });
+          setTimeout(() => {
+            const t = target();
+            const top = t ? t.getBoundingClientRect().top : 0;
+            if (t && !moved && (top < -8 || top > 120)) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }, 1200);
+        }
+      } finally {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('history');
+        window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+      }
+    }, 300);
+  }
+
   // ---------- plan cart (BRAIN spec §9.1d — filled on recipe/hub pages) ------
   // plan-cart.min.js (recipe + cuisine hub pages) persists picked recipes in
   // localStorage as [{ en: <EN name>, display: <localized name> }]. On planner
@@ -7444,7 +7481,7 @@ if (verifyBtn && emailInput && resultDiv) {
   // skip pouring this load so the two flows never fight over the same slots
   // (the cart stays intact for the next plain visit).
   (function consumePlanCart() {
-    if (mealParam || autoplanParam) return;
+    if (mealParam || autoplanParam || historyParam) return;
     if ((window._planMode || 'week') !== 'week') return;
     let items;
     try { items = JSON.parse(localStorage.getItem('mp:plan-cart')); } catch (_) { return; }

@@ -170,6 +170,33 @@ Observații (nu blochează):
 - `consents` e gol pentru contul Pro de test: declarația Pro e păstrată în `professional_profiles.declaration_at`, nu în `consents`. De confirmat că e intenționat.
 - De verificat separat, când Mailtrap e accesibil fără verificare Cloudflare: sosirea e-mailului cu cod, în cele 14 limbi.
 
+## 3k. Pachetul D4: tabloul de bord al utilizatorului (14.12.2026, local)
+
+Pagina nouă `/cont/` (nelistată: `noindex,nofollow`, nu apare în sitemap) după macheta aprobată `docs/mockups/v3/dashboard-utilizator.html`. Serverul decide cine o vede (`/api/account` cu sesiunea vizitatorului); datele planului vin din browser (aceleași chei ca plannerul: `mp:plan`, `mp:plan-history`, `mp:ratings`, `mp:household`, `mp:pantry`), iar pagina spune deschis că sincronizarea între dispozitive vine într-o etapă următoare (D3).
+
+Fișiere: `public/cont/index.html`, `public/css/dashboard.css`, `public/js/dashboard.js` (pagina), `public/js/dashboard-core.js` (calcule, fără DOM), `public/js/dashboard-strings.js` (14 limbi), `tests/account/dashboard.test.mjs` (24 de teste). Modificate: `account.js` / `account-strings.js` (butonul „Deschide tabloul meu” în locul „vine în curând”; `?acct=edit` deschide chestionarul), `app.js` (`?history=AAAA-LL-ZZ` reaplică o săptămână veche prin aceeași funcție ca butonul „Planuri anterioare”, cu „Anulează”).
+
+Ce arată: salutul și masa de azi, 4 indicatori (mese planificate, timp mediu față de limita ta, cost estimat față de buget, rețete de evaluat), azi (prânz + cină), săptămâna pe 7 zile, „Cum a fost?” (stele + „N-am gătit-o”), ultimele meniuri cu „Folosește din nou”, lista de cumpărături (primele 6 produse, pe raioane), „Ce știe aplicația despre tine” cu „Modifică”, abonamentul Premium cu „Gestionează abonamentul”.
+
+Reguli de onestitate: costul apare mereu ca „estimat, nu garantat”; bara de buget apare doar când moneda bugetului e cea afișată și toate mesele au preț (altfel nu pretindem un procent); eticheta „vegan” neverificată nu se afișează; rețetele din setul „buget” nu primesc link (nu au pagină).
+
+| Verificare (server local de test, API simulat, fără servicii reale) | Rezultat |
+|---|---|
+| Teste automate noi (`dashboard.test.mjs`) | **PASS** 24/24 – texte în 14 limbi, calcule, toate stările, escapare, link-uri |
+| Suita completă (`node --test tests/`, cu Chrome pentru PDF) | **PASS** 815/815 |
+| Desktop 1280 px (ro), cont Premium cu plan de 13 mese + 2 săptămâni în istoric | **PASS** – toate secțiunile din machetă, imagini reale din catalog |
+| Telefon 390 px (ro, ar) | **PASS** – fără derulare orizontală; săptămâna se derulează lateral; antetul pe un rând (după o corectură) |
+| Arabă (RTL) | **PASS** – pagina oglindită, săgețile întoarse, sigla rămâne „Meal-Planner.ro” (corectat: apărea „ro. Meal-Planner”) |
+| Stele: notare + „N-am gătit-o” | **PASS** – nota se salvează în `mp:ratings`, apare confirmarea, urmează rețeta următoare, focusul trece pe ea |
+| Stările fără tablou (ar): deconectat, funcție oprită (404), eroare server, fără Premium, înscriere neterminată, cont Pro | **PASS** – titlu, mesaj și buton potrivit pentru fiecare |
+| Intrare din caseta de cont (ro): „Deschide tabloul meu” → `/cont/?lang=ro` | **PASS** |
+| „Folosește din nou” → plannerul cu săptămâna 7–13 dec. pusă înapoi + „Anulează” | **PASS** – cele 13 mese reaplicate; „Anulează” readuce exact planul anterior; adresa se curăță. Corectat: derularea se oprea deasupra plannerului |
+| „Modifică” → chestionarul deschis, cu datele deja completate | **PASS** |
+| Consola paginii `/cont/` | **PASS** – 0 erori (singurele 404 sunt `/api/event`, statistica, pe care serverul local nu o simulează) |
+| Pagina principală cu comutatorul oprit | **neschimbată** – caseta de cont nu apare; tabloul răspunde „nu e disponibil încă” |
+
+Ce nu e încă în acest pachet (pachete separate din plan): sincronizarea pe server (D3), recomandarea + nota privată la evaluare (D5), tabloul gospodăriei cu invitații și vot (E), tablourile dietetician / antrenor (F2–F5) – conturile Pro văd deocamdată mesajul că tabloul lor vine cu pilotul Pro. Pe Preview nu a fost încă verificat (cere publicarea ramurii de Preview).
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

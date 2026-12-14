@@ -46,7 +46,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Abonamentul Pro a expirat', renewTitle: 'Abonamentul Premium a expirat', renewLead: 'Profilul și preferințele tale sunt păstrate. Poți continua gratuit.', renew: 'Reînnoiesc', continueFree: 'Continui gratuit',
     aboutTitle: 'Ce știe aplicația despre tine', aboutSelf: 'Gătești doar pentru tine.', aboutFamily: 'Familie: {a} adulți, {c} copii.', aboutGoals: 'Obiective: {list}.',
     aboutTime: 'Timp maxim: {n} min.', aboutBudget: 'Buget: {n} {cur} pe săptămână.', aboutCity: 'Localitatea: {city}.', editProfile: 'Modific profilul', openPlanner: 'Deschide plannerul',
-    dashSoon: 'Dashboard-ul complet vine în pachetul următor.', proDashSoon: 'Dashboard-ul de lucru cu clienții vine în pachetul următor.',
+    dashOpen: 'Deschide tabloul meu', proDashSoon: 'Dashboard-ul de lucru cu clienții vine în pachetul următor.',
     myData: 'Datele mele', dataTitle: 'Datele tale', dataLead: 'Poți descărca oricând tot ce știm despre tine sau poți șterge contul.', exportBtn: 'Descarcă datele mele (JSON)', exportReady: 'Fișierul cu datele tale a fost descărcat.', deleteTitle: 'Șterge contul', deleteLead: 'Se șterg definitiv profilul, preferințele, consimțămintele, datele Pro și documentele încărcate. Evidența plăților rămâne la Stripe, cum cere legea contabilă.', deleteSend: 'Trimite codul de confirmare', deleteCodeLead: 'Am trimis un cod la {email}. Scrie-l ca să confirmi ștergerea definitivă.', deleteConfirm: 'Șterge definitiv contul', deleteActive: 'Ai un abonament activ. Anulează-l întâi din „Gestionează abonamentul”, apoi poți șterge contul.', deleted: 'Contul tău a fost șters.',
   },
   en: {
@@ -86,7 +86,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Your Pro subscription has expired', renewTitle: 'Your Premium subscription has expired', renewLead: 'Your profile and preferences are kept. You can continue for free.', renew: 'Renew', continueFree: 'Continue for free',
     aboutTitle: 'What the app knows about you', aboutSelf: 'You cook just for yourself.', aboutFamily: 'Family: {a} adults, {c} children.', aboutGoals: 'Goals: {list}.',
     aboutTime: 'Maximum time: {n} min.', aboutBudget: 'Budget: {n} {cur} a week.', aboutCity: 'Town: {city}.', editProfile: 'Edit my profile', openPlanner: 'Open the planner',
-    dashSoon: 'The full dashboard comes in the next package.', proDashSoon: 'The client dashboard comes in the next package.',
+    dashOpen: 'Open my dashboard', proDashSoon: 'The client dashboard comes in the next package.',
     myData: 'My data', dataTitle: 'Your data', dataLead: 'You can download everything we hold about you at any time, or delete your account.', exportBtn: 'Download my data (JSON)', exportReady: 'The file with your data has been downloaded.', deleteTitle: 'Delete my account', deleteLead: 'Your profile, preferences, consents, Pro details and uploaded documents are deleted for good. Payment records stay with Stripe, as accounting law requires.', deleteSend: 'Send the confirmation code', deleteCodeLead: 'We sent a code to {email}. Enter it to confirm the permanent deletion.', deleteConfirm: 'Delete my account for good', deleteActive: 'You have an active subscription. Cancel it first under “Manage subscription”, then you can delete the account.', deleted: 'Your account has been deleted.',
   },
   es: {
@@ -126,7 +126,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Tu suscripción Pro ha caducado', renewTitle: 'Tu suscripción Premium ha caducado', renewLead: 'Tu perfil y tus preferencias se conservan. Puedes seguir gratis.', renew: 'Renovar', continueFree: 'Seguir gratis',
     aboutTitle: 'Lo que la aplicación sabe de ti', aboutSelf: 'Cocinas solo para ti.', aboutFamily: 'Familia: {a} adultos, {c} niños.', aboutGoals: 'Objetivos: {list}.',
     aboutTime: 'Tiempo máximo: {n} min.', aboutBudget: 'Presupuesto: {n} {cur} a la semana.', aboutCity: 'Localidad: {city}.', editProfile: 'Modificar mi perfil', openPlanner: 'Abrir el planificador',
-    dashSoon: 'El panel completo llega en el próximo paquete.', proDashSoon: 'El panel de trabajo con clientes llega en el próximo paquete.',
+    dashOpen: 'Abrir mi panel', proDashSoon: 'El panel de trabajo con clientes llega en el próximo paquete.',
     myData: 'Mis datos', dataTitle: 'Tus datos', dataLead: 'Puedes descargar en cualquier momento todo lo que sabemos de ti o eliminar tu cuenta.', exportBtn: 'Descargar mis datos (JSON)', exportReady: 'Se ha descargado el archivo con tus datos.', deleteTitle: 'Eliminar mi cuenta', deleteLead: 'Se eliminan definitivamente tu perfil, preferencias, consentimientos, datos Pro y documentos subidos. Los registros de pago quedan en Stripe, como exige la ley contable.', deleteSend: 'Enviar el código de confirmación', deleteCodeLead: 'Hemos enviado un código a {email}. Escríbelo para confirmar la eliminación definitiva.', deleteConfirm: 'Eliminar mi cuenta definitivamente', deleteActive: 'Tienes una suscripción activa. Cancélala primero en «Gestionar la suscripción» y luego podrás eliminar la cuenta.', deleted: 'Tu cuenta se ha eliminado.',
   },
   fr: {
@@ -166,7 +166,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Votre abonnement Pro a expiré', renewTitle: 'Votre abonnement Premium a expiré', renewLead: 'Votre profil et vos préférences sont conservés. Vous pouvez continuer gratuitement.', renew: 'Renouveler', continueFree: 'Continuer gratuitement',
     aboutTitle: 'Ce que l’application sait de vous', aboutSelf: 'Vous cuisinez juste pour vous.', aboutFamily: 'Famille : {a} adultes, {c} enfants.', aboutGoals: 'Objectifs : {list}.',
     aboutTime: 'Temps maximal : {n} min.', aboutBudget: 'Budget : {n} {cur} par semaine.', aboutCity: 'Localité : {city}.', editProfile: 'Modifier mon profil', openPlanner: 'Ouvrir le planificateur',
-    dashSoon: 'Le tableau de bord complet arrive dans le prochain lot.', proDashSoon: 'Le tableau de bord clients arrive dans le prochain lot.',
+    dashOpen: 'Ouvrir mon tableau de bord', proDashSoon: 'Le tableau de bord clients arrive dans le prochain lot.',
     myData: 'Mes données', dataTitle: 'Vos données', dataLead: 'Vous pouvez à tout moment télécharger tout ce que nous savons de vous, ou supprimer votre compte.', exportBtn: 'Télécharger mes données (JSON)', exportReady: 'Le fichier contenant vos données a été téléchargé.', deleteTitle: 'Supprimer mon compte', deleteLead: 'Votre profil, vos préférences, vos consentements, vos données Pro et vos documents sont supprimés définitivement. Les justificatifs de paiement restent chez Stripe, comme l’exige la loi comptable.', deleteSend: 'Envoyer le code de confirmation', deleteCodeLead: 'Nous avons envoyé un code à {email}. Saisissez-le pour confirmer la suppression définitive.', deleteConfirm: 'Supprimer définitivement mon compte', deleteActive: 'Vous avez un abonnement actif. Résiliez-le d’abord dans « Gérer l’abonnement », puis vous pourrez supprimer le compte.', deleted: 'Votre compte a été supprimé.',
   },
   de: {
@@ -206,7 +206,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Dein Pro-Abo ist abgelaufen', renewTitle: 'Dein Premium-Abo ist abgelaufen', renewLead: 'Profil und Vorlieben bleiben erhalten. Du kannst kostenlos weitermachen.', renew: 'Verlängern', continueFree: 'Kostenlos weiter',
     aboutTitle: 'Was die App über dich weiß', aboutSelf: 'Du kochst nur für dich.', aboutFamily: 'Familie: {a} Erwachsene, {c} Kinder.', aboutGoals: 'Ziele: {list}.',
     aboutTime: 'Maximale Zeit: {n} Min.', aboutBudget: 'Budget: {n} {cur} pro Woche.', aboutCity: 'Ort: {city}.', editProfile: 'Profil ändern', openPlanner: 'Planer öffnen',
-    dashSoon: 'Das vollständige Dashboard kommt im nächsten Paket.', proDashSoon: 'Das Klienten-Dashboard kommt im nächsten Paket.',
+    dashOpen: 'Mein Dashboard öffnen', proDashSoon: 'Das Klienten-Dashboard kommt im nächsten Paket.',
     myData: 'Meine Daten', dataTitle: 'Deine Daten', dataLead: 'Du kannst jederzeit alles herunterladen, was wir über dich speichern, oder dein Konto löschen.', exportBtn: 'Meine Daten herunterladen (JSON)', exportReady: 'Die Datei mit deinen Daten wurde heruntergeladen.', deleteTitle: 'Konto löschen', deleteLead: 'Profil, Vorlieben, Einwilligungen, Pro-Angaben und hochgeladene Dokumente werden endgültig gelöscht. Zahlungsbelege bleiben bei Stripe, wie es das Buchhaltungsrecht verlangt.', deleteSend: 'Bestätigungscode senden', deleteCodeLead: 'Wir haben einen Code an {email} gesendet. Gib ihn ein, um das endgültige Löschen zu bestätigen.', deleteConfirm: 'Konto endgültig löschen', deleteActive: 'Du hast ein aktives Abo. Kündige es zuerst unter „Abo verwalten“, dann kannst du das Konto löschen.', deleted: 'Dein Konto wurde gelöscht.',
   },
   pt: {
@@ -246,7 +246,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'A sua assinatura Pro expirou', renewTitle: 'A sua assinatura Premium expirou', renewLead: 'O seu perfil e preferências são mantidos. Pode continuar gratuitamente.', renew: 'Renovar', continueFree: 'Continuar grátis',
     aboutTitle: 'O que a aplicação sabe sobre si', aboutSelf: 'Cozinha só para si.', aboutFamily: 'Família: {a} adultos, {c} crianças.', aboutGoals: 'Objetivos: {list}.',
     aboutTime: 'Tempo máximo: {n} min.', aboutBudget: 'Orçamento: {n} {cur} por semana.', aboutCity: 'Localidade: {city}.', editProfile: 'Alterar o perfil', openPlanner: 'Abrir o planeador',
-    dashSoon: 'O painel completo chega no próximo pacote.', proDashSoon: 'O painel de trabalho com clientes chega no próximo pacote.',
+    dashOpen: 'Abrir o meu painel', proDashSoon: 'O painel de trabalho com clientes chega no próximo pacote.',
     myData: 'Os meus dados', dataTitle: 'Os seus dados', dataLead: 'Pode descarregar a qualquer momento tudo o que sabemos sobre si, ou apagar a sua conta.', exportBtn: 'Descarregar os meus dados (JSON)', exportReady: 'O ficheiro com os seus dados foi descarregado.', deleteTitle: 'Apagar a minha conta', deleteLead: 'O perfil, as preferências, os consentimentos, os dados Pro e os documentos carregados são apagados definitivamente. Os registos de pagamento ficam na Stripe, como exige a lei contabilística.', deleteSend: 'Enviar o código de confirmação', deleteCodeLead: 'Enviámos um código para {email}. Escreva-o para confirmar a eliminação definitiva.', deleteConfirm: 'Apagar a conta definitivamente', deleteActive: 'Tem uma assinatura ativa. Cancele-a primeiro em «Gerir a assinatura» e depois pode apagar a conta.', deleted: 'A sua conta foi apagada.',
   },
   ru: {
@@ -286,7 +286,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Срок подписки Pro истёк', renewTitle: 'Срок подписки Premium истёк', renewLead: 'Профиль и предпочтения сохранены. Можно продолжить бесплатно.', renew: 'Продлить', continueFree: 'Продолжить бесплатно',
     aboutTitle: 'Что приложение знает о вас', aboutSelf: 'Вы готовите только для себя.', aboutFamily: 'Семья: взрослых — {a}, детей — {c}.', aboutGoals: 'Цели: {list}.',
     aboutTime: 'Максимальное время: {n} мин.', aboutBudget: 'Бюджет: {n} {cur} в неделю.', aboutCity: 'Населённый пункт: {city}.', editProfile: 'Изменить профиль', openPlanner: 'Открыть планировщик',
-    dashSoon: 'Полная панель появится в следующем пакете.', proDashSoon: 'Панель работы с клиентами появится в следующем пакете.',
+    dashOpen: 'Открыть мою панель', proDashSoon: 'Панель работы с клиентами появится в следующем пакете.',
     myData: 'Мои данные', dataTitle: 'Ваши данные', dataLead: 'Вы можете в любой момент скачать всё, что мы о вас храним, или удалить аккаунт.', exportBtn: 'Скачать мои данные (JSON)', exportReady: 'Файл с вашими данными скачан.', deleteTitle: 'Удалить аккаунт', deleteLead: 'Профиль, предпочтения, согласия, данные Pro и загруженные документы удаляются безвозвратно. Платёжные записи остаются в Stripe, как требует закон о бухгалтерском учёте.', deleteSend: 'Отправить код подтверждения', deleteCodeLead: 'Мы отправили код на {email}. Введите его, чтобы подтвердить окончательное удаление.', deleteConfirm: 'Удалить аккаунт навсегда', deleteActive: 'У вас есть активная подписка. Сначала отмените её в разделе «Управлять подпиской», затем можно удалить аккаунт.', deleted: 'Ваш аккаунт удалён.',
   },
   ar: {
@@ -326,7 +326,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'انتهى اشتراك Pro', renewTitle: 'انتهى اشتراك Premium', renewLead: 'ملفك وتفضيلاتك محفوظة. يمكنك المتابعة مجانًا.', renew: 'تجديد', continueFree: 'المتابعة مجانًا',
     aboutTitle: 'ما يعرفه التطبيق عنك', aboutSelf: 'تطبخ لنفسك فقط.', aboutFamily: 'العائلة: {a} بالغين، {c} أطفال.', aboutGoals: 'الأهداف: {list}.',
     aboutTime: 'أقصى وقت: {n} دقيقة.', aboutBudget: 'الميزانية: {n} {cur} أسبوعيًا.', aboutCity: 'المدينة: {city}.', editProfile: 'تعديل ملفي', openPlanner: 'افتح المخطط',
-    dashSoon: 'تأتي لوحة التحكم الكاملة في الحزمة التالية.', proDashSoon: 'تأتي لوحة العمل مع العملاء في الحزمة التالية.',
+    dashOpen: 'افتح لوحتي', proDashSoon: 'تأتي لوحة العمل مع العملاء في الحزمة التالية.',
     myData: 'بياناتي', dataTitle: 'بياناتك', dataLead: 'يمكنك في أي وقت تنزيل كل ما نحتفظ به عنك أو حذف حسابك.', exportBtn: 'تنزيل بياناتي (JSON)', exportReady: 'تم تنزيل الملف الذي يحتوي على بياناتك.', deleteTitle: 'حذف الحساب', deleteLead: 'يُحذف نهائيًا ملفك وتفضيلاتك وموافقاتك وبيانات Pro والمستندات المرفوعة. تبقى سجلات الدفع لدى Stripe كما يقتضي قانون المحاسبة.', deleteSend: 'أرسل رمز التأكيد', deleteCodeLead: 'أرسلنا رمزًا إلى {email}. اكتبه لتأكيد الحذف النهائي.', deleteConfirm: 'احذف الحساب نهائيًا', deleteActive: 'لديك اشتراك فعّال. ألغِه أولًا من «إدارة الاشتراك»، ثم يمكنك حذف الحساب.', deleted: 'تم حذف حسابك.',
   },
   zh: {
@@ -366,7 +366,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: '你的 Pro 订阅已到期', renewTitle: '你的 Premium 订阅已到期', renewLead: '你的资料和偏好仍会保留，你可以继续免费使用。', renew: '续订', continueFree: '继续免费使用',
     aboutTitle: '应用了解的你', aboutSelf: '你只为自己做饭。', aboutFamily: '家庭：{a} 位成人，{c} 位儿童。', aboutGoals: '目标：{list}。',
     aboutTime: '最长时间：{n} 分钟。', aboutBudget: '预算：每周 {n} {cur}。', aboutCity: '城市：{city}。', editProfile: '修改资料', openPlanner: '打开计划工具',
-    dashSoon: '完整的控制面板将在下一个版本推出。', proDashSoon: '客户工作面板将在下一个版本推出。',
+    dashOpen: '打开我的面板', proDashSoon: '客户工作面板将在下一个版本推出。',
     myData: '我的数据', dataTitle: '你的数据', dataLead: '你可以随时下载我们保存的关于你的全部数据，或删除账户。', exportBtn: '下载我的数据（JSON）', exportReady: '包含你数据的文件已下载。', deleteTitle: '删除账户', deleteLead: '你的资料、偏好、同意记录、Pro 资料和已上传的文件将被永久删除。付款记录按会计法规定保留在 Stripe。', deleteSend: '发送确认码', deleteCodeLead: '我们已向 {email} 发送验证码。输入验证码以确认永久删除。', deleteConfirm: '永久删除账户', deleteActive: '你有正在生效的订阅。请先在“管理订阅”中取消，然后才能删除账户。', deleted: '你的账户已删除。',
   },
   ja: {
@@ -406,7 +406,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Pro の購読期限が切れました', renewTitle: 'Premium の購読期限が切れました', renewLead: 'プロフィールと好みは保存されています。無料で続けられます。', renew: '更新する', continueFree: '無料で続ける',
     aboutTitle: 'アプリが把握しているあなたの情報', aboutSelf: '自分だけのために料理します。', aboutFamily: '家族：大人 {a} 人、子ども {c} 人。', aboutGoals: '目標：{list}。',
     aboutTime: '最大時間：{n} 分。', aboutBudget: '予算：週 {n} {cur}。', aboutCity: '市区町村：{city}。', editProfile: 'プロフィールを変更', openPlanner: 'プランナーを開く',
-    dashSoon: '完全なダッシュボードは次のパッケージで提供します。', proDashSoon: 'クライアント用ダッシュボードは次のパッケージで提供します。',
+    dashOpen: 'マイダッシュボードを開く', proDashSoon: 'クライアント用ダッシュボードは次のパッケージで提供します。',
     myData: 'マイデータ', dataTitle: 'あなたのデータ', dataLead: '保存しているあなたのデータはいつでもすべてダウンロードでき、アカウントを削除することもできます。', exportBtn: 'データをダウンロード（JSON）', exportReady: 'データのファイルをダウンロードしました。', deleteTitle: 'アカウントを削除', deleteLead: 'プロフィール、好み、同意、Pro の情報、アップロードした書類は完全に削除されます。支払い記録は会計法に従い Stripe に残ります。', deleteSend: '確認コードを送信', deleteCodeLead: '{email} にコードを送りました。完全に削除するにはコードを入力してください。', deleteConfirm: 'アカウントを完全に削除', deleteActive: '有効な購読があります。まず「サブスクリプションを管理」で解約してから、アカウントを削除してください。', deleted: 'アカウントを削除しました。',
   },
   hi: {
@@ -446,7 +446,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'आपकी Pro सदस्यता खत्म हो गई है', renewTitle: 'आपकी Premium सदस्यता खत्म हो गई है', renewLead: 'आपकी प्रोफ़ाइल और पसंद सुरक्षित हैं। आप मुफ़्त में जारी रख सकते हैं।', renew: 'नवीनीकरण करें', continueFree: 'मुफ़्त में जारी रखें',
     aboutTitle: 'ऐप आपके बारे में क्या जानता है', aboutSelf: 'आप सिर्फ़ अपने लिए खाना बनाते हैं।', aboutFamily: 'परिवार: {a} वयस्क, {c} बच्चे।', aboutGoals: 'लक्ष्य: {list}।',
     aboutTime: 'अधिकतम समय: {n} मिनट।', aboutBudget: 'बजट: {n} {cur} प्रति सप्ताह।', aboutCity: 'शहर: {city}।', editProfile: 'प्रोफ़ाइल बदलें', openPlanner: 'प्लानर खोलें',
-    dashSoon: 'पूरा डैशबोर्ड अगले पैकेज में आएगा।', proDashSoon: 'क्लाइंट्स वाला डैशबोर्ड अगले पैकेज में आएगा।',
+    dashOpen: 'मेरा डैशबोर्ड खोलें', proDashSoon: 'क्लाइंट्स वाला डैशबोर्ड अगले पैकेज में आएगा।',
     myData: 'मेरा डेटा', dataTitle: 'आपका डेटा', dataLead: 'आप कभी भी हमारे पास मौजूद अपना पूरा डेटा डाउनलोड कर सकते हैं या खाता हटा सकते हैं।', exportBtn: 'मेरा डेटा डाउनलोड करें (JSON)', exportReady: 'आपके डेटा वाली फ़ाइल डाउनलोड हो गई।', deleteTitle: 'खाता हटाएँ', deleteLead: 'आपकी प्रोफ़ाइल, पसंद, सहमतियाँ, Pro जानकारी और अपलोड किए दस्तावेज़ स्थायी रूप से हट जाते हैं। भुगतान रिकॉर्ड लेखा क़ानून के अनुसार Stripe के पास रहते हैं।', deleteSend: 'पुष्टि कोड भेजें', deleteCodeLead: 'हमने {email} पर कोड भेजा है। स्थायी रूप से हटाने की पुष्टि के लिए इसे लिखें।', deleteConfirm: 'खाता स्थायी रूप से हटाएँ', deleteActive: 'आपकी सदस्यता सक्रिय है। पहले “सदस्यता प्रबंधित करें” में इसे रद्द करें, फिर खाता हटा सकते हैं।', deleted: 'आपका खाता हटा दिया गया है।',
   },
   tr: {
@@ -486,7 +486,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Pro aboneliğinin süresi doldu', renewTitle: 'Premium aboneliğinin süresi doldu', renewLead: 'Profilin ve tercihlerin saklanıyor. Ücretsiz devam edebilirsin.', renew: 'Yenile', continueFree: 'Ücretsiz devam et',
     aboutTitle: 'Uygulamanın senin hakkında bildikleri', aboutSelf: 'Sadece kendin için yemek yapıyorsun.', aboutFamily: 'Aile: {a} yetişkin, {c} çocuk.', aboutGoals: 'Hedefler: {list}.',
     aboutTime: 'En uzun süre: {n} dk.', aboutBudget: 'Bütçe: haftada {n} {cur}.', aboutCity: 'Şehir: {city}.', editProfile: 'Profilimi değiştir', openPlanner: 'Planlayıcıyı aç',
-    dashSoon: 'Tam kontrol paneli bir sonraki pakette geliyor.', proDashSoon: 'Danışan paneli bir sonraki pakette geliyor.',
+    dashOpen: 'Panelimi aç', proDashSoon: 'Danışan paneli bir sonraki pakette geliyor.',
     myData: 'Verilerim', dataTitle: 'Verilerin', dataLead: 'Hakkında tuttuğumuz her şeyi istediğin zaman indirebilir ya da hesabını silebilirsin.', exportBtn: 'Verilerimi indir (JSON)', exportReady: 'Verilerini içeren dosya indirildi.', deleteTitle: 'Hesabımı sil', deleteLead: 'Profilin, tercihlerin, onayların, Pro bilgilerin ve yüklediğin belgeler kalıcı olarak silinir. Ödeme kayıtları muhasebe yasası gereği Stripe’ta kalır.', deleteSend: 'Onay kodunu gönder', deleteCodeLead: '{email} adresine bir kod gönderdik. Kalıcı silmeyi onaylamak için kodu yaz.', deleteConfirm: 'Hesabımı kalıcı olarak sil', deleteActive: 'Etkin bir aboneliğin var. Önce “Aboneliği yönet” bölümünden iptal et, sonra hesabını silebilirsin.', deleted: 'Hesabın silindi.',
   },
   it: {
@@ -526,7 +526,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Il tuo abbonamento Pro è scaduto', renewTitle: 'Il tuo abbonamento Premium è scaduto', renewLead: 'Profilo e preferenze sono conservati. Puoi continuare gratis.', renew: 'Rinnova', continueFree: 'Continua gratis',
     aboutTitle: 'Cosa sa l’app di te', aboutSelf: 'Cucini solo per te.', aboutFamily: 'Famiglia: {a} adulti, {c} bambini.', aboutGoals: 'Obiettivi: {list}.',
     aboutTime: 'Tempo massimo: {n} min.', aboutBudget: 'Budget: {n} {cur} a settimana.', aboutCity: 'Località: {city}.', editProfile: 'Modifica il profilo', openPlanner: 'Apri il planner',
-    dashSoon: 'La dashboard completa arriva nel prossimo pacchetto.', proDashSoon: 'La dashboard per i clienti arriva nel prossimo pacchetto.',
+    dashOpen: 'Apri la mia dashboard', proDashSoon: 'La dashboard per i clienti arriva nel prossimo pacchetto.',
     myData: 'I miei dati', dataTitle: 'I tuoi dati', dataLead: 'Puoi scaricare in qualsiasi momento tutto ciò che conserviamo su di te, oppure eliminare l’account.', exportBtn: 'Scarica i miei dati (JSON)', exportReady: 'Il file con i tuoi dati è stato scaricato.', deleteTitle: 'Elimina il mio account', deleteLead: 'Profilo, preferenze, consensi, dati Pro e documenti caricati vengono eliminati definitivamente. Le registrazioni dei pagamenti restano presso Stripe, come richiede la normativa contabile.', deleteSend: 'Invia il codice di conferma', deleteCodeLead: 'Abbiamo inviato un codice a {email}. Inseriscilo per confermare l’eliminazione definitiva.', deleteConfirm: 'Elimina definitivamente l’account', deleteActive: 'Hai un abbonamento attivo. Annullalo prima da «Gestisci l’abbonamento», poi potrai eliminare l’account.', deleted: 'Il tuo account è stato eliminato.',
   },
   ko: {
@@ -566,7 +566,7 @@ export const ACCT_STRINGS = {
     proRenewTitle: 'Pro 구독이 만료되었습니다', renewTitle: 'Premium 구독이 만료되었습니다', renewLead: '프로필과 선호 사항은 보관됩니다. 무료로 계속 이용할 수 있습니다.', renew: '갱신하기', continueFree: '무료로 계속하기',
     aboutTitle: '앱이 알고 있는 내 정보', aboutSelf: '나만을 위해 요리합니다.', aboutFamily: '가족: 성인 {a}명, 어린이 {c}명.', aboutGoals: '목표: {list}.',
     aboutTime: '최대 시간: {n}분.', aboutBudget: '예산: 주 {n} {cur}.', aboutCity: '지역: {city}.', editProfile: '프로필 수정', openPlanner: '플래너 열기',
-    dashSoon: '전체 대시보드는 다음 패키지에서 제공됩니다.', proDashSoon: '고객용 대시보드는 다음 패키지에서 제공됩니다.',
+    dashOpen: '내 대시보드 열기', proDashSoon: '고객용 대시보드는 다음 패키지에서 제공됩니다.',
     myData: '내 데이터', dataTitle: '내 데이터', dataLead: '보관 중인 내 정보를 언제든지 모두 내려받거나 계정을 삭제할 수 있습니다.', exportBtn: '내 데이터 내려받기 (JSON)', exportReady: '내 데이터 파일을 내려받았습니다.', deleteTitle: '계정 삭제', deleteLead: '프로필, 선호 사항, 동의 기록, Pro 정보, 업로드한 서류가 영구적으로 삭제됩니다. 결제 기록은 회계법에 따라 Stripe에 남습니다.', deleteSend: '확인 코드 보내기', deleteCodeLead: '{email}(으)로 코드를 보냈습니다. 영구 삭제를 확인하려면 코드를 입력하세요.', deleteConfirm: '계정 영구 삭제', deleteActive: '활성 구독이 있습니다. 먼저 “구독 관리”에서 해지한 뒤 계정을 삭제할 수 있습니다.', deleted: '계정이 삭제되었습니다.',
   },
 };
