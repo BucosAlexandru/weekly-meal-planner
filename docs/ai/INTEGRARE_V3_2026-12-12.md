@@ -195,7 +195,7 @@ Reguli de onestitate: costul apare mereu ca „estimat, nu garantat”; bara de 
 | Consola paginii `/cont/` | **PASS** – 0 erori (singurele 404 sunt `/api/event`, statistica, pe care serverul local nu o simulează) |
 | Pagina principală cu comutatorul oprit | **neschimbată** – caseta de cont nu apare; tabloul răspunde „nu e disponibil încă” |
 
-Ce nu e încă în acest pachet (pachete separate din plan): sincronizarea pe server (D3), recomandarea + nota privată la evaluare (D5), tabloul gospodăriei cu invitații și vot (E), tablourile dietetician / antrenor (F2–F5) – conturile Pro văd deocamdată mesajul că tabloul lor vine cu pilotul Pro. Pe Preview nu a fost încă verificat (cere publicarea ramurii de Preview).
+Ce nu e încă în acest pachet (pachete separate din plan): sincronizarea pe server (D3), recomandarea + nota privată la evaluare (D5), tabloul gospodăriei cu invitații și vot (E), tablourile dietetician / antrenor (F2–F5) – conturile Pro văd deocamdată mesajul că tabloul lor vine cu pilotul Pro. Verificat pe Preview pe 14–15.12.2026: vezi §3n.
 
 ## 3l. Pachetul E: tabloul gospodăriei (14.12.2026, local)
 
@@ -227,7 +227,7 @@ Corectat în timpul verificării: mesajul apărea doar sus, departe de butonul a
 
 **Revizuire independentă (§10.4):** agent separat, doar citire. Nimic blocant. Corectat după ea: (1) invitațiile făcute de cineva care e scos, pleacă sau nu mai e administrator nu mai funcționează (și o verificare suplimentară la acceptare); (2) lista „Gătește” și alegerea limbii nu mai pierd focusul la actualizarea automată; (3) eticheta „Limba” tradusă în 14 limbi, mesajul fără JavaScript în ro + en; (4) o invitație deschisă de cineva care are deja gospodărie apare o dată, nu la fiecare vizită; (5) pagina rămasă deschisă peste noaptea de luni trece singură la săptămâna nouă, iar acțiunile țintesc săptămâna de pe ecran; (7) schimbările de rol și plecarea se fac pe rând (blocare), deci doi administratori nu se pot retrograda reciproc; (8) votul se închide mereu vineri 20:00 (ora României), hotărât de baza de date, nu de cine îl pornește; (9) un membru nu poate lua masa pe care o gătește altcineva; (10) două clicuri simultane dau „ești deja într-o gospodărie”, nu eroare de server; (11) limita de citiri ridicată la 7200/oră, iar la depășire pagina așteaptă un minut în loc să se oprească în tăcere; (12) butoanele de prezență au un nume fix, iar starea e citită din „apăsat / neapăsat”. Punctul (6), săptămâna locală față de cea a României, l-am verificat: fereastra de două săptămâni o acoperă în ambele direcții, deci nu e o eroare.
 
-Ce nu e încă în acest pachet: e-mailul de invitație trimis de server (acum se deschide programul tău de e-mail cu linkul), verificarea pe Preview, aplicarea migrației pe Supabase TEST (cere aprobarea ta). Cardul din „Tabloul meu” e verificat prin teste. În browser, contul de test încă nu terminase chestionarul, așa că s-a putut verifica doar linkul din meniu.
+Ce nu e încă în acest pachet: e-mailul de invitație trimis de server (acum se deschide programul tău de e-mail cu linkul). Migrația e aplicată pe Supabase TEST și pachetul e verificat pe Preview (§3n). Cardul din „Tabloul meu” e verificat prin teste. În browser, contul de test încă nu terminase chestionarul, așa că s-a putut verifica doar linkul din meniu.
 
 ## 3m. Pachetul D3: sincronizarea între dispozitive (14.12.2026, local)
 
@@ -269,7 +269,48 @@ Corectat în timpul lucrului:
 
 Suita completă după corecturi: **PASS** („all suites green”); testele sincronizării: 45/45.
 
-V3-E1 și V3-D3 au fost aplicate pe Supabase TEST pe 2026-12-14. Ce nu e încă făcut: aplicarea pe producție (cere aprobarea ta separată) și verificarea pe Preview.
+V3-E1 și V3-D3 au fost aplicate pe Supabase TEST pe 2026-12-14. Verificat pe Preview (§3n). Ce nu e încă făcut: aplicarea pe producție (cere aprobarea ta separată).
+
+## 3n. Verificarea pe Preview: D4, E, D3 (14–15.12.2026, Stripe Sandbox + Supabase TEST)
+
+Ramura de Preview `preview/factory-v3-2026-12-01` = `integrare/v3` + cele 15 pagini de start generate cu toate comutatoarele pornite. Comiturile de Preview sunt `03411bd452`, `9129b6622e` și `993f710d24`. Pe Vercel, variabila MP_FEATURES a acestei ramuri de Preview este acum `accounts,pro,household,sync` (înainte era `accounts,pro`). Producția, Stripe live și Supabase live nu au fost atinse. Conturi de test: `lifetime@example.test` (Premium fără dată de expirare, „Ana Test”) și `v3-member-1@example.test` (fără Premium, „Bogdan Test”). Am folosit două „dispozitive”: două adrese ale aceluiași Preview, fiecare cu memoria ei de browser.
+
+**Două erori găsite și corectate (cu teste noi, care pică fără corectură):**
+1. `798d8e6b9a`: un cumpărător Premium fără profil era trimis direct la pasul 1 al chestionarului, dar primul răspuns primea eroarea 409 `no_profile`. Acum primul răspuns îi creează profilul Premium. Cine n-a cumpărat primește în continuare 409.
+2. `c431c8acba`: la importul Q1, planul din cont rămânea pe moment, dar la runda următoare browserul trimitea propriul plan, deja importat, ca pe o modificare nouă. Așa, planul lui înlocuia planul contului pe toate dispozitivele. Acum baza de după import este exact ce s-a trimis. Doar ce se schimbă în browser cât timp importul e pe drum se trimite ca modificare obișnuită.
+
+`npm test` (toate suitele) trece după ambele corecturi.
+
+**D4 – „Tabloul meu” (`/cont/`): TRECE.** Ce apare pe pagină:
+- Salutul cu masa de azi.
+- 14/14 mese, ~61 min, ≈320 RON din bugetul de 400 RON, marcat „estimat, nu garantat”.
+- Azi: prânz + cină. Săptămâna pe 7 zile. Lista de cumpărături: 102 produse.
+- Cardurile „Sincronizare”, „Ce știe aplicația despre tine”, „Deschide gospodăria” și Premium.
+
+În arabă pagina e de la dreapta la stânga, fără derulare orizontală. Detaliu minor: în arabă, „2 أشخاص على المائدة, ميزانية” folosește virgula latină în loc de „،”.
+
+**E – Gospodăria (`/cont/gospodarie/`): TRECE.**
+- Ana a creat „Familia mea”, cu un copil, și a pus planul ei ca plan comun, după confirmare.
+- Ana a făcut lista din planul comun și a creat invitația. Linkul se arată o singură dată.
+- Pe al doilea dispozitiv, invitația arată „Ana Test te invită în „Familia mea””, iar codul dispare din adresă.
+- Bogdan s-a autentificat și a intrat în gospodărie. Porțiile au urcat la 3.
+- Bogdan a apăsat „Gătesc eu” și a bifat un produs. Ana a văzut ambele în ~6 s, fără reîncărcare.
+- Votul: 3 propuneri. Bogdan a votat. Ana a închis votul: „A câștigat Sisig: e cina de sâmbătă”, iar planul comun s-a actualizat.
+- Consola e curată.
+
+**D3 – Sincronizarea: TRECE (după corectura 2).**
+- Un browser fără date proprii se leagă singur de cont și preia planul contului.
+- Un plan nou generat pe A apare pe B când B revine în față, cu mesajul „Planul s-a actualizat de pe alt dispozitiv.” B nu trimite nimic înapoi.
+- Importul Q1, pe un browser cu planul lui:
+  - Apare întrebarea „Adaugă în cont / Nu acum”.
+  - „Adaugă în cont”: planul contului rămâne, inclusiv după mai multe runde (versiunea planului nu se schimbă). Planul browserului apare în „Planuri anterioare” și e păstrat pe server ca versiune separată.
+- „Anulează importul”, din cardul Sincronizare:
+  - Întrebarea de confirmare apare cu focusul pe „Nu”.
+  - „Da, anulează”: browserul revine la planul lui, sincronizarea se oprește, iar pe server dispare doar ce adăugase importul.
+- Cardul, verificat în arabă la lățimea unui telefon (375 px): rtl, fără derulare orizontală, consola curată.
+- Detaliu minor: pe telefon, butonul rotund plutitor din dreapta acoperă puțin începutul unui rând din cardul Sincronizare.
+
+Observație, nu eroare: la ieșirea din cont, legătura de sincronizare a browserului rămâne memorată pentru același cont. La o nouă autentificare cu același cont, browserul se leagă din nou fără să mai întrebe. Altă persoană care se autentifică în același browser primește întrebarea de import ca de obicei.
 
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
