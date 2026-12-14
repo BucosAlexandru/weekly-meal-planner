@@ -319,33 +319,9 @@
         <div id="pdf-list"></div>
       </div>
 
-      <!-- ── Premium Access ── -->
-      <section class="access-section no-print" id="access-card" aria-label="Premium access">
-        <div class="access-header">
-          <i class="bi bi-gem" aria-hidden="true"></i>
-          <span data-i18n="banner.unlock">Already paid? Unlock unlimited PDF downloads</span>
-        </div>
-        <div class="access-body">
-          <div class="access-form">
-            <input type="email"
-                   id="emailInput"
-                   class="access-input"
-                   data-i18n-placeholder="input.email"
-                   placeholder="your@email.com"
-                   autocomplete="email"
-                   aria-label="Email address for premium access">
-            <button id="verifyBtn" class="btn btn-verify" type="button" data-i18n="btn.verify">
-              Verifică Email
-            </button>
-          </div>
-          <div id="result" class="access-result" role="status" aria-live="polite"></div>
-          <button id="manage-subscription" class="btn btn-manage-sub mt-2" type="button"
-                  style="display:none" data-i18n="btn.manage">
-            <i class="bi bi-gear-fill" aria-hidden="true"></i>
-            Manage subscription
-          </button>
-        </div>
-      </section>
+      <!-- V3:account-box:start -->
+      <section class="access-section pro-recovery acct-box no-print" id="access-card" data-acct-root lang="ko" dir="ltr" aria-labelledby="acct-head"><div class="access-header pr-head" id="acct-head">내 계정</div><div class="access-body pr-body"><p class="pr-lead">Premium은 본인과 가족을 위해, Pro는 전문가를 위해. 비밀번호 없이 6자리 코드를 보내 드립니다.</p><form class="pr-form" data-acct-form="email" novalidate><label class="pr-sr" for="acct-email">이메일 주소</label><input id="acct-email" class="access-input pr-input" type="email" name="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="이메일 주소" value=""><button type="submit" class="btn btn-verify pr-send">코드 보내기</button></form><div class="pr-live" aria-live="polite"></div></div></section>
+      <!-- V3:account-box:end -->
 
       <!-- ── SEO Paragraph ── -->
       <div class="seo-paragraph" id="seo-paragraph">
