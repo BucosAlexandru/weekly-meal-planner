@@ -201,6 +201,32 @@ test('existing buyer (CA-1.4): keeps Premium, skips payment, lands on the househ
   assert.deepEqual(r.body.next, { screen: 'dashboard-household' });
 });
 
+test('existing buyer answering step 1 straight away (no start call, as the questionnaire does) gets a Premium profile', async () => {
+  // Found on Preview 2026-12-14: the box opens step 1 for a buyer without a profile and
+  // never sends 'start', so 'save' used to answer 409 no_profile ("Ceva n-a mers").
+  setFeatures('accounts');
+  const email = fresh();
+  tables.tokens.push({ id: nextId++, email, expires_at: null, tier: 'premium' });
+  const tok = await signIn(email);
+  assert.deepEqual((await call('GET', tok)).body.next, { screen: 'onboarding', kind: 'premium', step: 1 });
+  let r = await call('POST', tok, { action: 'save', step: 1, answers: { display_name: 'Ana', for_whom: 'family', adults: 2, children: 0 } });
+  assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+  assert.equal(r.body.profile.kind, 'premium'); assert.equal(r.body.profile.display_name, 'Ana');
+  assert.deepEqual(r.body.next, { screen: 'onboarding', kind: 'premium', step: 2 });
+  assert.equal(tables.profiles.filter(p => p.display_name === 'Ana' && p.kind === 'premium').length >= 1, true);
+  r = await call('POST', tok, { action: 'save', step: 2, answers: { goals: ['quick'] } });
+  r = await call('POST', tok, { action: 'save', step: 4, answers: {} });
+  assert.equal(r.body.profile.onboarding_done, true);
+  assert.deepEqual(r.body.next, { screen: 'dashboard-household' });
+});
+
+test('without a purchase, answering before choosing is still refused (409 no_profile)', async () => {
+  setFeatures('accounts');
+  const tok = await signIn(fresh());
+  const r = await call('POST', tok, { action: 'save', step: 1, answers: { for_whom: 'self' } });
+  assert.equal(r.statusCode, 409); assert.equal(r.body.error, 'no_profile');
+});
+
 test('a Pro purchase row does not count as Premium, and vice versa', async () => {
   setFeatures('accounts,pro');
   const email = fresh();

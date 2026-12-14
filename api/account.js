@@ -208,7 +208,7 @@ export default async function handler(req, res) {
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const current = await loadAccount(db, user);
-    const profile = current.profile;
+    let profile = current.profile;
 
     switch (body.action) {
       case 'start': {
@@ -231,7 +231,18 @@ export default async function handler(req, res) {
         break;
       }
       case 'save': {
-        if (!profile) return fail(res, 409, 'no_profile');
+        if (!profile) {
+          // A Premium buyer is sent straight to step 1 (accountRoute: premium found,
+          // no profile) and the questionnaire never sends 'start' for them, so the
+          // first answer creates their Premium profile. Anyone else must choose first.
+          if (!current.premium.found) return fail(res, 409, 'no_profile');
+          const lang = LANGS.includes(body.lang) ? body.lang : null;
+          const { error } = await db.from('profiles')
+            .upsert({ user_id: user.id, kind: 'premium', lang, plan_lang: lang, onboarding_step: 1 }, { onConflict: 'user_id', ignoreDuplicates: true });
+          if (error) return fail(res, 503, 'write_failed');
+          profile = (await loadAccount(db, user)).profile;
+          if (!profile) return fail(res, 503, 'write_failed');
+        }
         if (!Number.isInteger(body.step)) return fail(res, 400, 'invalid_step');
         if (profile.kind === 'pro' && !featureOn('pro')) return fail(res, 404, 'not_enabled');
         const proStatus = current.pro?.status || 'draft';
