@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <!-- no-referrer: an invitation secret travels after "#i=" and the page also
+       removes it from the address bar at once; this keeps the page address out
+       of the Referer header of photo requests while it loads. -->
+  <meta name="referrer" content="no-referrer">
+  <title>Meal-Planner</title>
+  <!-- V3 household page (plan phase E). Unlisted: no sitemap entry, reached from
+       the user dashboard or an invitation link. Everything shown comes from
+       /api/household with the visitor's own session. -->
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.min.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/household.css">
+</head>
+<body class="dash-body">
+  <div id="hh-root" class="d-root hh-root"></div>
+  <noscript><p class="d-msg" lang="ro">Pagina gospodăriei are nevoie de JavaScript.</p><p class="d-msg" lang="en">The household page needs JavaScript. <a href="/">Meal-Planner</a></p></noscript>
+  <script type="module" src="/js/household-dash.js"></script>
+</body>
+</html>

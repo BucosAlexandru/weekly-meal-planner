@@ -1,0 +1,126 @@
+/* public/css/household.css — V3 household page (/cont/gospodarie/), from the
+   approved mockup docs/mockups/v3/dashboard-gospodarie.html. Builds on
+   dashboard.css (d-* classes); only what the household adds lives here.
+   Logical properties so Arabic mirrors correctly. */
+#hh-main:focus { outline: none; }  /* focused only to move screen readers to the new content */
+.hh-root .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hh-live:empty { display: none; }
+.hh-live { max-width: 1280px; margin: 12px auto 0; padding: 0 32px; }
+.hh-live .pr-msg, .hh-ro { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+.hh-ro { max-width: 1216px; margin: 12px auto 0; }
+.hh-root .pr-msg--ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+.hh-root .pr-msg--err { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; }
+.hh-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hh-row:first-child { margin-top: 0; }
+
+/* forms (create, accept, invite, rename, add) */
+.hh-form { display: grid; gap: 6px; text-align: start; margin: 12px 0 0; }
+.hh-form label { font-size: 13px; font-weight: 600; color: var(--ink2); }
+.hh-form input, .hh-add input, .hh-cooksel select, .hh-link {
+  font: inherit; font-size: 15px; min-height: 44px; padding: 8px 12px; border: 1px solid #d6d3c8; border-radius: 12px; background: #fff; width: 100%; color: var(--ink); }
+.hh-form button[type="submit"] { justify-self: start; margin-top: 6px; }
+.hh-form input:focus, .hh-add input:focus, .hh-link:focus { border-color: var(--g); }
+.hh-invite, .hh-create { text-align: start; max-width: 600px; }
+.hh-invite h1, .hh-create h1 { overflow-wrap: anywhere; }
+.hh-invite p, .hh-create p { text-align: start; }
+.hh-signin { text-align: start; margin-top: 12px; }
+
+/* today: presence and cook */
+.hh-meal .d-meal-b { min-width: 0; }
+.hh-table { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.hh-lbl, .hh-cooksel span { font-size: 12px; font-weight: 600; color: var(--ink3); margin-inline-end: 2px; }
+.hh-pres { width: 44px; height: 44px; border-radius: 50%; border: 2px dashed #c9cfc6; background: #f6f6f3; color: #8b938a; font: 700 13px Inter, sans-serif; cursor: pointer; text-decoration: line-through; }
+.hh-pres.on { border: 2px solid var(--g); background: var(--g); color: #fff; text-decoration: none; }
+.hh-pres:disabled { cursor: default; opacity: .75; }
+.hh-kids { font-size: 12.5px; color: var(--ink3); }
+.hh-cookrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.hh-cook { font-size: 13.5px; color: var(--ink2); font-weight: 600; }
+.hh-cooksel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hh-cooksel select { width: auto; min-width: 160px; min-height: 40px; padding: 4px 10px; font-size: 14px; }
+.hh-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #e8efe6; color: var(--gd); font: 700 12.5px Inter, sans-serif; }
+.hh-av.me { background: var(--g); color: #fff; }
+.hh-av.kid { background: #fef3c7; color: #92400e; }
+.hh-av.sm { width: 26px; height: 26px; font-size: 10.5px; }
+
+/* shared week */
+.hh-week { list-style: none; margin: 0; padding: 16px 18px; display: grid; grid-template-columns: repeat(7, minmax(112px, 1fr)); gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.hh-day { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.hh-day.today { border-color: var(--g); box-shadow: 0 0 0 3px var(--gs); }
+.hh-day .d-dh b { text-transform: capitalize; }
+.hh-day.today .d-dh { background: var(--g); }
+.hh-day.today .d-dh b { color: #fff; }
+.hh-pls { list-style: none; margin: 0; padding: 0; }
+.hh-pl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; padding: 7px 9px; align-items: start; }
+.hh-pl + .hh-pl { border-top: 1px solid #f0f1f3; }
+.hh-pl .d-kind { grid-column: 1 / -1; font-size: 10.5px; }
+.hh-pl-n { font-size: 12.5px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: break-word; hyphens: auto; min-width: 0; }
+.hh-pl-n small { display: block; font-weight: 500; color: var(--ink3); font-size: 11px; margin-top: 2px; }
+.hh-sb2 { border-top: 1px solid #f0f1f3; }
+.hh-tools .d-small { margin-top: 6px; }
+.hh-confirm { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; }
+.hh-confirm p { margin: 0; font-size: 14px; color: var(--ink); }
+
+/* vote */
+.hh-cands { margin-top: 10px; }
+.hh-cand { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f0f1f3; }
+.hh-cand:first-child { border-top: 0; }
+.hh-cand.mine .hh-cand-n b { color: var(--gd); }
+.hh-cand-n { flex: 1; min-width: 0; }
+.hh-cand-n b { display: block; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.hh-cand-n small { font-size: 12.5px; color: var(--ink3); }
+.hh-voted { font-size: 13px; font-weight: 700; color: var(--gd); white-space: nowrap; }
+
+/* list */
+.hh-items li { align-items: center; }
+.hh-items li.done .hh-it { color: var(--ink3); text-decoration: line-through; }
+.hh-check { width: 44px; height: 44px; flex: none; border-radius: 10px; border: 2px solid #c9cfc6; background: #fff; color: #fff; font: 700 18px Inter, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.hh-items li.done .hh-check { background: var(--g); border-color: var(--g); }
+.hh-check:disabled { cursor: default; }
+.hh-it { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hh-it small { display: block; font-size: 11.5px; color: var(--ink3); text-decoration: none; }
+.hh-items li.done .hh-it small { text-decoration: none; display: block; }
+.hh-x { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: transparent; color: #9aa39c; font-size: 22px; cursor: pointer; }
+.hh-x:hover { background: #fef2f2; color: #b91c1c; }
+.hh-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.hh-add input[name="label"] { flex: 3 1 11rem; width: auto; }
+.hh-add input[name="qty"] { flex: 1 1 6.5rem; width: auto; }
+.hh-add .d-btn { flex: none; }
+
+/* members */
+.hh-mem { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-top: 1px solid #f0f1f3; }
+.hh-mem:first-child { border-top: 0; padding-top: 0; }
+.hh-mem.pending { opacity: .9; }
+.hh-mem-t { flex: 1; min-width: 140px; }
+.hh-mem-t b { display: block; font-weight: 600; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
+.hh-mem-t small { font-size: 12px; color: var(--ink3); }
+.hh-role { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #f3f4f6; color: var(--ink2); white-space: nowrap; }
+.hh-role.admin { background: var(--gs); color: var(--gd); }
+.hh-mtools { display: flex; gap: 6px; flex-wrap: wrap; }
+.hh-mem .hh-confirm { flex-basis: 100%; }
+.hh-rename { margin-top: 12px; }
+.hh-link { font-size: 13px; direction: ltr; }
+
+/* tablet / phone */
+@media (max-width: 640px) {
+  .hh-live { padding: 0 12px; }
+  .hh-ro { margin: 10px 0 0; }
+  .hh-week { grid-template-columns: repeat(7, 118px); padding: 14px; }
+  .hh-add .d-btn { flex: 1 1 100%; }
+  .hh-row .d-btn { flex: 1 1 auto; }
+  .hh-mtools { width: 100%; }
+}
+
+/* printing the list: only the list */
+@media print {
+  body.hh-print-list .d-hdr, body.hh-print-list .d-band, body.hh-print-list .d-kpis, body.hh-print-list .d-skip,
+  body.hh-print-list .hh-live, body.hh-print-list .d-sec:not(#hh-list), body.hh-print-list .d-plan,
+  body.hh-print-list .hh-add, body.hh-print-list .hh-listtools, body.hh-print-list .hh-x, body.hh-print-list .d-small { display: none !important; }
+  body.hh-print-list .d-cols { display: block; }
+  body.hh-print-list #hh-list { box-shadow: none; }
+}
+.hh-root .d-btn:disabled, .hh-root .d-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.hh-msg { margin: 0 0 12px; }
+.hh-msg .pr-msg { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+#hh-today > .hh-msg { margin: 12px 18px 0; }
+#hh-plan > .hh-msg { margin: 12px 18px 0; }
+.hh-root .d-sb > label { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin: 10px 0 4px; }

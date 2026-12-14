@@ -197,6 +197,38 @@ Reguli de onestitate: costul apare mereu ca „estimat, nu garantat”; bara de 
 
 Ce nu e încă în acest pachet (pachete separate din plan): sincronizarea pe server (D3), recomandarea + nota privată la evaluare (D5), tabloul gospodăriei cu invitații și vot (E), tablourile dietetician / antrenor (F2–F5) – conturile Pro văd deocamdată mesajul că tabloul lor vine cu pilotul Pro. Pe Preview nu a fost încă verificat (cere publicarea ramurii de Preview).
 
+## 3l. Pachetul E: tabloul gospodăriei (14.12.2026, local)
+
+Etapa 3a din plan: gospodărie cu roluri și invitații (E1), porții după cine e la masă și „cine gătește” (E2), lista comună „în timp real” (E3), votul pentru cina de sâmbătă (E4). Nu conține date de sănătate (acelea sunt etapa 3b).
+
+**Baza de date (doar pregătită, NEAPLICATĂ):** `docs/autonomous/reports/staged/V3-E1/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabelele se pot doar citi prin RLS. Orice scriere trece prin funcțiile `hh_*` (SECURITY DEFINER), care verifică rolul și dau erori `hh:<cod>`. O gospodărie e activă cât timp unul dintre administratori are Premium. Altfel rămâne vizibilă, dar nu se mai poate scrie în ea. Invitația e un cod aleator, păstrat doar ca amprentă SHA-256, folosibil o singură dată, valabil 7 zile. Aplicarea pe Supabase TEST cere aprobarea ta.
+
+**Server:** `api/household.js` + `api/_lib/household.js`, în spatele comutatorului `household` (`api/_lib/features.js`). `/api/account` raportează acum `features: { pro, household }`.
+
+**Pagina:** `/cont/gospodarie/` (`noindex`, `no-referrer`). Fișiere: `public/js/household-dash.js`, `household-core.js`, `household-strings.js` (206 texte × 14 limbi), `public/css/household.css`. „Tabloul meu” primește în meniu linkul „Gospodăria” și un buton în cardul „Ce știe aplicația despre tine” (doar cu comutatorul pornit). Codul invitației vine după `#i=` (nu ajunge la server în adresă). Pagina îl mută în memoria filei și îl șterge din bara de adrese, inclusiv când linkul e deschis peste o pagină deja deschisă. Lista se actualizează la 4 secunde (nu cât timp fila e ascunsă sau nu ai internet). Raioanele listei se salvează ca categorie, iar fiecare membru le citește în limba lui (`shoppingCategoryLabel` nou în `shopping-list.js`). Mesajul unei acțiuni apare în secțiunea unde ai apăsat.
+
+| Verificare (server local de test, Postgres în memorie, fără servicii reale) | Rezultat |
+|---|---|
+| Teste noi: baza de date / API / pagină | **PASS** 15/15 · 10/10 · 26/26 |
+| Suita completă (`npm test`, 106 fișiere), după corecturile din revizuire | **PASS** – „all suites green”, cu `CHROME_PATH` = Chrome. Cu Edge, cele 8 teste PDF arabe pică: Edge e la jumătatea unei actualizări (3 versiuni instalate) și nu mai produce niciun PDF în modul headless, nici pentru o pagină goală. E o problemă a calculatorului, nu a codului; cu Chrome trec 8/8 |
+| Admin (ro, 1024 px): creare gospodărie, copii +/−, plan comun din planul meu (cu confirmare; dublu-clic = o singură salvare), listă din plan (88 de produse pe raioane), produs manual, bifare | **PASS** |
+| Invitație prin link: copiere (cu mesaj de rezervă când copierea automată nu merge), `mailto` | **PASS** |
+| Al doilea om (altă filă, alt cont, fără Premium): previzualizarea „Ana Popescu te invită…”, conectare cu cod, nume, intrare (dublu-clic) | **PASS** – codul dispare din adresă și din memoria filei după intrare |
+| Adminul vede membrul nou fără reîncărcare (≤ 4 s); bifa lui Bogdan apare la Ana „bifat de Bogdan · acum” | **PASS** |
+| Prezență: Bogdan lipsește la prânz → porțiile scad de la 3 la 2 și apare nota; „Gătesc eu” → la Ana „Azi la cină gătește Bogdan” | **PASS** |
+| Vot: 3 propuneri, schimbarea uneia (focus păstrat), pornire, vot din cealaltă filă, închidere de către admin → câștigătoarea intră sâmbătă seara în plan | **PASS** |
+| Roluri (fă administrator / membru), scoaterea unui membru cu confirmare | **PASS** – cine gătea e șters automat; omul scos vede ecranul „fără gospodărie” |
+| Link deja folosit | **PASS** – „Invitația a fost deja folosită.” |
+| Fără internet (simulat) | **PASS** – banda de avertizare, toate butoanele dezactivate, revenire automată |
+| Arabă (RTL) și engleză, telefon 375 px | **PASS** – fără derulare orizontală, butoane de cel puțin 40 px |
+| Consola | **PASS** – 0 erori în fila membrului; în fila adminului doar 401/400 din încărcări vechi (înainte de conectare și numele respins intenționat) |
+
+Corectat în timpul verificării: mesajul apărea doar sus, departe de butonul apăsat; „Renunță” nu întorcea focusul pe butonul care deschisese întrebarea; după scoaterea din gospodărie antetul încă arăta „Premium pentru gospodărie”; un link de invitație deschis peste pagina deja deschisă era ignorat; raioanele listei rămâneau în limba celui care a făcut lista; contur de focus pe toată pagina, butoane dezactivate care nu păreau dezactivate, câmpul de cantitate prea îngust, cuvinte rupte în grila săptămânii.
+
+**Revizuire independentă (§10.4):** agent separat, doar citire. Nimic blocant. Corectat după ea: (1) invitațiile făcute de cineva care e scos, pleacă sau nu mai e administrator nu mai funcționează (și o verificare suplimentară la acceptare); (2) lista „Gătește” și alegerea limbii nu mai pierd focusul la actualizarea automată; (3) eticheta „Limba” tradusă în 14 limbi, mesajul fără JavaScript în ro + en; (4) o invitație deschisă de cineva care are deja gospodărie apare o dată, nu la fiecare vizită; (5) pagina rămasă deschisă peste noaptea de luni trece singură la săptămâna nouă, iar acțiunile țintesc săptămâna de pe ecran; (7) schimbările de rol și plecarea se fac pe rând (blocare), deci doi administratori nu se pot retrograda reciproc; (8) votul se închide mereu vineri 20:00 (ora României), hotărât de baza de date, nu de cine îl pornește; (9) un membru nu poate lua masa pe care o gătește altcineva; (10) două clicuri simultane dau „ești deja într-o gospodărie”, nu eroare de server; (11) limita de citiri ridicată la 7200/oră, iar la depășire pagina așteaptă un minut în loc să se oprească în tăcere; (12) butoanele de prezență au un nume fix, iar starea e citită din „apăsat / neapăsat”. Punctul (6), săptămâna locală față de cea a României, l-am verificat: fereastra de două săptămâni o acoperă în ambele direcții, deci nu e o eroare.
+
+Ce nu e încă în acest pachet: e-mailul de invitație trimis de server (acum se deschide programul tău de e-mail cu linkul), verificarea pe Preview, aplicarea migrației pe Supabase TEST (cere aprobarea ta). Cardul din „Tabloul meu” e verificat prin teste. În browser, contul de test încă nu terminase chestionarul, așa că s-a putut verifica doar linkul din meniu.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.

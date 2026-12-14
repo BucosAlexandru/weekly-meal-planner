@@ -27,6 +27,7 @@ export const DASH_STRINGS = {
     loadError: 'Nu am putut încărca tabloul. Verifică conexiunea și încearcă din nou.', retry: 'Încearcă din nou', needPremium: 'Tabloul de bord face parte din Premium.', seePremium: 'Vezi Premium',
     finishSignup: 'Termină înscrierea ca să-ți vezi tabloul.', proSoon: 'Tabloul pentru profesioniști vine odată cu pilotul Pro.',
     familySoon: 'Gospodăria comună (membri, listă comună, vot pentru sâmbătă) vine într-o etapă următoare.', backHome: 'Înapoi la planner',
+    navHousehold: 'Gospodăria', hhCardText: 'Plan comun, listă comună în timp real și votul pentru cina de sâmbătă.', hhCardBtn: 'Deschide gospodăria',
   },
   en: {
     pageTitle: 'My dashboard', skip: 'Skip to content', navHome: 'Dashboard', navPlan: 'My plan', navList: 'List', navRecipes: 'Recipes', navHistory: 'History',
@@ -46,6 +47,7 @@ export const DASH_STRINGS = {
     loadError: 'We couldn’t load the dashboard. Check your connection and try again.', retry: 'Try again', needPremium: 'The dashboard is part of Premium.', seePremium: 'See Premium',
     finishSignup: 'Finish signing up to see your dashboard.', proSoon: 'The dashboard for professionals comes with the Pro pilot.',
     familySoon: 'The shared household (members, shared list, Saturday vote) comes in a later stage.', backHome: 'Back to the planner',
+    navHousehold: 'Household', hhCardText: 'Shared plan, live shared list and the vote for Saturday’s dinner.', hhCardBtn: 'Open the household',
   },
   es: {
     pageTitle: 'Mi panel', skip: 'Saltar al contenido', navHome: 'Panel', navPlan: 'Mi plan', navList: 'Lista', navRecipes: 'Recetas', navHistory: 'Historial',
@@ -65,6 +67,7 @@ export const DASH_STRINGS = {
     loadError: 'No pudimos cargar el panel. Comprueba la conexión e inténtalo de nuevo.', retry: 'Intentar de nuevo', needPremium: 'El panel forma parte de Premium.', seePremium: 'Ver Premium',
     finishSignup: 'Termina el registro para ver tu panel.', proSoon: 'El panel para profesionales llega con el piloto Pro.',
     familySoon: 'El hogar compartido (miembros, lista común, votación del sábado) llega en una etapa posterior.', backHome: 'Volver al planificador',
+    navHousehold: 'Hogar', hhCardText: 'Plan común, lista común en tiempo real y la votación de la cena del sábado.', hhCardBtn: 'Abrir el hogar',
   },
   fr: {
     pageTitle: 'Mon tableau de bord', skip: 'Aller au contenu', navHome: 'Tableau', navPlan: 'Mon plan', navList: 'Liste', navRecipes: 'Recettes', navHistory: 'Historique',
@@ -84,6 +87,7 @@ export const DASH_STRINGS = {
     loadError: 'Impossible de charger le tableau de bord. Vérifiez la connexion et réessayez.', retry: 'Réessayer', needPremium: 'Le tableau de bord fait partie de Premium.', seePremium: 'Voir Premium',
     finishSignup: 'Terminez l’inscription pour voir votre tableau de bord.', proSoon: 'Le tableau de bord des professionnels arrive avec le pilote Pro.',
     familySoon: 'Le foyer partagé (membres, liste commune, vote du samedi) arrive dans une étape ultérieure.', backHome: 'Retour au planificateur',
+    navHousehold: 'Foyer', hhCardText: 'Plan commun, liste commune en direct et vote pour le dîner du samedi.', hhCardBtn: 'Ouvrir le foyer',
   },
   de: {
     pageTitle: 'Mein Dashboard', skip: 'Zum Inhalt springen', navHome: 'Übersicht', navPlan: 'Mein Plan', navList: 'Liste', navRecipes: 'Rezepte', navHistory: 'Verlauf',
@@ -103,6 +107,7 @@ export const DASH_STRINGS = {
     loadError: 'Das Dashboard konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.', retry: 'Erneut versuchen', needPremium: 'Das Dashboard gehört zu Premium.', seePremium: 'Premium ansehen',
     finishSignup: 'Schließe die Anmeldung ab, um dein Dashboard zu sehen.', proSoon: 'Das Dashboard für Fachleute kommt mit dem Pro-Pilotprojekt.',
     familySoon: 'Der gemeinsame Haushalt (Mitglieder, gemeinsame Liste, Abstimmung für Samstag) kommt in einer späteren Phase.', backHome: 'Zurück zum Planer',
+    navHousehold: 'Haushalt', hhCardText: 'Gemeinsamer Plan, gemeinsame Live-Liste und die Abstimmung über das Samstagsessen.', hhCardBtn: 'Haushalt öffnen',
   },
   pt: {
     pageTitle: 'O meu painel', skip: 'Saltar para o conteúdo', navHome: 'Painel', navPlan: 'O meu plano', navList: 'Lista', navRecipes: 'Receitas', navHistory: 'Histórico',
@@ -122,6 +127,7 @@ export const DASH_STRINGS = {
     loadError: 'Não foi possível carregar o painel. Verifica a ligação e tenta de novo.', retry: 'Tentar de novo', needPremium: 'O painel faz parte do Premium.', seePremium: 'Ver Premium',
     finishSignup: 'Termina a inscrição para veres o teu painel.', proSoon: 'O painel para profissionais chega com o piloto Pro.',
     familySoon: 'A casa partilhada (membros, lista comum, votação de sábado) chega numa etapa seguinte.', backHome: 'Voltar ao planeador',
+    navHousehold: 'Casa', hhCardText: 'Plano comum, lista comum em tempo real e a votação do jantar de sábado.', hhCardBtn: 'Abrir a casa',
   },
   ru: {
     pageTitle: 'Моя панель', skip: 'Перейти к содержимому', navHome: 'Панель', navPlan: 'Мой план', navList: 'Список', navRecipes: 'Рецепты', navHistory: 'История',
@@ -141,6 +147,7 @@ export const DASH_STRINGS = {
     loadError: 'Не удалось загрузить панель. Проверьте подключение и попробуйте снова.', retry: 'Попробовать снова', needPremium: 'Панель входит в Premium.', seePremium: 'О Premium',
     finishSignup: 'Завершите регистрацию, чтобы увидеть свою панель.', proSoon: 'Панель для специалистов появится вместе с пилотом Pro.',
     familySoon: 'Общее хозяйство (участники, общий список, голосование за субботу) появится на следующем этапе.', backHome: 'Вернуться к планировщику',
+    navHousehold: 'Семья', hhCardText: 'Общий план, общий список в реальном времени и голосование за субботний ужин.', hhCardBtn: 'Открыть семью',
   },
   ar: {
     pageTitle: 'لوحتي', skip: 'انتقل إلى المحتوى', navHome: 'اللوحة', navPlan: 'خطتي', navList: 'القائمة', navRecipes: 'الوصفات', navHistory: 'السجل',
@@ -160,6 +167,7 @@ export const DASH_STRINGS = {
     loadError: 'تعذّر تحميل اللوحة. تحقّق من الاتصال وحاول مجددًا.', retry: 'حاول مجددًا', needPremium: 'اللوحة جزء من Premium.', seePremium: 'اطّلع على Premium',
     finishSignup: 'أكمل التسجيل لرؤية لوحتك.', proSoon: 'لوحة المحترفين تأتي مع تجربة Pro.',
     familySoon: 'المنزل المشترك (الأعضاء، القائمة المشتركة، تصويت السبت) يأتي في مرحلة لاحقة.', backHome: 'العودة إلى المخطط',
+    navHousehold: 'الأسرة', hhCardText: 'خطة مشتركة وقائمة مشتركة مباشرة والتصويت على عشاء السبت.', hhCardBtn: 'افتح الأسرة',
   },
   zh: {
     pageTitle: '我的面板', skip: '跳到内容', navHome: '面板', navPlan: '我的计划', navList: '清单', navRecipes: '食谱', navHistory: '历史',
@@ -179,6 +187,7 @@ export const DASH_STRINGS = {
     loadError: '无法加载面板。请检查网络后重试。', retry: '重试', needPremium: '面板是 Premium 的一部分。', seePremium: '了解 Premium',
     finishSignup: '完成注册后即可查看你的面板。', proSoon: '专业人士面板将随 Pro 试点推出。',
     familySoon: '共享家庭（成员、共享清单、周六投票）将在后续阶段推出。', backHome: '返回规划器',
+    navHousehold: '家庭', hhCardText: '共享计划、实时共享清单和周六晚餐投票。', hhCardBtn: '打开家庭',
   },
   ja: {
     pageTitle: 'マイダッシュボード', skip: '本文へ移動', navHome: 'ダッシュボード', navPlan: 'マイプラン', navList: 'リスト', navRecipes: 'レシピ', navHistory: '履歴',
@@ -198,6 +207,7 @@ export const DASH_STRINGS = {
     loadError: 'ダッシュボードを読み込めませんでした。接続を確認して、もう一度お試しください。', retry: 'もう一度試す', needPremium: 'ダッシュボードは Premium の機能です。', seePremium: 'Premium を見る',
     finishSignup: '登録を完了すると、ダッシュボードが見られます。', proSoon: '専門家向けダッシュボードは Pro パイロットと同時に提供されます。',
     familySoon: '共有の家庭（メンバー、共有リスト、土曜日の投票）は今後の段階で追加されます。', backHome: 'プランナーに戻る',
+    navHousehold: '家族', hhCardText: '共有プラン、リアルタイムの共有リスト、土曜日の夕食の投票。', hhCardBtn: '家族を開く',
   },
   hi: {
     pageTitle: 'मेरा डैशबोर्ड', skip: 'सामग्री पर जाएँ', navHome: 'डैशबोर्ड', navPlan: 'मेरी योजना', navList: 'सूची', navRecipes: 'रेसिपी', navHistory: 'इतिहास',
@@ -217,6 +227,7 @@ export const DASH_STRINGS = {
     loadError: 'डैशबोर्ड लोड नहीं हो सका। कनेक्शन जाँचें और फिर से कोशिश करें।', retry: 'फिर से कोशिश करें', needPremium: 'डैशबोर्ड Premium का हिस्सा है।', seePremium: 'Premium देखें',
     finishSignup: 'अपना डैशबोर्ड देखने के लिए पंजीकरण पूरा करें।', proSoon: 'पेशेवरों का डैशबोर्ड Pro पायलट के साथ आएगा।',
     familySoon: 'साझा घर (सदस्य, साझा सूची, शनिवार का वोट) अगले चरण में आएगा।', backHome: 'प्लानर पर वापस जाएँ',
+    navHousehold: 'परिवार', hhCardText: 'साझा प्लान, लाइव साझा सूची और शनिवार के डिनर का वोट।', hhCardBtn: 'परिवार खोलें',
   },
   tr: {
     pageTitle: 'Panelim', skip: 'İçeriğe geç', navHome: 'Panel', navPlan: 'Planım', navList: 'Liste', navRecipes: 'Tarifler', navHistory: 'Geçmiş',
@@ -236,6 +247,7 @@ export const DASH_STRINGS = {
     loadError: 'Panel yüklenemedi. Bağlantını kontrol edip tekrar dene.', retry: 'Tekrar dene', needPremium: 'Panel Premium’un bir parçasıdır.', seePremium: 'Premium’u gör',
     finishSignup: 'Panelini görmek için kaydı tamamla.', proSoon: 'Profesyoneller için panel Pro pilotuyla birlikte gelecek.',
     familySoon: 'Ortak hane (üyeler, ortak liste, cumartesi oylaması) sonraki bir aşamada gelecek.', backHome: 'Planlayıcıya dön',
+    navHousehold: 'Hane', hhCardText: 'Ortak plan, canlı ortak liste ve cumartesi akşam yemeği oylaması.', hhCardBtn: 'Haneyi aç',
   },
   it: {
     pageTitle: 'La mia dashboard', skip: 'Vai al contenuto', navHome: 'Riepilogo', navPlan: 'Il mio piano', navList: 'Lista', navRecipes: 'Ricette', navHistory: 'Cronologia',
@@ -255,6 +267,7 @@ export const DASH_STRINGS = {
     loadError: 'Non è stato possibile caricare la dashboard. Controlla la connessione e riprova.', retry: 'Riprova', needPremium: 'La dashboard fa parte di Premium.', seePremium: 'Scopri Premium',
     finishSignup: 'Completa la registrazione per vedere la tua dashboard.', proSoon: 'La dashboard per i professionisti arriva con il pilota Pro.',
     familySoon: 'La casa condivisa (membri, lista comune, voto del sabato) arriva in una fase successiva.', backHome: 'Torna al planner',
+    navHousehold: 'Famiglia', hhCardText: 'Piano comune, lista comune in tempo reale e la votazione per la cena del sabato.', hhCardBtn: 'Apri la famiglia',
   },
   ko: {
     pageTitle: '내 대시보드', skip: '본문으로 건너뛰기', navHome: '대시보드', navPlan: '내 계획', navList: '목록', navRecipes: '레시피', navHistory: '기록',
@@ -274,6 +287,7 @@ export const DASH_STRINGS = {
     loadError: '대시보드를 불러오지 못했어요. 연결을 확인하고 다시 시도하세요.', retry: '다시 시도', needPremium: '대시보드는 Premium에 포함돼요.', seePremium: 'Premium 보기',
     finishSignup: '대시보드를 보려면 가입을 완료하세요.', proSoon: '전문가용 대시보드는 Pro 파일럿과 함께 제공돼요.',
     familySoon: '공유 가정(구성원, 공유 목록, 토요일 투표)은 다음 단계에서 제공돼요.', backHome: '플래너로 돌아가기',
+    navHousehold: '가족', hhCardText: '공유 식단, 실시간 공유 목록, 토요일 저녁 메뉴 투표.', hhCardBtn: '가족 열기',
   },
 };
 

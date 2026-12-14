@@ -1,0 +1,80 @@
+// Test helper (not a test file): an in-memory PostgreSQL (PGlite) with a
+// minimal stand-in for Supabase's auth schema and roles, the STAGED
+// migrations V3-C1 + V3-E1 applied, and the two things api/household.js needs
+// from Supabase (getUser, rpc as the user / as the server) implemented on it.
+// Used by tests/account/household-api.test.mjs and by the local test server,
+// so the page is exercised against the real database rules. No network.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { PGlite } from '@electric-sql/pglite';
+
+const ROOT = new URL('../../../', import.meta.url);
+const read = p => fs.readFileSync(new URL(p, ROOT), 'utf8');
+
+const STUB = `
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users (id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as
+  $$ select nullif(current_setting('request.jwt.claims', true)::json->>'sub', '')::uuid $$;
+create function auth.role() returns text language sql stable as
+  $$ select current_setting('request.jwt.claims', true)::json->>'role' $$;
+grant usage on schema auth to anon, authenticated, service_role;
+grant execute on all functions in schema auth to anon, authenticated, service_role;
+create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint, token text);
+alter table public.tokens enable row level security;
+grant usage on schema public to anon, authenticated, service_role;
+grant all on public.tokens to service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated;
+`;
+
+// argument types for named-notation calls (jsonb and arrays need a cast)
+const CASTS = { p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
+
+export async function householdDb() {
+  const db = new PGlite();
+  await db.exec(STUB);
+  await db.exec(read('docs/autonomous/reports/staged/V3-C1/02-migration.sql'));
+  await db.exec(read('docs/autonomous/reports/staged/V3-E1/02-migration.sql'));
+  return db;
+}
+
+/** Add a user; returns its id. `premiumUntil`: null = none, 0 = lifetime, ms = until. */
+export async function addUser(db, email, { premiumUntil = null } = {}) {
+  const id = crypto.randomUUID();
+  await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email.toLowerCase()]);
+  if (premiumUntil !== null) await db.query(`insert into public.tokens (email, expires_at) values ($1, $2)`, [email, premiumUntil === 0 ? null : premiumUntil]);
+  return id;
+}
+
+/**
+ * deps for createHandler(): sessions = Map(access token → user id).
+ * rpc(token, fn, args): runs `select public.fn(p => $n…)` as that user (RLS and
+ * auth.uid() as in PostgREST), or as service_role when token is null.
+ */
+export function pgDeps(db, sessions) {
+  return {
+    async getUser(token) { const id = sessions.get(token); return id ? { id } : null; },
+    async rpc(token, fn, args) {
+      if (!/^hh_[a-z_]+$/.test(fn)) throw new Error('unexpected function ' + fn);
+      const uid = token ? sessions.get(token) : null;
+      if (token && !uid) return { data: null, error: { code: 'PGRST301', message: 'JWT expired' } };
+      const keys = Object.keys(args);
+      const params = keys.map(k => (CASTS[k] === 'jsonb' ? JSON.stringify(args[k]) : args[k]));
+      const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${CASTS[k] ? '::' + CASTS[k] : ''}`).join(', ')}) as r`;
+      try {
+        const rows = await db.transaction(async tx => {
+          const claims = uid ? { sub: uid, role: 'authenticated' } : { role: 'service_role' };
+          await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
+          await tx.exec(`set local role ${uid ? 'authenticated' : 'service_role'}`);
+          return (await tx.query(sql, params)).rows;
+        });
+        let data = rows[0]?.r ?? null;
+        if (typeof data === 'bigint') data = Number(data);
+        return { data, error: null };
+      } catch (e) {
+        return { data: null, error: { code: e.code, message: e.message } };
+      }
+    },
+  };
+}

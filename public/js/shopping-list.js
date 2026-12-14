@@ -2466,6 +2466,15 @@ const HAVE_LABEL = {
   it: 'Controlla se ne hai ancora', ko: '집에 아직 있는지 확인',
 };
 
+/** Aisle (category) label in a language, for lists stored by category id
+ *  (the shared household list keeps 'cat:<id>' so each member reads it in
+ *  their own language). Unknown ids → null. */
+export function shoppingCategoryLabel(id, langCode) {
+  if (id === 'have') return HAVE_LABEL[langCode] || HAVE_LABEL.en;
+  const labels = CATEGORY_LABELS[langCode] || CATEGORY_LABELS.en;
+  return labels[id] || CATEGORY_LABELS.en[id] || null;
+}
+
 export function buildShoppingListV2(plan, langCode, allRecipes, budgetRecipes) {
   const src = plan.isBudget ? budgetRecipes : allRecipes;
   const all = [...plan.lunches, ...plan.dinners];

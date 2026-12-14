@@ -59,6 +59,8 @@ function header(m) {
     [`/${lc}/${RECIPE_SEG[lc] || 'recipes'}/`, '🍽️', 'navRecipes'],
     ['#dash-history', '🕘', 'navHistory'],
   ];
+  // the shared household (plan phase E), only where the server switched it on
+  if (m.account?.features?.household) nav.push([`/cont/gospodarie/?lang=${lc}`, '👨‍👩‍👧‍👦', 'navHousehold']);
   const name = m.account?.profile?.display_name || '';
   const langOpts = ACCT_LANGS.map(c => `<option value="${c}"${c === L ? ' selected' : ''}>${esc(LANG_NAMES[c])}</option>`).join('');
   const me = m.account ? `<div class="d-me"><span class="d-av" aria-hidden="true">${esc(initials(name) || '★')}</span><span class="d-me-t"><b dir="auto">${esc(name || m.account.email || '')}</b><span>${esc(m.account.premium?.active ? '⭐ Premium' : '')}</span></span></div>` : '';
@@ -218,7 +220,9 @@ function aboutCard(m) {
   if (p.max_minutes) lines.push(acctT(L, 'aboutTime', { n: p.max_minutes }));
   if (p.weekly_budget != null && p.budget_currency) lines.push(acctT(L, 'aboutBudget', { n: p.weekly_budget, cur: p.budget_currency }));
   if (p.city) lines.push(acctT(L, 'aboutCity', { city: p.city }));
-  const family = p.for_whom === 'family' ? `<p class="d-small">${esc(dashT(L, 'familySoon'))}</p>` : '';
+  const family = m.account.features?.household
+    ? `<p class="d-small">${esc(dashT(L, 'hhCardText'))}</p><a class="d-btn o" href="/cont/gospodarie/?lang=${L}">👨‍👩‍👧‍👦 ${esc(dashT(L, 'hhCardBtn'))}</a>`
+    : p.for_whom === 'family' ? `<p class="d-small">${esc(dashT(L, 'familySoon'))}</p>` : '';
   return `<section class="d-sec" aria-labelledby="d-about"><div class="d-sh"><span class="ic" aria-hidden="true">👤</span><h2 id="d-about">${esc(acctT(L, 'aboutTitle'))}</h2><a href="/${L}/?acct=edit#access-card">${esc(dashT(L, 'aboutEdit'))}</a></div>`
     + `<div class="d-sb"><ul class="d-about">${lines.map(l => `<li dir="auto">${esc(l)}</li>`).join('')}</ul>${family}</div></section>`;
 }
