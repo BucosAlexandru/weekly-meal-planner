@@ -201,7 +201,7 @@ Ce nu e încă în acest pachet (pachete separate din plan): sincronizarea pe se
 
 Etapa 3a din plan: gospodărie cu roluri și invitații (E1), porții după cine e la masă și „cine gătește” (E2), lista comună „în timp real” (E3), votul pentru cina de sâmbătă (E4). Nu conține date de sănătate (acelea sunt etapa 3b).
 
-**Baza de date (doar pregătită, NEAPLICATĂ):** `docs/autonomous/reports/staged/V3-E1/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabelele se pot doar citi prin RLS. Orice scriere trece prin funcțiile `hh_*` (SECURITY DEFINER), care verifică rolul și dau erori `hh:<cod>`. O gospodărie e activă cât timp unul dintre administratori are Premium. Altfel rămâne vizibilă, dar nu se mai poate scrie în ea. Invitația e un cod aleator, păstrat doar ca amprentă SHA-256, folosibil o singură dată, valabil 7 zile. Aplicarea pe Supabase TEST cere aprobarea ta.
+**Baza de date (aplicată pe Supabase TEST pe 2026-12-14, NU pe producție):** `docs/autonomous/reports/staged/V3-E1/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabelele se pot doar citi prin RLS. Orice scriere trece prin funcțiile `hh_*` (SECURITY DEFINER), care verifică rolul și dau erori `hh:<cod>`. O gospodărie e activă cât timp unul dintre administratori are Premium. Altfel rămâne vizibilă, dar nu se mai poate scrie în ea. Invitația e un cod aleator, păstrat doar ca amprentă SHA-256, folosibil o singură dată, valabil 7 zile. Aplicată pe TEST (meal-planner-preview) pe 2026-12-14 prin editorul SQL, din browser. Textul rulat a fost verificat ca identic cu fișierul (sha256 a241995c…). Verificarea de dinainte: C1 era prezentă și nu exista nimic din E1. Verificarea de după: 7 tabele cu RLS, câte o politică hh_read (SELECT, authenticated), anon fără drepturi, 31 de funcții hh_* pe care anon nu le poate rula; funcțiile interne (inclusiv hh_invite_preview) nu pot fi rulate nici de authenticated.
 
 **Server:** `api/household.js` + `api/_lib/household.js`, în spatele comutatorului `household` (`api/_lib/features.js`). `/api/account` raportează acum `features: { pro, household }`.
 
@@ -269,7 +269,7 @@ Corectat în timpul lucrului:
 
 Suita completă după corecturi: **PASS** („all suites green”); testele sincronizării: 45/45.
 
-Ce nu e încă în acest pachet: aplicarea migrațiilor V3-E1 și V3-D3 pe Supabase TEST (cere aprobarea ta; încercarea pentru E1 a eșuat: conectorul Supabase nu are drepturi, iar browserul nu a putut fi folosit), verificarea pe Preview.
+Ce nu e încă în acest pachet: aplicarea migrației V3-D3 pe Supabase TEST (cere aprobarea ta; V3-E1 a fost aplicată pe TEST pe 2026-12-14), verificarea pe Preview.
 
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
