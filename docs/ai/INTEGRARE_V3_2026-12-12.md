@@ -235,7 +235,7 @@ Etapa D3 din plan: planul, istoricul, favoritele, 👍/👎 și cămara sunt ace
 
 **Inclus în plus, pentru regula Q1:** importul sigur din D2. Fără el, sincronizarea ar fi amestecat datele din browser cu cele din cont fără să întrebe. Când un browser cu date proprii intră prima dată în cont, apare întrebarea „Adaugă în cont / Nu acum”. Înainte de import se face o copie completă a datelor din browser. Importul doar adaugă, nu șterge și nu înlocuiește nimic: dacă în cont e deja alt plan, acela rămâne, iar planul din browser ajunge în „Planuri anterioare”. „Anulează importul” merge 30 de zile, o singură dată, și scoate din cont exact ce a adăugat importul; browserul revine byte cu byte la copia de dinainte.
 
-**Baza de date (doar pregătită, NEAPLICATĂ):** `docs/autonomous/reports/staged/V3-D3/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabele `sync_*` care se pot doar citi prin RLS; scrierea trece numai prin funcțiile `sync_pull`, `sync_push`, `sync_undo_import` (SECURITY DEFINER, erori `sync:<cod>`). Conflict pe plan (CA-2.5): câștigă modificarea făcută mai târziu, iar cealaltă e păstrată ca „altă versiune” în istoric (maximum 100). Ștergerea contului le șterge în cascadă; exportul GDPR le include acum (`synced_planner`).
+**Baza de date (aplicată pe Supabase TEST pe 2026-12-14, NU pe producție):** `docs/autonomous/reports/staged/V3-D3/` (01 verificare înainte, 02 migrare, 03 verificare după, 04 revenire). Tabele `sync_*` care se pot doar citi prin RLS; scrierea trece numai prin funcțiile `sync_pull`, `sync_push`, `sync_undo_import` (SECURITY DEFINER, erori `sync:<cod>`). Conflict pe plan (CA-2.5): câștigă modificarea făcută mai târziu, iar cealaltă e păstrată ca „altă versiune” în istoric (maximum 100). Ștergerea contului le șterge în cascadă; exportul GDPR le include acum (`synced_planner`). Aplicată pe TEST (meal-planner-preview) pe 2026-12-14 prin editorul SQL, din browser, cu textul verificat ca identic cu fișierul (sha256 b56add69…). Verificarea de dinainte: C1 era prezentă și nu exista nimic `sync_*`. Verificarea de după: 6 tabele cu RLS, câte o politică sync_own (SELECT, authenticated), authenticated doar SELECT, anon fără drepturi; anon nu poate rula nicio funcție `sync_*`; authenticated poate rula exact sync_pull, sync_push și sync_undo_import; toate funcțiile SECURITY DEFINER au search_path fixat (public, pg_temp).
 
 **Server:** `api/sync.js` + `api/_lib/sync.js`, în spatele comutatorului nou `sync` (merge doar împreună cu `accounts`). Fără comutator, ruta răspunde 404, iar pagina oprește sincronizarea după primul răspuns.
 
@@ -269,7 +269,7 @@ Corectat în timpul lucrului:
 
 Suita completă după corecturi: **PASS** („all suites green”); testele sincronizării: 45/45.
 
-Ce nu e încă în acest pachet: aplicarea migrației V3-D3 pe Supabase TEST (cere aprobarea ta; V3-E1 a fost aplicată pe TEST pe 2026-12-14), verificarea pe Preview.
+V3-E1 și V3-D3 au fost aplicate pe Supabase TEST pe 2026-12-14. Ce nu e încă făcut: aplicarea pe producție (cere aprobarea ta separată) și verificarea pe Preview.
 
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
