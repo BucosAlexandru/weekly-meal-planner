@@ -312,6 +312,14 @@ Ramura de Preview `preview/factory-v3-2026-12-01` = `integrare/v3` + cele 15 pag
 
 Observație, nu eroare: la ieșirea din cont, legătura de sincronizare a browserului rămâne memorată pentru același cont. La o nouă autentificare cu același cont, browserul se leagă din nou fără să mai întrebe. Altă persoană care se autentifică în același browser primește întrebarea de import ca de obicei.
 
+**Meniul de profil (cererea ta din 15.12.2026), commit `a483c22486`:**
+- Antetul e din nou curat: siglă, Meniuri, Rețete, limbă și un singur buton de profil.
+- Din butonul de profil se deschid: Tabloul meu, Planul meu, Lista, Istoric, Gospodăria, Profilul meu, Datele mele, Ieși.
+- Butonul e la fel pe „Tabloul meu”, pe pagina gospodăriei și, când ești logat, pe pagina de start (acolo înlocuiește linkul Premium pe telefon).
+- Pe telefon, antetul are doar sigla, limba și butonul. Meniuri și Rețete se mută în panou, care se deschide pe toată lățimea.
+- Verificat pe Preview: desktop, telefon (375 px), arabă (oglindit), tasta Esc, panoul rămâne deschis cât gospodăria se actualizează, iar „Datele mele” deschide fereastra datelor.
+- Tot în acest commit: antetul „Tabloului meu” nu mai afișează câteva secunde textul vechi „Sincronizarea între dispozitive vine într-o etapă următoare” cât timp sincronizarea e pornită.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.
