@@ -320,6 +320,22 @@ Observație, nu eroare: la ieșirea din cont, legătura de sincronizare a browse
 - Verificat pe Preview: desktop, telefon (375 px), arabă (oglindit), tasta Esc, panoul rămâne deschis cât gospodăria se actualizează, iar „Datele mele” deschide fereastra datelor.
 - Tot în acest commit: antetul „Tabloului meu” nu mai afișează câteva secunde textul vechi „Sincronizarea între dispozitive vine într-o etapă următoare” cât timp sincronizarea e pornită.
 
+## 3o. Gospodăria: listă cu derulare proprie, vot explicat, pagină aranjabilă (15.12.2026)
+
+Cererea proprietarului: lista de cumpărături să se oprească undeva și să aibă derulare proprie; „a câștigat Sisig, ce este?”; pagina mai dinamică, aranjată cum vrea utilizatorul.
+
+- **Lista comună**: produsele stau într-o casetă cu derulare proprie (max. 62% din ecran / 560 px; 58% pe telefon), cu titlurile raioanelor lipite sus. Formularul „Adaugă” stă deasupra casetei. Poziția de derulare se păstrează la actualizările automate (la fel și banda săptămânii). La tipărire lista apare întreagă. Pe Preview: secțiunea listei avea 6.422 px, acum are 852 px.
+- **Votul de sâmbătă încheiat**: spune pentru ce sâmbătă a fost votul și cine a câștigat. Arată rețeta câștigătoare cu poză, bucătăria de origine, timpul, o frază despre ea (tăiată la un cuvânt întreg) și „Vezi rețeta”. Urmează rezultatele tuturor candidaților, cu voturi și bare. Votul deschis explică regula.
+- **Aranjarea paginii**: orice secțiune se restrânge din titlu (aria-expanded). Butonul „Aranjează pagina” adaugă la fiecare secțiune ↑ ↓ ⇄ (cealaltă coloană); la capete butoanele sunt marcate aria-disabled. Secțiunile se pot trage și cu mouse-ul. „Aranjarea inițială” revine la ordinea de bază. Aranjarea se păstrează doar pe acest dispozitiv (localStorage `mp:hh-layout`, validată la citire, sincronizată între file). Pe telefon (o coloană) săgețile mută secțiunea în lista unică, iar ⇄ și mânerul sunt ascunse.
+- Texte noi în toate cele 14 limbi. Teste: `tests/account/household-layout.test.mjs` (9 teste noi); household-ui 26/26 neschimbate; `npm test` verde.
+- Verificat pe Preview (Ana Test, Supabase TEST):
+  - restrângere și desfacere;
+  - ↑ și ⇄, cu anunț pentru cititorul de ecran și focus păstrat;
+  - tragere cu mouse-ul („Ce gătim sâmbătă?” mutată în coloana din dreapta);
+  - revenire la aranjarea inițială (cheia din localStorage se șterge);
+  - telefon 375 px fără derulare orizontală.
+- Commit-uri locale (`integrare/v3`): `147b1a6c5b`, plus corectura textului tăiat. Nimic pe main sau în producție.
+
 ## 4. Ce te blochează pe tine (nu se poate face din cod)
 
 - SMTP de test (OP-13), apoi de producție (OP-16): fără el nu există conturi.
