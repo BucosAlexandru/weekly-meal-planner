@@ -23,6 +23,7 @@ import { RATINGS_KEY, parseRatings, serializeRatings, setRating, ratingOf } from
 import { HOUSEHOLD_KEY, parseHousehold } from './household.js';
 import { PANTRY_KEY, parsePantry } from './pantry.js';
 import { TAG_LABELS } from './recipe-labels.js';
+import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 import { cardHtml as syncCardHtml, importDoneText, ensureCss as ensureSyncCss } from './sync-ui.js';
 import { syncT } from './sync-strings.js';
 
@@ -51,33 +52,35 @@ export function rangeLabel(from, to, L) {
 }
 const moneyText = (ron, L) => { const m = money(ron, L); return m.cur === 'RON' ? `${fmtNum(m.amount, L)} RON` : `€${fmtNum(m.amount, L)}`; };
 const tagLabel = (tag, L) => (TAG_LABELS[tag] && (TAG_LABELS[tag][L] || TAG_LABELS[tag].en)) || '';
-const initials = name => String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 // ── render (pure: model → HTML; tested in Node) ─────────────────────────────
 function header(m) {
   const L = m.L;
   const lc = L;
-  const nav = [
-    ['#dash-main', '🏠', 'navHome', true],
-    [`/${lc}/#planner-heading`, '📅', 'navPlan'],
-    [`/${lc}/#shopping-heading`, '🛒', 'navList'],
-    [`/${lc}/${RECIPE_SEG[lc] || 'recipes'}/`, '🍽️', 'navRecipes'],
-    ['#dash-history', '🕘', 'navHistory'],
-  ];
-  // the shared household (plan phase E), only where the server switched it on
-  if (m.account?.features?.household) nav.push([`/cont/gospodarie/?lang=${lc}`, '👨‍👩‍👧‍👦', 'navHousehold']);
   const name = m.account?.profile?.display_name || '';
   const langOpts = ACCT_LANGS.map(c => `<option value="${c}"${c === L ? ' selected' : ''}>${esc(LANG_NAMES[c])}</option>`).join('');
-  const me = m.account ? `<div class="d-me"><span class="d-av" aria-hidden="true">${esc(initials(name) || '★')}</span><span class="d-me-t"><b dir="auto">${esc(name || m.account.email || '')}</b><span>${esc(m.account.premium?.active ? '⭐ Premium' : '')}</span></span></div>` : '';
+  // V3 account menu (owner, 2026-12-15): the header stays clean; the dashboard,
+  // plan, list, history, household, profile, data and sign-out open from the
+  // profile button
+  const me = profileMenuHtml({ L, account: m.account, current: 'dashboard', name, status: m.account ? statusLine(m.account, L) : '',
+    badge: m.account?.premium?.active ? '⭐ Premium' : '', open: menuOpen() });
   return `<a class="d-skip" href="#dash-main">${esc(dashT(L, 'skip'))}</a>`
-    + `<header class="d-hdr"><a class="d-brand" href="/${lc}/">🥗 Meal-Planner<small>.ro</small></a>`
-    + `<nav class="d-nav" aria-label="${esc(dashT(L, 'pageTitle'))}">${nav.map(([h, i, k, on]) => `<a href="${esc(h)}"${on ? ' aria-current="page" class="on"' : ''}><span aria-hidden="true">${i}</span> ${esc(dashT(L, k))}</a>`).join('')}</nav>`
+    + `<header class="d-hdr"><a class="d-brand" href="/${lc}/">🥗 Meal-Planner<small>.ro</small></a>${siteLinksHtml(L)}`
     + `<span class="d-sp"></span><label class="d-lang"><span class="pr-sr">Language</span><select data-dash-lang>${langOpts}</select></label>${me}</header>`;
 }
 
 function message(m, key, action) {
   const L = m.L;
   return `<main id="dash-main" class="d-msg" tabindex="-1"><h1>${esc(dashT(L, 'pageTitle'))}</h1><p role="status">${esc(dashT(L, key))}</p>${action || ''}</main>`;
+}
+
+// Where the plan lives. With sync switched on, nothing is said until the sync
+// state is known (it used to flash "sync comes in a later stage" first).
+function deviceNote(m) {
+  const L = m.L;
+  if (SYNCED.has(m.sync?.state)) return `<p class="d-device">${esc(syncT(L, 'deviceNoteSync'))}</p>`;
+  if (m.account?.features?.sync && (!m.sync || m.sync.state === 'checking')) return '';
+  return `<p class="d-device">${esc(dashT(L, 'deviceNote'))}</p>`;
 }
 
 function band(m) {
@@ -98,7 +101,7 @@ function band(m) {
     + `<p class="d-eyebrow">${esc(eyebrow)}</p><h1 id="d-h1" dir="auto">${esc(hello)} ${esc(line)}</h1>`
     + (parts.length ? `<p class="d-prof">${esc(dashT(L, 'profileLead', { list: parts.join(', ') }))}</p>` : '')
     + `</div><div class="d-acts"><a class="d-btn p" href="/${L}/#planner-heading">📅 ${esc(acctT(L, 'openPlanner'))}</a></div></div>`
-    + `<p class="d-device">${esc(SYNCED.has(m.sync?.state) ? syncT(L, 'deviceNoteSync') : dashT(L, 'deviceNote'))}</p></section>`;
+    + deviceNote(m) + `</section>`;
 }
 
 function kpis(m) {
@@ -276,6 +279,7 @@ export function buildModel({ L, account, state, now = new Date(), corpus = [], s
 export function mountDashboard({ win = window, doc = document } = {}) {
   const root = doc.getElementById('dash-root');
   if (!root) return null;
+  wireProfileMenu({ doc });
   const storage = (() => { try { return win.localStorage; } catch (_) { return null; } })();
   const read = k => { try { return storage ? storage.getItem(k) : null; } catch (_) { return null; } };
   const readStore = () => ({ plan: read('mp:plan'), history: read(HISTORY_KEY), ratings: read(RATINGS_KEY), household: read(HOUSEHOLD_KEY), skips: read(SKIP_KEY) });
@@ -299,8 +303,10 @@ export function mountDashboard({ win = window, doc = document } = {}) {
     setDoc();
     withSync(model);
     const keep = doc.activeElement?.getAttribute?.('data-sync-act');
+    const pmKey = pmFocusKey(doc.activeElement);
     root.innerHTML = renderPage(model);
-    if (focusMain) doc.getElementById('dash-main')?.focus({ preventScroll: true });
+    if (pmKey) root.querySelector(pmKey)?.focus({ preventScroll: true });
+    else if (focusMain) doc.getElementById('dash-main')?.focus({ preventScroll: true });
     else if (keep) (root.querySelector(`[data-sync-act="${keep}"]`) || root.querySelector('#dash-sync [data-sync-act]') || root.querySelector('#dash-sync'))?.focus?.();
   };
 

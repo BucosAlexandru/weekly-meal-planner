@@ -182,7 +182,7 @@ async function loadAccount(db, user) {
   const access = await accessByTier(user.email);
   const proEnabled = featureOn('pro');
   const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled });
-  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, features: { pro: proEnabled, household: featureOn('household') }, next };
+  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, features: { pro: proEnabled, household: featureOn('household'), sync: featureOn('sync') }, next };
 }
 
 function fail(res, status, error) { return res.status(status).json({ error }); }

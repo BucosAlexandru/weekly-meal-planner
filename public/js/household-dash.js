@@ -11,6 +11,7 @@
 // page moves it out of the address bar at once and keeps it in this tab only.
 import { ACCT_SESSION_KEY, VERIFY_ENDPOINT, ACCOUNT_ENDPOINT, esc, boxSectionHtml, mountAccount } from './account.js';
 import { acctLang, ACCT_LANGS } from './account-strings.js';
+import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 import { hhT } from './household-strings.js';
 import {
   weekOf, voteWeekFor, portionsFor, portionFactor, slotMap, planPayload, standings, listGroups, inviteFromHash, inviteLink,
@@ -96,17 +97,15 @@ const btn = (L, act, key, { cls = 'o', attrs = '', disabled = false, vars } = {}
 
 function header(m) {
   const L = m.L;
-  const nav = m.state === 'ok' ? [
-    [`/cont/?lang=${L}`, '🏠', 'navHome'], ['#hh-plan', '📅', 'navPlan'], ['#hh-list', '🛒', 'navList'],
-    ['#hh-vote', '🗳️', 'navVote'], ['#hh-members', '👨‍👩‍👧‍👦', 'navMembers', true],
-  ] : [[`/cont/?lang=${L}`, '🏠', 'navHome'], [`/${L}/#planner-heading`, '📅', 'openPlanner']];
   const langOpts = ACCT_LANGS.map(c => `<option value="${c}"${c === L ? ' selected' : ''}>${esc(LANG_NAMES[c])}</option>`).join('');
   const hv = m.state === 'ok' ? m.hhv : null;   // household facts only on the household screen
   const meName = hv?.me?.display_name || m.account?.profile?.display_name || '';
-  const me = m.account ? `<div class="d-me"><span class="d-av" aria-hidden="true">${esc(initials(meName || m.account.email))}</span><span class="d-me-t"><b dir="auto">${esc(meName || m.account.email || '')}</b><span>${esc(hv?.active ? hhT(L, 'premiumFamily') : '')}</span></span></div>` : '';
+  // V3 account menu (owner, 2026-12-15): one profile button; the household's
+  // own sections are on the page itself
+  const me = profileMenuHtml({ L, account: m.account, current: 'household', name: meName,
+    status: hv?.active ? hhT(L, 'premiumFamily') : '', badge: m.account?.premium?.active ? '⭐ Premium' : '', open: menuOpen() });
   return `<a class="d-skip" href="#hh-main">${esc(hhT(L, 'skip'))}</a>`
-    + `<header class="d-hdr"><a class="d-brand" href="/${L}/">🥗 Meal-Planner<small>.ro</small></a>`
-    + `<nav class="d-nav" aria-label="${esc(hhT(L, 'pageTitle'))}">${nav.map(([href, ic, k, on]) => `<a href="${esc(href)}"${on ? ' class="on"' : ''}><span aria-hidden="true">${ic}</span> ${esc(hhT(L, k))}</a>`).join('')}</nav>`
+    + `<header class="d-hdr"><a class="d-brand" href="/${L}/">🥗 Meal-Planner<small>.ro</small></a>${siteLinksHtml(L)}`
     + `<span class="d-sp"></span><label class="d-lang"><span class="pr-sr">${esc(hhT(L, 'langLabel'))}</span><select data-hh-lang>${langOpts}</select></label>${me}</header>`;
 }
 
@@ -438,6 +437,7 @@ export function pickCandidates(corpus, n = POLL_CANDIDATES, rnd = Math.random, e
 export function mountHousehold({ win = window, doc = document } = {}) {
   const root = doc.getElementById('hh-root');
   if (!root) return null;
+  wireProfileMenu({ doc });
   const storage = (() => { try { return win.localStorage; } catch (_) { return null; } })();
   const tabStore = (() => { try { return win.sessionStorage; } catch (_) { return null; } })();
   const read = k => { try { return storage ? storage.getItem(k) : null; } catch (_) { return null; } };
@@ -490,6 +490,8 @@ export function mountHousehold({ win = window, doc = document } = {}) {
     if (model.state === 'signedOut' || (model.state === 'invite' && !model.account)) mountBox();
   };
   function activeSelector(el) {
+    const pm = pmFocusKey(el);
+    if (pm) return pm;
     if (el.hasAttribute('data-hh-cook')) return `select[data-hh-cook="${CSS.escape(el.getAttribute('data-hh-cook'))}"]`;
     if (el.hasAttribute('data-hh-lang')) return 'select[data-hh-lang]';
     const act = el.getAttribute('data-hh-act');

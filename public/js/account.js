@@ -14,6 +14,7 @@
 // mirrors the checks to give early messages. The session token never leaves
 // this module (not on window, never logged).
 import { ACCT_LANGS, acctLang, acctT } from './account-strings.js';
+import { profileMenuHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 
 export const ACCT_SESSION_KEY = 'mp:acctSession';
 export const VERIFY_ENDPOINT = '/api/verify-access';
@@ -649,11 +650,29 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     return dialog;
   }
 
+  // V3 account menu (owner, 2026-12-15): signed in, the site header gets the
+  // same profile button as the dashboard; everything about the account opens
+  // from it
+  function headerMenu(state, L) {
+    const nav = doc.querySelector('.app-nav');
+    if (!nav) return;
+    let slot = nav.querySelector('[data-pm-slot]');
+    const acc = state.view === 'in' ? state.account : null;
+    if (!acc) { if (slot) slot.remove(); doc.body?.classList.remove('pm-signed'); return; }
+    if (!slot) { slot = doc.createElement('div'); slot.setAttribute('data-pm-slot', ''); slot.className = 'pm-slot no-print'; nav.appendChild(slot); wireProfileMenu({ doc }); }
+    const keep = pmFocusKey(doc.activeElement);
+    slot.innerHTML = profileMenuHtml({ L, account: acc, name: acc.profile?.display_name || '', status: statusLine(acc, L),
+      badge: acc.premium?.active ? '⭐ Premium' : '', open: menuOpen() });
+    if (keep) slot.querySelector(keep)?.focus({ preventScroll: true });
+    doc.body?.classList.add('pm-signed');
+  }
+
   const ui = {
     render(state, focus) {
       const L = ctl ? ctl.getLang() : acctLang(lang);
       root.setAttribute('lang', L); root.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
       root.innerHTML = renderBox(state, L);
+      headerMenu(state, L);
       if (focus) root.querySelector(focus === 'code' ? '#acct-code' : '#acct-email')?.focus();
       if (timer) { clearInterval(timer); timer = null; }
       if (state.view === 'code' && state.resendAt > Date.now()) {
@@ -731,12 +750,20 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
   const params = new URLSearchParams(win.location?.search || '');
   const back = params.get('pro');
   // ?acct=edit: the dashboard's "Edit" link opens the profile questionnaire here
+  // ?acct=data / ?acct=signout: the account menu's "My data" and "Sign out" (any page links here)
   const wantsEdit = params.get('acct') === 'edit';
+  const wants = wantsEdit ? 'edit' : params.get('acct');
   ctl.init().then(() => {
     if (back === 'success' && ctl.state.view === 'in') ctl.notePaid();
-    if (wantsEdit) {
+    if (wants === 'edit' || wants === 'data' || wants === 'signout') {
       try { const u = new win.URL(win.location.href); u.searchParams.delete('acct'); win.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (_) { /* old browser */ }
-      if (ctl.state.view === 'in' && String(ctl.state.account?.next?.screen || '').startsWith('dashboard-') && ctl.state.account?.profile?.kind !== 'pro') ctl.edit();
+      if (ctl.state.view !== 'in') return;
+      if (wants === 'edit') {
+        if (String(ctl.state.account?.next?.screen || '').startsWith('dashboard-') && ctl.state.account?.profile?.kind !== 'pro') ctl.edit();
+        else ctl.openDialog();
+      }
+      if (wants === 'data') ctl.openData();
+      if (wants === 'signout') ctl.signOut();
     }
   });
   return ctl;
