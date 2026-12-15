@@ -20,6 +20,7 @@ import {
 import { parsePlan, recipeName, recipeHref, money, dayOfWeek, needsBudget, withBudgetDefaults } from './dashboard-core.js';
 import { findRecipeByStoredRef } from './recipe-lookup.js';
 import { isMainMealCandidate } from './meal-category.js';
+import { normalizeLayout, moveSection, dropSection, toggleFold, canMove, readLayout, saveLayout, LAYOUT_KEY, DEFAULT_LAYOUT } from './household-layout.js';
 
 export const HH_ENDPOINT = '/api/household';
 export const INVITE_KEY = 'mp:hh-invite';   // sessionStorage: this tab only
@@ -116,6 +117,40 @@ function flash(m, at = null) {
   const here = msg && (at ? msg.at === at : !SECTIONS.includes(msg.at));
   const p = here ? `<p class="pr-msg pr-msg--${msg.kind === 'ok' ? 'ok' : 'err'}" role="${msg.kind === 'ok' ? 'status' : 'alert'}">${esc(hhT(m.L, msg.key, msg.vars))}</p>` : '';
   return at ? (p ? `<div class="hh-msg">${p}</div>` : '') : `<div class="hh-live">${p}</div>`;
+}
+
+// ── sections the person can arrange (owner, 2026-12-15) ─────────────────────
+// Every section: its title is a button that folds it to the title; in
+// "arrange" mode the title row also gets up / down / other-column buttons and
+// the section can be dragged with a mouse. Arrangement: household-layout.js.
+const lay = m => m.layout || DEFAULT_LAYOUT;
+const folded = (m, id) => lay(m).folded.includes(id);
+function secOpen(m, id, cls = '', focusable = true) {
+  const arrange = !!m.ui?.arrange;
+  return `<section class="d-sec${cls ? ` ${cls}` : ''}${folded(m, id) ? ' hh-folded' : ''}" id="${id}" aria-labelledby="${id}-h"${focusable ? ' tabindex="-1"' : ''} data-hh-sec="${id}"${arrange ? ' draggable="true"' : ''}>`;
+}
+function secHead(m, id, icon, title, extra = '') {
+  const L = m.L;
+  const isFolded = folded(m, id);
+  const fold = `<h2 id="${id}-h"><button type="button" class="hh-fold" data-hh-act="fold" data-sec="${id}" aria-expanded="${!isFolded}" aria-controls="${id}" title="${esc(hhT(L, isFolded ? 'layUnfold' : 'layFold', { name: title }))}"><span>${esc(title)}</span><span class="hh-chev" aria-hidden="true"></span></button></h2>`;
+  let tools = '';
+  if (m.ui?.arrange) {
+    const present = m.present || [];
+    const b = (act, key, sym, dir) => {
+      const off = dir && !canMove(lay(m), id, dir, present);
+      return `<button type="button" class="hh-lay" data-hh-act="${act}" data-sec="${id}" aria-label="${esc(hhT(L, key, { name: title }))}" title="${esc(hhT(L, key, { name: title }))}"${off ? ' aria-disabled="true"' : ''}>${sym}</button>`;
+    };
+    tools = `<span class="hh-laytools"><span class="hh-grip" aria-hidden="true" title="${esc(hhT(L, 'layDrag', { name: title }))}">⠿</span>`
+      + b('lay-up', 'layUp', '↑', 'up') + b('lay-down', 'layDown', '↓', 'down') + b('lay-other', 'layOther', '⇄', null) + `</span>`;
+  }
+  return `<div class="d-sh"><span class="ic" aria-hidden="true">${icon}</span>${fold}${isFolded || m.ui?.arrange ? '' : extra}${tools}</div>`;
+}
+function layoutBar(m) {
+  const L = m.L;
+  const on = !!m.ui?.arrange;
+  return `<div class="hh-laybar${on ? ' on' : ''}"><button type="button" class="d-btn ${on ? 'p' : 'o'} hh-arrange" data-hh-act="arrange" aria-pressed="${on}">${on ? '✓ ' : '⇅ '}${esc(hhT(L, on ? 'layDone' : 'layArrange'))}</button>`
+    + (on ? `<p class="d-small hh-layhint">${esc(hhT(L, 'layHint'))}</p>${btn(L, 'lay-reset', 'layReset')}` : '')
+    + `<p class="pr-sr" role="status" id="hh-lay-live">${m.ui?.layMsg ? esc(hhT(L, m.ui.layMsg.key, m.ui.layMsg.vars)) : ''}</p></div>`;
 }
 
 function message(m, key, action = '', extra = '') {
@@ -255,7 +290,7 @@ function mealRow(m, x) {
 function todayCard(m) {
   const L = m.L;
   const v = m.hhv;
-  return `<section class="d-sec" id="hh-today" aria-labelledby="hh-today-h"><div class="d-sh"><span class="ic" aria-hidden="true">🍽️</span><h2 id="hh-today-h">${esc(hhT(L, 'today'))}</h2><a href="#hh-plan">${esc(hhT(L, 'allPlan'))} <span aria-hidden="true">→</span></a></div>${flash(m, 'hh-today')}`
+  return `${secOpen(m, 'hh-today', '', false)}${secHead(m, 'hh-today', '🍽️', hhT(L, 'today'), `<a href="#hh-plan">${esc(hhT(L, 'allPlan'))} <span aria-hidden="true">→</span></a>`)}${flash(m, 'hh-today')}`
     + v.meals.filter(x => x.day === v.today).map(x => mealRow(m, x)).join('') + `</section>`;
 }
 
@@ -278,8 +313,8 @@ function planCard(m) {
   const confirm = m.ui?.confirm?.kind === 'use-plan'
     ? `<div class="hh-confirm" role="group" aria-labelledby="hh-cf-plan" tabindex="-1" data-hh-confirm><p id="hh-cf-plan">${esc(hhT(L, 'useMyPlanConfirm'))}</p><div class="hh-row">${btn(L, 'use-plan-yes', 'useMyPlanYes', { cls: 'p', disabled: m.ui?.busy })}${btn(L, 'confirm-no', 'cancel')}</div></div>` : '';
   const tools = can ? `<div class="hh-tools">${btn(L, 'use-plan', 'useMyPlan', { disabled: !m.localPlanCount })}${!m.localPlanCount ? `<p class="d-small">${esc(hhT(L, 'noLocalPlan'))}</p>` : ''}</div>${confirm}` : '';
-  return `<section class="d-sec" id="hh-plan" aria-labelledby="hh-plan-h" tabindex="-1"><div class="d-sh"><span class="ic" aria-hidden="true">📅</span><h2 id="hh-plan-h">${esc(hhT(L, 'planTitle'))}</h2><a href="/${L}/#planner-heading">${esc(hhT(L, 'openPlanner'))} <span aria-hidden="true">→</span></a></div>`
-    + flash(m, 'hh-plan') + (v.planned ? `<ol class="hh-week">${days}</ol>` : `<div class="d-sb"><p class="d-muted">${esc(hhT(L, 'planEmpty'))}</p></div>`)
+  return `${secOpen(m, 'hh-plan')}${secHead(m, 'hh-plan', '📅', hhT(L, 'planTitle'), `<a href="/${L}/#planner-heading">${esc(hhT(L, 'openPlanner'))} <span aria-hidden="true">→</span></a>`)}`
+    + flash(m, 'hh-plan') + (v.planned ? `<ol class="hh-week" id="hh-week" data-hh-scroll>${days}</ol>` : `<div class="d-sb"><p class="d-muted">${esc(hhT(L, 'planEmpty'))}</p></div>`)
     + `<div class="d-sb hh-sb2">${tools}</div></section>`;
 }
 
@@ -288,7 +323,7 @@ function voteCard(m) {
   const v = m.hhv;
   const can = v.active && !m.offline;
   const p = v.poll;
-  const head = `<div class="d-sh"><span class="ic" aria-hidden="true">🗳️</span><h2 id="hh-vote-h">${esc(hhT(L, 'voteTitle'))}</h2></div>`;
+  const head = secHead(m, 'hh-vote', '🗳️', hhT(L, 'voteTitle'));
   let body;
   if (p && !p.closed_at) {
     const rows = standings(p).map(c => {
@@ -299,13 +334,40 @@ function voteCard(m) {
         + (mine ? `<span class="hh-voted">${esc(hhT(L, 'voted'))}</span>` : btn(L, 'vote', 'voteBtn', { attrs: ` data-ref="${esc(c.ref)}" aria-label="${esc(hhT(L, 'voteAria', { name }))}"`, disabled: !can || m.ui?.busy }))
         + `</li>`;
     }).join('');
-    body = `<p class="d-muted">${esc(hhT(L, 'voteCloses', { when: whenText(p.closes_at, L) }))}</p><ul class="d-list hh-cands">${rows}</ul>`
+    body = `<p class="d-muted">${esc(hhT(L, 'voteHow'))} ${esc(hhT(L, 'voteCloses', { when: whenText(p.closes_at, L) }))}</p><ul class="d-list hh-cands">${rows}</ul>`
       + (v.isAdmin && can ? `<div class="hh-row">${btn(L, 'poll-close', 'voteClose', { disabled: m.ui?.busy })}</div>` : '');
   } else if (p && p.closed_at) {
     const i = p.winner ? p.candidates.indexOf(p.winner) : -1;
     const r = p.winner ? findRecipeByStoredRef({ recipeId: p.winner }, m.corpus || [], { strictId: true }) : null;
     const name = r ? recipeName(r, L) : (i >= 0 ? p.labels[i] : '');
-    body = `<p class="d-muted" dir="auto">${esc(p.winner ? hhT(L, 'voteWinner', { name }) : hhT(L, 'voteNoWinner'))}</p>`;
+    // owner, 2026-12-15: "a câștigat Sisig, ce este?" — say what the vote was,
+    // show the winning dish (photo, where it is from, one line about it, the
+    // recipe) and how everyone voted, not just a name
+    const sat = new Date(`${p.week}T12:00:00`); sat.setDate(sat.getDate() + 5);
+    const lead = `<p class="d-muted">${esc(hhT(L, 'voteDone', { date: fmtDate(sat, L, { day: 'numeric', month: 'long' }) }))}</p>`;
+    if (!p.winner) {
+      body = lead + `<p class="d-muted" dir="auto">${esc(hhT(L, 'voteNoWinner'))}</p>`;
+    } else {
+      const pick = (o) => (o && (o[L] || o.en || o.ro)) || '';
+      const place = pick(r?.origin);
+      let about = pick(r?.originText).trim();
+      if (about && !/[.!?。！？।]$/.test(about)) about += '…';
+      const href = r ? recipeHref(r, L) : '';
+      const st = standings(p);
+      const top = Math.max(1, ...st.map(c => c.votes));
+      const res = st.map(c => {
+        const cr = findRecipeByStoredRef({ recipeId: c.ref }, m.corpus || [], { strictId: true });
+        const cn = cr ? recipeName(cr, L) : c.label;
+        const won = c.ref === p.winner;
+        return `<li class="hh-res${won ? ' won' : ''}"><span class="hh-res-n" dir="auto">${won ? '🏆 ' : ''}${esc(cn)}</span><span class="hh-res-v">${esc(hhT(L, 'votesN', { n: fmtNum(c.votes, L) }))}</span><span class="hh-bar" aria-hidden="true"><i style="width:${Math.round((c.votes / top) * 100)}%"></i></span></li>`;
+      }).join('');
+      body = lead + `<p class="d-muted" dir="auto">${esc(hhT(L, 'voteWinner', { name }))}</p>`
+        + `<div class="hh-win">${photo(m, r, 'hh-win-img')}<div class="hh-win-b"><p class="hh-win-badge">${esc(hhT(L, 'voteWinnerBadge'))}</p><p class="hh-win-n" dir="auto">${esc(name)}</p>`
+        + `<p class="d-chips">${place ? `<span class="rm">🌍 ${esc(hhT(L, 'voteFrom', { place }))}</span>` : ''}${r?.time ? `<span class="rm t">⏱️ ${esc(hhT(L, 'min', { n: fmtNum(r.time, L) }))}</span>` : ''}</p>`
+        + (about ? `<p class="hh-win-about" dir="auto">${esc(about)}</p>` : '')
+        + (href ? `<a class="d-btn o" href="${esc(href)}">${esc(hhT(L, 'viewRecipe'))}</a>` : '') + `</div></div>`
+        + `<p class="hh-res-h">${esc(hhT(L, 'voteResults'))}</p><ul class="d-list hh-results">${res}</ul>`;
+    }
   } else {
     const sug = m.ui?.suggest;
     if (sug && sug.length) {
@@ -315,7 +377,7 @@ function voteCard(m) {
       body = `<p class="d-muted">${esc(hhT(L, 'voteNone'))}</p>${can ? `<div class="hh-row">${btn(L, 'suggest', 'voteSuggest', { cls: 'p', disabled: !(m.corpus && m.corpus.length) })}</div>` : ''}`;
     }
   }
-  return `<section class="d-sec" id="hh-vote" aria-labelledby="hh-vote-h" tabindex="-1">${head}<div class="d-sb">${flash(m, 'hh-vote')}${body}</div></section>`;
+  return `${secOpen(m, 'hh-vote')}${head}<div class="d-sb">${flash(m, 'hh-vote')}${body}</div></section>`;
 }
 
 function listCard(m) {
@@ -337,9 +399,10 @@ function listCard(m) {
     + `<label class="pr-sr" for="hh-add-qty">${esc(hhT(L, 'addQty'))}</label><input id="hh-add-qty" name="qty" data-hh-keep maxlength="40" placeholder="${esc(hhT(L, 'addQty'))}" dir="auto">`
     + `<button type="submit" class="d-btn p"${m.ui?.busy ? ' disabled' : ''}>➕ ${esc(hhT(L, 'addBtn'))}</button></form>` : '';
   const tools = `<div class="hh-row hh-listtools">${can ? btn(L, 'from-plan', 'fromPlan', { disabled: !v.planned || m.ui?.busy }) : ''}${can && v.listDone ? btn(L, 'clear-checked', 'clearChecked', { disabled: m.ui?.busy }) : ''}${v.list.length ? btn(L, 'print', 'printList') : ''}</div>`;
-  return `<section class="d-sec hh-listsec" id="hh-list" aria-labelledby="hh-list-h" tabindex="-1"><div class="d-sh"><span class="ic" aria-hidden="true">🛒</span><h2 id="hh-list-h">${esc(hhT(L, 'listTitle'))}</h2></div><div class="d-sb">${flash(m, 'hh-list')}`
-    + (v.list.length ? `<p class="d-prog"><b>${esc(hhT(L, 'listProgress', { done: fmtNum(v.listDone, L), total: fmtNum(v.list.length, L) }))}</b></p>${rows}` : `<p class="d-muted">${esc(hhT(L, 'listEmpty'))}</p>`)
-    + add + tools + `<p class="d-small">🔄 ${esc(hhT(L, 'live'))}</p></div></section>`;
+  return `${secOpen(m, 'hh-list', 'hh-listsec')}${secHead(m, 'hh-list', '🛒', hhT(L, 'listTitle'))}<div class="d-sb">${flash(m, 'hh-list')}`
+    // the list scrolls inside its own box (owner, 2026-12-15: it must end somewhere, not run on forever)
+    + (v.list.length ? `<p class="d-prog"><b>${esc(hhT(L, 'listProgress', { done: fmtNum(v.listDone, L), total: fmtNum(v.list.length, L) }))}</b></p>${add}<div class="hh-scroll" id="hh-list-scroll" data-hh-scroll tabindex="0" role="region" aria-label="${esc(hhT(L, 'listItems'))}">${rows}</div>` : `<p class="d-muted">${esc(hhT(L, 'listEmpty'))}</p>${add}`)
+    + tools + `<p class="d-small">🔄 ${esc(hhT(L, 'live'))}</p></div></section>`;
 }
 
 function inviteCard(m) {
@@ -364,7 +427,7 @@ function inviteCard(m) {
       + `<p class="d-small">${esc(hhT(L, 'inviteHint'))}</p><button type="submit" class="d-btn p"${m.ui?.busy ? ' disabled' : ''}>${esc(hhT(L, m.ui?.busy ? 'working' : 'createInvite'))}</button></form>`
       : `<p class="d-muted">${esc(hhT(L, 'readOnlyShort'))}</p>`;
   }
-  return `<section class="d-sec" id="hh-invite" aria-labelledby="hh-invite-h" tabindex="-1"><div class="d-sh"><span class="ic" aria-hidden="true">👋</span><h2 id="hh-invite-h">${esc(hhT(L, 'inviteMember'))}</h2></div><div class="d-sb">${flash(m, 'hh-invite')}${body}</div></section>`;
+  return `${secOpen(m, 'hh-invite')}${secHead(m, 'hh-invite', '👋', hhT(L, 'inviteMember'))}<div class="d-sb">${flash(m, 'hh-invite')}${body}</div></section>`;
 }
 
 function membersCard(m) {
@@ -389,7 +452,7 @@ function membersCard(m) {
     ? `<form class="hh-form hh-rename" data-hh-form="rename"><label for="hh-rn">${esc(hhT(L, 'yourName'))}</label><input id="hh-rn" name="display_name" data-hh-keep maxlength="40" required value="${esc(v.me?.display_name || '')}" dir="auto"><div class="hh-row"><button type="submit" class="d-btn p"${m.ui?.busy ? ' disabled' : ''}>${esc(hhT(L, 'save'))}</button>${btn(L, 'confirm-no', 'cancel')}</div></form>` : '';
   const hhName = cf?.kind === 'hh-name'
     ? `<form class="hh-form hh-rename" data-hh-form="hh-name"><label for="hh-nm">${esc(hhT(L, 'hhName'))}</label><input id="hh-nm" name="name" data-hh-keep maxlength="60" required value="${esc(v.h.name)}" dir="auto"><div class="hh-row"><button type="submit" class="d-btn p"${m.ui?.busy ? ' disabled' : ''}>${esc(hhT(L, 'save'))}</button>${btn(L, 'confirm-no', 'cancel')}</div></form>` : '';
-  return `<section class="d-sec" id="hh-members" aria-labelledby="hh-mem-h" tabindex="-1"><div class="d-sh"><span class="ic" aria-hidden="true">👨‍👩‍👧‍👦</span><h2 id="hh-mem-h">${esc(hhT(L, 'membersTitle'))}</h2></div><div class="d-sb">${flash(m, 'hh-members')}`
+  return `${secOpen(m, 'hh-members')}${secHead(m, 'hh-members', '👨‍👩‍👧‍👦', hhT(L, 'membersTitle'))}<div class="d-sb">${flash(m, 'hh-members')}`
     + `<ul class="d-list hh-mems">${rows}${invites}${kids}</ul>`
     + `<p class="d-small">🔜 ${esc(hhT(L, 'later3b'))}</p><p class="d-small">🔒 ${esc(hhT(L, 'privacyNote'))}</p>`
     + `<div class="hh-row hh-memtools">${btn(L, 'rename-open', 'renameMe', { disabled: m.offline })}${v.isAdmin && v.active ? btn(L, 'hhname-open', 'renameHh', { disabled: m.offline }) : ''}${btn(L, 'leave-ask', 'leave', { disabled: m.offline || m.ui?.busy })}</div>`
@@ -413,9 +476,14 @@ export function renderHousehold(m) {
   if (s === 'invite') return header(m) + flash(m) + inviteScreen(m);
   if (s === 'create') return header(m) + flash(m) + createScreen(m);
   if (s === 'needPremium') return header(m) + message(m, 'needPremium', `<a class="d-btn p" href="/${L}/#access-card">${esc(hhT(L, 'seePremium'))}</a>`, `<p class="d-small">${esc(hhT(L, 'gotInvite'))}</p>`);
-  return header(m) + `<main id="hh-main" tabindex="-1">` + band(m) + flash(m) + `<div class="d-wrap">` + kpis(m)
-    + `<div class="d-cols"><div class="d-col">${todayCard(m)}${planCard(m)}${voteCard(m)}</div>`
-    + `<div class="d-col">${listCard(m)}${membersCard(m)}${inviteCard(m)}${statusCard(m)}</div></div></div></main>`;
+  const cards = { 'hh-today': todayCard, 'hh-plan': planCard, 'hh-vote': voteCard, 'hh-list': listCard, 'hh-members': membersCard, 'hh-invite': inviteCard };
+  const l = normalizeLayout(m.layout);
+  const present = Object.keys(cards).filter(id => id !== 'hh-invite' || m.hhv.isAdmin);
+  const mm = { ...m, layout: l, present };
+  const col = c => l[c].filter(id => present.includes(id)).map(id => cards[id](mm)).join('');
+  return header(m) + `<main id="hh-main" tabindex="-1">` + band(m) + flash(m) + `<div class="d-wrap">` + kpis(m) + layoutBar(mm)
+    + `<div class="d-cols${m.ui?.arrange ? ' hh-arranging' : ''}"><div class="d-col" data-hh-col="a">${col('a')}</div>`
+    + `<div class="d-col" data-hh-col="b">${col('b')}${statusCard(m)}</div></div></div></main>`;
 }
 
 // ── picking vote candidates (main meals only, distinct, with a photo first) ──
@@ -457,7 +525,8 @@ export function mountHousehold({ win = window, doc = document } = {}) {
   if (!takeToken()) { try { token = tabStore ? tabStore.getItem(INVITE_KEY) : null; } catch (_) { token = null; } }
   const dropToken = () => { token = null; try { tabStore && tabStore.removeItem(INVITE_KEY); } catch (_) { /* ignore */ } };
 
-  let model = { L, state: 'loading', ui: {} };
+  let layout = readLayout(storage);
+  let model = { L, state: 'loading', ui: {}, layout };
   let corpus = [];
   let images = null;
   let account = null;
@@ -480,7 +549,11 @@ export function mountHousehold({ win = window, doc = document } = {}) {
     const active = doc.activeElement && root.contains(doc.activeElement) ? doc.activeElement : null;
     const activeKey = active ? (active.id ? `#${active.id}` : activeSelector(active)) : null;
     const sel = active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
+    // boxes that scroll on their own (the list, the week) keep their place when the page redraws
+    const scrolls = {};
+    root.querySelectorAll('[data-hh-scroll]').forEach(el => { if (el.id) scrolls[el.id] = [el.scrollTop, el.scrollLeft]; });
     root.innerHTML = renderHousehold(model);
+    for (const [id, [top, left]] of Object.entries(scrolls)) { const el = doc.getElementById(id); if (el) { el.scrollTop = top; el.scrollLeft = left; } }
     for (const [id, val] of Object.entries(kept)) { const el = doc.getElementById(id); if (el && el.hasAttribute('data-hh-keep')) el.value = val; }
     if (focus) { (root.querySelector(focus) || doc.getElementById('hh-main'))?.focus?.({ preventScroll: focus === '#hh-main' }); }
     else if (activeKey) {
@@ -496,7 +569,7 @@ export function mountHousehold({ win = window, doc = document } = {}) {
     if (el.hasAttribute('data-hh-lang')) return 'select[data-hh-lang]';
     const act = el.getAttribute('data-hh-act');
     if (!act) return null;
-    const keys = ['data-slot', 'data-user', 'data-id', 'data-ref', 'data-i', 'data-d'].filter(a => el.hasAttribute(a)).map(a => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('');
+    const keys = ['data-slot', 'data-user', 'data-id', 'data-ref', 'data-i', 'data-d', 'data-sec'].filter(a => el.hasAttribute(a)).map(a => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('');
     return `[data-hh-act="${act}"]${keys}`;
   }
   function mountBox() {
@@ -554,7 +627,7 @@ export function mountHousehold({ win = window, doc = document } = {}) {
 
   function setModel(next) {
     model = { ...model, ...next, L, now: new Date(), origin: win.location.origin, offline: win.navigator.onLine === false,
-      canShare: typeof win.navigator.share === 'function', localPlanCount: localPlanCount(), corpus, images, aisleName };
+      canShare: typeof win.navigator.share === 'function', localPlanCount: localPlanCount(), corpus, images, aisleName, layout };
     model.week = model.hh?.week || weekOf(model.now);
     // the household view exists only on the household screen (never carried over to another one)
     model.hhv = model.state === 'ok' && model.hh?.household ? buildHh({ L, hh: model.hh, corpus, now: model.now }) : null;
@@ -662,6 +735,58 @@ export function mountHousehold({ win = window, doc = document } = {}) {
     await act({ action: 'list_from_plan', items: items.slice(0, 200) }, { okKey: 'fromPlanDone', okVars: { n: fmtNum(Math.min(items.length, 200), L) } });
   }
 
+  // ── the person's arrangement of the page (this device only) ──
+  const presentIds = () => [...root.querySelectorAll('[data-hh-sec]')].map(s => s.getAttribute('data-hh-sec'));
+  const titleOf = id => root.querySelector(`#${CSS.escape(id)}-h`)?.textContent.trim() || id;
+  function setLayout(next, focus = null, msg = null, moved = null) {
+    layout = normalizeLayout(next);
+    saveLayout(storage, layout);
+    setModel({ ui: { ...model.ui, layMsg: msg } });
+    draw(focus);
+    if (moved) root.querySelector(`#${CSS.escape(moved)}`)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+  // another tab of this browser rearranged the page: follow it
+  win.addEventListener('storage', e => { if (e.key === LAYOUT_KEY) { layout = readLayout(storage); if (model.state === 'ok') { setModel({}); draw(); } } });
+
+  // dragging with a mouse (arrange mode); keyboard and touch use the arrow buttons
+  let dragId = null;
+  const clearDrop = () => root.querySelectorAll('.hh-drop-before, .hh-drop-after, .hh-drop-end').forEach(x => x.classList.remove('hh-drop-before', 'hh-drop-after', 'hh-drop-end'));
+  const dropTarget = e => {
+    const colEl = e.target.closest?.('[data-hh-col]');
+    if (!colEl) return null;
+    const col = colEl.getAttribute('data-hh-col');
+    const secs = [...colEl.querySelectorAll(':scope > [data-hh-sec]')].filter(s => s.getAttribute('data-hh-sec') !== dragId);
+    const next = secs.find(s => { const r = s.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    return { col, colEl, before: next ? next.getAttribute('data-hh-sec') : null, beforeEl: next || null, last: secs[secs.length - 1] || null };
+  };
+  root.addEventListener('dragstart', e => {
+    const sec = e.target.closest?.('[data-hh-sec]');
+    if (!sec || !model.ui.arrange) return;
+    dragId = sec.getAttribute('data-hh-sec');
+    sec.classList.add('hh-dragging');
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); } catch (_) { /* old browser */ }
+  });
+  root.addEventListener('dragover', e => {
+    if (!dragId) return;
+    const tgt = dropTarget(e);
+    if (!tgt) return;
+    e.preventDefault();
+    clearDrop();
+    if (tgt.beforeEl) tgt.beforeEl.classList.add('hh-drop-before');
+    else if (tgt.last) tgt.last.classList.add('hh-drop-after');
+    else tgt.colEl.classList.add('hh-drop-end');
+  });
+  root.addEventListener('drop', e => {
+    if (!dragId) return;
+    const tgt = dropTarget(e);
+    e.preventDefault();
+    const id = dragId;
+    dragId = null;
+    clearDrop();
+    if (tgt) setLayout(dropSection(layout, id, tgt.col, tgt.before), null, { key: 'layMoved', vars: { name: titleOf(id) } });
+  });
+  root.addEventListener('dragend', () => { dragId = null; clearDrop(); root.querySelectorAll('.hh-dragging').forEach(x => x.classList.remove('hh-dragging')); });
+
   root.addEventListener('click', async e => {
     const el = e.target.closest('[data-hh-act]');
     if (!el || el.disabled) return;
@@ -671,6 +796,15 @@ export function mountHousehold({ win = window, doc = document } = {}) {
     const W = week();
     switch (a) {
       case 'retry': return load();
+      case 'arrange': setModel({ ui: { ...model.ui, arrange: !model.ui.arrange, layMsg: null } }); return draw('[data-hh-act="arrange"]');
+      case 'fold': return setLayout(toggleFold(layout, d('data-sec')), `[data-hh-act="fold"][data-sec="${CSS.escape(d('data-sec'))}"]`);
+      case 'lay-up': case 'lay-down': case 'lay-other': {
+        if (el.getAttribute('aria-disabled') === 'true') return undefined;
+        const id = d('data-sec');
+        const dir = a === 'lay-up' ? 'up' : a === 'lay-down' ? 'down' : 'other';
+        return setLayout(moveSection(layout, id, dir, presentIds()), `[data-hh-act="${a}"][data-sec="${CSS.escape(id)}"]`, { key: 'layMoved', vars: { name: titleOf(id) } }, id);
+      }
+      case 'lay-reset': return setLayout(DEFAULT_LAYOUT, '[data-hh-act="arrange"]', { key: 'layResetDone' });
       case 'invite-dismiss': dropToken(); return load();
       case 'invite-open': e.preventDefault(); doc.getElementById('hh-invite')?.focus(); doc.getElementById('hh-invite')?.scrollIntoView({ block: 'start' }); doc.getElementById('hh-inv-email')?.focus(); return undefined;
       case 'present': return act({ action: 'set_present', week: W, slot: d('data-slot'), user_id: d('data-user'), present: d('data-present') === 'true' });

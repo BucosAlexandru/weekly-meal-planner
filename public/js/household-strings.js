@@ -69,6 +69,26 @@ const ro = {
   mailBody: 'Bună! Te invit în gospodăria noastră pe Meal-Planner: plan de mese comun, listă de cumpărături comună și vot pentru cina de sâmbătă. Linkul e valabil 7 zile: {link}',
   shareText: 'Invitație în gospodăria noastră pe Meal-Planner', premiumFamily: 'Premium pentru gospodărie',
   premiumActive: 'Activ: un administrator are Premium și toată gospodăria se bucură de el.', premiumInactive: 'Inactiv: niciun administrator nu mai are Premium activ.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Fiecare membru al familiei votează o rețetă. Rețeta cu cele mai multe voturi devine cina de sâmbătă în planul comun.",
+  voteDone: "Votul pentru cina de sâmbătă, {date}, s-a încheiat.",
+  voteWinnerBadge: "🏆 Câștigătoarea votului",
+ 
+  voteResults: "Cum a votat familia",
+  voteFrom: "Din bucătăria: {place}",
+  layArrange: "Aranjează pagina",
+  layDone: "Gata",
+  layReset: "Aranjarea inițială",
+  layHint: "Mută secțiunile cu săgețile sau trage-le cu mouse-ul. Apasă pe titlul unei secțiuni ca s-o restrângi. Aranjarea rămâne pe acest dispozitiv.",
+  layUp: "Mută „{name}” mai sus",
+  layDown: "Mută „{name}” mai jos",
+  layOther: "Mută „{name}” în cealaltă coloană",
+  layDrag: "Trage „{name}” în alt loc",
+  layFold: "Restrânge „{name}”",
+  layUnfold: "Arată „{name}”",
+  layMoved: "„{name}” a fost mutată.",
+  layResetDone: "Pagina a revenit la aranjarea inițială.",
+  listItems: "Produsele din listă",
 };
 
 const en = {
@@ -137,6 +157,26 @@ const en = {
   mailBody: 'Hi! I’m inviting you to our household on Meal-Planner: a shared meal plan, a shared shopping list and a vote for Saturday’s dinner. The link is valid for 7 days: {link}',
   shareText: 'An invitation to our household on Meal-Planner', premiumFamily: 'Household Premium',
   premiumActive: 'Active: an administrator has Premium, and the whole household shares it.', premiumInactive: 'Inactive: no administrator has an active Premium any more.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Each family member votes for one recipe. The recipe with the most votes becomes Saturday’s dinner in the shared plan.",
+  voteDone: "The vote for Saturday dinner, {date}, is closed.",
+  voteWinnerBadge: "🏆 Vote winner",
+ 
+  voteResults: "How the family voted",
+  voteFrom: "Cuisine: {place}",
+  layArrange: "Arrange the page",
+  layDone: "Done",
+  layReset: "Original layout",
+  layHint: "Move sections with the arrows or drag them with the mouse. Press a section title to fold it. The layout stays on this device.",
+  layUp: "Move “{name}” up",
+  layDown: "Move “{name}” down",
+  layOther: "Move “{name}” to the other column",
+  layDrag: "Drag “{name}” somewhere else",
+  layFold: "Fold “{name}”",
+  layUnfold: "Show “{name}”",
+  layMoved: "“{name}” was moved.",
+  layResetDone: "The page is back to its original layout.",
+  listItems: "Items on the list",
 };
 
 const es = {
@@ -205,6 +245,26 @@ const es = {
   mailBody: '¡Hola! Te invito a nuestro hogar en Meal-Planner: un plan de comidas común, una lista de la compra común y una votación para la cena del sábado. El enlace vale 7 días: {link}',
   shareText: 'Una invitación a nuestro hogar en Meal-Planner', premiumFamily: 'Premium del hogar',
   premiumActive: 'Activo: un administrador tiene Premium y todo el hogar lo disfruta.', premiumInactive: 'Inactivo: ningún administrador tiene ya Premium activo.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Cada miembro de la familia vota una receta. La receta con más votos se convierte en la cena del sábado en el plan común.",
+  voteDone: "La votación para la cena del sábado, {date}, ha terminado.",
+  voteWinnerBadge: "🏆 Ganadora de la votación",
+ 
+  voteResults: "Cómo votó la familia",
+  voteFrom: "Cocina: {place}",
+  layArrange: "Organizar la página",
+  layDone: "Listo",
+  layReset: "Diseño original",
+  layHint: "Mueve las secciones con las flechas o arrástralas con el ratón. Pulsa el título de una sección para plegarla. El diseño se queda en este dispositivo.",
+  layUp: "Subir «{name}»",
+  layDown: "Bajar «{name}»",
+  layOther: "Mover «{name}» a la otra columna",
+  layDrag: "Arrastrar «{name}» a otro lugar",
+  layFold: "Plegar «{name}»",
+  layUnfold: "Mostrar «{name}»",
+  layMoved: "«{name}» se ha movido.",
+  layResetDone: "La página ha vuelto al diseño original.",
+  listItems: "Productos de la lista",
 };
 
 const fr = {
@@ -273,6 +333,26 @@ const fr = {
   mailBody: 'Bonjour ! Je t’invite dans notre foyer sur Meal-Planner : un plan de repas commun, une liste de courses commune et un vote pour le dîner du samedi. Le lien est valable 7 jours : {link}',
   shareText: 'Une invitation dans notre foyer sur Meal-Planner', premiumFamily: 'Premium du foyer',
   premiumActive: 'Actif : un administrateur a Premium et tout le foyer en profite.', premiumInactive: 'Inactif : plus aucun administrateur n’a de Premium actif.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Chaque membre de la famille vote pour une recette. La recette qui a le plus de voix devient le dîner du samedi dans le plan commun.",
+  voteDone: "Le vote pour le dîner du samedi {date} est clos.",
+  voteWinnerBadge: "🏆 Gagnante du vote",
+ 
+  voteResults: "Comment la famille a voté",
+  voteFrom: "Cuisine : {place}",
+  layArrange: "Organiser la page",
+  layDone: "Terminé",
+  layReset: "Disposition d’origine",
+  layHint: "Déplacez les sections avec les flèches ou faites-les glisser à la souris. Appuyez sur le titre d’une section pour la replier. La disposition reste sur cet appareil.",
+  layUp: "Monter « {name} »",
+  layDown: "Descendre « {name} »",
+  layOther: "Déplacer « {name} » dans l’autre colonne",
+  layDrag: "Faire glisser « {name} » ailleurs",
+  layFold: "Replier « {name} »",
+  layUnfold: "Afficher « {name} »",
+  layMoved: "« {name} » a été déplacée.",
+  layResetDone: "La page a retrouvé sa disposition d’origine.",
+  listItems: "Articles de la liste",
 };
 
 const de = {
@@ -341,6 +421,26 @@ const de = {
   mailBody: 'Hallo! Ich lade dich in unseren Haushalt auf Meal-Planner ein: ein gemeinsamer Essensplan, eine gemeinsame Einkaufsliste und eine Abstimmung über das Abendessen am Samstag. Der Link gilt 7 Tage: {link}',
   shareText: 'Eine Einladung in unseren Haushalt auf Meal-Planner', premiumFamily: 'Haushalts-Premium',
   premiumActive: 'Aktiv: Ein Administrator hat Premium, und der ganze Haushalt nutzt es.', premiumInactive: 'Inaktiv: Kein Administrator hat mehr ein aktives Premium.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Jedes Familienmitglied stimmt für ein Rezept. Das Rezept mit den meisten Stimmen wird das Samstagsabendessen im gemeinsamen Plan.",
+  voteDone: "Die Abstimmung für das Abendessen am Samstag, {date}, ist beendet.",
+  voteWinnerBadge: "🏆 Gewinner der Abstimmung",
+ 
+  voteResults: "So hat die Familie abgestimmt",
+  voteFrom: "Küche: {place}",
+  layArrange: "Seite anordnen",
+  layDone: "Fertig",
+  layReset: "Ursprüngliche Anordnung",
+  layHint: "Verschiebe Bereiche mit den Pfeilen oder ziehe sie mit der Maus. Tippe auf den Titel eines Bereichs, um ihn einzuklappen. Die Anordnung bleibt auf diesem Gerät.",
+  layUp: "„{name}“ nach oben",
+  layDown: "„{name}“ nach unten",
+  layOther: "„{name}“ in die andere Spalte",
+  layDrag: "„{name}“ an einen anderen Ort ziehen",
+  layFold: "„{name}“ einklappen",
+  layUnfold: "„{name}“ anzeigen",
+  layMoved: "„{name}“ wurde verschoben.",
+  layResetDone: "Die Seite hat wieder die ursprüngliche Anordnung.",
+  listItems: "Artikel auf der Liste",
 };
 
 const pt = {
@@ -409,6 +509,26 @@ const pt = {
   mailBody: 'Olá! Convido-te para a nossa casa no Meal-Planner: um plano de refeições comum, uma lista de compras comum e uma votação para o jantar de sábado. O link é válido 7 dias: {link}',
   shareText: 'Um convite para a nossa casa no Meal-Planner', premiumFamily: 'Premium da casa',
   premiumActive: 'Ativo: um administrador tem Premium e toda a casa beneficia dele.', premiumInactive: 'Inativo: nenhum administrador tem Premium ativo.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Cada membro da família vota numa receita. A receita com mais votos torna-se o jantar de sábado no plano comum.",
+  voteDone: "A votação para o jantar de sábado, {date}, terminou.",
+  voteWinnerBadge: "🏆 Vencedora da votação",
+ 
+  voteResults: "Como a família votou",
+  voteFrom: "Cozinha: {place}",
+  layArrange: "Organizar a página",
+  layDone: "Concluído",
+  layReset: "Disposição original",
+  layHint: "Mova as secções com as setas ou arraste-as com o rato. Toque no título de uma secção para a recolher. A disposição fica neste dispositivo.",
+  layUp: "Subir «{name}»",
+  layDown: "Descer «{name}»",
+  layOther: "Mover «{name}» para a outra coluna",
+  layDrag: "Arrastar «{name}» para outro lugar",
+  layFold: "Recolher «{name}»",
+  layUnfold: "Mostrar «{name}»",
+  layMoved: "«{name}» foi movida.",
+  layResetDone: "A página voltou à disposição original.",
+  listItems: "Produtos da lista",
 };
 
 const ru = {
@@ -477,6 +597,26 @@ const ru = {
   mailBody: 'Привет! Приглашаю тебя в нашу семью в Meal-Planner: общий план питания, общий список покупок и голосование за субботний ужин. Ссылка действует 7 дней: {link}',
   shareText: 'Приглашение в нашу семью в Meal-Planner', premiumFamily: 'Premium семьи',
   premiumActive: 'Активен: у администратора есть Premium, и им пользуется вся семья.', premiumInactive: 'Неактивен: ни у одного администратора больше нет активного Premium.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Каждый член семьи голосует за один рецепт. Рецепт с наибольшим числом голосов становится субботним ужином в общем плане.",
+  voteDone: "Голосование за ужин в субботу, {date}, завершено.",
+  voteWinnerBadge: "🏆 Победитель голосования",
+ 
+  voteResults: "Как проголосовала семья",
+  voteFrom: "Кухня: {place}",
+  layArrange: "Настроить страницу",
+  layDone: "Готово",
+  layReset: "Исходный вид",
+  layHint: "Перемещайте разделы стрелками или перетаскивайте мышью. Нажмите на заголовок раздела, чтобы свернуть его. Расположение сохраняется на этом устройстве.",
+  layUp: "Переместить «{name}» выше",
+  layDown: "Переместить «{name}» ниже",
+  layOther: "Переместить «{name}» в другую колонку",
+  layDrag: "Перетащить «{name}» в другое место",
+  layFold: "Свернуть «{name}»",
+  layUnfold: "Показать «{name}»",
+  layMoved: "Раздел «{name}» перемещён.",
+  layResetDone: "Страница вернулась к исходному виду.",
+  listItems: "Товары в списке",
 };
 
 const ar = {
@@ -545,6 +685,26 @@ const ar = {
   mailBody: 'مرحبًا! أدعوك إلى أسرتنا على Meal-Planner: خطة وجبات مشتركة وقائمة تسوّق مشتركة وتصويت على عشاء السبت. الرابط صالح 7 أيام: {link}',
   shareText: 'دعوة إلى أسرتنا على Meal-Planner', premiumFamily: 'Premium الأسرة',
   premiumActive: 'نشط: لدى أحد المسؤولين Premium وتستفيد منه الأسرة كلها.', premiumInactive: 'غير نشط: لم يعد لدى أي مسؤول Premium نشط.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "يصوّت كل فرد من العائلة لوصفة واحدة. الوصفة التي تحصل على أكثر الأصوات تصبح عشاء السبت في الخطة المشتركة.",
+  voteDone: "انتهى التصويت على عشاء السبت، {date}.",
+  voteWinnerBadge: "🏆 الفائزة في التصويت",
+ 
+  voteResults: "كيف صوّتت العائلة",
+  voteFrom: "المطبخ: {place}",
+  layArrange: "ترتيب الصفحة",
+  layDone: "تم",
+  layReset: "الترتيب الأصلي",
+  layHint: "انقل الأقسام بالأسهم أو اسحبها بالفأرة. اضغط على عنوان القسم لطيّه. يبقى الترتيب على هذا الجهاز.",
+  layUp: "نقل «{name}» إلى الأعلى",
+  layDown: "نقل «{name}» إلى الأسفل",
+  layOther: "نقل «{name}» إلى العمود الآخر",
+  layDrag: "اسحب «{name}» إلى مكان آخر",
+  layFold: "طيّ «{name}»",
+  layUnfold: "إظهار «{name}»",
+  layMoved: "تم نقل «{name}».",
+  layResetDone: "عادت الصفحة إلى ترتيبها الأصلي.",
+  listItems: "المنتجات في القائمة",
 };
 
 const zh = {
@@ -613,6 +773,26 @@ const zh = {
   mailBody: '你好！我邀请你加入我们在 Meal-Planner 上的家庭：共享膳食计划、共享购物清单，并投票决定周六的晚餐。链接有效期 7 天：{link}',
   shareText: '邀请你加入我们在 Meal-Planner 上的家庭', premiumFamily: '家庭 Premium',
   premiumActive: '有效：一位管理员拥有 Premium，全家共享。', premiumInactive: '无效：已没有管理员拥有有效的 Premium。',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "每位家庭成员投票选一道菜谱。得票最多的菜谱会成为共享计划中的周六晚餐。",
+  voteDone: "{date}周六晚餐的投票已结束。",
+  voteWinnerBadge: "🏆 投票胜出",
+ 
+  voteResults: "家人的投票结果",
+  voteFrom: "菜系：{place}",
+  layArrange: "整理页面",
+  layDone: "完成",
+  layReset: "恢复原始布局",
+  layHint: "用箭头移动各区块，或用鼠标拖动。点按区块标题可将其收起。布局只保存在这台设备上。",
+  layUp: "将“{name}”上移",
+  layDown: "将“{name}”下移",
+  layOther: "将“{name}”移到另一列",
+  layDrag: "将“{name}”拖到别处",
+  layFold: "收起“{name}”",
+  layUnfold: "展开“{name}”",
+  layMoved: "已移动“{name}”。",
+  layResetDone: "页面已恢复原始布局。",
+  listItems: "清单上的商品",
 };
 
 const ja = {
@@ -681,6 +861,26 @@ const ja = {
   mailBody: 'こんにちは！Meal-Planner の私たちの家族に招待します。献立と買い物リストを共有し、土曜日の夕食を投票で決めます。リンクの有効期間は7日です：{link}',
   shareText: 'Meal-Planner の私たちの家族への招待', premiumFamily: '家族のPremium',
   premiumActive: '有効：管理者の1人がPremiumを持っており、家族全員で使えます。', premiumInactive: '無効：有効なPremiumを持つ管理者がいません。',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "家族一人ひとりがレシピを1つ選んで投票します。いちばん票の多いレシピが共有プランの土曜日の夕食になります。",
+  voteDone: "{date}の土曜日の夕食の投票は終了しました。",
+  voteWinnerBadge: "🏆 投票で選ばれたレシピ",
+ 
+  voteResults: "家族の投票結果",
+  voteFrom: "料理：{place}",
+  layArrange: "ページを並べ替える",
+  layDone: "完了",
+  layReset: "元の配置",
+  layHint: "矢印でセクションを移動するか、マウスでドラッグします。セクションのタイトルを押すと折りたためます。配置はこの端末に保存されます。",
+  layUp: "「{name}」を上へ",
+  layDown: "「{name}」を下へ",
+  layOther: "「{name}」をもう一方の列へ",
+  layDrag: "「{name}」を別の場所へドラッグ",
+  layFold: "「{name}」を折りたたむ",
+  layUnfold: "「{name}」を表示",
+  layMoved: "「{name}」を移動しました。",
+  layResetDone: "ページを元の配置に戻しました。",
+  listItems: "リストの品目",
 };
 
 const hi = {
@@ -749,6 +949,26 @@ const hi = {
   mailBody: 'नमस्ते! मैं आपको Meal-Planner पर हमारे परिवार में आमंत्रित कर रहा हूँ: साझा भोजन प्लान, साझा खरीदारी सूची और शनिवार के डिनर पर वोट। लिंक 7 दिन मान्य है: {link}',
   shareText: 'Meal-Planner पर हमारे परिवार में निमंत्रण', premiumFamily: 'परिवार का Premium',
   premiumActive: 'सक्रिय: एक व्यवस्थापक के पास Premium है और पूरा परिवार इसका लाभ लेता है।', premiumInactive: 'निष्क्रिय: अब किसी व्यवस्थापक के पास सक्रिय Premium नहीं है।',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "परिवार का हर सदस्य एक रेसिपी के लिए वोट करता है। सबसे ज़्यादा वोट वाली रेसिपी साझा योजना में शनिवार का डिनर बन जाती है।",
+  voteDone: "शनिवार, {date} के डिनर के लिए वोटिंग बंद हो गई है।",
+  voteWinnerBadge: "🏆 वोटिंग की विजेता",
+ 
+  voteResults: "परिवार ने कैसे वोट दिया",
+  voteFrom: "व्यंजन: {place}",
+  layArrange: "पेज व्यवस्थित करें",
+  layDone: "हो गया",
+  layReset: "मूल व्यवस्था",
+  layHint: "तीरों से सेक्शन खिसकाएँ या माउस से खींचें। किसी सेक्शन को समेटने के लिए उसके शीर्षक पर दबाएँ। व्यवस्था इसी डिवाइस पर रहती है।",
+  layUp: "“{name}” को ऊपर ले जाएँ",
+  layDown: "“{name}” को नीचे ले जाएँ",
+  layOther: "“{name}” को दूसरे कॉलम में ले जाएँ",
+  layDrag: "“{name}” को कहीं और खींचें",
+  layFold: "“{name}” समेटें",
+  layUnfold: "“{name}” दिखाएँ",
+  layMoved: "“{name}” खिसका दिया गया।",
+  layResetDone: "पेज अपनी मूल व्यवस्था में लौट आया।",
+  listItems: "सूची के सामान",
 };
 
 const tr = {
@@ -817,6 +1037,26 @@ const tr = {
   mailBody: 'Merhaba! Seni Meal-Planner’daki hanemize davet ediyorum: ortak yemek planı, ortak alışveriş listesi ve cumartesi akşam yemeği için oylama. Bağlantı 7 gün geçerli: {link}',
   shareText: 'Meal-Planner’daki hanemize davet', premiumFamily: 'Hane Premium’u',
   premiumActive: 'Etkin: bir yöneticinin Premium’u var ve bütün hane yararlanıyor.', premiumInactive: 'Etkin değil: artık hiçbir yöneticinin etkin Premium’u yok.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Ailenin her üyesi bir tarife oy verir. En çok oy alan tarif, ortak planda cumartesi akşam yemeği olur.",
+  voteDone: "{date} cumartesi akşam yemeği oylaması sona erdi.",
+  voteWinnerBadge: "🏆 Oylamanın kazananı",
+ 
+  voteResults: "Ailenin oyları",
+  voteFrom: "Mutfak: {place}",
+  layArrange: "Sayfayı düzenle",
+  layDone: "Tamam",
+  layReset: "İlk düzen",
+  layHint: "Bölümleri oklarla taşıyın ya da fareyle sürükleyin. Bir bölümü daraltmak için başlığına basın. Düzen bu cihazda kalır.",
+  layUp: "“{name}” yukarı taşı",
+  layDown: "“{name}” aşağı taşı",
+  layOther: "“{name}” diğer sütuna taşı",
+  layDrag: "“{name}” başka yere sürükle",
+  layFold: "“{name}” daralt",
+  layUnfold: "“{name}” göster",
+  layMoved: "“{name}” taşındı.",
+  layResetDone: "Sayfa ilk düzenine döndü.",
+  listItems: "Listedeki ürünler",
 };
 
 const it = {
@@ -885,6 +1125,26 @@ const it = {
   mailBody: 'Ciao! Ti invito nella nostra famiglia su Meal-Planner: un piano pasti comune, una lista della spesa comune e una votazione per la cena del sabato. Il link vale 7 giorni: {link}',
   shareText: 'Un invito nella nostra famiglia su Meal-Planner', premiumFamily: 'Premium della famiglia',
   premiumActive: 'Attivo: un amministratore ha Premium e tutta la famiglia ne usufruisce.', premiumInactive: 'Non attivo: nessun amministratore ha più un Premium attivo.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "Ogni membro della famiglia vota una ricetta. La ricetta con più voti diventa la cena del sabato nel piano comune.",
+  voteDone: "La votazione per la cena di sabato {date} è chiusa.",
+  voteWinnerBadge: "🏆 Vincitrice della votazione",
+ 
+  voteResults: "Come ha votato la famiglia",
+  voteFrom: "Cucina: {place}",
+  layArrange: "Disponi la pagina",
+  layDone: "Fatto",
+  layReset: "Disposizione originale",
+  layHint: "Sposta le sezioni con le frecce o trascinale con il mouse. Premi il titolo di una sezione per chiuderla. La disposizione resta su questo dispositivo.",
+  layUp: "Sposta «{name}» in alto",
+  layDown: "Sposta «{name}» in basso",
+  layOther: "Sposta «{name}» nell’altra colonna",
+  layDrag: "Trascina «{name}» altrove",
+  layFold: "Chiudi «{name}»",
+  layUnfold: "Mostra «{name}»",
+  layMoved: "«{name}» è stata spostata.",
+  layResetDone: "La pagina è tornata alla disposizione originale.",
+  listItems: "Prodotti della lista",
 };
 
 const ko = {
@@ -953,6 +1213,26 @@ const ko = {
   mailBody: '안녕하세요! Meal-Planner의 우리 가족에 초대합니다. 공유 식단, 공유 장보기 목록, 토요일 저녁 메뉴 투표를 함께해요. 링크는 7일간 유효합니다: {link}',
   shareText: 'Meal-Planner의 우리 가족 초대', premiumFamily: '가족 Premium',
   premiumActive: '활성: 관리자 한 명이 Premium을 가지고 있어 온 가족이 함께 씁니다.', premiumInactive: '비활성: 활성 Premium을 가진 관리자가 없습니다.',
+  // V3 page layout + clearer Saturday vote (owner, 2026-12-15)
+  voteHow: "가족 모두가 레시피 하나에 투표합니다. 가장 많은 표를 받은 레시피가 공동 플랜의 토요일 저녁 식사가 됩니다.",
+  voteDone: "{date} 토요일 저녁 식사 투표가 끝났습니다.",
+  voteWinnerBadge: "🏆 투표 1위",
+ 
+  voteResults: "가족의 투표 결과",
+  voteFrom: "요리: {place}",
+  layArrange: "페이지 배치",
+  layDone: "완료",
+  layReset: "원래 배치",
+  layHint: "화살표로 섹션을 옮기거나 마우스로 끌어 놓으세요. 섹션 제목을 누르면 접힙니다. 배치는 이 기기에 저장됩니다.",
+  layUp: "“{name}” 위로 이동",
+  layDown: "“{name}” 아래로 이동",
+  layOther: "“{name}” 다른 열로 이동",
+  layDrag: "“{name}” 다른 곳으로 끌기",
+  layFold: "“{name}” 접기",
+  layUnfold: "“{name}” 펼치기",
+  layMoved: "“{name}” 섹션을 옮겼습니다.",
+  layResetDone: "페이지가 원래 배치로 돌아갔습니다.",
+  listItems: "목록의 품목",
 };
 
 export const HH_STRINGS = Object.freeze({ ro, en, es, fr, de, pt, ru, ar, zh, ja, hi, tr, it, ko });
