@@ -351,7 +351,8 @@ function voteCard(m) {
       const pick = (o) => (o && (o[L] || o.en || o.ro)) || '';
       const place = pick(r?.origin);
       let about = pick(r?.originText).trim();
-      if (about && !/[.!?。！？।]$/.test(about)) about += '…';
+      // the recipe pack keeps only the start of the text: end on a whole word, then …
+      if (about && !/[.!?。！？।]$/.test(about)) { const cut = about.lastIndexOf(' '); about = (cut > 40 ? about.slice(0, cut) : about).replace(/[,;:\s]+$/, '') + '…'; }
       const href = r ? recipeHref(r, L) : '';
       const st = standings(p);
       const top = Math.max(1, ...st.map(c => c.votes));

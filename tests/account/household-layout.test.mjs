@@ -173,7 +173,7 @@ test('closed vote: what was voted, the winning dish with photo, origin, one line
   assert.match(vote, /<img class="hh-win-img" src="https:\/\/img\.test\/sisig\.jpg" alt=""/);
   assert.match(vote, /🏆 Vote winner/);
   assert.match(vote, /🌍 Cuisine: Philippines/);
-  assert.match(vote, /Sisig is the spicy, sizzling dish from Angeles in Pampanga provin…/, 'a cut sentence ends with …');
+  assert.match(vote, /Sisig is the spicy, sizzling dish from Angeles in Pampanga…</, 'a cut sentence ends on a whole word with …');
   assert.match(vote, /href="\/en\/recipes\/sisig\/">See the recipe/);
   assert.match(vote, /How the family voted/);
   const res = [...vote.matchAll(/<li class="hh-res( won)?"><span class="hh-res-n" dir="auto">(?:🏆 )?([^<]+)<\/span><span class="hh-res-v">([^<]+)<\/span><span class="hh-bar" aria-hidden="true"><i style="width:(\d+)%">/g)]
