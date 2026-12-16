@@ -32,8 +32,8 @@ async function world({ premium = 0 } = {}) {
   const handler = createHandler(pgDeps(db, sessions));
   let clock = 1_800_000_000_000;
   const now = () => clock;
-  function device(init = {}, { session = true } = {}) {
-    const storage = new Store({ ...(session ? { 'mp:acctSession': JSON.stringify({ access_token: 'tok', refresh_token: 'r' }) } : {}), ...init });
+  function device(init = {}, { session = true, storage: shared = null } = {}) {
+    const storage = shared || new Store({ ...(session ? { 'mp:acctSession': JSON.stringify({ access_token: 'tok', refresh_token: 'r' }) } : {}), ...init });
     const net = { online: true, calls: 0 };
     const win = new EventTarget();
     win.CustomEvent = CustomEvent;
@@ -289,4 +289,92 @@ test('Q1: a plan changed in this browser WHILE the import is on its way is kept 
   w.tick(5_000); await c.round();
   const cur = await w.db.query(`select slots from public.sync_plan`);
   assert.equal(slotSig(cur.rows[0].slots), slotSig(S('Ramen')), 'and is sent like any other change');
+});
+
+// ── two tabs of ONE browser (found on Preview, Etapa 2 test 3b) ─────────────
+// Both tabs share one localStorage. A write made in one tab reaches the
+// others as a 'storage' event, never the writer itself (like a browser).
+class SharedStore extends Store {
+  constructor(init) { super(init); this.tabs = []; }
+  tab() {
+    const me = { storageEvent: null };
+    const fire = (k, oldValue, newValue) => { for (const t of this.tabs) if (t !== me && oldValue !== newValue) t.storageEvent(k, oldValue, newValue); };
+    me.store = {
+      getItem: k => this.getItem(k),
+      setItem: (k, v) => { const o = this.getItem(k); this.setItem(k, v); fire(k, o, String(v)); },
+      removeItem: k => { const o = this.getItem(k); this.removeItem(k); fire(k, o, null); },
+    };
+    this.tabs.push(me);
+    return me;
+  }
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const SESSION = { 'mp:acctSession': JSON.stringify({ access_token: 'tok', refresh_token: 'r' }) };
+
+function twoTabs(w, init = {}) {
+  const shared = new SharedStore({ ...SESSION, ...init });
+  const tA = shared.tab(); const tB = shared.tab();
+  const planner = w.device({}, { storage: tA.store }); tA.storageEvent = planner.storageEvent;
+  const board = w.device({}, { storage: tB.store }); tB.storageEvent = board.storageEvent;
+  return { planner, board };
+}
+
+test('two tabs: the plan the other tab brought from another device reaches this page, said as coming from another device', async () => {
+  const w = await world();
+  const phone = w.device();
+  await phone.round();                 // linked while empty
+  phone.set(PLAN_KEY, planText(S('Ciorbă'), 1000));
+  await phone.round();
+  const { planner, board } = twoTabs(w);
+  await planner.round(); await board.round();
+  assert.equal(slotSig(planner.plan().slots), slotSig(S('Ciorbă')), 'both tabs linked, showing the account plan');
+  w.tick(10_000);
+  phone.set(PLAN_KEY, planText(S('Tacos'), 5000));
+  await phone.round();
+  w.tick(1_000);
+  await wait(80);
+  planner.events.length = 0;
+  const calls = planner.net.calls;
+  await board.round();                 // the OTHER tab pulls the phone's plan
+  await wait(80);
+  assert.equal(slotSig(planner.plan().slots), slotSig(S('Tacos')), 'the shared storage holds the new plan');
+  const told = planner.events.filter(e => e.changed.includes('plan'));
+  assert.equal(told.length, 1, "this tab's page is told once that the plan changed");
+  assert.equal(told[0].source, 'pulled', 'and that it came from the account (another device)');
+  assert.equal(planner.net.calls, calls, 'without asking the server anything');
+});
+
+test('two tabs: an edit saved by the page of the other tab reaches this page as a local change, with no network', async () => {
+  const w = await world();
+  const { planner, board } = twoTabs(w);
+  await planner.round(); await board.round();
+  await wait(80);
+  planner.events.length = 0;
+  const calls = planner.net.calls;
+  board.set(PLAN_KEY, planText(S('Ramen'), 6000));   // the other tab's page saves an edit
+  board.set(FAV_KEY, JSON.stringify([{ en: 'Pho', display: 'Pho', recipeId: 42 }]));
+  await wait(80);
+  const told = planner.events.filter(e => e.changed.length);
+  assert.equal(told.length, 1, 'one message for the whole batch of writes');
+  assert.deepEqual([...told[0].changed].sort(), ['favs', 'plan']);
+  assert.equal(told[0].source, 'tab', 'not said as another device');
+  assert.equal(planner.net.calls, calls, 'no network: no loop between tabs');
+});
+
+test('two tabs: undoing the import in the other tab brings this page back too', async () => {
+  const w = await world();
+  const phone = w.device(); await phone.round();
+  phone.set(PLAN_KEY, planText(S('Paella'), 500)); await phone.round();
+  const { planner, board } = twoTabs(w, { [PLAN_KEY]: planText(S('Sarmale'), 1000) });
+  await board.round();
+  assert.equal(board.state(), 'needsImport');
+  const r = await board.ctl.importNow();
+  assert.equal(r.ok, true, JSON.stringify(r));
+  await wait(80);
+  assert.equal(slotSig(planner.plan().slots), slotSig(S('Paella')), 'after the import the browser shows the account plan');
+  planner.events.length = 0;
+  await board.ctl.undoImport();
+  await wait(80);
+  assert.equal(slotSig(planner.plan().slots), slotSig(S('Sarmale')), 'after the undo the browser is back to its own plan');
+  assert.ok(planner.events.some(e => e.changed.includes('plan')), 'and this page is told, to show it');
 });

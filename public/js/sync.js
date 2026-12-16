@@ -8,8 +8,10 @@
 // Free use without an account never loads it.
 //
 // The page learns about it through a window event 'mp:sync' with
-// detail = { status, changed: [areas] } (areas: 'plan', 'history', 'favs',
-// 'taste', 'pantry'); status = { state, premium, lastOk, import, pending,
+// detail = { status, changed: [areas], source } (areas: 'plan', 'history',
+// 'favs', 'taste', 'pantry'; source: undefined = this tab's own sync,
+// 'pulled' = another tab of this browser brought it from the account,
+// 'tab' = another tab's page saved it); status = { state, premium, lastOk, import, pending,
 // imported } where state is one of
 //   signedOut · off · checking · needsImport · declined · ok · readOnly ·
 //   offline · error
@@ -24,6 +26,10 @@ export const SYNC_ENDPOINT = '/api/sync';
 export const TICK_MS = 3000;          // how often local changes are looked for
 export const PULL_MS = 30000;         // how often the account is asked "anything new?"
 const ALL_AREAS = ['plan', 'history', 'favs', 'taste', 'pantry'];
+// SYNCED_KEYS and ALL_AREAS name the same five things, in the same order
+const AREA_OF_KEY = new Map(SYNCED_KEYS.map((k, i) => [k, ALL_AREAS[i]]));
+// writes of other tabs that arrive together are told to the page once
+const TAB_BATCH_MS = 40;
 
 export function startSync({ win = window, storage = null, now = () => Date.now(), tickMs = TICK_MS, pullMs = PULL_MS, fetchFn = null } = {}) {
   const store = storage || (() => { try { return win.localStorage; } catch (_) { return null; } })();
@@ -40,8 +46,8 @@ export function startSync({ win = window, storage = null, now = () => Date.now()
   let timer = null;
   let lastPullBody = null;
 
-  const emit = (changed = []) => {
-    try { win.dispatchEvent(new win.CustomEvent('mp:sync', { detail: { status: { ...status }, changed } })); } catch (_) { /* old browser */ }
+  const emit = (changed = [], source) => {
+    try { win.dispatchEvent(new win.CustomEvent('mp:sync', { detail: { status: { ...status }, changed, ...(source ? { source } : {}) } })); } catch (_) { /* old browser */ }
   };
   const setStatus = (patch, changed = []) => { status = { ...status, ...patch }; emit(changed); };
   const readState = () => parseState(get(SYNC_KEY)) || { v: 1 };
@@ -272,8 +278,32 @@ export function startSync({ win = window, storage = null, now = () => Date.now()
   // to each write would make two open tabs pull each other in a loop: only a
   // change of account, of linking or of the "not now" choice counts.
   const who = v => { try { const x = JSON.parse(v || 'null'); return x ? [x.user || '', x.linked === true, x.declinedAt || 0].join('|') : ''; } catch (_) { return ''; } };
+  // Another tab wrote planner data (found on Preview, Etapa 2 test 3b): this
+  // page must show it, or its next save would put the old plan back over
+  // it unseen. Only told to the page, never sent and never fetched (the
+  // writing tab does that), so two tabs cannot set each other off. A pull
+  // writes the data and then advances the revision in the same moment; a
+  // page's own edit does not move the revision: that tells "another device"
+  // from "another tab".
+  const revOf = v => { try { return Number(JSON.parse(v || 'null')?.rev) || 0; } catch (_) { return 0; } };
+  let tabBatch = null;
+  const flushTabBatch = () => {
+    const b = tabBatch;
+    tabBatch = null;
+    if (stopped || !b || !b.areas.size) return;
+    emit(ALL_AREAS.filter(a => b.areas.has(a)), b.pulled ? 'pulled' : 'tab');
+  };
   const onStorage = e => {
     if (e.key === ACCT_SESSION_KEY || (e.key === SYNC_KEY && who(e.oldValue) !== who(e.newValue))) { lastPull = 0; tick(true); }
+    const area = AREA_OF_KEY.get(e.key);
+    const pulled = e.key === SYNC_KEY && revOf(e.newValue) > revOf(e.oldValue);
+    if (stopped || (!area && !pulled)) return;
+    if (!tabBatch) {
+      tabBatch = { areas: new Set(), pulled: false };
+      (win.setTimeout ? win.setTimeout.bind(win) : setTimeout)(flushTabBatch, TAB_BATCH_MS);
+    }
+    if (area) tabBatch.areas.add(area);
+    if (pulled) tabBatch.pulled = true;
   };
   win.addEventListener?.('online', onOnline);
   win.addEventListener?.('offline', () => setStatus({ state: 'offline' }));

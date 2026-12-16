@@ -3330,6 +3330,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // for recipes that can't be resolved at restore time (e.g. a budget recipe
   // before recipes-budget.js has lazy-loaded). No expiry: a week-old plan is
   // exactly what a returning user wants to see.
+  // The stored plan text this page last wrote or showed. Another tab of
+  // this browser can change 'mp:plan' meanwhile (sync, Etapa 2 test 3b);
+  // _mpPlanStale() tells the page to show that first.
+  let _planSeen;
+  const readStoredPlan = () => { try { return localStorage.getItem('mp:plan'); } catch (_) { return null; } };
+  const slotKey = s => [s?.en ?? '', s?.raw ?? '', s?.recipeId == null ? '' : String(s.recipeId)].join('\u0001');
+  const sameSlots = (a, b) => {
+    const ka = Object.keys(a || {}), kb = Object.keys(b || {});
+    return ka.length === kb.length && ka.every(k => b[k] && slotKey(a[k]) === slotKey(b[k]));
+  };
+  window._mpPlanStale = () => (window._planMode || 'week') === 'week' && !!document.getElementById('plan-cards')
+    && _planSeen !== undefined && !window._pwRestorePending && readStoredPlan() !== _planSeen;
   function savePlanToStorage() {
     // Only the week plan is persisted. 'meal'/'day' table modes reuse the same
     // d1l/d1c input ids, so saving there would clobber the stored week plan.
@@ -3349,8 +3361,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const p = new URLSearchParams(window.location.search);
         if (p.get('autoplan') || p.get('meal')) return;
         localStorage.removeItem('mp:plan'); // empty plan = clean storage
+        _planSeen = null;
       } else {
-        localStorage.setItem('mp:plan', JSON.stringify({ v: 1, savedAt: Date.now(), slots }));
+        // The same plan saved again (every render, a page load) keeps its
+        // time: savedAt says when the plan last CHANGED, and sync lets the
+        // later change win (Etapa 2: a reload alone must not win).
+        const storedText = readStoredPlan();
+        let stored = null;
+        try { stored = JSON.parse(storedText || 'null'); } catch (_) {}
+        if (stored && stored.v === 1 && sameSlots(stored.slots, slots)) _planSeen = storedText;
+        else {
+          const text = JSON.stringify({ v: 1, savedAt: Date.now(), slots });
+          localStorage.setItem('mp:plan', text);
+          _planSeen = text;
+        }
         recordPlanHistory({ create: false, slots }); // PL-002: refresh this week's entry if Generate created it
       }
     } catch (_) { /* storage unavailable (private mode/quota) — plan stays DOM-only */ }
@@ -3537,7 +3561,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if ((window._planMode || 'week') !== 'week' || !document.getElementById('plan-cards')) return 0;
     let breaking = 0;
     let data = null;
-    try { data = JSON.parse(localStorage.getItem('mp:plan') || 'null'); } catch (_) {}
+    _planSeen = readStoredPlan();
+    try { data = JSON.parse(_planSeen || 'null'); } catch (_) {}
     const slots = data && data.v === 1 && data.slots && typeof data.slots === 'object' ? data.slots : {};
     await ensureMainRecipes();
     if (Object.values(slots).some(sl => /^budget_/.test(String(sl?.recipeId ?? '')))) await ensureBudgetRecipes();
@@ -3587,7 +3612,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autoplan') || params.get('meal')) return;
     let data = null;
-    try { data = JSON.parse(localStorage.getItem('mp:plan') || 'null'); } catch (_) {}
+    _planSeen = readStoredPlan();
+    try { data = JSON.parse(_planSeen || 'null'); } catch (_) {}
     if (!data || data.v !== 1 || !data.slots || typeof data.slots !== 'object') return;
     const entries = Object.entries(data.slots)
       .filter(([id, s]) => /^d[1-7][lc]$/.test(id) && s && (s.en || s.raw || s.recipeId != null));
@@ -7230,7 +7256,12 @@ if (document.getElementById('access-card')?.hasAttribute('data-acct-root')) {
   import('./sync-ui.js').then(async m => {
     const { syncT } = await import('./sync-strings.js');
     window._mpSyncText = key => syncT(lang, key);
-    await m.mountPlannerSync({ getLang: () => lang, onChanged: areas => window._mpSyncApply?.(areas) });
+    const sync = await m.mountPlannerSync({ getLang: () => lang, onChanged: areas => window._mpSyncApply?.(areas) });
+    // a tab left in the background (or restored from the back/forward
+    // cache) may have missed another tab's change: show it before any edit
+    const recheck = () => { if (document.visibilityState === 'visible' && window._mpPlanStale?.()) sync.refreshFromStorage(['plan']); };
+    document.addEventListener('visibilitychange', recheck);
+    window.addEventListener('pageshow', e => { if (e.persisted) recheck(); });
   }).catch(err => console.warn('[sync] module not loaded:', err?.message));
 }
 

@@ -144,18 +144,29 @@ export async function mountPlannerSync({ win = window, doc = document, getLang, 
     }
   });
 
+  // the page shows what changed; the person is told when the plan came from
+  // another device, and when meals in it break a restriction chosen here
+  function refresh(changed, remote) {
+    return Promise.resolve(onChanged ? onChanged(new Set(changed)) : null).then(r => {
+      const n = (r && r.breaking) | 0;
+      if (remote || n) say([remote ? syncT(L(), 'remotePlan') : '', n ? syncT(L(), 'remoteConstraint', { n }) : ''].filter(Boolean).join(' '));
+      return r;
+    });
+  }
   win.addEventListener('mp:sync', e => {
-    const { status, changed } = e.detail || {};
+    const { status, changed, source } = e.detail || {};
     const prev = last;
     last = status;
     if (!prev || prev.state !== status.state || status.state === 'needsImport') draw();
     if (!(changed && changed.length)) return;
-    const remote = changed.includes('plan') && prev && prev.state === 'ok' && status.state === 'ok' && !ui.busy;
-    Promise.resolve(onChanged ? onChanged(new Set(changed)) : null).then(r => {
-      const n = (r && r.breaking) | 0;
-      // the plan changed because of another device (not an import from here)
-      if (remote || n) say([remote ? syncT(L(), 'remotePlan') : '', n ? syncT(L(), 'remoteConstraint', { n }) : ''].filter(Boolean).join(' '));
-    });
+    // the plan changed because of another device (not an import from here):
+    // fetched by this tab, or by another tab of this browser ('pulled');
+    // 'tab' = the page of another tab saved it (shown, not announced)
+    const remote = changed.includes('plan') && !ui.busy && (source === 'pulled' || (!source && prev && prev.state === 'ok' && status.state === 'ok'));
+    refresh(changed, remote);
   });
+  // the page found the stored plan changed while it was not looking (a tab
+  // kept in the background or restored from the back/forward cache)
+  ctl.refreshFromStorage = areas => refresh(areas, false);
   return ctl;
 }
