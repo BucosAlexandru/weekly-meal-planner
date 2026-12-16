@@ -94,6 +94,10 @@ jobs:
       - name: Main-meal guard tests
         run: node --test tests/meal-category.test.mjs
 
+      # Security: the Stripe customer portal never opens from an email/customerId.
+      - name: Portal access tests
+        run: node --test tests/security/
+
       # 6d. Offline PDF harness (PDF-001)
       # Renders the deterministic fixture plan through the REAL render path of
       # api/generate-pdf.js in all 14 locales (ar must be reported as blocked
