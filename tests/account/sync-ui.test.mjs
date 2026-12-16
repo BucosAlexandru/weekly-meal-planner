@@ -57,3 +57,14 @@ test('card: the right text and buttons per state; undo asks first; text escaped'
   assert.match(importDoneText('en', { items: 3, weeks: 2, plan: true }), /3 items \(favorites, 👍\/👎, pantry\).*2 weeks.*now your account/);
   assert.match(importDoneText('en', { items: 0, weeks: 0, plan: false, versions: 1 }), /Previous plans/);
 });
+
+test('history title once synced: says the account and every device, never "4 weeks / only this device" (Etapa 2)', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const lc of LANGS) {
+    const s = syncT(lc, 'historyTitle');
+    assert.ok(s && !/\b4\b|4/.test(s), `${lc}: no 4-week limit in the synced title`);
+  }
+  assert.match(syncT('ro', 'historyTitle'), /cont/);
+  const app = readFileSync(new URL('../../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /synced && window\._mpSyncText \? window\._mpSyncText\('historyTitle'\) : t\('pw\.historyTitle'\)/, 'the planner uses it when this browser is linked');
+});

@@ -3467,7 +3467,11 @@ document.addEventListener('DOMContentLoaded', () => {
     close.type = 'button';
     close.title = t('pw.historyClose');
     close.setAttribute('aria-label', t('pw.historyClose'));
-    head.append(el('strong', null, t('pw.historyTitle')), close);
+    // V3-D3: once this browser is linked to the account the history lives
+    // there, on every device and with no 4-week limit: the title says so
+    let synced = false;
+    try { const st = JSON.parse(localStorage.getItem('mp:sync') || 'null'); synced = !!(st && st.linked === true && st.user); } catch (_) {}
+    head.append(el('strong', null, synced && window._mpSyncText ? window._mpSyncText('historyTitle') : t('pw.historyTitle')), close);
     const ul = el('ul', 'pw-history-list');
     for (const w of weeks) {
       const range = historyRangeLabel(w.week);
