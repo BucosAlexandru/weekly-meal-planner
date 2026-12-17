@@ -7,7 +7,7 @@
 //   if (!email) return; // requirePremium already sent 401 or 403
 //
 import { createClient } from '@supabase/supabase-js';
-import { requestIdentity } from './verifiedIdentity.js';
+import { requestIdentity, premiumRowsOnly } from './verifiedIdentity.js';
 
 // The Supabase client is created LAZILY, on the first premium check — not at
 // import time. Importing this module must never throw: offline tooling (the
@@ -65,11 +65,13 @@ export async function requirePremium(req, res) {
   }
 
   // Query all token rows for this email — do NOT use .single() (fails if 2+ rows)
-  const { data: rows, error } = await getSupabase()
+  // '*' (not 'expires_at, tier'): works before and after migration V3-C1.
+  const { data: allRows, error } = await getSupabase()
     .from('tokens')
-    .select('expires_at')
+    .select('*')
     .eq('email', email)
     .order('expires_at', { ascending: false });
+  const rows = error ? null : premiumRowsOnly(allRows); // a Pro row never unlocks Premium
 
   if (error || !rows || rows.length === 0) {
     res.status(401).json({ error: 'No subscription found for this email.' });
@@ -108,11 +110,12 @@ export async function isPremiumEmail(email) {
   const e = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (!e) return false;
   try {
-    const { data: rows, error } = await getSupabase()
+    const { data: allRows, error } = await getSupabase()
       .from('tokens')
-      .select('expires_at')
+      .select('*')
       .eq('email', e)
       .order('expires_at', { ascending: false });
+    const rows = error ? null : premiumRowsOnly(allRows); // a Pro row never unlocks Premium
 
     if (error || !rows || rows.length === 0) return false;
 

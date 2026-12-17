@@ -55,6 +55,18 @@ export async function requestIdentity(req) {
 }
 
 /** Same expiry semantics as check-access / requirePremium (ms or s, NULL = lifetime). */
+/**
+ * Owner decision 17.12.2026: the two subscriptions are SEPARATE scopes.
+ * Premium (3 EUR) = household, allergens and everything not professional;
+ * Pro = only the professional features. A Pro row (tier 'pro') therefore never
+ * unlocks Premium. Rows without a tier (every row written before V3, and the
+ * production table before migration V3-C1) are Premium, exactly as before.
+ * Callers select '*' so this works whether or not the `tier` column exists.
+ */
+export function premiumRowsOnly(rows) {
+  return (rows || []).filter(r => (r?.tier ?? 'premium') !== 'pro');
+}
+
 export function accessFromRows(rows) {
   if (!rows || rows.length === 0) return { active: false, found: false, until: null };
   let maxExpiry = null;

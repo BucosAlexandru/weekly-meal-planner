@@ -351,3 +351,18 @@ Cererea proprietarului: lista de cumpărături să se oprească undeva și să a
 4. **Mod offline pentru lista de cumpărături** (lista deja salvată merge fără semnal în magazin).
 5. **Calendar (.ics) pentru planul săptămânii**, cu memento pentru pregătirile cu o zi înainte (dezghețat, înmuiat).
 6. **„Ce am în frigider”:** planul pornește de la cămară și resturi (există deja cămara și resturile din V2; e doar o combinație a lor).
+
+## Separarea Premium / Pro (17.12.2026, local, necomis)
+
+Decizia proprietarului (17.12.2026): rămân două abonamente separate.
+- **Premium (3 €):** gospodăria, alergenii și tot ce nu ține de profesie. Poate include și rețete simple făcute de profesioniști, marcate `pro+premium`.
+- **Pro:** doar funcțiile profesionale, pentru persoane verificate. Pro nu include Premium.
+
+| Ce | Unde | Stare |
+|---|---|---|
+| **Problema găsită:** porțile Premium numărau orice rând din `tokens`, inclusiv cele cu `tier='pro'`. Un abonat Pro primea astfel și Premium. | `api/check-access.js` (ambele căi), `api/_lib/requirePremium.js` (`requirePremium`, `isPremiumEmail`) | reparat |
+| `premiumRowsOnly()`: un rând Pro nu mai deblochează Premium. Rândurile fără `tier` (toate cele dinainte de V3 și tabelul de producție fără migrația V3-C1) rămân Premium, ca înainte. Interogarea folosește `select('*')`, deci funcționează cu sau fără coloana `tier`. | `api/_lib/verifiedIdentity.js` | gata |
+| Teste: un cont doar cu Pro nu are Premium; Premium și conturile vechi păstrează Premium; cine are ambele are Premium; un Premium expirat nu e salvat de un Pro activ | `tests/security/tier-separation.test.mjs` (4 teste) | trec; suita completă e verde |
+| Referințele de linie actualizate în auditul I18N (liniile s-au mutat; textele sunt aceleași) | `docs/ai/I18N_AUDIT_2026-12.md` | gata |
+
+Verificarea Pro rămâne cea construită deja: documentele, panoul de verificare al proprietarului și plata doar după verificare. Câmpul de cod fiscal, verificat prin ANAF sau VIES, e încă o decizie deschisă. Planul pentru sursele de rețete Pro: `docs/ai/PLAN_SURSE_RETETE_PRO_2026-12-17.md` (în worktree-ul principal).
