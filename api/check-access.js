@@ -13,7 +13,7 @@
 // sends it. `GET ?session_id=` (a Stripe id, not personal data) stays.
 //
 import { createClient } from '@supabase/supabase-js';
-import { requestIdentity, accessFromRows } from './_lib/verifiedIdentity.js';
+import { requestIdentity, accessFromRows, premiumRowsOnly } from './_lib/verifiedIdentity.js';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -37,14 +37,14 @@ export default async function handler(req, res) {
   if (identity.mode === 'verified') {
     const { data: vrows, error: verr } = await supabase
       .from('tokens')
-      .select('expires_at')
+      .select('*')
       .eq('email', identity.email)
       .order('expires_at', { ascending: false });
     if (verr) {
       console.error('[check-access] Supabase error:', verr.message);
       return res.status(500).json({ error: 'Database error' });
     }
-    return res.status(200).json({ ...accessFromRows(vrows), verified: true });
+    return res.status(200).json({ ...accessFromRows(premiumRowsOnly(vrows)), verified: true }); // Premium only: a Pro row never unlocks it
   }
 
   const input =req.method === 'POST' ? (req.body && typeof req.body === 'object' ? req.body : {}) : (req.query || {});
@@ -78,11 +78,12 @@ export default async function handler(req, res) {
   // IMPORTANT: Do NOT use .single() here.
   // A user can have multiple rows (e.g. renewed subscription) and .single()
   // returns a PGRST116 error in that case, incorrectly blocking valid users.
-  const { data: rows, error } = await supabase
+  const { data: allRows, error } = await supabase
     .from('tokens')
-    .select('expires_at')
+    .select('*')
     .eq('email', email)
     .order('expires_at', { ascending: false });
+  const rows = error ? null : premiumRowsOnly(allRows); // Premium only: a Pro row never unlocks it
 
   if (error) {
     console.error('[check-access] Supabase error:', error.message);
