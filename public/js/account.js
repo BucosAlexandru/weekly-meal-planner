@@ -14,7 +14,7 @@
 // mirrors the checks to give early messages. The session token never leaves
 // this module (not on window, never logged).
 import { ACCT_LANGS, acctLang, acctT } from './account-strings.js';
-import { profileMenuHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
+import { profileMenuHtml, menuOpen, wireProfileMenu, pmFocusKey, proMenuT, proDashHref } from './profile-menu.js';
 
 export const ACCT_SESSION_KEY = 'mp:acctSession';
 export const VERIFY_ENDPOINT = '/api/verify-access';
@@ -208,7 +208,8 @@ export function renderDialog(dlg, account, lang) {
       html = top + head('r5Title', 'r5Lead') + `<form data-acct-form="r5" novalidate>${errLine(L, dlg)}${nav(L, { nextKey: 'submit', busy: dlg.busy })}</form>`;
     }
   } else if (s === 'pro-pending') {
-    html = head('pendingTitle', 'pendingLead') + `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` + closeRow(L);
+    // the client dashboard exists once the Pro switch is on (plan V3 phase F); until then it "comes later"
+    html = head('pendingTitle', 'pendingLead') + (account?.features?.pro ? '' : `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>`) + closeRow(L);
   } else if (s === 'pro-rejected') {
     html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(acctT(L, 'rejectedTitle'))}</h2><p class="acct-lead">${esc(acctT(L, 'rejectedLead', { reason: account?.next?.reason || '—' }))}</p>`
       + `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="fix">${esc(acctT(L, 'fix'))}</button></div>`;
@@ -236,6 +237,7 @@ export function renderDialog(dlg, account, lang) {
   } else {
     // dashboard-* : "Ce știe aplicația despre tine" (spec §10.3)
     const isPro = s === 'dashboard-dietitian' || s === 'dashboard-trainer';
+    const proDash = isPro && !!account?.features?.pro;   // the client dashboard (plan V3 phase F) once the Pro switch is on
     const lines = [];
     if (!isPro) {
       lines.push(p.for_whom === 'family' ? acctT(L, 'aboutFamily', { a: p.adults ?? 0, c: p.children ?? 0 }) : acctT(L, 'aboutSelf'));
@@ -247,9 +249,11 @@ export function renderDialog(dlg, account, lang) {
     html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(p.display_name ? acctT(L, 'hello', { name: p.display_name }) : acctT(L, 'helloAnon'))}</h2>`
       + `<p class="acct-lead">${esc(statusLine(account, L))}</p>`
       + (isPro ? '' : `<h3 class="acct-sub">${esc(acctT(L, 'aboutTitle'))}</h3><ul class="acct-about">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`)
-      + (isPro ? `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` : '')
+      + (isPro && !proDash ? `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` : '')
       + `<div class="acct-nav">${isPro ? '<span></span>' : `<button type="button" class="pr-link" data-acct-act="edit">${esc(acctT(L, 'editProfile'))}</button>`}`
-      + (isPro
+      + (isPro && proDash
+        ? `<a class="btn btn-verify" href="${esc(proDashHref(acctLang(L)))}">${esc(proMenuT(acctLang(L), 'work'))}</a>`
+        : isPro
         ? `<button type="button" class="btn btn-verify" data-acct-act="planner">${esc(acctT(L, 'openPlanner'))}</button>`
         : `<a class="btn btn-verify" href="${esc(dashboardHref(L))}">${esc(acctT(L, 'dashOpen'))}</a>`)
       + `</div>`;

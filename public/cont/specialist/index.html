@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <!-- no-referrer: an invitation secret travels after "#i=" and the page also
+       removes it from the address bar at once. -->
+  <meta name="referrer" content="no-referrer">
+  <title>Meal-Planner</title>
+  <!-- V3 client's page for working with a dietitian or trainer (plan phase F:
+       F2 consents, F5 the published plan and feedback). Unlisted: reached from
+       the account menu or an invitation link. Everything comes from
+       /api/pro-clients with the visitor's own session. -->
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.min.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/pro-dash.css">
+</head>
+<body class="dash-body">
+  <div id="pc-root" class="d-root pd-root"></div>
+  <noscript><p class="d-msg" lang="ro">Pagina are nevoie de JavaScript.</p><p class="d-msg" lang="en">This page needs JavaScript. <a href="/">Meal-Planner</a></p></noscript>
+  <script type="module" src="/js/pro-client.js"></script>
+</body>
+</html>

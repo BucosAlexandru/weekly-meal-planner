@@ -39,6 +39,32 @@ export const MENU_LABEL = {
   it: 'Menu dell\'account: {name}', ko: '계정 메뉴: {name}',
 };
 
+/**
+ * The Pro dashboards' entries (plan V3 phase F), kept here so the pages that
+ * only need a link do not load the dashboards' own text file:
+ * work = the professional's dashboard, mine = a client's "my specialist" page,
+ * here = the one line that sends a Pro from the user dashboard to theirs.
+ */
+export const PRO_MENU = {
+  ro: { work: 'Tabloul de lucru', mine: 'Specialistul meu', here: 'Clienții tăi și planurile lor sunt în tabloul de lucru.' },
+  en: { work: 'Work dashboard', mine: 'My specialist', here: 'Your clients and their plans are in your work dashboard.' },
+  es: { work: 'Panel de trabajo', mine: 'Mi especialista', here: 'Tus clientes y sus planes están en tu panel de trabajo.' },
+  fr: { work: 'Tableau de travail', mine: 'Mon spécialiste', here: 'Vos clients et leurs plans sont dans votre tableau de travail.' },
+  de: { work: 'Arbeits-Dashboard', mine: 'Meine Fachperson', here: 'Deine Klienten und ihre Pläne findest du im Arbeits-Dashboard.' },
+  pt: { work: 'Painel de trabalho', mine: 'O meu especialista', here: 'Os teus clientes e os planos deles estão no painel de trabalho.' },
+  ru: { work: 'Рабочая панель', mine: 'Мой специалист', here: 'Ваши клиенты и их планы — в рабочей панели.' },
+  ar: { work: 'لوحة العمل', mine: 'أخصائيّي', here: 'عملاؤك وخططهم موجودون في لوحة العمل.' },
+  zh: { work: '工作面板', mine: '我的专业人士', here: '你的客户及其计划都在工作面板中。' },
+  ja: { work: '業務ダッシュボード', mine: '担当の専門家', here: 'クライアントとそのプランは業務ダッシュボードにあります。' },
+  hi: { work: 'कार्य डैशबोर्ड', mine: 'मेरा विशेषज्ञ', here: 'आपके क्लाइंट और उनकी योजनाएँ कार्य डैशबोर्ड में हैं।' },
+  tr: { work: 'Çalışma paneli', mine: 'Uzmanım', here: 'Danışanlarınız ve planları çalışma panelinde.' },
+  it: { work: 'Pannello di lavoro', mine: 'Il mio specialista', here: 'I tuoi clienti e i loro piani sono nel pannello di lavoro.' },
+  ko: { work: '업무 대시보드', mine: '나의 전문가', here: '고객과 그 플랜은 업무 대시보드에 있습니다.' },
+};
+export const proMenuT = (L, k) => (PRO_MENU[L] || PRO_MENU.en)[k];
+export const proDashHref = L => `/cont/pro/?lang=${L}`;
+export const specialistHref = L => `/cont/specialist/?lang=${L}`;
+
 export function initials(name) {
   const parts = String(name || '').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
   if (!parts.length) return '★';
@@ -47,18 +73,21 @@ export function initials(name) {
 
 /**
  * The links of the panel, in order. `current` marks the page you are on:
- * 'dashboard' | 'household' | null.
+ * 'dashboard' | 'household' | 'specialist' | null.
  */
 export function menuItems({ L, account, current = null }) {
   const hh = !!account?.features?.household;
   const isPro = account?.profile?.kind === 'pro';
+  const proOn = !!account?.features?.pro;
   const mine = [
-    ['dashboard', `/cont/?lang=${L}`, '🏠', dashT(L, 'pageTitle')],
+    isPro && proOn ? ['dashboard', proDashHref(L), '🏠', proMenuT(L, 'work')] : ['dashboard', `/cont/?lang=${L}`, '🏠', dashT(L, 'pageTitle')],
     ['plan', `/${L}/#planner-heading`, '📅', dashT(L, 'navPlan')],
     ['list', `/${L}/#shopping-heading`, '🛒', dashT(L, 'navList')],
     ['history', `/cont/?lang=${L}#dash-history`, '🕘', dashT(L, 'navHistory')],
   ];
   if (hh) mine.push(['household', `/cont/gospodarie/?lang=${L}`, '👨‍👩‍👧‍👦', dashT(L, 'navHousehold')]);
+  // a client of a dietitian or trainer (plan V3 phase F): their published plans and their consents
+  if (proOn && !isPro) mine.push(['specialist', specialistHref(L), '🩺', proMenuT(L, 'mine')]);
   const site = SITE_LINKS[L] || SITE_LINKS.en;
   const acct = [];
   if (!isPro) acct.push(['profile', `/${L}/?acct=edit#access-card`, '✏️', acctT(L, 'openProfile')]);

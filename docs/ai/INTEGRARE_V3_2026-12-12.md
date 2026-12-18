@@ -366,3 +366,56 @@ Decizia proprietarului (17.12.2026): rămân două abonamente separate.
 | Referințele de linie actualizate în auditul I18N (liniile s-au mutat; textele sunt aceleași) | `docs/ai/I18N_AUDIT_2026-12.md` | gata |
 
 Verificarea Pro rămâne cea construită deja: documentele, panoul de verificare al proprietarului și plata doar după verificare. Câmpul de cod fiscal, verificat prin ANAF sau VIES, e încă o decizie deschisă. Planul pentru sursele de rețete Pro: `docs/ai/PLAN_SURSE_RETETE_PRO_2026-12-17.md` (în worktree-ul principal).
+
+## 3p. Faza F (F2–F5): tablourile pentru dieteticieni și antrenori (18.12.2026, local, necomis)
+
+**Ce face.** Profesionistul verificat (Pro plătit) invită un client prin e-mail. Clientul vede cine îl invită, ce s-a verificat și ce date i se cer. Bifează singur fiecare categorie (nimic nu e bifat dinainte) și poate retrage oricând. Profesionistul pune ținte, restricții și (antrenorul) zile de antrenament, generează planul pe 7 zile și îl publică. Clientul vede doar ce s-a publicat, marchează mesele („am gătit-o”, notă, recomandare, comentariu) și vede jurnalul: de câte ori și-a deschis profesionistul fișa sau lista.
+
+| Ce | Unde | Stare |
+|---|---|---|
+| Migrația V3-F3: 5 tabele fără acces direct, 29 de funcții `pc_*` (18 pentru utilizatori autentificați), toate regulile în baza de date | `docs/autonomous/reports/staged/V3-F3/01–04` | pregătită, testată pe PGlite |
+| `pc_export`: datele colaborărilor în exportul GDPR, **fără efecte** (nu scrie în jurnalul de acces, nu schimbă „ultima deschidere”, nu iese niciun secret de invitație) | migrația + `api/account.js` (`professional_collaborations`) | gata, testat |
+| API `/api/pro-clients` (citire și 15 acțiuni), oprit cu 404 dacă `MP_FEATURES` nu are `accounts` și `pro` | `api/pro-clients.js`, `api/_lib/proClients.js`, adăugat în `build-check.yml` | gata |
+| Pagina profesionistului `/cont/pro/` (dietetician și antrenor) | `public/js/pro-dash.js`, `pro-dash-core.js`, `public/cont/pro/` | gata |
+| Pagina clientului `/cont/specialist/` (invitația, planurile, acordurile, jurnalul) | `public/js/pro-client.js`, `public/cont/specialist/` | gata |
+| Textele: 227 de chei × 14 limbi; cele câteva cuvinte identice cu engleza sunt verificate una câte una (ex. „vegan”, „protein”) | `public/js/pro-dash-strings.js` | gata |
+| Intrările: meniul contului, caseta de cont și `/cont/` duc un Pro la `/cont/pro/`; un utilizator obișnuit primește „Specialistul meu”. **Numai când comutatorul `pro` e pornit**; altfel rămâne exact ce era (inclusiv „vine în pachetul următor”) | `profile-menu.js`, `account.js`, `dashboard.js` | gata |
+| Stiluri (desktop, telefon, de la dreapta la stânga, tipărire) | `public/css/pro-dash.css` | gata |
+
+**Teste.** `tests/account/pro-clients-db.test.mjs` (16), `pro-clients-api.test.mjs` (7), `pro-dash-ui.test.mjs` (15), export (`account-delete.test.mjs`, +1). Testele existente nu au fost slăbite. Singura așteptare schimbată: numărul de funcții din postcheck, 28/17 → 29/18, din cauza `pc_export`. `npm test` complet: verde.
+
+**Verificat în browser, local** (server cu migrațiile reale pe PGlite, persoane sintetice: Maria, dieteticiană; Andrei, antrenor; Radu, Ion și Elena, clienți):
+- **Profesionistul:** tabloul, fișa clientului, regenerare cu confirmare, schimbarea unei mese, publicare.
+- **Clientul:** vede planul publicat, iar marcajul vechi dispare când masa e înlocuită. Marcarea merge cu stele și notă. Retragerea feedbackului ascunde imediat notele față de dieteticiană.
+- **Invitația:** merge și neconectat, iar tokenul e scos din adresă. Acceptarea dă acord exact pentru categoriile bifate; a doua folosire a linkului e refuzată.
+- **Antrenorul:** ținte separate pentru zilele de antrenament și cele de pauză.
+- **Telefon și arabă:** am găsit și reparat două probleme. Pagina ieșea din ecran în arabă (un text ascuns din tabel); valorile „≈ 650 kcal · ≈ 55 g” se amestecau la scrierea de la dreapta la stânga. Am mai reparat aranjarea căsuțelor din invitație.
+- Consola e fără erori.
+
+**Abateri de la machetele aprobate pe 10.12** (spuse deschis, nu ascunse):
+1. Planul are doar prânz și cină, ca generatorul Pro (PR-001). Mic-dejunul și gustările nu sunt incluse.
+2. Profesionistul nu are câmp de notițe proprii despre client.
+3. Nu există colaborare între dietetician și antrenor pe același client.
+4. Greutatea și progresul apar ca „mai târziu”, nu se cer și nu se stochează.
+5. Fără exerciții, serii sau programe de antrenament (decizia Q5).
+6. Generatorul e determinist: „Generează din nou” dă același plan pentru aceleași ținte. Variația se face cu „Schimbă”.
+7. Toate valorile nutriționale apar „≈ estimate, neverificate” (Q4). Cu țintele mari de antrenament, două mese nu le pot atinge, iar abaterea se arată cinstit (ex. −25%).
+
+**Date și păstrare (fără perioade inventate).**
+- Totul ține cât ține colaborarea. Când oricare parte o încheie, se șterg planurile, marcajele, acordurile și jurnalul. La ștergerea contului se aplică `on delete cascade`.
+- Retragerea unei categorii șterge imediat ce a scris profesionistul în ea. Marcajele clientului rămân la client și sunt ascunse.
+- **Nu am stabilit o perioadă de păstrare după încheiere și nici o arhivă pentru profesionist.** E o întrebare pentru jurist.
+
+**Întrebări pentru jurist** (se adaugă la GDPR-004 și termenii Pro):
+- Textele acordului pe categorii (date despre alimentație, posibil sensibile).
+- Rolurile: profesionistul ca operator separat, platforma ca persoană împuternicită.
+- Termenii B2B pentru Pro.
+- Dacă ciornele nepublicate ale profesionistului intră în exportul clientului. Acum exportul conține doar planurile publicate.
+- Păstrarea după încheiere.
+
+**Ce urmează, numai cu aprobarea ta, pe rând:**
+1. Commit pe `integrare/v3` (local), doar cu fișierele de mai sus, adăugate pe nume. Celelalte ~950 de fișiere care apar modificate diferă doar prin sfârșitul de rând (CRLF/LF) și nu intră.
+2. Preview: rulezi pe **Supabase TEST**, în ordine, `01-precheck-readonly.sql`, `02-migration.sql`, `03-postcheck-readonly.sql` din `V3-F3`. Precheck-ul confirmă că V3-C1, V3-F1 și V3-F2 sunt deja acolo.
+3. Preview: `MP_FEATURES` pe mediul Preview din Vercel trebuie să includă `pro`. Apoi push pe ramura de Preview și testul cap-coadă cu conturi sintetice.
+4. Producția: abia după Preview, după jurist și cu o aprobare separată.
+

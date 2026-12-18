@@ -30,8 +30,8 @@ alter default privileges in schema public grant execute on functions to anon, au
 
 // argument types for named-notation calls (jsonb and arrays need a cast)
 // per-function casts where a name means different types (p_id: list item number vs import uuid)
-const FN_CASTS = { sync_undo_import: { p_id: 'uuid' } };
-const CASTS = { p_plan: 'jsonb', p_weeks: 'jsonb', p_since: 'bigint', p_import: 'boolean', p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
+const FN_CASTS = { sync_undo_import: { p_id: 'uuid' }, pc_set_training: { p_days: 'int[]' }, pc_accept: { p_granted: 'text[]' } };
+const CASTS = { p_requested: 'text[]', p_diets: 'text[]', p_meals: 'jsonb', p_link: 'uuid', p_plan: 'jsonb', p_weeks: 'jsonb', p_since: 'bigint', p_import: 'boolean', p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
 
 export async function householdDb() {
   const db = new PGlite();
@@ -51,6 +51,43 @@ export async function syncDb({ household = false } = {}) {
   return db;
 }
 
+/**
+ * V3-C1 + V3-F1 + V3-F2 + V3-F3: a professional's clients (plan phase F,
+ * packages F2–F5), for tests/account/pro-clients-*.test.mjs and the local
+ * test server. Storage gets a one-table stand-in (V3-F2 creates a bucket row).
+ */
+export async function proDb() {
+  const db = new PGlite();
+  await db.exec(STUB);
+  await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
+  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3']) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  return db;
+}
+
+/**
+ * A professional, as the owner's admin panel leaves them: profile submitted and
+ * verified (status set by the server, as api/admin-pro.js does), Pro paid.
+ * Options: status, reverifyBy (ISO), paidUntil (null = not paid, 0 = lifetime, ms).
+ */
+export async function addPro(db, email, { profession = 'dietitian', name = 'Maria Popescu', status = 'verified', reverifyBy = null, paidUntil = 0, docs = 1 } = {}) {
+  const id = await addUser(db, email);
+  await db.query(`insert into public.profiles (user_id, kind, display_name, onboarding_done) values ($1, 'pro', $2, true)`, [id, name]);
+  await db.transaction(async tx => {
+    await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ role: 'service_role' })]);
+    await tx.exec('set local role service_role');
+    await tx.query(`insert into public.professional_profiles (user_id, profession, full_name, organization, registration_no, city, practice_name, declaration_at, status, verified_by, verified_at, reverify_by)
+                    values ($1, $2, $3, 'Colegiul Dieteticienilor din România', $4, 'Iași', 'Cabinet Nutriție Popescu', now(), $5, $6, $7, $8)`,
+    [id, profession, name, profession === 'dietitian' ? 'D-1234' : null, status, status === 'verified' ? 'owner@example.org' : null,
+      status === 'verified' ? '2026-12-08T10:00:00Z' : null, reverifyBy]);
+    for (let i = 0; i < docs; i++) {
+      await tx.query(`insert into public.pro_documents (user_id, object_path, original_name, mime, size_bytes) values ($1, $2, 'atestat.pdf', 'application/pdf', 1000)`,
+        [id, `${id}/${crypto.randomUUID()}.pdf`]);
+    }
+  });
+  if (paidUntil !== null) await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, $2, 'pro')`, [email, paidUntil === 0 ? null : paidUntil]);
+  return id;
+}
+
 /** Add a user; returns its id. `premiumUntil`: null = none, 0 = lifetime, ms = until. */
 export async function addUser(db, email, { premiumUntil = null } = {}) {
   const id = crypto.randomUUID();
@@ -68,7 +105,7 @@ export function pgDeps(db, sessions) {
   return {
     async getUser(token) { const id = sessions.get(token); return id ? { id } : null; },
     async rpc(token, fn, args) {
-      if (!/^(hh|sync)_[a-z_]+$/.test(fn)) throw new Error('unexpected function ' + fn);
+      if (!/^(hh|sync|pc)_[a-z_]+$/.test(fn)) throw new Error('unexpected function ' + fn);
       const uid = token ? sessions.get(token) : null;
       if (token && !uid) return { data: null, error: { code: 'PGRST301', message: 'JWT expired' } };
       const keys = Object.keys(args);
