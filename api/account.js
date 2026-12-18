@@ -331,6 +331,11 @@ export default async function handler(req, res) {
           pick(db.from('sync_items').select('kind, item, val, updated_at').eq('user_id', user.id).eq('active', true).order('kind'), 'sync items'),
           pick(db.from('sync_imports').select('created_at, undone_at, counts').eq('user_id', user.id).order('created_at'), 'sync imports'),
         ]);
+        // V3-F3: collaborations with a dietitian or trainer, read without side effects
+        // (pc_export logs nothing). Not installed yet (PGRST202 / 42883) = nothing to export.
+        const pro = await db.rpc('pc_export');
+        if (pro.error && !['PGRST202', '42883', '42P01', 'PGRST205'].includes(pro.error.code)) throw Object.assign(new Error('collaborations read failed'), { status: 503 });
+        const collaborations = pro.error ? { as_client: [], as_professional: [] } : (pro.data || { as_client: [], as_professional: [] });
         const strip = o => { if (!o) return null; const { user_id, ...rest } = o; return rest; };
         return res.status(200).json({
           format: 'meal-planner-account-export', version: 1, exported_at: new Date().toISOString(),
@@ -344,6 +349,8 @@ export default async function handler(req, res) {
             favorites: syncItems.filter(i => i.kind === 'fav'), likes_dislikes: syncItems.filter(i => i.kind === 'taste'),
             pantry: syncItems.filter(i => i.kind === 'pantry'), imports: syncImports,
           },
+          // with a dietitian or trainer: as their client, and (for a professional) as the one who invited
+          professional_collaborations: collaborations,
           note: 'Payment and invoice records are kept by Stripe; files of uploaded documents are not included (only their list).',
         });
       }

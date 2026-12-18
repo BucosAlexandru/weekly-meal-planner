@@ -23,7 +23,7 @@ import { RATINGS_KEY, parseRatings, serializeRatings, setRating, ratingOf } from
 import { HOUSEHOLD_KEY, parseHousehold } from './household.js';
 import { PANTRY_KEY, parsePantry } from './pantry.js';
 import { TAG_LABELS } from './recipe-labels.js';
-import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
+import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey, proMenuT, proDashHref } from './profile-menu.js';
 import { cardHtml as syncCardHtml, importDoneText, ensureCss as ensureSyncCss } from './sync-ui.js';
 import { syncT } from './sync-strings.js';
 
@@ -252,7 +252,14 @@ export function renderPage(m) {
   if (m.state === 'error') return header(m) + message(m, 'loadError', `<button type="button" class="d-btn p" data-dash-act="retry">${esc(dashT(L, 'retry'))}</button>`);
   if (m.state === 'needPremium') return header(m) + message(m, 'needPremium', `<a class="d-btn p" href="/${L}/#access-card">${esc(dashT(L, 'seePremium'))}</a>`);
   if (m.state === 'finishSignup') return header(m) + message(m, 'finishSignup', `<a class="d-btn p" href="/${L}/#access-card">${esc(acctT(L, 'continueSignup'))}</a>`);
-  if (m.state === 'pro') return header(m) + message(m, 'proSoon', `<a class="d-btn p" href="/${L}/">${esc(dashT(L, 'backHome'))}</a>`);
+  if (m.state === 'pro') {
+    // a Pro's own dashboard is /cont/pro/ once the Pro switch is on (plan V3 phase F)
+    if (m.account?.features?.pro) {
+      return header(m) + `<main id="dash-main" class="d-msg" tabindex="-1"><h1>${esc(proMenuT(L, 'work'))}</h1><p role="status">${esc(proMenuT(L, 'here'))}</p>`
+        + `<a class="d-btn p" href="${esc(proDashHref(L))}">${esc(proMenuT(L, 'work'))}</a></main>`;
+    }
+    return header(m) + message(m, 'proSoon', `<a class="d-btn p" href="/${L}/">${esc(dashT(L, 'backHome'))}</a>`);
+  }
   return header(m) + `<main id="dash-main" tabindex="-1">` + band(m) + `<div class="d-wrap">` + kpis(m)
     + `<div class="d-cols"><div class="d-col">${todayCard(m)}${weekCard(m)}${rateCard(m)}${historyCard(m)}</div>`
     + `<div class="d-col">${listCard(m)}${m.sync ? syncCardHtml(L, m.sync, m.syncUi || {}) : ''}${aboutCard(m)}${planCard(m)}</div></div></div></main>`;

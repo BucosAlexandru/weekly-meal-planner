@@ -10,12 +10,12 @@ Object.assign(process.env, { SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SERVIC
 
 const json = (s, b, h = {}) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json', ...h } });
 const auth = { codes: new Map(), users: new Map(), sessions: new Map(), deleted: [] };
-let db, objects, order, fail;
+let db, objects, order, fail, rpcs;
 function reset() {
   db = { tokens: [], events: [], profiles: [], professional_profiles: [], pro_documents: [], consents: [], subscriptions: [], pro_reviews: [],
     // V3-D3 sync tables (the real tables exist only after that migration)
     sync_plan: [], sync_weeks: [], sync_versions: [], sync_items: [], sync_imports: [] };
-  objects = new Set(); order = []; fail = {};
+  objects = new Set(); order = []; fail = {}; rpcs = {};
 }
 reset();
 const user = email => { if (!auth.users.has(email)) auth.users.set(email, { id: crypto.randomUUID(), email }); return auth.users.get(email); };
@@ -43,6 +43,12 @@ globalThis.fetch = async (url, init = {}) => {
     order.push('storage.remove');
     if (fail.storage) return json(500, { statusCode: '500', error: 'boom', message: 'storage down' });
     body.prefixes.forEach(p => objects.delete(p)); return json(200, body.prefixes.map(name => ({ name })));
+  }
+  // a database function: answered only if the test installed it, else what PostgREST says for a missing one
+  const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(u.pathname);
+  if (rpc) {
+    if (!rpcs[rpc[1]]) return json(404, { code: 'PGRST202', message: 'Could not find the function' });
+    try { return json(200, rpcs[rpc[1]](h, body)); } catch (e) { return json(500, { code: 'XX000', message: e.message }); }
   }
   const table = u.pathname.split('/').pop();
   if (fail[table]) return json(404, { code: fail[table], message: 'relation does not exist' });
@@ -170,4 +176,27 @@ test('export: everything of THIS account, nothing of anyone else, no internal id
   assert.deepEqual(x.synced_planner.likes_dislikes, []);
   const s = JSON.stringify(x);
   assert.doesNotMatch(s, /Other|someone@else|admin_email|object_path/);
+  // V3-F3 not installed (PostgREST: PGRST202): the export still works, with no collaborations
+  assert.deepEqual(x.professional_collaborations, { as_client: [], as_professional: [] });
+});
+
+test('export with V3-F3 installed: the collaborations come from pc_export (read-only, the caller\'s own session); a database error fails closed', async () => {
+  reset();
+  const email = fresh(); user(email);
+  const seen = [];
+  const sample = { as_client: [{ professional: { full_name: 'Maria Popescu' }, published_plans: [{ week: '2026-12-14' }], access_log: [{ what: 'card' }] }], as_professional: [] };
+  rpcs.pc_export = h => { seen.push(h.get('authorization')); return sample; };
+  const { default: verifyAccess } = await import('../../api/verify-access.js');
+  const va = async b => { const res = mkRes(); await quiet(() => verifyAccess({ method: 'POST', body: b, headers: { 'x-forwarded-for': `10.9.0.${++ip}` } }, res)); return res; };
+  await va({ step: 'request', email, purpose: 'account' });
+  const tok = (await va({ step: 'confirm', email, code: '123456' })).body.session.access_token;
+  const res = mkRes();
+  await quiet(() => account({ method: 'POST', body: { action: 'export' }, headers: { authorization: `Bearer ${tok}` } }, res));
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  assert.deepEqual(res.body.professional_collaborations, sample);
+  assert.deepEqual(seen, [`Bearer ${tok}`], 'called once, as the user (never with the service key)');
+  rpcs.pc_export = () => { throw new Error('boom'); };
+  const bad = mkRes();
+  await quiet(() => account({ method: 'POST', body: { action: 'export' }, headers: { authorization: `Bearer ${tok}` } }, bad));
+  assert.equal(bad.statusCode, 503, 'an incomplete export is never returned as complete');
 });
