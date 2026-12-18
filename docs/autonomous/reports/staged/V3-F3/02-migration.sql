@@ -367,6 +367,7 @@ declare l public.pro_links;
 begin
   perform public.pc_pro();
   l := public.pc_my_link(p_link);
+  perform 1 from public.pro_links where id = l.id for update;   -- serialises with pc_consent (a withdrawal cannot slip between check and write)
   if not public.pc_has(l.id, 'targets') then perform public.pc_fail('consent_missing'); end if;
   if p_kcal is null or p_protein is null or (p_rest_kcal is null) <> (p_rest_protein is null) then perform public.pc_fail('invalid_field'); end if;
   update public.pro_links set kcal = p_kcal, protein = p_protein, rest_kcal = p_rest_kcal, rest_protein = p_rest_protein, updated_at = now()
@@ -379,6 +380,7 @@ declare l public.pro_links;
 begin
   perform public.pc_pro();
   l := public.pc_my_link(p_link);
+  perform 1 from public.pro_links where id = l.id for update;   -- serialises with pc_consent (a withdrawal cannot slip between check and write)
   if not public.pc_has(l.id, 'restrictions') then perform public.pc_fail('consent_missing'); end if;
   if p_diets is null or not (p_diets <@ array['vegetarian','vegan']) then perform public.pc_fail('invalid_field'); end if;
   update public.pro_links set diets = (select coalesce(array_agg(distinct d order by d), '{}') from unnest(p_diets) d), updated_at = now()
@@ -391,6 +393,7 @@ declare l public.pro_links;
 begin
   perform public.pc_pro();
   l := public.pc_my_link(p_link);
+  perform 1 from public.pro_links where id = l.id for update;   -- serialises with pc_consent (a withdrawal cannot slip between check and write)
   if not public.pc_has(l.id, 'training_days') then perform public.pc_fail('consent_missing'); end if;
   if p_days is null or exists (select 1 from unnest(p_days) d where d is null or d not between 1 and 7) then perform public.pc_fail('invalid_field'); end if;
   update public.pro_links set training_days = (select coalesce(array_agg(distinct d::smallint order by d::smallint), '{}') from unnest(p_days) d), updated_at = now()
@@ -404,6 +407,7 @@ declare l public.pro_links;
 begin
   perform public.pc_pro();
   l := public.pc_my_link(p_link);
+  perform 1 from public.pro_links where id = l.id for update;   -- serialises with pc_consent (a withdrawal cannot slip between check and write)
   if p_week is null or extract(isodow from p_week) <> 1 or p_week < current_date - 13 or p_week > current_date + 70 then
     perform public.pc_fail('invalid_week');
   end if;
@@ -533,6 +537,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare l public.pro_links;
 begin
   l := public.pc_client_link(p_link);
+  perform 1 from public.pro_links where id = l.id for update;   -- one consent change at a time per link (see pc_set_targets)
   if p_granted is null or p_category is null or not (p_category = any(l.requested)) then perform public.pc_fail('invalid_field'); end if;
   if p_granted then
     if not public.pc_has(l.id, p_category) then
