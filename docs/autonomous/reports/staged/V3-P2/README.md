@@ -23,4 +23,6 @@ Spec: `docs/ai/PRO_V3_EXTENDED_SPEC.md` §3. Plan: `docs/ai/PRO_V3_PLAN_ADAPTARE
 
 **Revizia 8 (după review-ul independent):** limita de 20 de documente și cea de 5 ocupații nu mai numără ce nu se poate șterge niciodată (documentele din spatele dovezilor decise, ocupațiile respinse); plafoane fixe 100 și 15. Reînnoirea unei ocupații prelungește și valabilitatea profilului.
 
+**Deciziile se iau doar din panoul de administrare,** nu din SQL Editor: acolo lipsește rolul serverului și prelungirea profilului e refuzată.
+
 **Reviziile 6 și 7 (cerute de API-ul P2):** profesia `other`; decizia administratorului primește versiunea văzută (`p_expected_updated_at`); jurnalul de deschidere a documentelor (`pro_document_access_log`); limita de documente crește de la 5 la 20, pentru că dovezile decise nu se mai pot șterge și reînnoirea anuală s-ar bloca. Rollback-ul readuce limita 5; documentele deja încărcate rămân.

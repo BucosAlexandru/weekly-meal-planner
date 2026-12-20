@@ -10,4 +10,4 @@ Doar proiectul **meal-planner-preview** (`patjphdnbcmryvugjewe`) și ramura `pre
 | 4 | eu, cu aprobarea ta | Push pe ramura de Preview (include și F2–F5, care nu sunt încă acolo). |
 | 5 | eu | Testul cap-coadă în browser, cu conturi sintetice: profesionist → client → administrator. Codurile de conectare ajung pe adrese pe care le controlezi tu. |
 
-**Întoarcere:** scoți `occupations` din `MP_FEATURES`, republici Preview, apoi `04-rollback.sql`.
+**Întoarcere:** scoți `pro` și `occupations` din `MP_FEATURES` (doar ramura de Preview), republici, apoi rulezi `04-rollback.sql`. Profesioniștii care nu au acum acces complet (suspendați, respinși, doar nivel general) revin în așteptare, nu primesc accesul înapoi. După aceea poți porni din nou `pro`.

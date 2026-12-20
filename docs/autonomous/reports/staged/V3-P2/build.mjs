@@ -40,6 +40,8 @@ const rb = `-- V3-P2 · STEP 4 · ROLLBACK — undoes 02-migration.sql exactly. 
 -- data stay). First switch the \`pro\` feature off in Vercel (MP_FEATURES).
 -- Profiles with profession 'other' (it exists only since V3-P2) go back to 'draft'
 -- with no profession: V3-C1 does not know that value.
+-- Verified profiles without full access today (suspended, refused, expired or only
+-- 'general' occupations, outside rule A1) go back to 'pending' (R2-1).
 -- The 7 adapted V3-F3 functions are restored to their V3-F3 text, with V3-F3 grants.
 -- ⚠ (R3-NB-5) The A1 snapshot (pro_legacy_a1) is dropped too. Running 02 again later
 -- takes a NEW snapshot: every profile verified in between, with no occupation, enters
@@ -54,6 +56,21 @@ ${names.map(grab).join('\n\n')}
 ${names.map(n => `revoke all on function public.${SIG[n]} from public, anon, authenticated;\ngrant execute on function public.${SIG[n]} to service_role;`
   + (USER.includes(n) ? `\ngrant execute on function public.${SIG[n]} to authenticated;` : '')).join('\n')}
 
+-- the V3-C1 guard lets only the server role clear a verification; in this transaction only
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+-- R2-1: V3-F3 knows only the profile's status, so a suspended, refused or general-tier
+-- professional would get full client access back. Only those who have it now keep it
+-- (rule A1, or a verified in-date occupation of tier sport / nutrition); the others
+-- go back to 'pending' and wait for the owner.
+do $$ begin
+  if to_regclass('public.pro_occupations') is not null then
+    update public.professional_profiles p set status = 'pending', verified_by = null, verified_at = null, reverify_by = null
+     where p.status = 'verified'
+       and not exists (select 1 from public.pro_legacy_a1 a where a.user_id = p.user_id)
+       and not exists (select 1 from public.pro_occupations o where o.user_id = p.user_id and o.status = 'verified'
+                          and o.reverify_by > now() and o.granted_tier in ('sport', 'nutrition'));
+  end if;
+end $$;
 drop function if exists public.v3_cred_review(uuid, boolean, text, text, jsonb);
 drop function if exists public.v3_occ_review(uuid, text, text, text, text, text, text, text, text, timestamptz, timestamptz);
 drop function if exists public.pv_categories(uuid);
@@ -88,8 +105,6 @@ drop function if exists public.pv_occ_guard();
 drop function if exists public.pv_api_role();
 drop function if exists public.pv_tier_allowed(text, text);
 drop function if exists public.pv_tier_categories(text);
--- the V3-C1 guard lets only the server role clear a verification; in this transaction only
-select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 update public.professional_profiles set profession = null, status = 'draft', verified_by = null, verified_at = null,
        reverify_by = null, rejection_reason = null where profession = 'other';
 alter table public.professional_profiles drop constraint if exists professional_profiles_profession_check;

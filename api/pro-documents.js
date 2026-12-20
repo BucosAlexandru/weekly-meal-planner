@@ -154,7 +154,7 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
         if (!doc) return fail(res, 404, 'not_found');
         const { error } = await svc.from('pro_documents').delete().eq('id', doc.id).eq('user_id', uid);
         if (error) return /pv:not_allowed/.test(error.message || '') ? fail(res, 409, 'in_use') : fail(res, 503, 'unavailable');
-        await svc.storage.from(BUCKET).remove([doc.object_path]);
+        await dropOrphan(doc.object_path);
         return res.status(200).json({ documents: list.filter(d => d.id !== doc.id) });
       }
       return fail(res, 400, 'invalid_action');

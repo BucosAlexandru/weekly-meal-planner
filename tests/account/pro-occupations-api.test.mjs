@@ -403,6 +403,11 @@ test('B-1: registering a path again never touches the stored file; a refused fil
   globalThis.fetch = (u, i) => (/pro_documents\?select=id%2C/.test(String(u)) && /object_path/.test(String(u)) && !/object_path=eq/.test(String(u)) && hidden-- > 0 ? Promise.resolve(new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } })) : real(u, i));
   try { refused(await docs(t, { action: 'register', path, name: 'x.pdf', occupation_id: o.id }), 409, 'already_registered'); } finally { globalThis.fetch = real; }
   assert.equal(hidden < 1, true, 'the race was simulated'); assert.ok(local.objects.has(path), 'still there');
+  // the file was swapped for a bad one while its row already exists (same race): the row's file is kept
+  const good = local.objects.get(path); local.objects.set(path, { ...good, bytes: new TextEncoder().encode('not a pdf') }); hidden = 1;
+  globalThis.fetch = (u, i) => (/pro_documents\?select=id%2C/.test(String(u)) && hidden-- > 0 ? Promise.resolve(new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } })) : real(u, i));
+  try { refused(await docs(t, { action: 'register', path, name: 'x.pdf', occupation_id: o.id }), 400, 'bad_file'); } finally { globalThis.fetch = real; }
+  assert.ok(local.objects.has(path), 'never removed while a row refers to it'); local.objects.set(path, good);
   const u = ok(await docs(t, { action: 'upload_url', name: 'a.pdf', mime: 'application/pdf', size: 9, occupation_id: o.id }));
   await fetch(u.signedUrl, { method: 'PUT', headers: { 'content-type': 'application/pdf' }, body: new TextEncoder().encode('not a pdf') });
   refused(await docs(t, { action: 'register', path: u.path, name: 'a.pdf', occupation_id: o.id }), 400, 'bad_file');

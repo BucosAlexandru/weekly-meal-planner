@@ -28,7 +28,9 @@ globalThis.fetch = async (url, init = {}) => {
     if (u.pathname === '/v1/subscriptions' && method === 'GET') {
       const cust = u.searchParams.get('customer');
       if (cust === 'cus_GONE') return json(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such customer' } });
-      return json(200, { object: 'list', has_more: false, data: [...stripeSubs.values()].filter(x => x.customer === cust).map(x => ({ id: x.id, object: 'subscription', status: x.status })) });
+      const all = [...stripeSubs.values()].filter(x => x.customer === cust).map(x => ({ id: x.id, object: 'subscription', status: x.status }));
+      const from = all.findIndex(x => x.id === u.searchParams.get('starting_after')) + 1; const n = Number(u.searchParams.get('limit') || 10);
+      return json(200, { object: 'list', has_more: all.length > from + n, data: all.slice(from, from + n) });
     }
     const m = /^\/v1\/subscriptions\/([^/]+)$/.exec(u.pathname);
     if (!m) throw new Error('unexpected Stripe call ' + u.pathname);
@@ -166,6 +168,14 @@ test('a customer deleted in Stripe does not hide another customer’s open subsc
   stripeSubs.set('sub_LIVE', { id: 'sub_LIVE', status: 'active', customer: 'cus_LIVE' });
   const r = await erase(email, { cancelSubscription: true });
   assert.equal(r.statusCode, 200); assert.equal(stripeSubs.get('sub_LIVE').status, 'canceled');
+});
+
+test('an open subscription on Stripe’s second page is cancelled too', async () => {
+  reset(); const email = fresh(); user(email);
+  db.tokens.push({ email, expires_at: Date.now() - 864e5, subscription_status: 'canceled', stripe_subscription_id: null, stripe_customer_id: 'cus_MANY' });
+  for (let i = 0; i < 100; i++) stripeSubs.set(`sub_o${i}`, { id: `sub_o${i}`, status: 'canceled', customer: 'cus_MANY' });
+  stripeSubs.set('sub_LAST', { id: 'sub_LAST', status: 'active', customer: 'cus_MANY' });
+  assert.equal((await erase(email, { cancelSubscription: true })).statusCode, 200); assert.equal(stripeSubs.get('sub_LAST').status, 'canceled');
 });
 
 test('failure AFTER the cancellation is reported as such (subscriptionCanceled:true), data kept, retry works', async () => {

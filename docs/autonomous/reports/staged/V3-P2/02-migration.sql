@@ -63,7 +63,8 @@
 -- Revision 8 (20.12.2026), after the independent review of the P2 code: the limits
 -- no longer count what can never be deleted (documents behind decided evidence,
 -- refused occupations; hard stops 100 and 15), and renewing an occupation also
--- extends the profile's own date. (Revision 7: 20 documents, rollback claims.)
+-- extends the profile's own date. After round 2: a refused occupation that comes back
+-- counts again; the rollback never gives a suspended professional access back. (Revision 7: 20 documents, rollback claims.)
 -- Revision 6 (20.12.2026), needed by the P2 API and screens:
 --   P2-1  professional_profiles.profession also accepts 'other': a coach, a
 --         physiotherapist or a physician is never stored (or shown) as a dietitian,
@@ -402,6 +403,13 @@ begin
        or not ((old.status, new.status) in (('declared', 'declared'), ('declared', 'pending'), ('pending', 'declared'),
                                            ('pending', 'pending'), ('rejected', 'declared'), ('verified', 'pending'))) then
       raise exception 'pv:not_allowed' using errcode = 'P0001';
+    end if;
+    -- a refused occupation that comes back takes one of the 5 places again (R2-2)
+    if old.status = 'rejected' and new.status <> 'rejected' then
+      perform 1 from public.professional_profiles where user_id = new.user_id for update;
+      if (select count(*) from public.pro_occupations where user_id = new.user_id and id <> new.id and status <> 'rejected') >= 5 then
+        raise exception 'pv:too_many_occupations' using errcode = 'P0001';
+      end if;
     end if;
     -- an edit of a verified occupation (verified → pending) drops the grant at once;
     -- the register record stays as history until the next decision overwrites it

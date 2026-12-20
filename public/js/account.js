@@ -396,7 +396,7 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     const d0 = dlg;
     const r = await account('POST', body, false, OCC_ENDPOINT);
     // closed (and maybe opened again) meanwhile: the new dialog reads the fresh state itself
-    if (dlg !== d0) { if (dlg?.occ && r.status === 200) { dlg.occ = r.body; dlg.docs = r.body.documents; drawDlg(); } return false; }
+    if (dlg !== d0) { if (dlg?.occ && r.status === 200) await loadOcc(); return false; }
     dlg.busy = false;
     if (r.status === 401) { endLocal(); return false; }
     if (r.status === 200) {

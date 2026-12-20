@@ -629,6 +629,39 @@ test('P2-2…P2-5: profession other, the version the owner saw, the document acc
   await assert.rejects(add(21), /at most 5 documents/);
 });
 
+test('limits (revisions 8): refused occupations and documents behind decided evidence do not count; hard stops 15 and 100', async () => {
+  const db = await base(); const P = await addPro(db, 'lim@example.org', { docs: 0 });
+  const codes = (await db.query(`select code from public.pro_occupation_catalog order by code limit 16`)).rows.map(r => r.code);
+  const ids = [];
+  for (const c of codes.slice(0, 10)) { const id = await declare(db, P, c); ids.push(id); await review(db, id, 'reject', { reason: 'Nelizibil' }); }
+  for (const c of codes.slice(10, 15)) await declare(db, P, c);                         // 10 refused + 5 = 15 rows
+  await assert.rejects(declare(db, P, codes[15]), pvErr('too_many_occupations'));
+  await assert.rejects(as(db, 'service', `update public.pro_occupations set status = 'declared', reason = null where id = $1`, [ids[0]]), pvErr('too_many_occupations'), 'a refused one coming back counts');
+  await db.query(`delete from public.pro_occupations where occupation = $1`, [codes[14]]);
+  await as(db, 'service', `update public.pro_occupations set status = 'declared', reason = null where id = $1`, [ids[0]]);
+  const Q = await addPro(db, 'lim2@example.org', { docs: 0 }); for (const c of codes.slice(0, 15)) { const id = await declare(db, Q, c); await review(db, id, 'reject', { reason: 'Nelizibil' }); }
+  await assert.rejects(declare(db, Q, codes[15]), pvErr('too_many_occupations'), '15 rows at most, even all refused');
+  const add = async () => (await one(db, 'service', `insert into public.pro_documents (user_id, object_path, original_name, mime, size_bytes) values ($1::uuid, $1::uuid::text || '/' || gen_random_uuid() || '.pdf', 'd.pdf', 'application/pdf', 10) returning id`, [P])).id;
+  for (let i = 0; i < 80; i++) await db.query(`insert into public.pro_credentials (occupation_id, kind, issuer, document_id, status, checked_by, checked_at) values ($1, 'certificate', 'X Y', $2, 'rejected', 'owner@example.org', now())`, [ids[1], await add()]);
+  for (let i = 0; i < 20; i++) await add();
+  await assert.rejects(add(), /at most 20 documents/);
+  await db.query(`insert into public.pro_credentials (occupation_id, kind, issuer, document_id, status, checked_by, checked_at) select $1, 'certificate', 'X Y', max(id), 'rejected', 'owner@example.org', now() from public.pro_documents`, [ids[1]]);
+  await assert.rejects(add(), /at most 20 documents/, '100 in total');
+});
+
+test('R2-1: the rollback never gives a suspended or general-tier professional full access back', async () => {
+  const db = await proDb(); const old = await addPro(db, 'a1@example.org'); await db.exec(P2);
+  const [good, susp, gen] = [await addPro(db, 'g@example.org'), await addPro(db, 's@example.org'), await addPro(db, 'y@example.org')];
+  await verified(db, good, 'personal_trainer', 'sport', 'document_only');
+  const o = await verified(db, susp, 'personal_trainer', 'sport', 'document_only'); await review(db, o, 'suspend', { reason: 'Diplomă falsă' });
+  await verified(db, gen, 'yoga_instructor', 'general');
+  await db.exec(P2_ROLLBACK); await db.exec(P2_ROLLBACK);
+  const st = async u => (await db.query(`select status from public.professional_profiles where user_id = $1`, [u])).rows[0].status;
+  assert.deepEqual([await st(old), await st(good), await st(susp), await st(gen)], ['verified', 'verified', 'pending', 'pending']);
+  await db.exec(P2);
+  assert.deepEqual((await db.query(`select public.pv_categories($1) c`, [susp])).rows[0].c, []);
+});
+
 test('the read-only checks run and say what they promise, before and after the migration', async () => {
   const db = await proDb();
   const run = async f => { const t = sqlFile(`V3-P2/${f}`); const out = []; for (const r of await db.exec(t)) if (r.fields?.length) out.push(r.rows); return out; };
