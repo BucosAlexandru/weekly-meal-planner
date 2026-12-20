@@ -14,10 +14,14 @@ begin
 end $$;
 -- Expected: 29 pc_* functions (V3-F3 post-check)
 select count(*) as pc_functions from pg_proc where pronamespace = 'public'::regnamespace and proname like 'pc\_%';
--- Expected: no rows (first run), or all 7 (02 is re-runnable)
+-- Expected: no rows (first run), or all 8 (02 is re-runnable)
 select tablename from pg_tables where schemaname = 'public'
    and tablename in ('pro_occupation_catalog', 'pro_specialization_catalog', 'pro_practice_countries', 'pro_occupations',
-                     'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews') order by 1;
+                     'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews', 'pro_document_access_log') order by 1;
+-- Expected: true before 02 (V3-F2 limit of 5 documents), false after it (20)
+select position('at most 5 documents' in pg_get_functiondef('public.v3_pro_documents_limit()'::regprocedure)) > 0 as limit_is_5;
+-- Expected: 0 (02 widens the profession check to 'other'; nothing uses it yet)
+select count(*) as other_professions from public.professional_profiles where profession = 'other';
 -- Counts only, no personal data: these profiles keep their V3-F3 behaviour
 -- through the transitional rule A1 until they get an occupation row
 select status, profession, count(*) from public.professional_profiles group by 1, 2 order by 1, 2;

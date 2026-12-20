@@ -102,6 +102,7 @@ export function supaLocal(db, { base = 'http://127.0.0.1:9', serviceKey = 'offli
         return finish(await tx.query(`insert into ${t} (${cols.map(ident).join(', ')}) values ${values}${conflict}${returning}`, args));
       }
       if (!where.length) throw new Error('fake PostgREST: change without a filter');
+      if (method === 'PATCH' && !Object.keys(body).length) return finish({ rows: [] });   // PostgREST: an empty change is a no-op
       if (method === 'PATCH') return finish(await tx.query(`update ${t} set ${Object.keys(body).map(c => `${ident(c)} = ${bind(param(body[c], types.get(c)), types.get(c))}`).join(', ')}${cond}${returning}`, args));
       if (method === 'DELETE') return finish(await tx.query(`delete from ${t}${cond}${returning}`, args));
       throw new Error('fake PostgREST: method ' + method);

@@ -1,19 +1,19 @@
 -- V3-P2 · STEP 3 · POST-CHECK (read only). Run after 02. Expected results in comments.
--- 1. 7 tables, all with RLS on
+-- 1. 8 tables, all with RLS on
 select tablename, rowsecurity from pg_tables where schemaname = 'public'
    and tablename in ('pro_occupation_catalog', 'pro_specialization_catalog', 'pro_practice_countries', 'pro_occupations',
-                     'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews') order by 1;
+                     'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews', 'pro_document_access_log') order by 1;
 -- 2. anon and authenticated: NO privilege on any of them (no rows)
 select grantee, table_name, privilege_type from information_schema.role_table_grants
  where table_schema = 'public' and grantee in ('anon', 'authenticated')
    and table_name in ('pro_occupation_catalog', 'pro_specialization_catalog', 'pro_practice_countries', 'pro_occupations',
-                      'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews');
--- 3. service_role (no TRIGGER/REFERENCES/TRUNCATE on the new tables): SELECT only on the catalogs, countries, marker and log;
+                      'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews', 'pro_document_access_log');
+-- 3. service_role (no TRIGGER/REFERENCES/TRUNCATE on the new tables): SELECT only on the catalogs, countries, marker and decision log; SELECT/INSERT on the document access log;
 --    SELECT/INSERT/UPDATE/DELETE on pro_occupations and pro_credentials; no TRUNCATE anywhere
 select table_name, string_agg(privilege_type, ',' order by privilege_type) privs from information_schema.role_table_grants
  where table_schema = 'public' and grantee = 'service_role'
    and table_name in ('pro_occupation_catalog', 'pro_specialization_catalog', 'pro_practice_countries', 'pro_occupations',
-                      'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews') group by 1 order by 1;
+                      'pro_legacy_a1', 'pro_credentials', 'pro_occupation_reviews', 'pro_document_access_log') group by 1 order by 1;
 -- 4. catalog: 20 rows, 2 outside the pilot, 0 commercial above general; 20 specializations; countries: RO only
 select count(*) as catalog_rows, count(*) filter (where not in_pilot) as not_in_pilot,
        count(*) filter (where title_kind = 'commercial' and max_tier <> 'general') as commercial_above_general
@@ -24,7 +24,8 @@ select country from public.pro_practice_countries order by 1;   -- RO
 select tgname, tgrelid::regclass from pg_trigger where tgname in
   ('pro_links_ceiling', 'pro_occupations_guard', 'pro_occupations_adopt', 'pro_credentials_guard',
    'pro_credentials_delete_guard', 'pro_occ_reviews_no_change', 'pro_occ_reviews_no_truncate',
-   'pro_occ_catalog_no_truncate', 'pro_documents_evidence_guard', 'pro_profiles_decided_guard') order by 1;   -- 10 rows
+   'pro_occ_catalog_no_truncate', 'pro_documents_evidence_guard', 'pro_profiles_decided_guard',
+   'pro_doc_access_no_change', 'pro_doc_access_no_truncate') order by 1;   -- 12 rows
 -- 6. anon and authenticated may execute NONE of these (all false)
 select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon, has_function_privilege('authenticated', p.oid, 'execute') as authenticated
   from pg_proc p where p.pronamespace = 'public'::regnamespace
@@ -42,3 +43,10 @@ select bool_or(has_function_privilege('service_role', p.oid, 'execute') or has_f
 -- 9. (R4-NB-2) one owner for the V3 / P2 tables: expect 1
 select count(distinct relowner) as owners from pg_class where oid in ('public.professional_profiles'::regclass,
   'public.pro_documents'::regclass, 'public.pro_links'::regclass, 'public.pro_occupations'::regclass, 'public.pro_credentials'::regclass);
+-- 10. (P2-2) the profession check knows 'other': expect true
+select bool_or(pg_get_constraintdef(oid) like '%other%') as other_allowed from pg_constraint
+ where conrelid = 'public.professional_profiles'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%profession%';
+-- 11. (P2-3) the owner's decision takes the version they saw: expect 1 function with 11 arguments
+select count(*) as reviews, max(pronargs) as args from pg_proc where pronamespace = 'public'::regnamespace and proname = 'v3_occ_review';
+-- 12. (P2-5) 20 documents per professional: expect true
+select position('at most 20 documents' in pg_get_functiondef('public.v3_pro_documents_limit()'::regprocedure)) > 0 as limit_is_20;

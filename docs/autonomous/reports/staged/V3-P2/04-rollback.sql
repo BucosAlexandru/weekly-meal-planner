@@ -192,6 +192,8 @@ drop function if exists public.pv_occ_guard();
 drop function if exists public.pv_api_role();
 drop function if exists public.pv_tier_allowed(text, text);
 drop function if exists public.pv_tier_categories(text);
+-- the V3-C1 guard lets only the server role clear a verification; in this transaction only
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 update public.professional_profiles set profession = null, status = 'draft', verified_by = null, verified_at = null,
        reverify_by = null, rejection_reason = null where profession = 'other';
 alter table public.professional_profiles drop constraint if exists professional_profiles_profession_check;

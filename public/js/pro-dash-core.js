@@ -32,13 +32,14 @@ export const isTrainer = profession => profession === 'trainer';
 // (`pro.occupations`, `pro.allows` from the server), not one profession. Without
 // them (V3-P2 not installed, or a profile from before it) the profession decides.
 const MOVEMENT = ['fitness', 'sport', 'wellness', 'rehab'];
+const NOT_MOVEMENT = ['health_coach', 'holistic_nutrition_practitioner', 'naturopath'];   // wellness, but clients, not athletes
 /** The training view (athletes, training / rest days): every verified occupation is about movement. */
 export const trainerView = pro => (Array.isArray(pro?.occupations) && pro.occupations.length
-  ? pro.occupations.every(o => MOVEMENT.includes(o.domain)) : isTrainer(pro?.profession));
+  ? pro.occupations.every(o => MOVEMENT.includes(o.domain) && !NOT_MOVEMENT.includes(o.occupation)) : isTrainer(pro?.profession));
 /** May this professional ask for this category at all (their tier)? */
 export const allowsCat = (pro, cat) => !Array.isArray(pro?.allows) || pro.allows.includes(cat);
 /** What an invitation asks by default, never more than the tier allows. */
-export const requestDefault = pro => (trainerView(pro) ? REQUEST_DEFAULT.trainer : REQUEST_DEFAULT.dietitian).filter(c => allowsCat(pro, c));
+export const requestDefault = pro => (!allowsCat(pro, 'targets') ? CATEGORIES : trainerView(pro) ? REQUEST_DEFAULT.trainer : REQUEST_DEFAULT.dietitian).filter(c => allowsCat(pro, c));
 export const proInviteLink = (origin, token, lang) => `${origin}/cont/specialist/?lang=${encodeURIComponent(lang)}#i=${token}`;
 export const dayOf = slot => Number(slot[1]);
 export const mealOf = slot => (slot[2] === 'l' ? 'lunch' : 'dinner');

@@ -25,7 +25,7 @@ const { parseFeatures } = await import('../../api/_lib/features.js');
 const { accountRoute } = await import('../../api/_lib/accountRoute.js');
 
 const PDF = new TextEncoder().encode('%PDF-1.7\n% synthetic');
-const quiet = async fn => { const e = console.error; console.error = () => {}; try { return await fn(); } finally { console.error = e; } };
+const quiet = async fn => { const e = console.error; console.error = () => {}; if (process.env.SHOW) return fn(); try { return await fn(); } finally { console.error = e; } };
 async function call(h, token, method = 'GET', body, query = {}) {
   const res = { statusCode: 200, headers: {}, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; }, setHeader(k, v) { this.headers[k] = v; } };
   await quiet(() => h({ method, body, query, headers: { 'x-forwarded-for': '10.0.0.9', ...(token ? { authorization: `Bearer ${token}` } : {}) } }, res));
@@ -166,6 +166,41 @@ test('another professional’s occupations, evidence and documents are out of re
   refused(await evidence(b.t, bo, a.doc), 400, 'document_not_own');
   assert.equal(ok(await occ(a.t)).occupations.length, 1);
   assert.equal(JSON.stringify(ok(await occ(b.t))).includes(ao), false);
+});
+
+test('a decided occupation survives a new declaration and does not block re-submission; more than 5 in total is refused before any write', async () => {
+  const { db, owner } = await setup();
+  const { t, doc } = await signUp('rej@example.org', [{ occupation: 'personal_trainer', country: 'RO' }, { occupation: 'yoga_instructor', country: 'RO' }]);
+  for (const o of ok(await occ(t)).occupations) ok(await evidence(t, o.id, doc));
+  ok(await acc(t, { action: 'submit_pro' }));
+  const it = await item(owner, 'pending', 'rej@example.org');
+  const tr = it.occupations.find(o => o.occupation === 'personal_trainer');
+  ok(await admin(owner, { action: 'occ_reject', occupation_id: tr.id, updated_at: tr.updated_at, reason: 'Document nelizibil' }));
+  ok(await admin(owner, { action: 'reject', user_id: await userId(db, 'rej@example.org'), reason: 'Document nelizibil' }));
+  // the trainer is given up: kept (the decision stays on record), never deleted
+  const v = ok(await occ(t, { action: 'declare', items: [{ occupation: 'yoga_instructor', country: 'RO' }] }));
+  assert.deepEqual(v.occupations.map(o => o.occupation).sort(), ['personal_trainer', 'yoga_instructor']);
+  const many = ['yoga_instructor', 'dietitian', 'physiotherapist', 'fitness_instructor', 'sports_coach'].map(occupation => ({ occupation, country: 'RO' }));
+  refused(await occ(t, { action: 'declare', items: many }), 409, 'too_many_occupations');
+  assert.equal(ok(await occ(t)).occupations.length, 2, 'nothing written');
+  ok(await acc(t, { action: 'save', step: 3, answers: { declaration: true } }));
+  ok(await acc(t, { action: 'submit_pro' }));
+});
+
+test('what changed is counted for the in-app notices; documents: 20 with occupations, 5 without', async () => {
+  const { db, owner } = await setup();
+  const t = await verifiedPro(db, owner, 'note@example.org', 'personal_trainer', 'sport');
+  assert.deepEqual(ok(await acc(t)).occSummary, { total: 1, declared: 0, pending: 0, rejected: 0, suspended: 0, verified: 1, expiring: 0 });
+  const o = (await item(owner, 'verified', 'note@example.org')).occupations[0];
+  ok(await admin(owner, { action: 'occ_verify', occupation_id: o.id, updated_at: o.updated_at, tier: 'sport', practice_right: 'document_only', reverify_by: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10) }));
+  assert.equal(ok(await acc(t)).occSummary.expiring, 1);
+  for (let i = 0; i < 5; i++) await upload(t, { occupation_id: o.id });
+  assert.equal(ok(await docs(t)).documents.length, 6); assert.equal(ok(await docs(t)).max, 20);
+  process.env.MP_FEATURES = 'accounts,pro';
+  try {
+    assert.equal(ok(await docs(t)).max, 5);
+    assert.equal('occSummary' in ok(await acc(t)), false);
+  } finally { process.env.MP_FEATURES = 'accounts,pro,occupations'; }
 });
 
 test('evidence rules; nothing is sent to the owner without evidence for every occupation', async () => {

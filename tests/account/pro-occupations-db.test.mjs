@@ -604,6 +604,50 @@ test('mutations: removing each guard lets the matching attack through (so the te
   assert.equal((await one(db, 'service', `select public.v3_cred_review($1, true, null, 'owner@example.org') r`, [kv])).r, 'ok');
 });
 
+test('P2-2…P2-5: profession other, the version the owner saw, the document access log, 20 documents', async () => {
+  const db = await base();
+  const P = await addPro(db, 'p5@example.org', { docs: 0 });
+  await as(db, 'service', `update public.professional_profiles set profession = 'other' where user_id = $1`, [P]);
+  await assert.rejects(as(db, 'service', `update public.professional_profiles set profession = 'doctor' where user_id = $1`, [P]), /check constraint/);
+  // the version: anything changed after the owner looked → nothing is decided
+  const occ = await declare(db, P, 'personal_trainer');
+  await credential(db, occ);
+  const seen = (await db.query(`select updated_at::text u from public.pro_occupations where id = $1`, [occ])).rows[0].u;
+  await db.query(`update public.pro_occupations set updated_at = updated_at + interval '1 second' where id = $1`, [occ]);
+  const decide = u => one(db, 'service', `select public.v3_occ_review($1, 'reject', null, null, null, null, null, 'Nelizibil', 'owner@example.org', null, $2::timestamptz) r`, [occ, u]);
+  assert.notEqual((await decide(seen)).r, 'ok');
+  assert.equal((await db.query(`select status from public.pro_occupations where id = $1`, [occ])).rows[0].status, 'pending');
+  const now = (await db.query(`select updated_at::text u from public.pro_occupations where id = $1`, [occ])).rows[0].u;
+  assert.equal((await decide(now)).r, 'ok');
+  // 20 documents, not 5 (decided evidence cannot be deleted); the 21st is refused
+  const add = n => as(db, 'service', `insert into public.pro_documents (user_id, object_path, original_name, mime, size_bytes) values ($1::uuid, $1::uuid::text || '/' || gen_random_uuid() || '.pdf', 'd' || $2::int || '.pdf', 'application/pdf', 10)`, [P, n]);
+  for (let i = 0; i < 20; i++) await add(i);
+  await assert.rejects(add(20), /at most 20 documents/);
+  // back to V3-F2: the 20 stay, a new one is refused
+  await db.exec(P2_ROLLBACK);
+  assert.equal((await db.query(`select count(*)::int n from public.pro_documents where user_id = $1`, [P])).rows[0].n, 20);
+  await assert.rejects(add(21), /at most 5 documents/);
+});
+
+test('the read-only checks run and say what they promise, before and after the migration', async () => {
+  const db = await proDb();
+  const run = async f => { const t = sqlFile(`V3-P2/${f}`); const out = []; for (const r of await db.exec(t)) if (r.fields?.length) out.push(r.rows); return out; };
+  const before = await run('01-precheck-readonly.sql');
+  assert.equal(before.flat().find(r => 'pc_functions' in r).pc_functions, 29);
+  assert.equal(before.flat().find(r => 'limit_is_5' in r).limit_is_5, true);
+  assert.equal(before.flat().some(r => 'tablename' in r), false);
+  await db.exec(P2);
+  const post = await run('03-postcheck-readonly.sql'); const all = post.flat();
+  const val = k => all.find(r => k in r)?.[k];
+  assert.equal(post[0].length, 8); assert.ok(post[0].every(r => r.rowsecurity));
+  assert.equal(post[1].length, 0, 'nothing for anon / authenticated');
+  assert.equal(all.filter(r => 'tgname' in r).length, 12);
+  assert.deepEqual([val('catalog_rows'), val('not_in_pilot'), val('commercial_above_general'), val('specializations'), val('blocked')], [20, 2, 0, 20, 5]);
+  assert.deepEqual([val('pc_functions'), val('owners'), val('any_execute_on_pv_triggers'), val('other_allowed'), val('reviews'), val('args'), val('limit_is_20')], [29, 1, false, true, 1, 11, true]);
+  const f3 = ['pc_revoke', 'pc_home', 'pc_client'];
+  for (const r of all.filter(x => 'anon' in x)) { assert.equal(r.anon, false, r.proname); assert.equal(r.authenticated, f3.includes(r.proname), r.proname); }
+});
+
 test('rollback restores the V3-F3 functions byte for byte and removes everything V3-P2 added', async () => {
   const db = await proDb();
   const defs = async () => (await db.query(`select p.proname, pg_get_functiondef(p.oid) d from pg_proc p
