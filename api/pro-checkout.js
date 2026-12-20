@@ -22,6 +22,7 @@ import { bearerToken, accessFromRows } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { trustedOrigin } from './create-checkout-session.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
+import { loadAllows } from './_lib/proOccupations.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const STRIPE_LOCALES = new Set(['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'tr', 'it', 'ko', 'auto']);
@@ -62,6 +63,8 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
       const { data: pro, error: rErr } = await db.from('professional_profiles').select('status').eq('user_id', user.id).maybeSingle();
       if (rErr) return res.status(503).json({ error: 'unavailable' });
       if (pro?.status !== 'verified') return res.status(403).json({ error: 'not_verified' });
+      // V3-P2: nobody pays before at least one occupation is verified and usable
+      if (featureOn('occupations', env) && !(await loadAllows(service(), user.id)).length) return res.status(403).json({ error: 'occupations_not_verified' });
 
       // No .single() on tokens: several rows per email are normal.
       const { data: rows, error: tErr } = await service().from('tokens').select('expires_at, tier').eq('email', email).order('expires_at', { ascending: false });
@@ -82,6 +85,7 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
       });
       return res.status(200).json({ url: session.url });
     } catch (e) {
+      if (e?.status === 503) return res.status(503).json({ error: 'unavailable' });
       console.error('[pro-checkout] error:', e?.message);
       return res.status(500).json({ error: 'internal_error' });
     }

@@ -13,12 +13,17 @@
 //      in pro_documents. A file that fails is deleted.
 //   GET → the professional's own list (names, sizes, dates; never URLs)
 //   POST { action:'delete', id } → own document, only while not verified
+// With `occupations` (V3-P2): after the first verification the professional can
+// add documents for an occupation that is not under review (upload_url / register
+// with `occupation_id`) and delete one that supports no evidence. A document
+// behind decided evidence is kept (the database refuses it) → 409 in_use.
 // The owner views files only from api/admin-pro.js (signed URL, 5 minutes).
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { bearerToken } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
+import { loadOccupations, Invalid, uuid as asUuid } from './_lib/proOccupations.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 export const BUCKET = 'pro-documents';
@@ -75,7 +80,23 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       // documents change only while the profile is being prepared or corrected,
       // never while the owner reviews it (pending) or after verification
-      const editable = ['draft', 'rejected'].includes(pro?.status || 'draft');
+      let editable = ['draft', 'rejected'].includes(pro?.status || 'draft');
+      const occs = featureOn('occupations', env) ? await loadOccupations(svc, [uid]) : null;
+      if (!editable && occs && pro?.status === 'verified') {
+        if (body.action === 'delete') {
+          const since = await db.from('professional_profiles').select('verified_at').eq('user_id', uid).maybeSingle();
+          if (since.error) return fail(res, 503, 'unavailable');
+          const doc = (docs || []).find(d => d.id === body.id);
+          // only a later document that supports nothing yet (the reviewed ones stay)
+          if (doc && Date.parse(doc.created_at) > Date.parse(since.data?.verified_at)) {
+            if (occs.some(o => o.credentials.some(c => c.document_id === doc.id))) return fail(res, 409, 'in_use');
+            editable = true;
+          }
+        } else if (body.occupation_id !== undefined) {
+          const o = occs.find(x => x.id === asUuid(body.occupation_id));
+          editable = !!o && ['declared', 'rejected', 'verified'].includes(o.status);
+        }
+      }
 
       if (body.action === 'upload_url') {
         if (!editable) return fail(res, 409, 'locked');
@@ -119,12 +140,14 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
         const doc = (docs || []).find(d => d.id === body.id);
         if (!doc) return fail(res, 404, 'not_found');
         const { error } = await svc.from('pro_documents').delete().eq('id', doc.id).eq('user_id', uid);
-        if (error) return fail(res, 503, 'unavailable');
+        if (error) return /pv:not_allowed/.test(error.message || '') ? fail(res, 409, 'in_use') : fail(res, 503, 'unavailable');
         await svc.storage.from(BUCKET).remove([doc.object_path]);
         return res.status(200).json({ documents: list.filter(d => d.id !== doc.id) });
       }
       return fail(res, 400, 'invalid_action');
     } catch (e) {
+      if (e instanceof Invalid) return fail(res, 400, e.code);
+      if (e?.status === 503) return fail(res, 503, 'unavailable');
       console.error('[pro-documents] error:', e?.message);
       return fail(res, 500, 'internal_error');
     }

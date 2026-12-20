@@ -10,11 +10,13 @@
 //   accounts — sign-in with a 6-digit email code for everyone, profile,
 //              onboarding questionnaires (plan phases C/D)
 //   pro       — the Pro tier for professionals (plan phase F); needs `accounts`
+//   occupations — several verified occupations per professional (V3-P2); needs
+//              `pro` and the V3-P2 database migration. Off: one profession, as in F2–F5
 //   household — the shared household (plan phase E, stage 3a); needs `accounts`
 //   sync      — the planner's data on every device of an account (plan phase D,
 //               package D3); needs `accounts`
 
-export const KNOWN_FEATURES = Object.freeze(['accounts', 'pro', 'household', 'sync']);
+export const KNOWN_FEATURES = Object.freeze(['accounts', 'pro', 'occupations', 'household', 'sync']);
 
 /** Parse a MP_FEATURES value into the set of enabled, known features. */
 export function parseFeatures(raw) {
@@ -24,6 +26,7 @@ export function parseFeatures(raw) {
     if (KNOWN_FEATURES.includes(name)) out.add(name);
   }
   if (!out.has('accounts')) { out.delete('pro'); out.delete('household'); out.delete('sync'); } // all depend on accounts
+  if (!out.has('pro')) out.delete('occupations');
   return out;
 }
 
