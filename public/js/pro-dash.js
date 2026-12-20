@@ -62,7 +62,7 @@ export const nutText = (L, kcal, protein) => ltr(`${approx(kcal, loc(L))} kcal Â
 /** A message of the page, or one about the occupations (V3-P2, keys 'e_â€¦'). */
 const msgT = (L, key, vars) => (/^e_/.test(key) && occHas(key) ? occT(L, key, vars) : pdT(L, key, vars));
 /** What the person practises: the verified occupations, else the single profession. */
-export const practiceLabel = (L, p) => occTitles(L, p) || professionLabel(L, p?.profession);
+export const practiceLabel = (L, p) => occTitles(L, p) || (Array.isArray(p?.occupations) && p.still_verified === false ? '' : professionLabel(L, p?.profession));
 /** The profession's name, the same words as the Pro sign-up (account strings). */
 export const professionLabel = (L, p) => (['dietitian', 'nutritionist', 'trainer'].includes(p) ? acctT(L, p) : '');
 

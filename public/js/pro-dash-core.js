@@ -35,7 +35,7 @@ const MOVEMENT = ['fitness', 'sport', 'wellness', 'rehab'];
 const NOT_MOVEMENT = ['health_coach', 'holistic_nutrition_practitioner', 'naturopath'];   // wellness, but clients, not athletes
 /** The training view (athletes, training / rest days): every verified occupation is about movement. */
 export const trainerView = pro => (Array.isArray(pro?.occupations) && pro.occupations.length
-  ? pro.occupations.every(o => MOVEMENT.includes(o.domain) && !NOT_MOVEMENT.includes(o.occupation)) : isTrainer(pro?.profession));
+  ? allowsCat(pro, 'training_days') && pro.occupations.every(o => MOVEMENT.includes(o.domain) && !NOT_MOVEMENT.includes(o.occupation)) : isTrainer(pro?.profession));
 /** May this professional ask for this category at all (their tier)? */
 export const allowsCat = (pro, cat) => !Array.isArray(pro?.allows) || pro.allows.includes(cat);
 /** What an invitation asks by default, never more than the tier allows. */

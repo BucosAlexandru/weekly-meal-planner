@@ -159,7 +159,7 @@ export function renderDialog(dlg, account, lang) {
   if (s === 'choose') {
     html = head('chooseTitle', 'chooseLead')
       + `<div class="acct-choices"><button type="button" class="acct-choice" data-acct-act="start" data-kind="premium"><b>${esc(acctT(L, 'choosePremium'))}</b><span>${esc(acctT(L, 'choosePremiumD'))}</span></button>`
-      + (account?.features?.pro ? `<button type="button" class="acct-choice" data-acct-act="start" data-kind="pro"><b>${esc(acctT(L, 'choosePro'))}</b><span>${esc(acctT(L, 'chooseProD'))}</span></button>` : '')
+      + (account?.features?.pro ? `<button type="button" class="acct-choice" data-acct-act="start" data-kind="pro"><b>${esc(acctT(L, 'choosePro'))}</b><span>${esc(account?.features?.occupations ? occT(L, 'chooseProD') : acctT(L, 'chooseProD'))}</span></button>` : '')
       + `</div>${errLine(L, dlg)}`;
   } else if (s === 'onboarding' && dlg.kind === 'premium') {
     const st = dlg.step;
@@ -203,9 +203,9 @@ export function renderDialog(dlg, account, lang) {
       html = top + `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(occT(L, 'stepTitle'))}</h2><p class="acct-lead">${esc(occT(L, 'stepLead', { n: dlg.occ?.max || 5 }))}</p>`
         + (dlg.occ ? `<form data-acct-form="o1" novalidate>${pickerHtml(L, dlg.occ, dlg.items || itemsFrom(dlg.occ))}${errLine(L, dlg)}${nav(L, { back: false, busy: dlg.busy })}</form>` : occWait(L, dlg));
     } else if (st === 3 && occ) {
-      html = top + head('r3Title', null) + (dlg.occ
+      html = top + `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(occT(L, 'evTitle'))}</h2>` + (dlg.occ
         ? signupEvidenceHtml(L, dlg.occ, occState(dlg, L)) + docsHtml({ ...dlg, docs: dlg.occ.documents, docError: dlg.occUi?.open ? null : dlg.docError }, L, { add: false })
-          + `<form data-acct-form="r3" novalidate><label class="acct-check"><input type="checkbox" name="declaration" value="1"${pro.declaration_at || pro.declaration ? ' checked' : ''}> ${esc(acctT(L, 'declaration'))}</label>`
+          + `<h3 class="acct-sub">${esc(acctT(L, 'r3Title'))}</h3><form data-acct-form="r3" novalidate><label class="acct-check"><input type="checkbox" name="declaration" value="1"${pro.declaration_at || pro.declaration ? ' checked' : ''}> ${esc(acctT(L, 'declaration'))}</label>`
           + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>` : occWait(L, dlg));
     } else if (st === 1) {
       html = top + head('r1Title', 'r1Lead') + `<form data-acct-form="r1" novalidate><fieldset class="acct-seg acct-seg--col"><legend class="pr-sr">${esc(acctT(L, 'r1Title'))}</legend>`

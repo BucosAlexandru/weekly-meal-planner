@@ -204,7 +204,7 @@ export function allowsHtml(L, allows, { title = 'canTitle', note = true } = {}) 
 /** Sign-up step 3: the evidence of every occupation about to be sent. */
 export function signupEvidenceHtml(L, view, st) {
   const list = view.occupations.filter(o => ['declared', 'rejected'].includes(o.status));
-  return `<section aria-labelledby="occ-ev-t"><h3 class="acct-sub" id="occ-ev-t">${esc(occT(L, 'evTitle'))}</h3><p class="pr-small">${esc(occT(L, 'evLead'))}</p><ul class="occ-list">${list.map(o => occCard(L, o, view, st, true)).join('')}</ul></section>`;
+  return `<section aria-labelledby="acct-dlg-title"><p class="pr-small">${esc(occT(L, 'evLead'))}</p><ul class="occ-list">${list.map(o => occCard(L, o, view, st, true)).join('')}</ul></section>`;
 }
 
 /** The whole "Your occupations" screen (after sign-up). */

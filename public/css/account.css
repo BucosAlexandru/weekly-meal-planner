@@ -149,3 +149,4 @@
 .occ-btn:focus-visible, .occ-acts .btn:focus-visible { outline: 3px solid var(--blue, #3b82f6); outline-offset: 2px; }
 .occ-can ul { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.6; }
 .occ-ask { margin-block-start: 10px; padding: 12px; border: 1.5px solid #b91c1c; border-radius: var(--r-md, 12px); }
+.occ-form .acct-docs-add + .pr-small, .occ-form .pr-small { margin-block-end: 12px; }

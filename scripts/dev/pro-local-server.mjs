@@ -25,6 +25,7 @@ for (const k of Object.keys(process.env)) if (/^(STRIPE|OPENAI|RESEND|SMTP)/.tes
 const imp = p => import(pathToFileURL(path.join(ROOT, p)));
 const { proDb } = await imp('tests/account/helpers/household-pg.mjs');
 const { supaLocal } = await imp('tests/account/helpers/supa-local.mjs');
+const { boxSectionHtml } = await imp('public/js/account.js');
 const db = await proDb({ occupations: true });
 const local = supaLocal(db, { base: SUPA });
 globalThis.fetch = (url, init) => local.fetch(url, init);   // anything else is refused
@@ -55,6 +56,11 @@ http.createServer(async (req, res) => {
     if (p !== PUBLIC && !p.startsWith(PUBLIC + path.sep)) return json(403, {});
     if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
     if (!fs.existsSync(p)) return json(404, { error: 'not_found' });
+    const home = /^\/(?:([a-z]{2})\/)?(?:index\.html)?$/.exec(u.pathname);
+    if (home) {   // the account box, as the build writes it when MP_FEATURES has `accounts` (the files stay untouched)
+      const html = fs.readFileSync(p, 'utf8').replace(/<section[^>]*id="access-card"[\s\S]*?<\/section>/, () => boxSectionHtml(home[1] || 'ro'));
+      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); return res.end(html);
+    }
     res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(res);
   } catch (e) { console.error(req.method, req.url, e); if (!res.headersSent) json(500, { error: 'local_server' }); else res.end(); }
 }).listen(PORT, '127.0.0.1', () => console.log(`pro-local: ${ORIGIN}`));

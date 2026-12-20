@@ -190,7 +190,7 @@ export function renderClient(m) {
   if (s === 'signedOut') return h + `<main id="pc-main" class="d-msg" tabindex="-1"><h1>${esc(pdT(L, 'titleClient'))}</h1><p>${esc(pdT(L, 'signInText'))}</p><div class="pd-signin">${boxSectionHtml(L)}</div></main>`;
   if (s === 'invite') return h + flash(m) + inviteScreen(m);
   const pros = m.mine?.pros || [];
-  const intro = `<section class="d-band"><div class="d-band-in"><div><h1>${esc(pdT(L, 'titleClient'))}</h1><p class="d-prof">${esc(pdT(L, 'cLead'))}</p></div></div></section>`;
+  const intro = `<section class="d-band"><div class="d-band-in"><div><h1>${esc(pdT(L, 'titleClient'))}</h1><p class="d-prof">${esc(occT(L, 'clientLead'))}</p></div></div></section>`;
   return h + `<main id="pc-main" tabindex="-1">${intro}${flash(m)}<div class="d-wrap pd-wrap">`
     + (pros.length ? pros.map(x => proSection(m, x)).join('') : `<section class="d-sec pd-sec"><p class="pd-empty">${esc(pdT(L, 'cEmpty'))}</p></section>`)
     + `</div></main>`;
