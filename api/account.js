@@ -273,6 +273,8 @@ export default async function handler(req, res) {
           if (!featureOn('occupations')) return fail(res, 400, 'invalid_field');
           if (!(await loadOccupations(service(), [user.id])).length) return fail(res, 400, 'occupation_required');
         }
+        // with occupations the profession follows from them (api/pro-occupations.js)
+        if (v.pro?.profession !== undefined && featureOn('occupations')) return fail(res, 400, 'invalid_field');
         if (v.pro && v.pro.registration_no === null && current.pro?.profession === 'dietitian' && body.step === 2) {
           return fail(res, 400, 'registration_required');
         }

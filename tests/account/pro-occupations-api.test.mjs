@@ -168,7 +168,7 @@ test('another professional’s occupations, evidence and documents are out of re
   assert.equal(JSON.stringify(ok(await occ(b.t))).includes(ao), false);
 });
 
-test('a decided occupation survives a new declaration and does not block re-submission; more than 5 in total is refused before any write', async () => {
+test('a decided occupation survives a new declaration and does not block re-submission; more than 5 besides the refused ones is refused before any write', async () => {
   const { db, owner } = await setup();
   const { t, doc } = await signUp('rej@example.org', [{ occupation: 'personal_trainer', country: 'RO' }, { occupation: 'yoga_instructor', country: 'RO' }]);
   for (const o of ok(await occ(t)).occupations) ok(await evidence(t, o.id, doc));
@@ -180,9 +180,17 @@ test('a decided occupation survives a new declaration and does not block re-subm
   // the trainer is given up: kept (the decision stays on record), never deleted
   const v = ok(await occ(t, { action: 'declare', items: [{ occupation: 'yoga_instructor', country: 'RO' }] }));
   assert.deepEqual(v.occupations.map(o => o.occupation).sort(), ['personal_trainer', 'yoga_instructor']);
-  const many = ['yoga_instructor', 'dietitian', 'physiotherapist', 'fitness_instructor', 'sports_coach'].map(occupation => ({ occupation, country: 'RO' }));
-  refused(await occ(t, { action: 'declare', items: many }), 409, 'too_many_occupations');
+  const many = ['yoga_instructor', 'dietitian', 'physiotherapist', 'fitness_instructor', 'sports_coach', 'pilates_instructor'].map(occupation => ({ occupation, country: 'RO' }));
+  refused(await occ(t, { action: 'declare', items: many }), 400, 'too_many_occupations');
   assert.equal(ok(await occ(t)).occupations.length, 2, 'nothing written');
+  // the refused one can never be deleted, so it does not use up one of the 5 places;
+  // a refused profile that becomes a dietitian without a number is a draft again (V3-C1)
+  ok(await occ(t, { action: 'declare', items: many.slice(0, 5) }));
+  const now = ok(await occ(t)); assert.deepEqual([now.occupations.length, now.canAdd, now.profile.status, now.profile.profession], [6, false, 'draft', 'dietitian']);
+  refused(await occ(t, { action: 'add', occupation: 'pilates_instructor', country: 'RO' }), 409, 'too_many_occupations');
+  ok(await acc(t, { action: 'save', step: 3, answers: { declaration: true } }));
+  refused(await acc(t, { action: 'submit_pro' }), 400, 'registration_required');
+  ok(await occ(t, { action: 'declare', items: [{ occupation: 'yoga_instructor', country: 'RO' }] }));
   ok(await acc(t, { action: 'save', step: 3, answers: { declaration: true } }));
   ok(await acc(t, { action: 'submit_pro' }));
 });
@@ -195,7 +203,7 @@ test('what changed is counted for the in-app notices; documents: 20 with occupat
   ok(await admin(owner, { action: 'occ_verify', occupation_id: o.id, updated_at: o.updated_at, tier: 'sport', practice_right: 'document_only', reverify_by: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10) }));
   assert.equal(ok(await acc(t)).occSummary.expiring, 1);
   for (let i = 0; i < 5; i++) await upload(t, { occupation_id: o.id });
-  assert.equal(ok(await docs(t)).documents.length, 6); assert.equal(ok(await docs(t)).max, 20);
+  assert.equal(ok(await docs(t)).documents.length, 6); assert.equal(ok(await docs(t)).max, 21, 'the accepted one does not use up the 20');
   process.env.MP_FEATURES = 'accounts,pro';
   try {
     assert.equal(ok(await docs(t)).max, 5);
@@ -379,6 +387,69 @@ test('professional → client → administrator: general tier without targets, s
   ok(await approveOcc(owner, email, 'nutrition_coach', 'general', 'not_applicable'));
   assert.equal((await pro()).still_verified, true);
   ok(await clients(c, { action: 'leave', id: link }));
+});
+
+// ── independent review 1 (B-1, B-2, N-2, N-6, N-7, N-10) ────────────────────
+test('B-1: registering a path again never touches the stored file; a refused file of an unregistered path is removed', async () => {
+  const { db, owner } = await setup();
+  const t = await verifiedPro(db, owner, 'b1@example.org', 'personal_trainer', 'sport');
+  const o = ok(await occ(t)).occupations[0];
+  const path = (await db.query('select object_path from public.pro_documents')).rows[0].object_path;
+  const size = local.objects.size;
+  refused(await docs(t, { action: 'register', path, name: 'x.pdf', occupation_id: o.id }), 409, 'already_registered');
+  assert.ok(local.objects.has(path)); assert.equal(local.objects.size, size);
+  // the row appears only between the check and the insert (two tabs): still kept
+  const real = globalThis.fetch; let hidden = 1;
+  globalThis.fetch = (u, i) => (/pro_documents\?select=id%2C/.test(String(u)) && /object_path/.test(String(u)) && !/object_path=eq/.test(String(u)) && hidden-- > 0 ? Promise.resolve(new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } })) : real(u, i));
+  try { refused(await docs(t, { action: 'register', path, name: 'x.pdf', occupation_id: o.id }), 409, 'already_registered'); } finally { globalThis.fetch = real; }
+  assert.equal(hidden < 1, true, 'the race was simulated'); assert.ok(local.objects.has(path), 'still there');
+  const u = ok(await docs(t, { action: 'upload_url', name: 'a.pdf', mime: 'application/pdf', size: 9, occupation_id: o.id }));
+  await fetch(u.signedUrl, { method: 'PUT', headers: { 'content-type': 'application/pdf' }, body: new TextEncoder().encode('not a pdf') });
+  refused(await docs(t, { action: 'register', path: u.path, name: 'a.pdf', occupation_id: o.id }), 400, 'bad_file');
+  assert.equal(local.objects.has(u.path), false);
+});
+
+test('B-2: refused evidence never uses up the limit; six at once still do', async () => {
+  const { db, owner } = await setup();
+  const t = await verifiedPro(db, owner, 'b2@example.org', 'personal_trainer', 'sport');
+  const o = ok(await occ(t)).occupations[0];
+  const doc = ok(await docs(t)).documents[0].id;
+  for (let i = 0; i < 7; i++) {
+    ok(await evidence(t, o.id, doc));
+    const c = (await item(owner, 'occupations', 'b2@example.org')).occupations[0].credentials.find(x => x.status === 'pending');
+    ok(await admin(owner, { action: 'cred_reject', credential_id: c.id, reason: 'Nu se citește', expected: seen(c) }));
+  }
+  for (let i = 0; i < 6; i++) ok(await evidence(t, o.id, doc, { credential_no: `N-${i}` }));
+  refused(await evidence(t, o.id, doc), 409, 'too_many_credentials');
+});
+
+test('N-2: renewing an occupation also renews the profile, so access does not stop earlier than shown', async () => {
+  const { db, owner } = await setup();
+  const t = await verifiedPro(db, owner, 'n2@example.org', 'personal_trainer', 'sport');
+  await db.query(`select set_config('request.jwt.claims', '{"role":"service_role"}', false)`);
+  await db.query(`update public.professional_profiles set reverify_by = now() - interval '1 day'`);
+  assert.deepEqual(ok(await occ(t)).allows, []);
+  const o = (await item(owner, 'verified', 'n2@example.org')).occupations[0];
+  ok(await admin(owner, { action: 'occ_verify', occupation_id: o.id, updated_at: o.updated_at, tier: 'sport', practice_right: 'document_only' }));
+  assert.ok(ok(await occ(t)).allows.includes('targets'));
+  assert.equal((await db.query('select p.reverify_by >= o.reverify_by g from public.professional_profiles p join public.pro_occupations o using (user_id)')).rows[0].g, true);
+});
+
+test('N-6, N-7, N-10: uploads follow the occupation’s state; the old profession field is refused; a decision in between wins', async () => {
+  const { db, owner } = await setup();
+  const { t, doc } = await signUp('n6@example.org', [{ occupation: 'yoga_instructor', country: 'RO' }]);
+  refused(await acc(t, { action: 'save', step: 1, answers: { profession: 'nutritionist' } }), 400, 'invalid_field');
+  const o = ok(await occ(t)).occupations[0]; ok(await evidence(t, o.id, doc)); ok(await acc(t, { action: 'submit_pro' }));
+  const url = { action: 'upload_url', name: 'a.pdf', mime: 'application/pdf', size: 9, occupation_id: o.id };
+  refused(await docs(t, url), 409, 'locked');                                   // under review
+  ok(await occ(t, { action: 'withdraw', id: o.id })); ok(await docs(t, url));      // withdrawn: evidence and its file
+  refused(await docs(t, { action: 'delete', id: doc }), 409, 'locked');
+  ok(await occ(t, { action: 'submit', id: o.id }));
+  // the owner decides between our read and our write
+  const real = globalThis.fetch; let once = true;
+  globalThis.fetch = async (u, i) => { if (once && i?.method === 'PATCH' && /pro_occupations/.test(String(u))) { once = false; await db.query(`update public.pro_occupations set status = 'rejected', reason = 'Refuzat' where id = $1`, [o.id]); } return real(u, i); };
+  try { refused(await occ(t, { action: 'withdraw', id: o.id }), 409, 'status_changed'); } finally { globalThis.fetch = real; }
+  assert.equal(ok(await occ(t)).occupations[0].status, 'rejected');
 });
 
 test('tiers stay separate: Pro never unlocks Premium, Premium never opens the professional side', async () => {

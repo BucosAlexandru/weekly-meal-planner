@@ -99,7 +99,7 @@ export function occupationsHtml(item, L, ui = {}) {
     if (o.status === 'pending' || o.status === 'verified') {
       const form = o.status === 'pending' || renew || s === 'expired' ? verifyForm(o, L, ui) : '';
       act = form + (o.status === 'pending' ? occReason(o.id, 'occ_reject', 'aReject', L, ui) : occReason(o.id, 'occ_suspend', 'aSuspend', L, ui));
-    } else if (o.status === 'suspended' || o.status === 'rejected') act = `<button type="button" class="btn occ-btn" data-ap-act="occ_reopen" data-id="${esc(o.id)}">${esc(occT(L, 'aReopen'))}</button>`;
+    } else if (o.status === 'suspended') act = `<button type="button" class="btn occ-btn" data-ap-act="occ_reopen" data-id="${esc(o.id)}">${esc(occT(L, 'aReopen'))}</button>`;
     return `<li class="ap-occ" id="ap-occ-${esc(o.id)}"><h4>${esc(occName(L, o.occupation))} <span class="occ-badge occ-badge--${esc(s)}">${esc(occT(L, `st_${s}`))}</span></h4><dl>`
       + row(occT(L, 'country'), countryName(L, o.practice_country)) + row(occT(L, 'specs').replace(/\s*[(（].*$/, ''), specs.join(', '))
       + (o.granted_tier ? row(occT(L, 'aTier'), occT(L, `tier_${o.granted_tier}`)) : '') + (o.practice_right && o.practice_right !== 'unchecked' ? row(occT(L, 'aRight'), occT(L, `r_${o.practice_right}`)) : '')

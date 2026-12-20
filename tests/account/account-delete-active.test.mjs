@@ -27,6 +27,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (stripeDown) return json(500, { error: { type: 'api_error', message: 'down' } });
     if (u.pathname === '/v1/subscriptions' && method === 'GET') {
       const cust = u.searchParams.get('customer');
+      if (cust === 'cus_GONE') return json(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such customer' } });
       return json(200, { object: 'list', has_more: false, data: [...stripeSubs.values()].filter(x => x.customer === cust).map(x => ({ id: x.id, object: 'subscription', status: x.status })) });
     }
     const m = /^\/v1\/subscriptions\/([^/]+)$/.exec(u.pathname);
@@ -157,6 +158,14 @@ test('a subscription Stripe lists for the customer but our rows do not show is c
   const r = await erase(email, { cancelSubscription: true });
   assert.equal(r.statusCode, 200); assert.deepEqual(r.body, { deleted: true, subscriptionCanceled: true });
   assert.equal(stripeSubs.get('sub_HIDDEN').status, 'canceled');
+});
+
+test('a customer deleted in Stripe does not hide another customer’s open subscription', async () => {
+  reset(); const email = fresh(); user(email);
+  for (const c of ['cus_GONE', 'cus_LIVE']) db.tokens.push({ email, expires_at: Date.now() - 864e5, subscription_status: 'canceled', stripe_subscription_id: null, stripe_customer_id: c });
+  stripeSubs.set('sub_LIVE', { id: 'sub_LIVE', status: 'active', customer: 'cus_LIVE' });
+  const r = await erase(email, { cancelSubscription: true });
+  assert.equal(r.statusCode, 200); assert.equal(stripeSubs.get('sub_LIVE').status, 'canceled');
 });
 
 test('failure AFTER the cancellation is reported as such (subscriptionCanceled:true), data kept, retry works', async () => {

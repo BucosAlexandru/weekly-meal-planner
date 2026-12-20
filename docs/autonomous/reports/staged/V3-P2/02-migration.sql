@@ -60,6 +60,10 @@
 --   R4-NB-3 p_expected is read as a credential row (types normalised, extra keys
 --         ignored); the log also names the document's file and size;
 --   R4-NB-4 no role gets EXECUTE on the trigger functions (a trigger needs none).
+-- Revision 8 (20.12.2026), after the independent review of the P2 code: the limits
+-- no longer count what can never be deleted (documents behind decided evidence,
+-- refused occupations; hard stops 100 and 15), and renewing an occupation also
+-- extends the profile's own date. (Revision 7: 20 documents, rollback claims.)
 -- Revision 6 (20.12.2026), needed by the P2 API and screens:
 --   P2-1  professional_profiles.profession also accepts 'other': a coach, a
 --         physiotherapist or a physician is never stored (or shown) as a dietitian,
@@ -284,7 +288,10 @@ create index if not exists pro_credentials_occ_idx on public.pro_credentials (oc
 create or replace function public.v3_pro_documents_limit() returns trigger
 language plpgsql as $$
 begin
-  if (select count(*) from public.pro_documents where user_id = new.user_id) >= 20 then
+  -- revision 8: a document behind decided evidence can never be deleted, so it does not count; hard stop 100
+  if (select count(*) from public.pro_documents d where d.user_id = new.user_id
+        and not exists (select 1 from public.pro_credentials k where k.document_id = d.id and k.status <> 'pending')) >= 20
+     or (select count(*) from public.pro_documents where user_id = new.user_id) >= 100 then
     raise exception 'at most 20 documents';
   end if;
   return new;
@@ -367,7 +374,8 @@ begin
 
   if tg_op = 'INSERT' then
     perform 1 from public.professional_profiles where user_id = new.user_id for update;   -- N12: serialise the cap
-    if (select count(*) from public.pro_occupations where user_id = new.user_id) >= 5 then
+    if (select count(*) from public.pro_occupations where user_id = new.user_id and status <> 'rejected') >= 5   -- revision 8: refused rows stay for good
+       or (select count(*) from public.pro_occupations where user_id = new.user_id) >= 15 then
       raise exception 'pv:too_many_occupations' using errcode = 'P0001';
     end if;
     if new.status not in ('declared', 'pending') or new.granted_tier is not null or new.practice_right <> 'unchecked'
@@ -563,6 +571,11 @@ begin
            reason = null, verified_by = p_admin_email, verified_at = now(),
            reverify_by = least(p_reverify_by, coalesce(cap::timestamptz, p_reverify_by))
      where id = o.id;
+    -- revision 8: the profile never expires before its occupations (the renewal is
+    -- done per occupation; the owner panel has no separate profile renewal)
+    update public.professional_profiles p set reverify_by = x.reverify_by
+      from (select reverify_by from public.pro_occupations where id = o.id) x
+     where p.user_id = o.user_id and p.status = 'verified' and p.reverify_by < x.reverify_by;
   elsif p_action = 'reopen' then
     update public.pro_occupations set status = 'pending', reason = null, granted_tier = null, practice_right = 'unchecked',
            register_checked_at = null, verified_at = null, verified_by = null, reverify_by = null where id = o.id;

@@ -155,7 +155,7 @@ export function checkCred(b, today = new Date().toISOString().slice(0, 10)) {
 }
 function evidenceHtml(L, o, view, st) {
   const creds = o.credentials || [];
-  const canAdd = !locked(o) && creds.length < view.maxCredentials;
+  const canAdd = !locked(o) && creds.filter(c => c.status === 'pending').length < view.maxCredentials;
   return `<h4 class="occ-evt">${esc(occT(L, 'evShort'))}</h4>`
     + (creds.length ? `<ul class="occ-creds">${creds.map(c => credRow(L, o, c, view.documents, st.busy)).join('')}</ul>` : `<p class="pr-small">${esc(occT(L, 'evNone'))}</p>`)
     + (canAdd ? (st.open === `cred:${o.id}` ? credForm(L, o, view, st) : act(L, 'cred', o.id, 'evAdd', { cls: 'btn occ-btn', busy: st.busy })) : '');
@@ -175,7 +175,7 @@ function occCard(L, o, view, st, signup) {
   const id = o.id;
   let edit = '';
   if (st.open === `edit:${id}`) {
-    edit = `<form class="occ-form" data-acct-form="specs" data-id="${esc(id)}" data-code="${esc(o.occupation)}" novalidate>${specFields(L, o.occupation, view.catalog, o.specializations, o.other_sport, `occ-e-${id}`)}`
+    edit = `<form class="occ-form" data-acct-form="specs" data-id="${esc(id)}" data-code="${esc(o.occupation)}" novalidate>${specFields(L, o.occupation, view.catalog, (st.specs?.id === id ? st.specs : o).specializations, (st.specs?.id === id ? st.specs : o).other_sport, `occ-e-${id}`)}`
       + (o.status === 'verified' ? `<p class="occ-warn">${esc(occT(L, 'editWarn'))}</p>` : '') + (st.errorAt === id ? msg(L, st.error) : '')
       + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="occ-cancel">${esc(occT(L, 'cancel'))}</button><button type="submit" class="btn btn-verify"${st.busy ? ' disabled' : ''}>${esc(occT(L, o.status === 'verified' ? 'editYes' : 'save'))}</button></div></form>`;
   } else if (st.open === `remove:${id}`) {
@@ -212,9 +212,10 @@ export function manageHtml(L, view, st) {
   const used = new Set(view.occupations.map(o => `${o.occupation}/${o.country}`));
   const free = view.catalog.countries.flatMap(c => view.catalog.occupations.filter(o => !used.has(`${o.code}/${c}`)).map(o => ({ code: o.code, c })));
   const many = view.catalog.countries.length > 1;
-  const add = view.occupations.length >= view.max || !free.length ? ''
+  const add = !view.canAdd || !free.length ? ''
     : st.open === 'add'
       ? `<form class="occ-form" data-acct-form="occ-add" novalidate><div class="acct-field"><label for="occ-add-sel">${esc(occT(L, 'addPick'))}</label><select id="occ-add-sel" name="pick" class="access-input">${opt('', occT(L, 'addPick'), true)}${free.map(x => opt(`${x.code}/${x.c}`, occName(L, x.code) + (many ? ` (${countryName(L, x.c)})` : ''), false)).join('')}</select></div>`
+        + (!view.occupations.length && view.allows?.length ? `<p class="occ-warn">${esc(occT(L, 'firstWarn'))}</p>` : '')
         + (st.errorAt === 'add' ? msg(L, st.error) : '') + `<div class="acct-nav"><button type="button" class="pr-link" data-acct-act="occ-cancel">${esc(occT(L, 'cancel'))}</button><button type="submit" class="btn btn-verify"${st.busy ? ' disabled' : ''}>${esc(occT(L, 'add'))}</button></div></form>`
       : act(L, 'open-add', 'x', 'addOcc', { cls: 'btn occ-btn', busy: st.busy });
   return `<p class="acct-lead">${esc(occT(L, 'occLead'))}</p>`

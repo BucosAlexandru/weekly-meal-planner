@@ -22,7 +22,7 @@ import { featureOn } from './_lib/features.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
 import {
   Invalid, MAX_OCCUPATIONS, MAX_CREDENTIALS, uuid, onlyKeys, loadCatalog, publicCatalog, loadOccupations, loadAllows,
-  checkDeclaration, checkSpecs, checkCredential, professionFor, hasEvidence, orThrow, unavailable,
+  MAX_CREDENTIAL_ROWS, MAX_OCCUPATION_ROWS, openCredentials, roomForOccupation, checkDeclaration, checkSpecs, checkCredential, professionFor, hasEvidence, orThrow, unavailable,
 } from './_lib/proOccupations.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
@@ -54,7 +54,7 @@ export function createProOccupations({ env = process.env, now = () => new Date()
       })),
       documents: (docs.data || []).map(d => ({ id: d.id, name: d.original_name, size: d.size_bytes })),
       history: (hist.data || []).map(({ occupation_id, ...h }) => h),
-      allows, max: MAX_OCCUPATIONS, maxCredentials: MAX_CREDENTIALS,
+      allows, max: MAX_OCCUPATIONS, canAdd: roomForOccupation(occs), maxCredentials: MAX_CREDENTIALS,
     };
   }
 
@@ -70,6 +70,15 @@ export function createProOccupations({ env = process.env, now = () => new Date()
       if (!r.data?.length) throw stop(409, 'status_changed');
     };
     const insert = async d => orThrow(await table().insert({ user_id: uid, status: 'declared', ...d }));
+    const setProfession = async list => {
+      const profession = professionFor(list, cat.occupations);
+      const write = patch => svc.from('professional_profiles').update(patch).eq('user_id', uid).in('status', ['draft', 'rejected']);
+      let r = await write({ profession });
+      // V3-C1: outside 'draft' a dietitian must have a registration number. A refused
+      // profile that now says dietitian is a draft again; step 2 asks for the number.
+      if (r.error?.code === '23514' && profession === 'dietitian') r = await write({ profession, status: 'draft' });
+      orThrow(r);
+    };
     const open = ['draft', 'rejected'].includes(profile.status);
 
     switch (body.action) {
@@ -89,7 +98,9 @@ export function createProOccupations({ env = process.env, now = () => new Date()
         const decided = left.length ? await svc.from('pro_occupation_reviews').select('occupation_id').eq('user_id', uid).in('occupation_id', left.map(o => o.id)) : { data: [] };
         if (decided.error) throw unavailable('history');
         const gone = left.filter(o => ['declared', 'pending'].includes(o.status) && !decided.data.some(d => d.occupation_id === o.id));
-        if (occs.length - gone.length + want.filter(w => !occs.some(o => key(o) === key(w))).length > MAX_OCCUPATIONS) throw stop(409, 'too_many_occupations');
+        const stay = occs.filter(o => !gone.includes(o));
+        const fresh = want.filter(w => !occs.some(o => key(o) === key(w))).length;
+        if (stay.length + fresh > MAX_OCCUPATION_ROWS || stay.filter(o => o.status !== 'rejected' || wanted.has(key(o))).length + fresh > MAX_OCCUPATIONS) throw stop(409, 'too_many_occupations');
         for (const o of gone) orThrow(await table().delete().eq('id', o.id).eq('user_id', uid));
         for (const o of occs.filter(x => wanted.has(key(x)))) {
           const w = wanted.get(key(o));
@@ -98,18 +109,16 @@ export function createProOccupations({ env = process.env, now = () => new Date()
           if (!same) await change(o, { status: 'declared', reason: null, specializations: w.specializations, other_sport: w.other_sport });
         }
         for (const w of want) if (!occs.some(o => key(o) === key(w))) await insert(w);
-        const r = await svc.from('professional_profiles').update({ profession: professionFor(want, cat.occupations) })
-          .eq('user_id', uid).in('status', ['draft', 'rejected']);
-        orThrow(r);
+        await setProfession(want);
         return;
       }
       case 'add': {
         onlyKeys(body, ['action', 'occupation', 'country', 'specializations', 'other_sport']);
         const { action, ...item } = body;
         const d = checkDeclaration(item, cat);
-        if (occs.length >= MAX_OCCUPATIONS) throw stop(409, 'too_many_occupations');
+        if (!roomForOccupation(occs)) throw stop(409, 'too_many_occupations');
         await insert(d);
-        if (open) orThrow(await svc.from('professional_profiles').update({ profession: professionFor([...occs, d], cat.occupations) }).eq('user_id', uid).in('status', ['draft', 'rejected']));
+        if (open) await setProfession([...occs, d]);
         return;
       }
       case 'update': {
@@ -152,7 +161,7 @@ export function createProOccupations({ env = process.env, now = () => new Date()
         const o = mine(body.id);
         const c = checkCredential(body, today);
         if (['pending', 'suspended'].includes(o.status)) throw stop(409, 'locked');   // not while it is being reviewed
-        if (o.credentials.length >= MAX_CREDENTIALS) throw stop(409, 'too_many_credentials');
+        if (openCredentials(o) >= MAX_CREDENTIALS || o.credentials.length >= MAX_CREDENTIAL_ROWS) throw stop(409, 'too_many_credentials');
         orThrow(await svc.from('pro_credentials').insert({ occupation_id: o.id, ...c }));
         return;
       }
@@ -204,8 +213,9 @@ export function createProOccupations({ env = process.env, now = () => new Date()
       return res.status(200).json(await view(svc, uid, cat, profile));
     } catch (e) {
       if (e instanceof Invalid) return fail(res, 400, e.code);
+      if (e?.status === 503) console.error('[pro-occupations] unavailable:', e.message);
       if (e?.public) return fail(res, e.status, e.public);
-      console.error('[pro-occupations] error:', e?.message);
+      if (e?.status !== 503) console.error('[pro-occupations] error:', e?.message);
       return fail(res, e?.status === 503 ? 503 : 500, e?.status === 503 ? 'unavailable' : 'internal_error');
     }
   };

@@ -393,8 +393,10 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
   async function occAct(body, { at = null, notice = null, open = null, focus = null } = {}) {
     if (!dlg || dlg.busy) return false;
     dlg.busy = true; dlg.error = null; dlg.occUi = { ...dlg.occUi, error: null, errorAt: null, notice: null }; if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+    const d0 = dlg;
     const r = await account('POST', body, false, OCC_ENDPOINT);
-    if (!dlg) return false;
+    // closed (and maybe opened again) meanwhile: the new dialog reads the fresh state itself
+    if (dlg !== d0) { if (dlg?.occ && r.status === 200) { dlg.occ = r.body; dlg.docs = r.body.documents; drawDlg(); } return false; }
     dlg.busy = false;
     if (r.status === 401) { endLocal(); return false; }
     if (r.status === 200) {
@@ -406,7 +408,7 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       return true;
     }
     const key = occErrorKey(r.body.error) || failMsg(r).key;
-    if (key === 'e_status_changed') { const f = await account('GET', undefined, false, OCC_ENDPOINT); if (!dlg) return false; if (f.status === 200) dlg.occ = f.body; dlg.occUi = { ...dlg.occUi, open: null }; }
+    if (key === 'e_status_changed') { const f = await account('GET', undefined, false, OCC_ENDPOINT); if (dlg !== d0) return false; if (f.status === 200) dlg.occ = f.body; dlg.occUi = { ...dlg.occUi, open: null }; }
     dlg.occUi = { ...dlg.occUi, ...(occHas(key) ? { error: key, errorAt: at } : {}) };
     if (!occHas(key)) dlg.error = key;
     if (ui.renderDialog) ui.renderDialog(dlg, state.account);
@@ -541,7 +543,7 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     openOccupations() { dlg = { screen: 'pro-occupations', busy: false, error: null }; drawDlg(); },
     occRetry() { if (dlg) { dlg.error = null; dlg.occ = null; drawDlg(); } },
     occDraft(id, name, value) { if (dlg?.occUi) dlg.occUi.drafts = { ...dlg.occUi.drafts, [id]: { ...(dlg.occUi.drafts?.[id] || {}), [name]: value } }; },
-    occOpen(open, focus = null) { if (!dlg) return; dlg.docError = null; dlg.focus = focus; dlg.occUi = { ...dlg.occUi, open, error: null, errorAt: null, notice: null }; drawDlg(); },
+    occOpen(open, focus = null) { if (!dlg) return; dlg.docError = null; dlg.focus = focus; dlg.occUi = { ...dlg.occUi, open, specs: null, error: null, errorAt: null, notice: null }; drawDlg(); },
     occDo: (action, id) => occAct({ action, id }, { at: id, notice: action === 'submit' ? 'sentOk' : 'saved', focus: '#acct-dlg-title' }),
     async saveOccForm(formName, fd, id, code) {
       if (!dlg) return;
@@ -553,6 +555,7 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       }
       if (formName === 'specs') {
         const [{ specializations, other_sport }] = declareFrom(fd, code);
+        dlg.occUi = { ...dlg.occUi, specs: { id, specializations, other_sport } };   // kept through errors
         if (checkItems([{ specializations, other_sport }])) return bad('e_other_sport_required', id);
         const was = dlg.occ.occupations.find(o => o.id === id);
         await occAct({ action: 'update', id, specializations, ...(other_sport ? { other_sport } : {}), ...(was?.status === 'verified' ? { confirm: true } : {}) }, { at: id, notice: 'saved', focus: `#occ-card-${id}` }); return;

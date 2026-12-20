@@ -129,13 +129,17 @@ async function cancelSubscriptions(rows) {
   if (!key) return { ok: false, canceled: 0 };
   const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1 });
   let canceled = 0;
-  try {
-    for (const customer of customers) {
-      const list = await stripe.subscriptions.list({ customer, status: 'all', limit: 100 });
-      for (const sub of list.data || []) if (OPEN_SUB.has(sub.status)) ids.add(sub.id);
-    }
-  } catch (e) {
-    if (!(e && e.code === 'resource_missing')) {
+  for (const customer of customers) {
+    try {
+      for (let after = null, more = true; more;) {
+        const list = await stripe.subscriptions.list({ customer, status: 'all', limit: 100, ...(after ? { starting_after: after } : {}) });
+        for (const sub of list.data || []) if (OPEN_SUB.has(sub.status)) ids.add(sub.id);
+        after = list.data?.at(-1)?.id;
+        more = !!list.has_more && !!after;
+      }
+    } catch (e) {
+      // one customer deleted in Stripe must not hide the others' subscriptions
+      if (e && e.code === 'resource_missing') continue;
       console.error('[delete-my-data] subscription lookup failed:', e && (e.code || e.type));
       return { ok: false, canceled };
     }

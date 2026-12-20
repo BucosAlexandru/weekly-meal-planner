@@ -12,7 +12,12 @@ import { text, Invalid } from './household.js';
 
 export { Invalid };
 export const MAX_OCCUPATIONS = 5;        // also enforced by the database
-export const MAX_CREDENTIALS = 6;        // per occupation
+export const MAX_OCCUPATION_ROWS = 15;   // with the refused ones, which can never be deleted
+export const MAX_CREDENTIALS = 6;        // per occupation, not yet decided
+export const MAX_CREDENTIAL_ROWS = 60;   // per occupation, with the decided ones (kept for good)
+/** Decided evidence and refused occupations stay for good, so they must not use up the room for new ones. */
+export const openCredentials = o => o.credentials.filter(c => c.status === 'pending').length;
+export const roomForOccupation = list => list.length < MAX_OCCUPATION_ROWS && list.filter(o => o.status !== 'rejected').length < MAX_OCCUPATIONS;
 export const CREDENTIAL_KINDS = ['registration', 'degree', 'certificate', 'licence', 'other'];
 export const PRACTICE_RIGHTS = ['not_applicable', 'confirmed', 'document_only'];
 export const REFUSE_RIGHTS = ['unchecked', 'not_found'];

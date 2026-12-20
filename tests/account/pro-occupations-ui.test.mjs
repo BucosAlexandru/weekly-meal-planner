@@ -11,7 +11,7 @@ import { supaLocal } from './helpers/supa-local.mjs';
 import { OCC_STRINGS, OCC_LANGS, occT } from '../../public/js/pro-occupations-strings.js';
 import * as O from '../../public/js/pro-occupations.js';
 import { createAccount, renderBox, renderDialog } from '../../public/js/account.js';
-import { createPanel, pageHtml, OCC_TAB } from '../../public/js/admin-pro-page.js';
+import { createPanel, pageHtml, occupationsHtml, OCC_TAB } from '../../public/js/admin-pro-page.js';
 import { renderPro } from '../../public/js/pro-dash.js';
 import { renderClient } from '../../public/js/pro-client.js';
 import { generatePlan, trainerView, allowsCat, requestDefault, swapChoices } from '../../public/js/pro-dash-core.js';
@@ -142,6 +142,36 @@ test('sign-up, evidence, review, notices: the professional’s and the owner’s
   assert.equal(st().msg?.key, 'changed'); assert.equal(occOf('personal_trainer').status, 'pending');
 });
 
+test('review 1: choices kept through an error, double submit, a dialog reopened meanwhile, safe links, reopening only from suspended', async () => {
+  const db = await proDb({ occupations: true }); local = supaLocal(db, { base: BASE });
+  const p = await person('r1@example.org');
+  p.ctl.openDialog(); await p.ctl.start('pro'); await settle();
+  await p.ctl.save('o1', form({ occ: ['sports_coach'], country: 'RO' })); await settle();
+  const o = p.ctl.getDialog().occ.occupations[0];
+  p.ctl.openOccupations(); await settle(); p.ctl.occOpen(`edit:${o.id}`);
+  const spec = (await db.query(`select code from public.pro_specialization_catalog where 'sports_coach' = any(applies_to) and enabled and requires_tier is null and code <> 'other_sport' limit 1`)).rows[0].code;
+  await p.ctl.saveOccForm('specs', form({ 'spec:sports_coach': [spec, 'other_sport'] }), o.id, 'sports_coach'); await settle();
+  assert.match(p.dlg(), /role="alert"/); assert.match(p.dlg(), new RegExp(`value="${spec}"[^>]* checked`));
+  // two clicks → one request
+  let posts = 0; const real = globalThis.fetch;
+  globalThis.fetch = (u, i) => { if (i?.method === 'POST' && /pro_credentials|pro_occupations(\?|$)/.test(String(u))) posts++; return real(u, i); };
+  try {
+    const a = p.ctl.saveOccForm('occ-add', form({ pick: 'yoga_instructor/RO' })); const b = p.ctl.saveOccForm('occ-add', form({ pick: 'yoga_instructor/RO' }));
+    // closed and opened again while the answer is on its way: no crash, not stuck
+    p.ctl.closeDialog(); p.ctl.openOccupations();
+    await Promise.all([a, b]); await settle();
+  } finally { globalThis.fetch = real; }
+  assert.equal(posts, 1); assert.equal(p.ctl.getDialog().busy, false); assert.equal(p.ctl.getDialog().occ.occupations.length, 2);
+  const item = (status, url) => ({ user_id: 'u', occupations: [{ id: 'o', occupation: 'yoga_instructor', practice_country: 'RO', status, specializations: [], credentials: [{ id: 'c', kind: 'certificate', issuer: 'X', status: 'accepted', document_id: 1 }] }], documents: [{ id: 1, name: 'a.pdf', url }], occupation_history: [] });
+  assert.match(occupationsHtml(item('suspended', 'https://x/y'), 'ro'), /occ_reopen[\s\S]*|href="https:/); assert.doesNotMatch(occupationsHtml(item('rejected', 'https://x/y'), 'ro'), /occ_reopen/);
+  assert.match(occupationsHtml(item('suspended', 'https://x/y'), 'ro'), /occ_reopen/); assert.match(occupationsHtml(item('rejected', 'https://x/y'), 'ro'), /href="https:\/\/x\/y"/);
+  assert.doesNotMatch(occupationsHtml(item('rejected', 'javascript:alert(1)'), 'ro'), /href=/);
+  // a professional verified before occupations existed is told what adding the first one does
+  const view = { ...p.ctl.getDialog().occ, occupations: [], allows: ['targets'], canAdd: true };
+  assert.ok(O.manageHtml('ro', view, { open: 'add', drafts: {} }).includes(occT('ro', 'firstWarn')));
+  assert.ok(!O.manageHtml('ro', { ...view, allows: [] }, { open: 'add', drafts: {} }).includes(occT('ro', 'firstWarn')));
+});
+
 // ── the pages follow what the owner allowed ─────────────────────────────────
 const ROW = (occupation, domain, extra = {}) => ({ occupation, domain, title_kind: 'regulated_in_some_countries', specializations: [], country: 'RO', tier: 'sport', practice_right: 'document_only', register_name: null, register_no: null, verified_at: '2026-12-08T10:00:00Z', ...extra });
 const GENERAL = ['adherence', 'feedback', 'restrictions'];
@@ -195,5 +225,9 @@ test('the client: verified occupations on the card; a clear banner when the veri
     assert.doesNotMatch(good, /pc-susp|<img src=x>/);
     const bad = renderClient(m(L, PRO({ still_verified: false, occupations: [], allows: [] }))); clean(bad, L);
     assert.match(bad, /pc-susp/);
+    // one occupation stopped, another still counts: no full banner, a note where consent no longer works
+    const part = m(L, PRO()); Object.assign(part.mine.pros[0], { requested: ['targets', ...GENERAL], consents: [{ category: 'targets' }, { category: 'feedback' }] });
+    const h = renderClient(part); clean(h, L);
+    assert.doesNotMatch(h, /pc-susp/); assert.equal(h.split('class="pc-off"').length, 2); assert.ok(h.includes(occT(L, 'catStopped')));
   }
 });

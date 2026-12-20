@@ -65,7 +65,9 @@ function consentsBox(m, x) {
   return `<div class="pd-box" id="pc-cons-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'consentsTitle'))}</h3>${flash(m, `cons-${x.id}`)}<ul class="pc-cons">`
     + cats.map(c => {
       const on = has(x, c);
-      return `<li><b>${esc(pdT(L, `cat_${c}`))}: ${esc(pdT(L, on ? 'yes' : 'no'))}</b><p>${esc(pdT(L, `desc_${c}`))}</p>`
+      // V3-P2: one occupation stopped while another still counts (the full stop has its own banner)
+      const off = on && x.pro?.still_verified !== false && Array.isArray(x.pro?.allows) && !x.pro.allows.includes(c);
+      return `<li><b>${esc(pdT(L, `cat_${c}`))}: ${esc(pdT(L, on ? 'yes' : 'no'))}</b><p>${esc(pdT(L, `desc_${c}`))}</p>${off ? `<p class="pc-off">${esc(occT(L, 'catStopped'))}</p>` : ''}`
         + btn(L, 'consent', on ? 'withdraw' : 'give', { cls: on ? 'o danger' : 'o', attrs: ` data-id="${esc(x.id)}" data-cat="${c}" data-on="${on ? 1 : 0}"`, disabled: !!m.ui?.busy }) + `</li>`;
     }).join('')
     + `<li><b>${esc(pdT(L, 'cat_weight'))}: ${esc(pdT(L, 'later'))}</b></li></ul></div>`;
