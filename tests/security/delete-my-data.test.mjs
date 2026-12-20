@@ -191,11 +191,19 @@ test("a confirmed deletion leaves every other account's token rows untouched", a
   assert.deepEqual(db.tables.tokens.map(r => JSON.stringify(r)).sort(), before, 'only the confirmed address lost rows');
 });
 
-test('retention: the endpoint never contacts Stripe or any host other than the (offline) Supabase project', () => {
+// GDPR-004, owner decision 9 (16.12.2026): the rule changed from "never contacts
+// Stripe" to "contacts Stripe ONLY to cancel a subscription the requester
+// explicitly agreed to cancel (cancelSubscription:true)". Payment records still
+// stay with Stripe (nothing is deleted there). Behaviour of that path:
+// tests/account/account-delete-active.test.mjs.
+test('retention: without an explicit cancellation the endpoint never contacts Stripe or any host other than Supabase', () => {
   assert.ok(hostsSeen.size > 0, 'the suite exercised the handler');
   assert.deepEqual([...hostsSeen], ['127.0.0.1:9'], 'payment records stay with Stripe: no Stripe or third-party call');
   const src = fs.readFileSync(path.join(ROOT, 'api/delete-my-data.js'), 'utf8');
-  assert.doesNotMatch(src, /from ['"]stripe['"]|api\.stripe\.com/, 'handler does not import or call Stripe');
+  assert.doesNotMatch(src, /api\.stripe\.com|customers\.del|invoices|refunds|charges/, 'nothing at Stripe is deleted or refunded here');
+  assert.equal((src.match(/new Stripe\(/g) || []).length, 1, 'one Stripe client, inside cancelSubscriptions only');
+  assert.match(src, /if \(active && body\.cancelSubscription !== true\) \{/, 'consent gate before any cancellation');
+  assert.ok(src.indexOf('body.cancelSubscription !== true') < src.indexOf('await cancelSubscriptions('), 'the gate comes first');
 });
 
 test('database calls always use the service key (a verified user session never replaces it)', () => {

@@ -229,6 +229,10 @@ export function renderDialog(dlg, account, lang) {
         ? `<p>${esc(acctT(L, 'deleteCodeLead', { email: '\u0000' })).replace('\u0000', `<b dir="ltr">${esc(email)}</b>`)}</p>`
           + `<form data-acct-form="delete" novalidate><label class="pr-sr" for="acct-del-code">${esc(acctT(L, 'codeLabel'))}</label>`
           + `<input id="acct-del-code" name="code" class="access-input pr-input pr-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="••••••">`
+          // GDPR-004 decision 9: an active subscription no longer blocks the
+          // deletion; it is cancelled in Stripe, but only after this informed,
+          // explicit confirmation.
+          + (needsCancelAck(account, dlg) ? `<label class="acct-ack"><input type="checkbox" name="cancelAck" value="1"> ${esc(acctT(L, 'deleteCancelAck'))}</label>` : '')
           + `<button type="submit" class="btn btn-danger"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'checking' : 'deleteConfirm'))}</button></form>`
         : `<button type="button" class="btn btn-danger-outline" data-acct-act="delete-send"${dlg.busy ? ' disabled' : ''}>${esc(acctT(L, dlg.busy ? 'sending' : 'deleteSend'))}</button>`)
       + errLine(L, dlg) + `</section>` + closeRow(L);
@@ -593,16 +597,25 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       if (r.status === 200) dlg.delStep = 'code'; else dlg.error = failMsg(r).key;
       drawDlg();
     },
-    async deleteConfirm(codeRaw) {
+    async deleteConfirm(codeRaw, cancelAck) {
       if (!dlg || !state.account?.email) return;
       const code = String(codeRaw || '').replace(/\D/g, '');
       if (code.length !== 6) { dlg.error = 'badCode'; drawDlg(); return; }
+      // The DOM passes the checkbox state (true/false); an active subscription
+      // needs it ticked. Without it nothing is sent (the code stays usable).
+      if (cancelAck === false && needsCancelAck(state.account, dlg)) { dlg.error = 'deleteNeedAck'; drawDlg(); return; }
       dlg.busy = true; dlg.error = null; drawDlg();
-      const r = await call(DELETE_ENDPOINT, { body: { step: 'confirm', email: state.account.email, code } });
+      const body = { step: 'confirm', email: state.account.email, code };
+      if (cancelAck === true) body.cancelSubscription = true;
+      const r = await call(DELETE_ENDPOINT, { body });
       if (!dlg) return;
       dlg.busy = false;
       if (r.status === 200 && r.body.deleted) return endLocal({ key: 'deleted', kind: 'ok' });
-      dlg.error = r.status === 409 ? 'deleteActive' : r.status === 400 ? 'badCode' : failMsg(r).key;
+      // 409: the server saw a subscription that may still charge (also Pro, or
+      // one our account view shows as ended). The code is used up server-side:
+      // show the confirmation and let the user ask for a new code.
+      if (r.status === 409) { dlg.needAck = true; dlg.delStep = null; }
+      dlg.error = r.status === 409 ? 'deleteActive' : r.body && r.body.subscriptionCanceled ? 'deleteCanceledRetry' : r.status === 400 ? 'badCode' : failMsg(r).key;
       drawDlg();
     },
 
@@ -613,6 +626,12 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       state.msg = failMsg(r); draw();
     },
   };
+}
+
+/** The deletion needs the explicit subscription-cancellation tick: Premium or
+ *  Pro access is active, or the server already answered 409 in this dialog. */
+function needsCancelAck(account, dlg) {
+  return !!(account?.premium?.active || account?.proAccess?.active || dlg?.needAck);
 }
 
 // ── DOM wiring ──────────────────────────────────────────────────────────────
@@ -715,7 +734,7 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     const name = form.getAttribute('data-acct-form');
     if (name === 'email') return ctl.request(form.elements.email.value);
     if (name === 'code') return ctl.confirm(form.elements.code.value);
-    if (name === 'delete') return ctl.deleteConfirm(form.elements.code.value);
+    if (name === 'delete') return ctl.deleteConfirm(form.elements.code.value, form.elements.cancelAck ? form.elements.cancelAck.checked : undefined);
     return ctl.save(name, new FormData(form));
   }
   function onClick(e) {

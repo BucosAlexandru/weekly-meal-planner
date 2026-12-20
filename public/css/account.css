@@ -83,6 +83,8 @@
 .acct-nav--start { justify-content: flex-start; margin-block-start: 4px; }
 .acct-danger { margin-block-start: 22px; padding-block-start: 14px; border-block-start: 1px solid var(--line, #e5e7eb); }
 .acct-danger form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 8px; }
+.acct-danger .acct-ack { flex-basis: 100%; display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; line-height: 1.4; }
+.acct-danger .acct-ack input { margin-block-start: 3px; flex-shrink: 0; }
 .btn-danger, .btn-danger-outline { min-block-size: 44px; padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
 .btn-danger { background: #b91c1c; color: #fff; border: 1.5px solid #b91c1c; }
 .btn-danger-outline { background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; }

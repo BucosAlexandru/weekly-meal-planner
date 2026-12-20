@@ -444,3 +444,61 @@ test('delete with an active subscription: explained, account kept, still signed 
   assert.equal(e.ctl.getDialog().error, 'deleteActive');
   assert.equal(e.ctl.state.view, 'in'); assert.ok(e.storage.getItem(ACCT_SESSION_KEY));
 });
+
+// GDPR-004, owner decision 9: an active subscription no longer blocks the
+// deletion; the user must tick the cancellation confirmation first.
+test('delete with an active subscription: unticked confirmation → explained, nothing sent', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: true, found: true } })],
+    [200, { sent: true }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend();
+  const calls = e.calls.length;
+  await e.ctl.deleteConfirm('123456', false);
+  assert.equal(e.ctl.getDialog().error, 'deleteNeedAck');
+  assert.equal(e.calls.length, calls, 'no confirm request without the tick (the code stays usable)');
+});
+
+test('delete with an active subscription: ticked confirmation → cancelSubscription:true, account deleted', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: true, found: true } })],
+    [200, { sent: true }], [200, { deleted: true, subscriptionCanceled: true }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend(); await e.ctl.deleteConfirm('123456', true);
+  assert.deepEqual(e.calls.at(-1).body, { step: 'confirm', email: 'ana@example.org', code: '123456', cancelSubscription: true });
+  assert.equal(e.ctl.state.msg.key, 'deleted'); assert.equal(e.storage.getItem(ACCT_SESSION_KEY), null);
+});
+
+test('delete as a Pro-only subscriber: the cancellation tick is required too', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-dietitian' }, { email: 'pro@example.org', premium: { active: false, found: false }, proAccess: { active: true } })],
+    [200, { sent: true }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend(); const calls = e.calls.length;
+  await e.ctl.deleteConfirm('123456', false);
+  assert.equal(e.ctl.getDialog().error, 'deleteNeedAck'); assert.equal(e.calls.length, calls);
+});
+
+test('a 409 the account view did not predict: the tick appears and a new code is asked for', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: false, found: true } })],
+    [200, { sent: true }], [409, { error: 'active_subscription' }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend(); await e.ctl.deleteConfirm('123456');
+  const d = e.ctl.getDialog();
+  assert.equal(d.error, 'deleteActive'); assert.equal(d.needAck, true); assert.equal(d.delStep, null);
+});
+
+test('cancelled but not deleted: the user is told the subscription is already stopped', async () => {
+  const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+    [200, ACC({ screen: 'dashboard-user' }, { email: 'ana@example.org', premium: { active: true, found: true } })],
+    [200, { sent: true }], [503, { error: 'deletion_unavailable', subscriptionCanceled: true }],
+  ] });
+  await e.ctl.init(); e.ctl.openData();
+  await e.ctl.deleteSend(); await e.ctl.deleteConfirm('123456', true);
+  assert.equal(e.ctl.getDialog().error, 'deleteCanceledRetry');
+});
