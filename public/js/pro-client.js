@@ -13,10 +13,11 @@ import { ACCOUNT_ENDPOINT, esc, boxSectionHtml, mountAccount } from './account.j
 import { acctLang } from './account-strings.js';
 import { wireProfileMenu } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
+import { occT } from './pro-occupations-strings.js';
 import { weekOf, addWeeks, inviteFromHash } from './household-core.js';
 import { recipeName, recipeHref } from './dashboard-core.js';
-import { CATEGORIES, isTrainer, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
-import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, professionLabel, fmtDate, relTime, weekdayNames, nutText, makeCaller, makeDraw } from './pro-dash.js';
+import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
+import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, practiceLabel, fmtDate, relTime, weekdayNames, nutText, makeCaller, makeDraw } from './pro-dash.js';
 
 export const PC_INVITE_KEY = 'mp:pc-invite';   // sessionStorage: this tab only
 const WEEKS_BACK = 4, WEEKS_AHEAD = 2;
@@ -48,7 +49,7 @@ function inviteScreen(m) {
   return `<main id="pc-main" tabindex="-1"><div class="d-wrap pd-wrap"><section class="d-sec pd-sec pc-inv" aria-labelledby="pc-inv-h"><div class="d-sh"><span class="ic" aria-hidden="true">✉️</span><h2 id="pc-inv-h" dir="auto">${esc(pdT(L, 'invTitle', { name: pro.full_name || '' }))}</h2></div><div class="pd-in">`
     + flash(m, 'invite')
     + proCardHtml(L, pro)
-    + (isTrainer(pro.profession) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : '')
+    + (trainerView(pro) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : '')
     + `<h3>${esc(pdT(L, 'invAsk'))}</h3>${list}`
     + (signedIn
       ? `<div class="pd-acts">${btn(L, 'accept', 'invAccept', { cls: 'p', disabled: !!m.ui?.busy })}${btn(L, 'drop-invite', 'invDecline')}</div>`
@@ -75,7 +76,7 @@ function setBox(m, x) {
   const t = x.targets || {};
   const lines = [];
   if (Number.isFinite(t.kcal)) {
-    lines.push(isTrainer(x.pro?.profession) && Number.isFinite(t.rest_kcal)
+    lines.push(trainerView(x.pro) && Number.isFinite(t.rest_kcal)
       ? `${pdT(L, 'trainingDay')}: ${pdT(L, 'targetsShort', { kcal: t.kcal, p: t.protein })} · ${pdT(L, 'restDay')}: ${pdT(L, 'targetsShort', { kcal: t.rest_kcal, p: t.rest_protein })}`
       : pdT(L, 'targetsShort', { kcal: t.kcal, p: t.protein }));
   }
@@ -100,7 +101,7 @@ function markForm(m, x, slot, mark) {
   const rec = [[true, 'mYes'], [false, 'mNo']].map(([v, k]) => `<label><input type="radio" name="pc-rec" value="${v}"${(f.recommend ?? mark?.recommend) === v ? ' checked' : ''}> ${esc(pdT(L, k))}</label>`).join('');
   return `<div class="pc-mark" role="group" aria-label="${esc(pdT(L, cooked ? 'mCooked' : 'mSkipped'))}"><b>${esc(pdT(L, cooked ? 'mCooked' : 'mSkipped'))}</b>`
     + (cooked ? `<fieldset><legend>${esc(pdT(L, 'mStars'))}</legend>${stars}</fieldset><fieldset><legend>${esc(pdT(L, 'mRecommend'))}</legend>${rec}</fieldset>` : '')
-    + `<label class="pd-f"><span>${esc(pdT(L, 'mNote', { name: x.pro?.full_name || '' }))}</span><textarea id="pc-note" maxlength="280" dir="auto" data-pc-keep>${esc(mark?.note || '')}</textarea></label>`
+    + `<label class="pd-f"><span>${esc(pdT(L, 'mNote', { name: x.pro?.full_name || '' }))}</span><textarea id="pc-note" maxlength="280" dir="auto" data-pc-keep>${esc(mark?.note || '')}</textarea></label><p class="d-small">${esc(occT(L, 'healthHint'))}</p>`
     + `<div class="pd-acts">${btn(L, 'mark-save', 'mSave', { cls: 'p', attrs: ` data-id="${esc(x.id)}" data-slot="${slot}"`, disabled: !!m.ui?.busy })}${btn(L, 'mark-cancel', 'cancel')}</div></div>`;
 }
 
@@ -162,11 +163,18 @@ function leaveBox(m, x) {
   return `<div class="pd-end">${confirm}</div>`;
 }
 
+/** V3-P2 (A13): the professional's verification does not hold now: say what that means. */
+function suspended(L, p) {
+  return p.still_verified === false
+    ? `<div class="pc-susp" role="status"><b>${esc(occT(L, 'suspTitle'))}</b><p>${esc(occT(L, 'suspText', { name: p.full_name || '' }))}</p></div>` : '';
+}
+
 function proSection(m, x) {
   const L = m.L;
   const p = x.pro || {};
-  return `<section class="d-sec pd-sec pc-pro" id="pc-pro-${esc(x.id)}" aria-labelledby="pc-pro-h-${esc(x.id)}"><div class="d-sh"><span class="ic" aria-hidden="true">${isTrainer(p.profession) ? '🏋️' : '🥗'}</span><h2 id="pc-pro-h-${esc(x.id)}" dir="auto">${esc(p.full_name || '')} · ${esc(professionLabel(L, p.profession))}</h2></div>`
-    + `<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, x)}</div><div class="pd-card-side"><div class="pd-box">${proCardHtml(L, p)}${isTrainer(p.profession) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : ''}</div>`
+  return `<section class="d-sec pd-sec pc-pro" id="pc-pro-${esc(x.id)}" aria-labelledby="pc-pro-h-${esc(x.id)}"><div class="d-sh"><span class="ic" aria-hidden="true">${trainerView(p) ? '🏋️' : '🥗'}</span><h2 id="pc-pro-h-${esc(x.id)}" dir="auto">${esc([p.full_name, practiceLabel(L, p)].filter(Boolean).join(' · '))}</h2></div>`
+    + suspended(L, p)
+    + `<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, x)}</div><div class="pd-card-side"><div class="pd-box">${proCardHtml(L, p)}${trainerView(p) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : ''}</div>`
     + `${consentsBox(m, x)}${setBox(m, x)}${logBox(m, x)}${leaveBox(m, x)}</div></div></section>`;
 }
 

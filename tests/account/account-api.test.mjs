@@ -60,8 +60,6 @@ globalThis.fetch = async (url, init = {}) => {
   }
   const table = u.pathname.split('/').pop();
   const rows = tables[table];
-  // like PostgREST on a database where a later migration (V3-P2) has not been run
-  if (!rows && /^pro_(occupations|occupation_reviews|credentials|document_access_log)$/.test(table)) return json(404, { code: 'PGRST205', message: `Could not find the table 'public.${table}' in the schema cache` });
   const method = (init.method || 'GET').toUpperCase();
   const authz = (h.get('authorization') || '').replace(/^Bearer /, '');
   const as = authz === KEY ? 'service' : auth.sessions.has(authz) ? 'user:' + auth.sessions.get(authz) : 'invalid';

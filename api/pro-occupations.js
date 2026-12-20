@@ -83,8 +83,13 @@ export function createProOccupations({ env = process.env, now = () => new Date()
         if (new Set(want.map(key)).size !== want.length) throw new Invalid('invalid_field');
         const wanted = new Map(want.map(w => [key(w), w]));
         // all checks before the first write
-        const gone = occs.filter(o => !wanted.has(key(o)));
-        if (gone.some(o => !['declared', 'pending'].includes(o.status))) throw stop(409, 'occupation_decided');
+        // left out of the list: never decided → deleted; already decided (also one
+        // reopened since) → kept as it is, its history cannot be erased
+        const left = occs.filter(o => !wanted.has(key(o)));
+        const decided = left.length ? await svc.from('pro_occupation_reviews').select('occupation_id').eq('user_id', uid).in('occupation_id', left.map(o => o.id)) : { data: [] };
+        if (decided.error) throw unavailable('history');
+        const gone = left.filter(o => ['declared', 'pending'].includes(o.status) && !decided.data.some(d => d.occupation_id === o.id));
+        if (occs.length - gone.length + want.filter(w => !occs.some(o => key(o) === key(w))).length > MAX_OCCUPATIONS) throw stop(409, 'too_many_occupations');
         for (const o of gone) orThrow(await table().delete().eq('id', o.id).eq('user_id', uid));
         for (const o of occs.filter(x => wanted.has(key(x)))) {
           const w = wanted.get(key(o));

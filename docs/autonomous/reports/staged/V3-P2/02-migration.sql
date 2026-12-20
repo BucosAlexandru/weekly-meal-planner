@@ -279,6 +279,17 @@ create table if not exists public.pro_credentials (
 );
 create index if not exists pro_credentials_occ_idx on public.pro_credentials (occupation_id);
 
+-- P2-5: a document behind decided evidence can never be deleted, so V3-F2's 5 per
+-- professional would stop the yearly renewal; 20 cover 5 occupations
+create or replace function public.v3_pro_documents_limit() returns trigger
+language plpgsql as $$
+begin
+  if (select count(*) from public.pro_documents where user_id = new.user_id) >= 20 then
+    raise exception 'at most 20 documents';
+  end if;
+  return new;
+end $$;
+
 -- append-only log of every decision; survives the deletion of the occupation row
 -- (B2); deleted with the account (auth.users cascade) — retention: D-PRO-4
 create table if not exists public.pro_occupation_reviews (

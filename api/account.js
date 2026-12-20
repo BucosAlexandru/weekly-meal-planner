@@ -45,6 +45,7 @@ const asUser = token => createClient(process.env.SUPABASE_URL, process.env.SUPAB
 });
 
 const HOUR = 60 * 60 * 1000;
+const OCC_NOTICE_DAYS = 30;   // a verification that ends sooner is announced in the app
 const WRITE_MAX = 120; // writes per user per hour (a questionnaire is ~10)
 
 export const LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
@@ -190,8 +191,17 @@ async function loadAccount(db, user) {
   // V3-P2: what a verified professional may use now ([] = no verified occupation)
   const occEnabled = featureOn('occupations');
   const proAllows = occEnabled && pro?.status === 'verified' ? await loadAllows(service(), user.id) : null;
+  // counters for the in-app notices (account box, dashboard)
+  let occSummary = null;
+  if (occEnabled && pro) {
+    const occs = await loadOccupations(service(), [user.id]);
+    const soon = Date.now() + OCC_NOTICE_DAYS * 24 * HOUR;
+    const n = f => occs.filter(f).length;
+    occSummary = { total: occs.length, ...Object.fromEntries(['declared', 'pending', 'rejected', 'suspended'].map(s => [s, n(o => o.status === s)])),
+      verified: n(o => o.status === 'verified' && Date.parse(o.reverify_by) > Date.now()), expiring: n(o => o.status === 'verified' && Date.parse(o.reverify_by) < soon) };
+  }
   const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled, proAllows });
-  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, ...(occEnabled && pro ? { proAllows: proAllows || [] } : {}), features: { pro: proEnabled, ...(occEnabled ? { occupations: true } : {}), household: featureOn('household'), sync: featureOn('sync') }, next };
+  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, ...(occEnabled && pro ? { proAllows: proAllows || [], occSummary } : {}), features: { pro: proEnabled, ...(occEnabled ? { occupations: true } : {}), household: featureOn('household'), sync: featureOn('sync') }, next };
 }
 
 function fail(res, status, error) { return res.status(status).json({ error }); }
@@ -294,8 +304,14 @@ export default async function handler(req, res) {
           const sent = occs.filter(o => o.status === 'declared');
           if (!occs.some(o => ['declared', 'pending', 'verified'].includes(o.status))) return fail(res, 400, 'occupation_required');
           const today = new Date().toISOString().slice(0, 10);
-          if (sent.some(o => !hasEvidence(o, today))) return fail(res, 400, 'evidence_required');
-          for (const o of sent) orThrow(await service().from('pro_occupations').update({ status: 'pending' }).eq('id', o.id).eq('user_id', user.id).eq('status', 'declared').select('id'));
+          const bare = sent.filter(o => !hasEvidence(o, today));
+          if (bare.length) {
+            // one refused before and given up (it cannot be deleted) does not hold back the others
+            const { data: seen, error: sErr } = await service().from('pro_occupation_reviews').select('occupation_id').eq('user_id', user.id).in('occupation_id', bare.map(o => o.id));
+            if (sErr) return fail(res, 503, 'unavailable');
+            if (bare.length === occs.filter(o => ['declared', 'pending', 'verified'].includes(o.status)).length || bare.some(o => !seen.some(r => r.occupation_id === o.id))) return fail(res, 400, 'evidence_required');
+          }
+          for (const o of sent.filter(x => !bare.includes(x))) orThrow(await service().from('pro_occupations').update({ status: 'pending' }).eq('id', o.id).eq('user_id', user.id).eq('status', 'declared').select('id'));
         }
         const { error } = await db.from('professional_profiles').update({ status: 'pending' }).eq('user_id', user.id);
         if (error) return fail(res, 503, 'write_failed');

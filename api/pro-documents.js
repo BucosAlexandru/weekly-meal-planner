@@ -29,6 +29,7 @@ const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, det
 export const BUCKET = 'pro-documents';
 export const MAX_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES = 5;
+export const MAX_FILES_OCCUPATIONS = 20;  // V3-P2 (P2-5): decided evidence stays, renewals need room
 export const TYPES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const EXT_MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' };
 const PATH_RE = /^([0-9a-f-]{36})\/([0-9a-f-]{36})\.(pdf|jpg|png)$/;
@@ -73,7 +74,8 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
       const { data: docs, error: dErr } = await db.from('pro_documents').select('id, original_name, mime, size_bytes, created_at, object_path').eq('user_id', uid).order('created_at', { ascending: true });
       if (dErr) return fail(res, 503, 'unavailable');
       const list = (docs || []).map(d => ({ id: d.id, name: d.original_name, mime: d.mime, size: d.size_bytes, created_at: d.created_at }));
-      if (req.method === 'GET') return res.status(200).json({ documents: list, max: MAX_FILES, maxBytes: MAX_BYTES });
+      const max = featureOn('occupations', env) ? MAX_FILES_OCCUPATIONS : MAX_FILES;
+      if (req.method === 'GET') return res.status(200).json({ documents: list, max, maxBytes: MAX_BYTES });
 
       const { allowed, retryAfterSec } = checkRateLimit(`pro-docs:${uid}`, 60, 60 * 60 * 1000);
       if (!allowed) { res.setHeader('Retry-After', String(retryAfterSec)); return res.status(429).json({ error: 'rate_limited', retryAfterSec }); }
@@ -100,7 +102,7 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
 
       if (body.action === 'upload_url') {
         if (!editable) return fail(res, 409, 'locked');
-        if (list.length >= MAX_FILES) return fail(res, 409, 'too_many');
+        if (list.length >= max) return fail(res, 409, 'too_many');
         const ext = TYPES[body.mime];
         if (!ext) return fail(res, 400, 'bad_type');
         if (!Number.isInteger(body.size) || body.size < 1) return fail(res, 400, 'bad_size');
@@ -115,7 +117,7 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
         if (!editable) return fail(res, 409, 'locked');
         const m = PATH_RE.exec(String(body.path || ''));
         if (!m || m[1] !== uid) return fail(res, 400, 'bad_path'); // only the caller's own folder
-        if (list.length >= MAX_FILES) return fail(res, 409, 'too_many');
+        if (list.length >= max) return fail(res, 409, 'too_many');
         const { data: blob, error } = await svc.storage.from(BUCKET).download(body.path);
         if (error || !blob) return fail(res, 400, 'not_uploaded');
         const bytes = new Uint8Array(await blob.arrayBuffer());

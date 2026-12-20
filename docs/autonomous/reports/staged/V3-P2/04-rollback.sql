@@ -162,6 +162,15 @@ drop function if exists public.v3_cred_review(uuid, boolean, text, text, jsonb);
 drop function if exists public.v3_occ_review(uuid, text, text, text, text, text, text, text, text, timestamptz, timestamptz);
 drop function if exists public.pv_categories(uuid);
 drop table if exists public.pro_document_access_log;
+-- V3-F2 text (documents above 5 stay; only new ones are refused)
+create or replace function public.v3_pro_documents_limit() returns trigger
+language plpgsql as $$
+begin
+  if (select count(*) from public.pro_documents where user_id = new.user_id) >= 5 then
+    raise exception 'at most 5 documents';
+  end if;
+  return new;
+end $$;
 drop function if exists public.pv_doc_access_append_only();
 drop table if exists public.pro_occupation_reviews;
 drop table if exists public.pro_credentials;

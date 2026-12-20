@@ -14,10 +14,12 @@ import { ACCT_SESSION_KEY, VERIFY_ENDPOINT, ACCOUNT_ENDPOINT, esc, boxSectionHtm
 import { acctLang, acctT, ACCT_LANGS } from './account-strings.js';
 import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
+import { occT, occHas } from './pro-occupations-strings.js';
+import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines } from './pro-occupations.js';
 import { weekOf, addWeeks } from './household-core.js';
 import { recipeName } from './dashboard-core.js';
 import {
-  CATEGORIES, REQUEST_DEFAULT, TARGET_LIMITS, DIETS, SLOTS, isTrainer, proInviteLink, dayOf, mealOf,
+  CATEGORIES, TARGET_LIMITS, DIETS, SLOTS, trainerView, allowsCat, requestDefault, proInviteLink, dayOf, mealOf,
   dayTotals, deviation, approx, signedPct, targetFor, dayTypesFrom, meanDeviation, generatePlan, swapChoices,
   adherencePct, homeStats, weekDays, mealFromRecipe,
 } from './pro-dash-core.js';
@@ -57,6 +59,10 @@ export const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 // in Arabic "≈ 650 kcal · ≈ 55 g" and "≈ −25%" keep their order; no effect elsewhere.
 export const ltr = s => `\u2066${s}\u2069`;
 export const nutText = (L, kcal, protein) => ltr(`${approx(kcal, loc(L))} kcal · ${approx(protein, loc(L))} g`);
+/** A message of the page, or one about the occupations (V3-P2, keys 'e_…'). */
+const msgT = (L, key, vars) => (/^e_/.test(key) && occHas(key) ? occT(L, key, vars) : pdT(L, key, vars));
+/** What the person practises: the verified occupations, else the single profession. */
+export const practiceLabel = (L, p) => occTitles(L, p) || professionLabel(L, p?.profession);
 /** The profession's name, the same words as the Pro sign-up (account strings). */
 export const professionLabel = (L, p) => (['dietitian', 'nutritionist', 'trainer'].includes(p) ? acctT(L, p) : '');
 
@@ -100,7 +106,7 @@ export function flash(m, at = null) {
   const msg = m.ui?.msg;
   if (!msg) return at ? '' : '<div class="pd-live"></div>';
   if (at ? msg.at !== at : msg.at) return at ? '' : '<div class="pd-live"></div>';
-  const p = `<p class="pr-msg pr-msg--${msg.kind === 'ok' ? 'ok' : 'err'}" role="${msg.kind === 'ok' ? 'status' : 'alert'}">${esc(pdT(m.L, msg.key, msg.vars))}</p>`;
+  const p = `<p class="pr-msg pr-msg--${msg.kind === 'ok' ? 'ok' : 'err'}" role="${msg.kind === 'ok' ? 'status' : 'alert'}">${esc(msgT(m.L, msg.key, msg.vars))}</p>`;
   return at ? `<div class="pd-msg">${p}</div>` : `<div class="pd-live">${p}</div>`;
 }
 
@@ -111,10 +117,10 @@ export function messageScreen(m, titleKey, key, action = '') {
 function hero(m, st) {
   const L = m.L;
   const p = m.home.pro;
-  const trainer = isTrainer(p.profession);
+  const trainer = trainerView(p);
   const line = st.review.length ? pdT(L, 'heroReview', { n: st.review.length }) : pdT(L, 'heroCalm');
   const tl = trainer && st.withTraining ? ` ${pdT(L, 'heroTraining', { n: st.trainingToday, m: st.withTraining })}` : '';
-  return `<section class="d-band pd-band"><div class="d-band-in"><div><p class="d-eyebrow">${esc(professionLabel(L, p.profession) || pdT(L, 'titlePro'))}</p>`
+  return `<section class="d-band pd-band"><div class="d-band-in"><div><p class="d-eyebrow">${esc(practiceLabel(L, p) || pdT(L, 'titlePro'))}</p>`
     + `<h1>${esc(pdT(L, 'hello', { name: firstName(p.full_name) }))}</h1><p class="d-prof">${esc(line + tl)}</p></div>`
     + `<div class="d-acts"><a class="d-btn p" href="#pd-invite" data-pd-act="goto" data-to="pd-invite-email">＋ ${esc(pdT(L, trainer ? 'inviteAthlete' : 'inviteClient'))}</a>`
     + `<a class="d-btn o" href="#pd-clients" data-pd-act="goto" data-to="pd-clients">${esc(pdT(L, 'newPlan'))}</a></div></div></section>`;
@@ -122,7 +128,7 @@ function hero(m, st) {
 
 function tiles(m, st) {
   const L = m.L;
-  const trainer = isTrainer(m.home.pro.profession);
+  const trainer = trainerView(m.home.pro);
   const t = (label, value, sub = '') => `<div class="d-kpi"><span>${esc(label)}</span><b>${esc(value)}</b>${sub ? `<em>${esc(sub)}</em>` : ''}</div>`;
   const pct = st.cookedPct === null ? pdT(L, 'statNoData') : `${st.cookedPct}%`;
   return `<div class="d-kpis pd-kpis">`
@@ -153,7 +159,8 @@ function strip(m, days) {
 
 function clientsTable(m) {
   const L = m.L;
-  const trainer = isTrainer(m.home.pro.profession);
+  const trainer = trainerView(m.home.pro);
+  const days = trainer && allowsCat(m.home.pro, 'training_days');
   const cs = m.home.clients || [];
   const head = `<div class="d-sh"><span class="ic" aria-hidden="true">👥</span><h2 id="pd-clients-h">${esc(pdT(L, trainer ? 'athletesTitle' : 'clientsTitle'))}</h2></div>`;
   if (!cs.length) return `<section class="d-sec pd-sec" id="pd-clients" tabindex="-1" aria-labelledby="pd-clients-h">${head}<p class="pd-empty">${esc(pdT(L, 'noClients'))}</p></section>`;
@@ -164,6 +171,7 @@ function clientsTable(m) {
     return p.changed ? pdT(L, 'planChanged') : pdT(L, 'planPublished');
   };
   const targets = c => {
+    if (!allowsCat(m.home.pro, 'targets')) return has(c, 'restrictions') && (c.diets || []).length ? esc(c.diets.map(d => pdT(L, `diet_${d}`)).join(', ')) : '<span class="pd-muted">—</span>';
     if (!has(c, 'targets')) return `<span class="pd-muted">${esc(pdT(L, 'notShared'))}</span>`;
     const t = c.targets || {};
     const main = Number.isFinite(t.kcal) ? pdT(L, 'targetsShort', { kcal: t.kcal, p: t.protein }) : pdT(L, 'noTargets');
@@ -176,11 +184,11 @@ function clientsTable(m) {
     return p === null ? `<span class="pd-muted">${esc(pdT(L, 'adhNoPlan'))}</span>` : `<b>${p}%</b>`;
   };
   const rows = cs.map(c => `<tr${m.card?.id === c.id ? ' class="on"' : ''}><th scope="row" dir="auto">${esc(c.label)}</th><td>${targets(c)}</td><td>${esc(status(c))}</td>`
-    + (trainer ? `<td>${has(c, 'training_days') ? strip(m, c.training_days) : `<span class="pd-muted">${esc(pdT(L, 'notShared'))}</span>`}</td>` : '')
+    + (days ? `<td>${has(c, 'training_days') ? strip(m, c.training_days) : `<span class="pd-muted">${esc(pdT(L, 'notShared'))}</span>`}</td>` : '')
     + `<td>${adh(c)}</td><td>${btn(L, m.card?.id === c.id ? 'close' : 'open', m.card?.id === c.id ? 'closeCard' : 'openCard', { attrs: ` data-id="${esc(c.id)}" aria-expanded="${m.card?.id === c.id}"` })}</td></tr>`).join('');
   return `<section class="d-sec pd-sec" id="pd-clients" tabindex="-1" aria-labelledby="pd-clients-h">${head}<div class="pd-tw"><table class="pd-table"><thead><tr>`
     + `<th scope="col">${esc(pdT(L, 'colName'))}</th><th scope="col">${esc(pdT(L, 'colTargets'))}</th><th scope="col">${esc(pdT(L, 'colPlan'))}</th>`
-    + (trainer ? `<th scope="col">${esc(pdT(L, 'colTraining'))}</th>` : '')
+    + (days ? `<th scope="col">${esc(pdT(L, 'colTraining'))}</th>` : '')
     + `<th scope="col">${esc(pdT(L, 'colAdherence'))}</th><th scope="col"><span class="pr-sr">${esc(pdT(L, 'openCard'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -191,7 +199,7 @@ function sharedPanel(m, c) {
     const v = asked(c, cat) ? (has(c, cat) ? 'yes' : 'no') : 'notAsked';
     return `<li class="pd-${v}"><span>${esc(pdT(L, `cat_${cat}`))}</span><b>${esc(pdT(L, v))}</b></li>`;
   };
-  return `<div class="pd-box"><h3>${esc(pdT(L, 'sharedTitle', { name: c.label }))}</h3><ul class="pd-share">${CATEGORIES.map(row).join('')}`
+  return `<div class="pd-box"><h3>${esc(pdT(L, 'sharedTitle', { name: c.label }))}</h3><ul class="pd-share">${CATEGORIES.filter(x => allowsCat(m.home.pro, x)).map(row).join('')}`
     + `<li class="pd-later"><span>${esc(pdT(L, 'cat_weight'))}</span><b>${esc(pdT(L, 'later'))}</b></li></ul>`
     + `<p class="d-small">${esc(pdT(L, 'sharedNote', { name: c.label }))}</p></div>`;
 }
@@ -201,9 +209,10 @@ const num = (id, label, value, [min, max], disabled) =>
 
 function targetsForm(m, c) {
   const L = m.L;
+  if (!allowsCat(m.home.pro, 'targets')) return `<div class="pd-box" id="pd-box-targets" tabindex="-1"><h3>${esc(pdT(L, 'targetsTitle'))}</h3><p class="pd-muted">${esc(occT(L, 'generalNote'))}</p></div>`;
   const ok = has(c, 'targets');
   const t = c.targets || {};
-  const trainer = isTrainer(m.home.pro.profession);
+  const trainer = trainerView(m.home.pro);
   const k = TARGET_LIMITS.kcal, p = TARGET_LIMITS.protein;
   const body = ok
     ? `<div class="pd-row">${trainer ? `<span class="pd-tag">${esc(pdT(L, 'trainingDay'))}</span>` : ''}${num('pd-kcal', pdT(L, 'kcal'), t.kcal, k)}${num('pd-prot', pdT(L, 'protein'), t.protein, p)}</div>`
@@ -215,7 +224,7 @@ function targetsForm(m, c) {
 
 function dietsForm(m, c) {
   const L = m.L;
-  if (!asked(c, 'restrictions')) return '';
+  if (!asked(c, 'restrictions') || !allowsCat(m.home.pro, 'restrictions')) return '';
   const ok = has(c, 'restrictions');
   const body = ok
     ? `<fieldset class="pd-checks"><legend class="pr-sr">${esc(pdT(L, 'dietsTitle'))}</legend>${DIETS.map(d => `<label><input type="checkbox" data-pd-diet="${d}"${(c.diets || []).includes(d) ? ' checked' : ''}> ${esc(pdT(L, `diet_${d}`))}</label>`).join('')}</fieldset>`
@@ -226,7 +235,7 @@ function dietsForm(m, c) {
 
 function trainingForm(m, c) {
   const L = m.L;
-  if (!asked(c, 'training_days')) return '';
+  if (!asked(c, 'training_days') || !allowsCat(m.home.pro, 'training_days')) return '';
   const ok = has(c, 'training_days');
   const names = weekdayNames(L, 'long');
   const body = ok
@@ -273,9 +282,11 @@ function planBox(m, c) {
   const weekNav = `<div class="pd-weeks" role="group" aria-label="${esc(pdT(L, 'planTitle'))}">`
     + [[thisWeek, 'weekThis'], [addWeeks(thisWeek, 1), 'weekNext']].map(([w, k]) => `<button type="button" class="pd-wk${c.week === w ? ' on' : ''}" data-pd-act="week" data-week="${w}" aria-pressed="${c.week === w}">${esc(pdT(L, k))}<small>${esc(fmtDate(w, L, { day: 'numeric', month: 'short' }))}</small></button>`).join('') + `</div>`;
   const noTargets = !Number.isFinite(c.targets?.kcal);
-  const canGen = has(c, 'targets') && !noTargets && !!m.corpus;
+  const free = !allowsCat(m.home.pro, 'targets');   // tier "general": a plan without targets
+  const canGen = (free || (has(c, 'targets') && !noTargets)) && !!m.corpus;
   const genBtn = m.ui?.confirm === 'regen'
     ? `<div class="pd-confirm" role="alertdialog" aria-labelledby="pd-regen-q"><p id="pd-regen-q">${esc(pdT(L, 'regenerateAsk'))}</p>${btn(L, 'generate', 'regenerateYes', { cls: 'p', attrs: ' data-sure="1"' })}${btn(L, 'confirm-cancel', 'cancel')}</div>`
+    : free ? `<button type="button" class="d-btn p" data-pd-act="generate"${!canGen || m.ui?.busy ? ' disabled' : ''}>${esc(occT(L, 'planFree'))}</button>`
     : btn(L, 'generate', 'generate', { cls: 'p', disabled: !canGen || !!m.ui?.busy });
   const dayHtml = [1, 2, 3, 4, 5, 6, 7].map(d => {
     const tot = dayTotals(c.meals, d);
@@ -299,7 +310,7 @@ function planBox(m, c) {
   const gen = m.ui?.gen && m.ui.gen.id === c.id ? m.ui.gen : null;
   return `<div class="pd-box pd-plan" id="pd-box-plan" tabindex="-1"><h3>${esc(pdT(L, 'planTitle'))}</h3>${weekNav}`
     + `<p class="pd-status pd-st-${st}" role="status">${esc(statusLine)}</p>${flash(m, 'plan')}`
-    + `<div class="pd-gen">${genBtn}${!has(c, 'targets') ? `<p class="pd-muted">${esc(pdT(L, 'needConsent', { name: c.label }))}</p>` : noTargets ? `<p class="pd-muted">${esc(pdT(L, 'needTargets'))}</p>` : ''}</div>`
+    + `<div class="pd-gen">${genBtn}${free ? `<p class="pd-muted">${esc(occT(L, 'planFreeNote'))}</p>` : !has(c, 'targets') ? `<p class="pd-muted">${esc(pdT(L, 'needConsent', { name: c.label }))}</p>` : noTargets ? `<p class="pd-muted">${esc(pdT(L, 'needTargets'))}</p>` : ''}</div>`
     + (gen && gen.empty ? `<p class="pd-warn" role="status">${esc(pdT(L, 'shortage', { n: gen.pool, m: gen.empty }))}</p>` : '')
     + (avg ? `<p class="pd-avg"><span>${esc(pdT(L, 'avgPlan'))}: ${esc(nutText(L, avg.kcal, avg.protein))}</span>${mdev !== null ? `<span>${esc(pdT(L, 'avgDev'))}: ${esc(ltr(signedPct(mdev)))}</span>` : ''}</p>` : '')
     + `<ol class="pd-days-list">${dayHtml}</ol>`
@@ -340,7 +351,7 @@ function manageBox(m, c) {
   const confirm = m.ui?.confirm === 'end'
     ? `<div class="pd-confirm" role="alertdialog" aria-labelledby="pd-end-q"><p id="pd-end-q">${esc(pdT(L, 'endConfirm', { name: c.label }))}</p>${btn(L, 'end', 'endYes', { cls: 'p danger', attrs: ' data-sure="1"' })}${btn(L, 'confirm-cancel', 'cancel')}</div>`
     : btn(L, 'end', 'endAsk', { cls: 'o danger' });
-  return `<div class="pd-box" id="pd-box-manage" tabindex="-1">${flash(m, 'manage')}<label class="pd-f wide"><span>${esc(pdT(L, 'renameLabel'))}</span><input type="text" id="pd-rename" maxlength="60" value="${esc(c.label)}" data-pd-keep dir="auto"></label>`
+  return `<div class="pd-box" id="pd-box-manage" tabindex="-1">${flash(m, 'manage')}<label class="pd-f wide"><span>${esc(pdT(L, 'renameLabel'))}</span><input type="text" id="pd-rename" maxlength="60" value="${esc(c.label)}" data-pd-keep dir="auto"></label><p class="d-small">${esc(occT(L, 'healthHint'))}</p>`
     + `${btn(L, 'rename', 'rename', { disabled: !!m.ui?.busy })}<div class="pd-end">${confirm}</div></div>`;
 }
 
@@ -357,8 +368,9 @@ function cardHtml(m) {
 function inviteBox(m) {
   const L = m.L;
   const pro = m.home.pro;
-  const trainer = isTrainer(pro.profession);
-  const def = REQUEST_DEFAULT[pro.profession] || REQUEST_DEFAULT.dietitian;
+  const trainer = trainerView(pro);
+  const def = requestDefault(pro);
+  const open = CATEGORIES.filter(x => allowsCat(pro, x));
   const ask = m.ui?.ask || def;
   const done = m.ui?.invited;
   let body;
@@ -370,8 +382,9 @@ function inviteBox(m) {
   } else {
     body = `<p class="d-small">${esc(pdT(L, 'inviteLead'))}</p>`
       + `<label class="pd-f wide"><span>${esc(pdT(L, 'emailLabel'))}</span><input type="email" id="pd-invite-email" autocomplete="off" maxlength="254" dir="ltr" data-pd-keep></label>`
-      + `<label class="pd-f wide"><span>${esc(pdT(L, 'labelLabel'))}</span><input type="text" id="pd-invite-label" maxlength="60" dir="auto" data-pd-keep></label>`
-      + `<fieldset class="pd-checks"><legend>${esc(pdT(L, 'askLabel'))}</legend>${CATEGORIES.map(cat => `<label><input type="checkbox" data-pd-ask="${cat}"${ask.includes(cat) ? ' checked' : ''}> ${esc(pdT(L, `cat_${cat}`))}</label>`).join('')}</fieldset>`
+      + `<label class="pd-f wide"><span>${esc(pdT(L, 'labelLabel'))}</span><input type="text" id="pd-invite-label" maxlength="60" dir="auto" data-pd-keep></label><p class="d-small">${esc(occT(L, 'healthHint'))}</p>`
+      + `<fieldset class="pd-checks"><legend>${esc(pdT(L, 'askLabel'))}</legend>${open.map(cat => `<label><input type="checkbox" data-pd-ask="${cat}"${ask.includes(cat) ? ' checked' : ''}> ${esc(pdT(L, `cat_${cat}`))}</label>`).join('')}</fieldset>`
+      + (open.includes('targets') ? '' : `<p class="d-small">${esc(occT(L, 'generalNote'))}</p>`)
       + btn(L, 'invite', 'inviteSend', { cls: 'p', disabled: !!m.ui?.busy });
   }
   const invites = m.home.invites || [];
@@ -385,12 +398,14 @@ function inviteBox(m) {
 
 /** The professional as their clients see them (Q8: exactly what was checked, and when). */
 export function proCardHtml(L, p, { reverifyBy = null, own = false } = {}) {
-  const rows = [['pfName', p.full_name], ['pfProfession', professionLabel(L, p.profession)], ['pfPractice', p.practice_name && p.city ? `${p.practice_name}, ${p.city}` : p.practice_name || p.city], ['pfOrg', p.organization], ['pfReg', p.registration_no]]
+  const occs = Array.isArray(p.occupations) && p.occupations.length > 0;   // V3-P2: each verified occupation and what they allow together
+  const rows = [['pfName', p.full_name], ['pfProfession', occs ? '' : professionLabel(L, p.profession)], ['pfPractice', p.practice_name && p.city ? `${p.practice_name}, ${p.city}` : p.practice_name || p.city], ['pfOrg', p.organization], ['pfReg', p.registration_no]]
     .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(pdT(L, k))}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('');
   const ver = p.still_verified && p.verified_at
     ? `<p class="pd-ver">✓ ${esc(pdT(L, 'verifiedLine', { date: fmtDate(p.verified_at, L), n: p.documents ?? 0 }))}${own && reverifyBy ? ` ${esc(pdT(L, 'reverifyLine', { date: fmtDate(reverifyBy, L) }))}` : ''}</p>`
     : `<p class="pd-warn">${esc(pdT(L, own ? 'notVerifiedNow' : 'stillNot'))}</p>`;
-  return `<dl class="pd-dl">${rows}</dl>${ver}`;
+  return `<dl class="pd-dl">${rows}</dl>${ver}` + (occs ? verifiedOccsHtml(L, p) : '')
+    + (occs && Array.isArray(p.allows) ? allowsHtml(L, p.allows, { title: own ? 'canTitle' : 'cardCan', note: own }) : '');
 }
 
 function profileBox(m) {
@@ -399,7 +414,14 @@ function profileBox(m) {
   return `<section class="d-sec pd-sec" aria-labelledby="pd-prof-h"><div class="d-sh"><span class="ic" aria-hidden="true">🪪</span><h2 id="pd-prof-h">${esc(pdT(L, 'profileTitle'))}</h2></div><div class="pd-in">`
     + proCardHtml(L, p, { reverifyBy: p.reverify_by, own: true })
     + `<p class="d-small">${esc(pdT(L, 'profileNote'))}</p><p class="d-small">${esc(pdT(L, 'pilotNote'))}</p>`
-    + (isTrainer(p.profession) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : '') + `</div></section>`;
+    + (trainerView(p) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : '')
+    + (m.account?.features?.occupations ? `<a class="d-btn o" href="/${L}/?acct=occupations#access-card">${esc(occT(L, 'manage'))}</a>` : '') + `</div></section>`;
+}
+
+/** V3-P2: what changed about the occupations (suspended, refused, expiring…), at the top of the page. */
+function occNotice(m) {
+  const lines = noticeLines(m.L, m.account?.occSummary);
+  return lines.length ? `<section class="pd-alert pd-occ-alert"><ul>${lines.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ul><a class="d-btn o" href="/${m.L}/?acct=occupations#access-card">${esc(occT(m.L, 'manage'))}</a></section>` : '';
 }
 
 /** The whole page for a model (pure; tested). */
@@ -412,9 +434,10 @@ export function renderPro(m) {
   if (s === 'error') return h + messageScreen(m, 'titlePro', m.offline ? 'offlineLoad' : 'loadError', btn(L, 'retry', 'retry', { cls: 'p' }));
   if (s === 'signedOut') return h + `<main id="pd-main" class="d-msg" tabindex="-1"><h1>${esc(pdT(L, 'signInPro'))}</h1><p>${esc(pdT(L, 'signInText'))}</p><div class="pd-signin">${boxSectionHtml(L)}</div></main>`;
   if (s === 'notPro') return h + messageScreen(m, 'titlePro', 'notPro', `<a class="d-btn p" href="/cont/specialist/?lang=${L}">${esc(pdT(L, 'titleClient'))}</a>`);
+  if (s === 'pro_not_verified' && m.account?.features?.occupations) return h + messageScreen(m, 'titlePro', s, `${occNotice(m).replace(/<a [\s\S]*<\/a>/, '')}<a class="d-btn p" href="/${L}/?acct=occupations#access-card">${esc(occT(L, 'manage'))}</a>`);
   if (s === 'pro_not_verified' || s === 'pro_inactive') return h + messageScreen(m, 'titlePro', s, `<a class="d-btn p" href="/${L}/?acct=edit#access-card">${esc(pdT(L, 'openAccount'))}</a>`);
   const st = homeStats(m.home, m.now || new Date());
-  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + tiles(m, st) + followUps(m, st)
+  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + occNotice(m) + tiles(m, st) + followUps(m, st)
     + clientsTable(m) + cardHtml(m)
     + `<div class="d-cols pd-cols"><div class="d-col">${inviteBox(m)}</div><div class="d-col">${profileBox(m)}</div></div>`
     + `</div></main>`;
@@ -529,7 +552,7 @@ export function mountPro({ win = window, doc = document } = {}) {
     setModel({ card: null, ui: { ...model.ui, msg: { kind: 'err', key: errKey(r) } } }); draw();
   }
 
-  const errKey = r => (r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : r.body?.error && pdT(L, r.body.error) !== r.body.error ? r.body.error : 'genericError');
+  const errKey = r => (r.body?.error === 'category_not_allowed' ? 'e_category_not_allowed' : r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : r.body?.error && pdT(L, r.body.error) !== r.body.error ? r.body.error : 'genericError');
   async function act(body, { at = null, okKey = null, okVars, after, focus = null, refreshCard = true } = {}) {
     if (model.ui.busy) return null;
     setModel({ ui: { ...model.ui, busy: true, msg: null } }); draw();
@@ -580,7 +603,7 @@ export function mountPro({ win = window, doc = document } = {}) {
     if (a === 'remove') { const meals = { ...c.meals }; delete meals[el.getAttribute('data-slot')]; await savePlan(meals); return; }
     if (a === 'generate') {
       if (Object.keys(c.meals || {}).length && !el.hasAttribute('data-sure')) { setModel({ ui: { ...model.ui, confirm: 'regen' } }); draw('[data-pd-act="generate"][data-sure]'); return; }
-      const g = generatePlan(corpus || [], { targets: c.targets, diets: c.diets || [], dayTypes: cardDayTypes(c) }, rr => recipeName(rr, L));
+      const g = generatePlan(corpus || [], { targets: c.targets, diets: c.diets || [], dayTypes: cardDayTypes(c), free: !allowsCat(model.home.pro, 'targets'), week: c.week }, rr => recipeName(rr, L));
       if (g.noTargets) { setModel({ ui: { ...model.ui, msg: { kind: 'err', key: 'needTargets', at: 'plan' } } }); draw(); return; }
       setModel({ ui: { ...model.ui, gen: { id: c.id, pool: g.pool, empty: g.empty } } });
       await savePlan(g.meals);
@@ -589,7 +612,7 @@ export function mountPro({ win = window, doc = document } = {}) {
     if (a === 'publish') { await act({ action: 'publish', id: c.id, week: c.week }, { at: 'plan', okKey: 'published', focus: '#pd-box-plan' }); return; }
     if (a === 'targets') {
       const body = { action: 'targets', id: c.id, kcal: intOrNull('pd-kcal'), protein: intOrNull('pd-prot') };
-      if (isTrainer(model.home.pro.profession)) { body.rest_kcal = intOrNull('pd-rkcal'); body.rest_protein = intOrNull('pd-rprot'); }
+      if (trainerView(model.home.pro)) { body.rest_kcal = intOrNull('pd-rkcal'); body.rest_protein = intOrNull('pd-rprot'); }
       if (body.kcal === null || body.protein === null) { setModel({ ui: { ...model.ui, msg: { kind: 'err', key: 'missing_field', at: 'targets' } } }); draw('#pd-kcal'); return; }
       await act(body, { at: 'targets', okKey: 'saved', focus: '#pd-box-targets' });
       return;
@@ -608,6 +631,8 @@ export function mountPro({ win = window, doc = document } = {}) {
         const i = (model.home.invites || []).find(x => x.id === id);
         if (!i) return;
         ({ email, label, requested } = i);
+        requested = requested.filter(x => allowsCat(model.home.pro, x));   // the tier may have changed since
+        if (!requested.length) requested = requestDefault(model.home.pro);
       } else {
         email = root.querySelector('#pd-invite-email')?.value?.trim() || '';
         label = root.querySelector('#pd-invite-label')?.value?.trim() || '';

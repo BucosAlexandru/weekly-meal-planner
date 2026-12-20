@@ -14,6 +14,8 @@
 // mirrors the checks to give early messages. The session token never leaves
 // this module (not on window, never logged).
 import { ACCT_LANGS, acctLang, acctT } from './account-strings.js';
+import { occT, occHas } from './pro-occupations-strings.js';
+import { OCC_ENDPOINT, pickerHtml, declareFrom, checkItems, itemsFrom, signupEvidenceHtml, manageHtml, credFrom, checkCred, evidenceOk, noticeLines, occErrorKey } from './pro-occupations.js';
 import { profileMenuHtml, menuOpen, wireProfileMenu, pmFocusKey, proMenuT, proDashHref } from './profile-menu.js';
 
 export const ACCT_SESSION_KEY = 'mp:acctSession';
@@ -51,6 +53,7 @@ export function statusLine(account, L) {
   const pro = account.profile?.kind === 'pro' ? (account.next?.screen || '') : '';
   if (pro === 'pro-pending') return acctT(L, 'proPending');
   if (pro === 'pro-rejected') return acctT(L, 'proRejected');
+  if (pro === 'pro-occupations') return occT(L, 'canNone');
   if (pro === 'pro-pay') return acctT(L, 'proPay');
   if (pro.startsWith('dashboard-')) return acctT(L, 'proActive');
   const p = account.premium || {};
@@ -89,7 +92,7 @@ export function renderBox(state, lang, now = Date.now()) {
     const name = a.profile?.display_name || (a.pro?.full_name || '');
     const unfinished = a.next?.screen === 'onboarding' || a.next?.screen === 'choose';
     body = `<p class="pr-lead"><b>${esc(name ? acctT(L, 'hello', { name }) : acctT(L, 'helloAnon'))}</b> <span dir="ltr" class="acct-mail">${esc(a.email || '')}</span></p>`
-      + `<p class="pr-small acct-status">${esc(statusLine(a, L))}</p>${msgHtml(state, L)}`
+      + `<p class="pr-small acct-status">${esc(statusLine(a, L))}</p>${noticesHtml(a, L)}${msgHtml(state, L)}`
       + `<div class="pr-row acct-actions">`
       + `<button type="button" class="btn btn-verify" data-acct-act="open">${esc(acctT(L, unfinished ? 'continueSignup' : 'openProfile'))}</button>`
       + `<button type="button" class="pr-link" data-acct-act="data">${esc(acctT(L, 'myData'))}</button>`
@@ -97,6 +100,15 @@ export function renderBox(state, lang, now = Date.now()) {
       + `<button type="button" class="pr-link" data-acct-act="signout-all">${esc(acctT(L, 'signOutAll'))}</button></div>`;
   }
   return head + `<div class="access-body pr-body">${body}</div>`;
+}
+
+const hasOcc = account => !!account?.features?.occupations && account?.profile?.kind === 'pro';
+/** V3-P2: what changed about the occupations, with a button to them (in the app; no email is sent). */
+function noticesHtml(a, L) {
+  const sent = ['pending', 'verified'].includes(a.pro?.status);
+  const lines = hasOcc(a) && sent ? noticeLines(L, a.occSummary) : [];
+  return (lines.length ? `<ul class="acct-notices">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '')
+    + (hasOcc(a) && sent ? `<p class="acct-notices-go"><button type="button" class="pr-link" data-acct-act="occupations">${esc(occT(L, 'manage'))}</button></p>` : '');
 }
 
 function msgHtml(state, L) {
@@ -128,7 +140,11 @@ function nav(L, { back = true, nextKey = 'next', busy = false } = {}) {
     + `<span class="acct-nav-r"><button type="button" class="pr-link" data-acct-act="later">${esc(acctT(L, 'later'))}</button>`
     + `<button type="submit" class="btn btn-verify"${busy ? ' disabled' : ''}>${esc(acctT(L, busy ? 'saving' : nextKey))}</button></span></div>`;
 }
-const errLine = (L, d) => (d.error ? `<p class="pr-msg pr-msg--err" role="alert">${esc(acctT(L, d.error))}</p>` : '');
+// a text of the occupations (V3-P2) or of the account
+const tx = (L, key) => (occHas(key) && /^e_|^canNone$/.test(key) ? occT(L, key) : acctT(L, key));
+const errLine = (L, d) => (d.error ? `<p class="pr-msg pr-msg--err" role="alert">${esc(tx(L, d.error))}</p>` : '');
+const occState = (dlg, L) => ({ busy: dlg.busy, docBusy: dlg.docBusy, uploading: acctT(L, 'docsUploading'), docsHint: occT(L, 'evDocsHint'), docError: dlg.docError ? `<p class="pr-msg pr-msg--err" role="alert">${esc(tx(L, dlg.docError))}</p>` : '', ...(dlg.occUi || {}) });
+const occWait = (L, dlg) => (dlg.error ? errLine(L, dlg) + `<button type="button" class="btn btn-verify" data-acct-act="occ-retry">↻</button>` : `<p aria-busy="true">${esc(acctT(L, 'checking'))}</p>`);
 
 export function renderDialog(dlg, account, lang) {
   const L = acctLang(lang);
@@ -182,7 +198,16 @@ export function renderDialog(dlg, account, lang) {
   } else if (s === 'onboarding' && dlg.kind === 'pro') {
     const st = dlg.step;
     const top = `<p class="pr-steps">${esc(stepLabel(L, 'pro', st))}</p>`;
-    if (st === 1) {
+    const occ = !!account?.features?.occupations;
+    if (st === 1 && occ) {
+      html = top + `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(occT(L, 'stepTitle'))}</h2><p class="acct-lead">${esc(occT(L, 'stepLead', { n: dlg.occ?.max || 5 }))}</p>`
+        + (dlg.occ ? `<form data-acct-form="o1" novalidate>${pickerHtml(L, dlg.occ, dlg.items || itemsFrom(dlg.occ))}${errLine(L, dlg)}${nav(L, { back: false, busy: dlg.busy })}</form>` : occWait(L, dlg));
+    } else if (st === 3 && occ) {
+      html = top + head('r3Title', null) + (dlg.occ
+        ? signupEvidenceHtml(L, dlg.occ, occState(dlg, L)) + docsHtml({ ...dlg, docs: dlg.occ.documents, docError: dlg.occUi?.open ? null : dlg.docError }, L, { add: false })
+          + `<form data-acct-form="r3" novalidate><label class="acct-check"><input type="checkbox" name="declaration" value="1"${pro.declaration_at || pro.declaration ? ' checked' : ''}> ${esc(acctT(L, 'declaration'))}</label>`
+          + `${errLine(L, dlg)}${nav(L, { busy: dlg.busy })}</form>` : occWait(L, dlg));
+    } else if (st === 1) {
       html = top + head('r1Title', 'r1Lead') + `<form data-acct-form="r1" novalidate><fieldset class="acct-seg acct-seg--col"><legend class="pr-sr">${esc(acctT(L, 'r1Title'))}</legend>`
         + PROFESSIONS.map(v => `<label><input type="radio" name="profession" value="${v}"${pro.profession === v ? ' checked' : ''}> ${esc(acctT(L, v))}</label>`).join('')
         + `</fieldset>${errLine(L, dlg)}${nav(L, { back: false, busy: dlg.busy })}</form>`;
@@ -209,7 +234,11 @@ export function renderDialog(dlg, account, lang) {
     }
   } else if (s === 'pro-pending') {
     // the client dashboard exists once the Pro switch is on (plan V3 phase F); until then it "comes later"
-    html = head('pendingTitle', 'pendingLead') + (account?.features?.pro ? '' : `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>`) + closeRow(L);
+    html = head('pendingTitle', hasOcc(account) ? null : 'pendingLead') + (hasOcc(account) ? `<p class="acct-lead">${esc(occT(L, 'pendingLead'))}</p><button type="button" class="pr-link" data-acct-act="occupations">${esc(occT(L, 'manage'))}</button>` : '')
+      + (account?.features?.pro ? '' : `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>`) + closeRow(L);
+  } else if (s === 'pro-occupations') {
+    html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(occT(L, 'title'))}</h2>`
+      + (dlg.occ ? manageHtml(L, dlg.occ, occState(dlg, L)) : occWait(L, dlg)) + closeRow(L);
   } else if (s === 'pro-rejected') {
     html = `<h2 class="acct-title" id="acct-dlg-title" tabindex="-1">${esc(acctT(L, 'rejectedTitle'))}</h2><p class="acct-lead">${esc(acctT(L, 'rejectedLead', { reason: account?.next?.reason || '—' }))}</p>`
       + `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="fix">${esc(acctT(L, 'fix'))}</button></div>`;
@@ -254,7 +283,7 @@ export function renderDialog(dlg, account, lang) {
       + `<p class="acct-lead">${esc(statusLine(account, L))}</p>`
       + (isPro ? '' : `<h3 class="acct-sub">${esc(acctT(L, 'aboutTitle'))}</h3><ul class="acct-about">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`)
       + (isPro && !proDash ? `<p class="pr-small">${esc(acctT(L, 'proDashSoon'))}</p>` : '')
-      + `<div class="acct-nav">${isPro ? '<span></span>' : `<button type="button" class="pr-link" data-acct-act="edit">${esc(acctT(L, 'editProfile'))}</button>`}`
+      + `<div class="acct-nav">${isPro ? (hasOcc(account) ? `<button type="button" class="pr-link" data-acct-act="occupations">${esc(occT(L, 'manage'))}</button>` : '<span></span>') : `<button type="button" class="pr-link" data-acct-act="edit">${esc(acctT(L, 'editProfile'))}</button>`}`
       + (isPro && proDash
         ? `<a class="btn btn-verify" href="${esc(proDashHref(acctLang(L)))}">${esc(proMenuT(acctLang(L), 'work'))}</a>`
         : isPro
@@ -266,7 +295,7 @@ export function renderDialog(dlg, account, lang) {
 }
 // Pro step 3: the professional's documents (api/pro-documents.js). Names and
 // sizes only; files are never shown back here (only the owner opens them).
-export function docsHtml(dlg, L) {
+export function docsHtml(dlg, L, { add = true } = {}) {
   const docs = dlg.docs || [];
   const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   const items = docs.length
@@ -275,16 +304,16 @@ export function docsHtml(dlg, L) {
     : `<p class="pr-small">${esc(acctT(L, 'docsEmpty'))}</p>`;
   const full = docs.length >= DOCS_MAX;
   return `<section class="acct-docs-box" aria-labelledby="acct-docs-t"><h3 class="acct-sub" id="acct-docs-t">${esc(acctT(L, 'docsTitle'))}</h3>`
-    + `<p class="pr-small">${esc(acctT(L, 'docsHint'))}</p>${items}`
-    + (full ? '' : `<label class="btn btn-verify acct-docs-add${dlg.docBusy ? ' is-busy' : ''}">${esc(acctT(L, dlg.docBusy ? 'docsUploading' : 'docsAdd'))}`
+    + (add ? `<p class="pr-small">${esc(acctT(L, 'docsHint'))}</p>` : '') + items
+    + (full || !add ? '' : `<label class="btn btn-verify acct-docs-add${dlg.docBusy ? ' is-busy' : ''}">${esc(acctT(L, dlg.docBusy ? 'docsUploading' : 'docsAdd'))}`
       + `<input type="file" class="pr-sr" data-acct-file accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"${dlg.docBusy ? ' disabled' : ''}></label>`)
-    + (dlg.docError ? `<p class="pr-msg pr-msg--err" role="alert">${esc(acctT(L, dlg.docError))}</p>` : '')
+    + (dlg.docError ? `<p class="pr-msg pr-msg--err" role="alert">${esc(tx(L, dlg.docError))}</p>` : '')
     + `</section>`;
 }
 export const DOCS_MAX = 5;
 export const DOCS_MAX_BYTES = 10 * 1024 * 1024;
 export const DOCS_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const DOC_ERROR_KEY = { too_big: 'docsTooBig', bad_type: 'docsBadType', bad_size: 'docsBadFile', bad_file: 'docsBadFile', not_uploaded: 'generic', too_many: 'docsTooMany', locked: 'docsLocked', documents_required: 'docsRequired' };
+const DOC_ERROR_KEY = { too_big: 'docsTooBig', bad_type: 'docsBadType', bad_size: 'docsBadFile', bad_file: 'docsBadFile', not_uploaded: 'generic', too_many: 'docsTooMany', locked: 'docsLocked', documents_required: 'docsRequired', in_use: 'e_in_use' };
 
 const closeRow = L => `<div class="acct-nav"><span></span><button type="button" class="btn btn-verify" data-acct-act="close">${esc(acctT(L, 'close'))}</button></div>`;
 
@@ -335,7 +364,7 @@ export function checkAnswers(formName, a, ctx = {}) {
   return null;
 }
 
-const API_ERROR_KEY = { registration_required: 'regRequired', declaration_required: 'required', missing_field: 'required', invalid_field: 'required', incomplete: 'required', rate_limited: 'rate', documents_required: 'docsRequired' };
+const API_ERROR_KEY = { registration_required: 'regRequired', declaration_required: 'required', missing_field: 'required', invalid_field: 'required', incomplete: 'required', rate_limited: 'rate', documents_required: 'docsRequired', evidence_required: 'e_evidence_required', occupation_required: 'e_occupation_required' };
 
 // ── controller (no DOM; tested in tests/account/account-ui.test.mjs) ───────
 export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () => Date.now(), ui = {}, hooks = {} } = {}) {
@@ -346,8 +375,43 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
   const drawDlg = () => {
     if (ui.renderDialog) ui.renderDialog(dlg, state.account);
     // Pro step 3 shows the professional's documents: load the list once per visit
+    if (occStep(dlg)) { if (!dlg.occ && !dlg.occLoading) { dlg.occLoading = true; loadOcc().finally(() => { if (dlg) dlg.occLoading = false; }); } return; }
     if (dlg && dlg.screen === 'onboarding' && dlg.kind === 'pro' && dlg.step === 3 && !dlg.docsLoaded) { dlg.docsLoaded = true; loadDocs(); }
   };
+  // ── V3-P2: the occupations (api/pro-occupations.js) ──
+  const occStep = d => !!d && !!state.account?.features?.occupations && (d.screen === 'pro-occupations' || (d.screen === 'onboarding' && d.kind === 'pro' && (d.step === 1 || d.step === 3)));
+  const firstOpen = view => { const o = view.occupations.find(x => ['declared', 'rejected'].includes(x.status) && !evidenceOk(x)); return o ? `cred:${o.id}` : null; };
+  async function loadOcc() {
+    const r = await account('GET', undefined, false, OCC_ENDPOINT);
+    if (!dlg) return;
+    if (r.status === 200) { dlg.occ = r.body; dlg.docs = r.body.documents; dlg.occUi = { drafts: {}, open: dlg.screen === 'pro-occupations' ? null : firstOpen(r.body) }; }
+    else if (r.status === 401) return endLocal();
+    else dlg.error = failMsg(r).key;
+    if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+  }
+  /** One change of the occupations; every answer is the fresh view. */
+  async function occAct(body, { at = null, notice = null, open = null, focus = null } = {}) {
+    if (!dlg || dlg.busy) return false;
+    dlg.busy = true; dlg.error = null; dlg.occUi = { ...dlg.occUi, error: null, errorAt: null, notice: null }; if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+    const r = await account('POST', body, false, OCC_ENDPOINT);
+    if (!dlg) return false;
+    dlg.busy = false;
+    if (r.status === 401) { endLocal(); return false; }
+    if (r.status === 200) {
+      dlg.occ = r.body; dlg.docs = r.body.documents; dlg.focus = focus;
+      dlg.occUi = { drafts: { ...dlg.occUi.drafts, ...(body.action === 'cred_add' ? { [body.id]: undefined } : {}) }, open, notice };
+      if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+      // the box's counters and the next screen follow the change
+      if (dlg?.screen === 'pro-occupations') { const a = await account('GET'); if (a.status === 200) { applyAccount(a.body); draw(); } }
+      return true;
+    }
+    const key = occErrorKey(r.body.error) || failMsg(r).key;
+    if (key === 'e_status_changed') { const f = await account('GET', undefined, false, OCC_ENDPOINT); if (!dlg) return false; if (f.status === 200) dlg.occ = f.body; dlg.occUi = { ...dlg.occUi, open: null }; }
+    dlg.occUi = { ...dlg.occUi, ...(occHas(key) ? { error: key, errorAt: at } : {}) };
+    if (!occHas(key)) dlg.error = key;
+    if (ui.renderDialog) ui.renderDialog(dlg, state.account);
+    return false;
+  }
   async function loadDocs() {
     const r = await account('GET', undefined, false, DOCS_ENDPOINT);
     if (!dlg) return;
@@ -473,14 +537,56 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       dlg.busy = false; dlg.error = failMsg(r).key; drawDlg();
     },
 
+    // ── V3-P2: occupations ──
+    openOccupations() { dlg = { screen: 'pro-occupations', busy: false, error: null }; drawDlg(); },
+    occRetry() { if (dlg) { dlg.error = null; dlg.occ = null; drawDlg(); } },
+    occDraft(id, name, value) { if (dlg?.occUi) dlg.occUi.drafts = { ...dlg.occUi.drafts, [id]: { ...(dlg.occUi.drafts?.[id] || {}), [name]: value } }; },
+    occOpen(open, focus = null) { if (!dlg) return; dlg.docError = null; dlg.focus = focus; dlg.occUi = { ...dlg.occUi, open, error: null, errorAt: null, notice: null }; drawDlg(); },
+    occDo: (action, id) => occAct({ action, id }, { at: id, notice: action === 'submit' ? 'sentOk' : 'saved', focus: '#acct-dlg-title' }),
+    async saveOccForm(formName, fd, id, code) {
+      if (!dlg) return;
+      const bad = (key, at) => { dlg.occUi = { ...dlg.occUi, error: key, errorAt: at }; drawDlg(); };
+      if (formName === 'cred') {
+        const body = credFrom(id, fd);
+        const k = checkCred(body); if (k) return bad(k, id);
+        await occAct(body, { at: id, notice: 'saved', focus: `#occ-card-${id}` }); return;
+      }
+      if (formName === 'specs') {
+        const [{ specializations, other_sport }] = declareFrom(fd, code);
+        if (checkItems([{ specializations, other_sport }])) return bad('e_other_sport_required', id);
+        const was = dlg.occ.occupations.find(o => o.id === id);
+        await occAct({ action: 'update', id, specializations, ...(other_sport ? { other_sport } : {}), ...(was?.status === 'verified' ? { confirm: true } : {}) }, { at: id, notice: 'saved', focus: `#occ-card-${id}` }); return;
+      }
+      if (formName === 'occ-add') {
+        const [occupation, country] = String(fd.get('pick') || '').split('/');
+        if (!country) return bad('e_occupation_required', 'add');
+        await occAct({ action: 'add', occupation, country }, { at: 'add', notice: 'saved', focus: '#acct-dlg-title' });
+      }
+    },
+    async saveOccupations(fd) {
+      const items = declareFrom(fd);
+      dlg.items = items;
+      const local = checkItems(items, dlg.occ?.max);
+      if (local) { dlg.error = local; drawDlg(); return; }
+      dlg.busy = true; dlg.error = null; drawDlg();
+      let r = await account('POST', { action: 'declare', items }, false, OCC_ENDPOINT);
+      if (!dlg) return;
+      if (r.status === 200) { dlg.occ = r.body; r = await account('POST', { action: 'save', step: 1, answers: { occupations: true } }); if (!dlg) return; }
+      if (r.status === 200) { applyAccount(r.body); draw(); dlg = { ...dlg, step: 2, items: null, busy: false, error: null, draft: null, occUi: { drafts: {}, open: firstOpen(dlg.occ) } }; drawDlg(); return; }
+      if (r.status === 401) return endLocal();
+      dlg.busy = false; dlg.error = occErrorKey(r.body.error) || failMsg(r).key; drawDlg();
+    },
+
     async save(formName, fd) {
       if (!dlg) return;
+      if (formName === 'o1') return this.saveOccupations(fd);
       if (formName === 'r5') return this.submitPro();
       const a = answersFrom(formName, fd);
       if (!a) return;
       // keep what the person typed/ticked on screen through errors and the busy state
       dlg.draft = a.answers;
       const local = checkAnswers(formName, a, { profession: state.account?.pro?.profession })
+        || (formName === 'r3' && dlg.occ && dlg.occ.occupations.some(o => o.status === 'declared' && !o.decided && !evidenceOk(o)) ? 'e_evidence_required' : null)
         || (formName === 'r3' && dlg.docsLoaded && !(dlg.docs || []).length ? 'docsRequired' : null);
       if (local) { dlg.error = local; drawDlg(); return; }
       dlg.busy = true; dlg.error = null; drawDlg();
@@ -523,23 +629,33 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
     },
     // Pro documents: checked here for an early message, decided by the server
     // (type by real bytes, size, count, own folder) in api/pro-documents.js.
-    async uploadDoc(file) {
+    async uploadDoc(file, occId = null) {
       if (!dlg || !file) return;
+      const max = dlg.occ ? Infinity : DOCS_MAX;   // with occupations the server's limit applies
       dlg.docError = null;
       if (!DOCS_TYPES.includes(file.type)) { dlg.docError = 'docsBadType'; drawDlg(); return; }
       if (file.size > DOCS_MAX_BYTES) { dlg.docError = 'docsTooBig'; drawDlg(); return; }
       if (!file.size) { dlg.docError = 'docsBadFile'; drawDlg(); return; }
-      if ((dlg.docs || []).length >= DOCS_MAX) { dlg.docError = 'docsTooMany'; drawDlg(); return; }
+      if ((dlg.docs || []).length >= max) { dlg.docError = 'docsTooMany'; drawDlg(); return; }
       dlg.docBusy = true; drawDlg();
       const done = (key = null) => { if (!dlg) return; dlg.docBusy = false; dlg.docError = key; drawDlg(); };
-      const u = await account('POST', { action: 'upload_url', name: file.name, mime: file.type, size: file.size }, false, DOCS_ENDPOINT);
-      if (u.status !== 200 || typeof u.body.signedUrl !== 'string') return done(DOC_ERROR_KEY[u.body.error] || failMsg(u).key);
+      const u = await account('POST', { action: 'upload_url', name: file.name, mime: file.type, size: file.size, ...(occId ? { occupation_id: occId } : {}) }, false, DOCS_ENDPOINT);
+      const errOf = r => (occId && r.body.error === 'too_many' ? 'e_docs_full' : DOC_ERROR_KEY[r.body.error] || failMsg(r).key);
+      if (u.status !== 200 || typeof u.body.signedUrl !== 'string') return done(errOf(u));
       let put = null;
       try { put = await fetchFn(u.body.signedUrl, { method: 'PUT', headers: { 'content-type': file.type, 'x-upsert': 'false' }, body: file }); } catch (_) { put = null; }
       if (!put || put.status < 200 || put.status >= 300) return done(put ? 'generic' : 'offline');
-      const reg = await account('POST', { action: 'register', path: u.body.path, name: file.name }, false, DOCS_ENDPOINT);
-      if (reg.status === 200 && dlg) { dlg.docs = reg.body.documents || []; if (dlg.error === 'docsRequired') dlg.error = null; return done(); }
-      return done(DOC_ERROR_KEY[reg.body.error] || failMsg(reg).key);
+      const reg = await account('POST', { action: 'register', path: u.body.path, name: file.name, ...(occId ? { occupation_id: occId } : {}) }, false, DOCS_ENDPOINT);
+      if (reg.status === 200 && dlg) {
+        const before = new Set((dlg.docs || []).map(d => d.id));
+        dlg.docs = reg.body.documents || [];
+        if (dlg.occ) {
+          dlg.occ = { ...dlg.occ, documents: dlg.docs };
+          const added = dlg.docs.find(d => !before.has(d.id));
+          if (occId && added) { this.occDraft(occId, 'document_id', String(added.id)); dlg.focus = `#occ-document_id-${occId}`; }
+        }
+        if (dlg.error === 'docsRequired') dlg.error = null; return done(); }
+      return done(errOf(reg));
     },
     async removeDoc(id) {
       if (!dlg) return;
@@ -547,7 +663,7 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
       const r = await account('POST', { action: 'delete', id }, false, DOCS_ENDPOINT);
       if (!dlg) return;
       dlg.docBusy = false;
-      if (r.status === 200) dlg.docs = r.body.documents || [];
+      if (r.status === 200) { dlg.docs = r.body.documents || []; if (dlg.occ) dlg.occ = { ...dlg.occ, documents: dlg.docs }; }
       else dlg.docError = DOC_ERROR_KEY[r.body.error] || failMsg(r).key;
       drawDlg();
     },
@@ -659,6 +775,11 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     dialog.addEventListener('click', onClick);
     dialog.addEventListener('submit', onSubmit);
     dialog.addEventListener('change', e => {
+      if (e.target.name === 'occ') {
+        const more = dialog.querySelector(`[data-occ-more="${e.target.value}"]`); if (more) more.hidden = !e.target.checked;
+        const c = dialog.querySelector('[data-occ-count]'); if (c) c.textContent = occT(ctl.getLang(), 'chosen', { n: dialog.querySelectorAll('input[name="occ"]:checked').length, m: ctl.getDialog()?.occ?.max || 5 });
+      }
+      if (e.target.matches('[data-occ-other]')) { const w = doc.getElementById(`${e.target.getAttribute('data-occ-other')}-ow`); if (w) w.hidden = !e.target.checked; }
       if (e.target.name === 'for_whom') { const f = dialog.querySelector('[data-acct-family]'); if (f) f.hidden = e.target.value !== 'family'; }
       if (e.target.matches('[data-acct-file]') && e.target.files && e.target.files[0]) {
         const file = e.target.files[0];
@@ -666,9 +787,11 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
         const decl = dialog.querySelector('form[data-acct-form="r3"] input[name="declaration"]');
         if (decl && ctl.getDialog()) ctl.getDialog().draft = { ...(ctl.getDialog().draft || {}), declaration: decl.checked };
         e.target.value = '';
-        ctl.uploadDoc(file);
+        ctl.uploadDoc(file, e.target.getAttribute('data-occ'));
       }
     });
+    // typed evidence survives every redraw (an upload, an error)
+    dialog.addEventListener('input', e => { const f = e.target.closest('form[data-acct-form="cred"]'); if (f && e.target.name) ctl.occDraft(f.getAttribute('data-id'), e.target.name, e.target.value); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); ctl.closeDialog(); });
     return dialog;
   }
@@ -721,8 +844,22 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       }
       const L = ctl.getLang();
       d.setAttribute('lang', L); d.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
+      const keepId = dlg.occ && d.contains(doc.activeElement) ? doc.activeElement.id : null;
+      const at = d.scrollTop;
+      const ticked = dlg.occ && !dlg.draft ? d.querySelector('form[data-acct-form="r3"] input[name="declaration"]') : null;
+      if (ticked) dlg.draft = { declaration: ticked.checked };
       d.innerHTML = renderDialog(dlg, account, L);
       if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+      // the occupations screens are long: go where the action was, never jump to the first field
+      if (dlg.focus) { const f = d.querySelector(dlg.focus); dlg.focus = null; if (f) { f.focus(); return; } }
+      if (dlg.occ && (dlg.step !== 2 && dlg.step !== 4 && dlg.step !== 5)) {
+        d.scrollTop = at;
+        const k = keepId && doc.getElementById(keepId);
+        const err = d.querySelector('.pr-msg--err');
+        if (k && k !== d && !k.disabled) k.focus({ preventScroll: true }); else if (!err) d.querySelector('.acct-title')?.focus({ preventScroll: true });
+        if (err) err.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       (d.querySelector('.pr-msg--err') ? d.querySelector('input,select,button[type=submit]') : d.querySelector('input,select') || d.querySelector('.acct-title'))?.focus?.();
     },
   };
@@ -735,12 +872,14 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     if (name === 'email') return ctl.request(form.elements.email.value);
     if (name === 'code') return ctl.confirm(form.elements.code.value);
     if (name === 'delete') return ctl.deleteConfirm(form.elements.code.value, form.elements.cancelAck ? form.elements.cancelAck.checked : undefined);
+    if (['cred', 'specs', 'occ-add'].includes(name)) return ctl.saveOccForm(name, new FormData(form), form.getAttribute('data-id'), form.getAttribute('data-code'));
     return ctl.save(name, new FormData(form));
   }
   function onClick(e) {
     const btn = e.target.closest('[data-acct-act]');
     if (!btn) return;
     const act = btn.getAttribute('data-acct-act');
+    const id = btn.getAttribute('data-id');
     const map = {
       resend: () => ctl.resend(), other: () => ctl.other(), open: () => ctl.openDialog(),
       signout: () => ctl.signOut(), 'signout-all': () => ctl.signOutAll(),
@@ -751,6 +890,10 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
       planner: () => { ctl.closeDialog(); hooks.onPlanner && hooks.onPlanner(); },
       'pro-pay': () => ctl.proPay(),
       'doc-remove': () => ctl.removeDoc(Number(btn.getAttribute('data-id'))),
+      occupations: () => ctl.openOccupations(), 'occ-retry': () => ctl.occRetry(), 'occ-cancel': () => ctl.occOpen(null),
+      'occ-cred': () => ctl.occOpen(`cred:${id}`, `#occ-document_id-${id}`), 'occ-edit': () => ctl.occOpen(`edit:${id}`), 'occ-remove': () => ctl.occOpen(`remove:${id}`, `#occ-remove-yes-${id}`),
+      'occ-open-add': () => ctl.occOpen('add', '#occ-add-sel'), 'occ-submit': () => ctl.occDo('submit', id), 'occ-withdraw': () => ctl.occDo('withdraw', id),
+      'occ-remove-yes': () => ctl.occDo('remove', id), 'occ-cred-remove': () => ctl.occDo('cred_remove', id),
       data: () => ctl.openData(), export: () => ctl.exportData(), 'delete-send': () => ctl.deleteSend(),
     };
     if (map[act]) { e.preventDefault(); map[act](); }
@@ -778,13 +921,14 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
   const wants = wantsEdit ? 'edit' : params.get('acct');
   ctl.init().then(() => {
     if (back === 'success' && ctl.state.view === 'in') ctl.notePaid();
-    if (wants === 'edit' || wants === 'data' || wants === 'signout') {
+    if (['edit', 'data', 'signout', 'occupations'].includes(wants)) {
       try { const u = new win.URL(win.location.href); u.searchParams.delete('acct'); win.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (_) { /* old browser */ }
       if (ctl.state.view !== 'in') return;
       if (wants === 'edit') {
         if (String(ctl.state.account?.next?.screen || '').startsWith('dashboard-') && ctl.state.account?.profile?.kind !== 'pro') ctl.edit();
         else ctl.openDialog();
       }
+      if (wants === 'occupations') { if (hasOcc(ctl.state.account) && ['pending', 'verified'].includes(ctl.state.account.pro?.status)) ctl.openOccupations(); else ctl.openDialog(); }
       if (wants === 'data') ctl.openData();
       if (wants === 'signout') ctl.signOut();
     }

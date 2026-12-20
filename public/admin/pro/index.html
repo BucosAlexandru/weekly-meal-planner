@@ -40,6 +40,20 @@
     .ap-docs ul { list-style: none; margin: 0; padding: 0; }
     .ap-docs li { padding: 4px 0; }
     .ap-docs a { font-weight: 700; color: var(--color-brand, #24712A); margin-inline-start: 6px; }
+    .ap-occs { margin: 14px 0 4px; }
+    .ap-occs h3 { font-size: 1rem; margin: 0 0 6px; }
+    .ap-occs > ul, .ap-creds { list-style: none; margin: 0; padding: 0; }
+    .ap-occ { border: 1.5px solid var(--line, #e5e7eb); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+    .ap-occ h4 { margin: 0 0 6px; font-size: 1rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ap-creds li { padding: 8px 0; border-top: 1px solid var(--line, #e5e7eb); font-size: .9rem; overflow-wrap: anywhere; }
+    .ap-occ a { font-weight: 700; color: var(--color-brand, #24712A); }
+    .ap-main .ap-verify { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 12px; background: #f9fafb; border-radius: 10px; }
+    .ap-verify fieldset { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .ap-verify legend { font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+    .ap-main .ap-verify fieldset label { font-weight: 400; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; flex-basis: auto; }
+    .ap-verify .access-input { width: 100%; box-sizing: border-box; min-height: 40px; }
+    .ap-verify .btn { justify-self: start; min-height: 44px; }
+    @media (max-width: 600px) { .ap-main .ap-verify { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .ap-card dl { grid-template-columns: 1fr; } }
   </style>
 </head>
