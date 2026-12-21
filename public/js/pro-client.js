@@ -245,6 +245,8 @@ export function mountClient({ win = window, doc = document } = {}) {
     if (token && r.status !== 404) {
       const p = await call(PRO_ENDPOINT, { method: 'POST', body: { action: 'preview', token }, auth: false });
       preview = p.status === 200 ? p.body : { status: p.status === 0 ? 'offline' : p.status === 429 ? 'limited' : 'unknown' };
+      // a used, expired or cancelled link is shown once: it must not hide the client's own page on the next visit
+      if (p.status === 200 && preview.status !== 'ok') { try { tabStore?.removeItem(PC_INVITE_KEY); } catch (_) { /* ignore */ } }
       if (preview.status === 'offline') { setModel({ state: 'error', ui: {} }); draw('#pc-main'); return; }
     }
     const state = clientPageState({ status: r.status, mine: r.body, token, preview });
