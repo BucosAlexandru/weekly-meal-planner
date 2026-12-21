@@ -83,6 +83,8 @@
 .acct-nav--start { justify-content: flex-start; margin-block-start: 4px; }
 .acct-danger { margin-block-start: 22px; padding-block-start: 14px; border-block-start: 1px solid var(--line, #e5e7eb); }
 .acct-danger form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 8px; }
+.acct-danger .acct-ack { flex-basis: 100%; display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; line-height: 1.4; }
+.acct-danger .acct-ack input { margin-block-start: 3px; flex-shrink: 0; }
 .btn-danger, .btn-danger-outline { min-block-size: 44px; padding: 8px 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
 .btn-danger { background: #b91c1c; color: #fff; border: 1.5px solid #b91c1c; }
 .btn-danger-outline { background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; }
@@ -106,3 +108,45 @@
   .acct-nav .btn { inline-size: 100%; }
   .acct-nav .pr-link { align-self: center; padding: 8px; }
 }
+
+/* ── V3-P2: occupations (Pro sign-up, "Your occupations", owner panel) ── */
+.acct-notices { margin: 0 0 10px; padding-inline-start: 1.2em; font-size: .88rem; line-height: 1.5; }
+.acct-notices-go { margin: 0 0 10px; }
+.occ-count { font-weight: 700; margin: 0 0 8px; }
+.occ-fam { border: 1.5px solid var(--line, #e5e7eb); border-radius: var(--r-md, 12px); margin: 0 0 12px; padding: 0 14px; }
+.occ-fam > summary { min-block-size: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.occ-fam > summary::after { content: '▾'; margin-inline-start: auto; }
+.occ-fam[open] > summary::after { content: '▴'; }
+.occ-dom { border: 0; padding: 0; margin: 0 0 12px; min-inline-size: 0; }
+.occ-dom > legend, .occ-specs > legend { font-size: .85rem; font-weight: 600; color: var(--ink-2, #374151); margin-block-end: 6px; padding: 0; }
+.occ-opt .acct-check { margin-block-end: 8px; }
+.occ-kind { display: block; color: var(--ink-3, #6b7280); font-size: .8rem; }
+.occ-more { margin: 0 0 12px; padding-inline-start: 14px; border-inline-start: 3px solid var(--color-brand, #24712A); }
+.occ-more[hidden] { display: none; }
+.occ-more .acct-chips { gap: 8px; margin-block-end: 8px; }
+.occ-list, .occ-creds { list-style: none; margin: 0; padding: 0; }
+.occ-card { border: 1.5px solid var(--line, #e5e7eb); border-radius: var(--r-md, 12px); padding: 14px; margin: 12px 0; }
+.occ-card:focus { outline: none; }
+.occ-card h3 { font-size: 1.05rem; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.occ-badge { display: inline-block; font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e5e7eb; color: #374151; }
+.occ-badge--pending { background: #fef3c7; color: #78350f; }
+.occ-badge--verified { background: #dcfce7; color: #14532d; }
+.occ-badge--rejected, .occ-badge--suspended, .occ-badge--expired { background: #fee2e2; color: #7f1d1d; }
+.occ-reason { margin: 6px 0; font-weight: 600; }
+.occ-warn { margin: 8px 0; padding: 8px 12px; background: #fef3c7; color: #78350f; border-radius: var(--r-sm, 6px); font-size: .9rem; }
+.occ-evt { font-size: .9rem; margin: 10px 0 4px; }
+.occ-creds li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-block-start: 1px solid var(--line, #e5e7eb); font-size: .9rem; line-height: 1.45; }
+.occ-cred { min-inline-size: 0; overflow-wrap: anywhere; }
+.occ-ev { font-size: .8rem; color: #374151; }
+.occ-ev--accepted { color: #14532d; }
+.occ-ev--rejected { color: #991b1b; }
+.occ-form { margin: 10px 0 0; padding: 14px; background: var(--color-brand-light, #f0fdf4); border-radius: var(--r-md, 12px); }
+.occ-form .acct-docs-add { margin: 0 0 4px; }
+.occ-form .acct-field { flex-basis: 180px; }
+.occ-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-block-start: 12px; }
+.occ-acts .pr-link, .occ-creds .pr-link { min-block-size: 40px; }
+.occ-btn { min-block-size: 44px; background: #fff; color: var(--color-brand-dark, #1f5e22); border: 1.5px solid var(--color-brand, #24712A); border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+.occ-btn:focus-visible, .occ-acts .btn:focus-visible { outline: 3px solid var(--blue, #3b82f6); outline-offset: 2px; }
+.occ-can ul { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.6; }
+.occ-ask { margin-block-start: 10px; padding: 12px; border: 1.5px solid #b91c1c; border-radius: var(--r-md, 12px); }
+.occ-form .acct-docs-add + .pr-small, .occ-form .pr-small { margin-block-end: 12px; }

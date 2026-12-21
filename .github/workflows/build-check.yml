@@ -85,11 +85,13 @@ jobs:
             api/pro-documents.js \
             api/household.js \
             api/pro-clients.js \
+            api/pro-occupations.js \
             api/sync.js \
             api/_lib/accountRoute.js \
             api/_lib/features.js \
             api/_lib/household.js \
             api/_lib/proClients.js \
+            api/_lib/proOccupations.js \
             api/_lib/rateLimiter.js \
             api/_lib/recipeRatings.js \
             api/_lib/requirePremium.js \

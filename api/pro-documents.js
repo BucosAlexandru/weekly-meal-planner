@@ -13,17 +13,24 @@
 //      in pro_documents. A file that fails is deleted.
 //   GET → the professional's own list (names, sizes, dates; never URLs)
 //   POST { action:'delete', id } → own document, only while not verified
+// With `occupations` (V3-P2): after the first verification the professional can
+// add documents for an occupation that is not under review (upload_url / register
+// with `occupation_id`) and delete one that supports no evidence. A document
+// behind decided evidence is kept (the database refuses it) → 409 in_use.
 // The owner views files only from api/admin-pro.js (signed URL, 5 minutes).
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { bearerToken } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
+import { loadOccupations, Invalid, uuid as asUuid } from './_lib/proOccupations.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 export const BUCKET = 'pro-documents';
 export const MAX_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES = 5;
+export const MAX_FILES_TOTAL = 100;       // V3-P2: hard stop, also in the database
+export const MAX_FILES_OCCUPATIONS = 20;  // V3-P2 (P2-5): decided evidence stays, renewals need room
 export const TYPES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const EXT_MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' };
 const PATH_RE = /^([0-9a-f-]{36})\/([0-9a-f-]{36})\.(pdf|jpg|png)$/;
@@ -68,18 +75,44 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
       const { data: docs, error: dErr } = await db.from('pro_documents').select('id, original_name, mime, size_bytes, created_at, object_path').eq('user_id', uid).order('created_at', { ascending: true });
       if (dErr) return fail(res, 503, 'unavailable');
       const list = (docs || []).map(d => ({ id: d.id, name: d.original_name, mime: d.mime, size: d.size_bytes, created_at: d.created_at }));
-      if (req.method === 'GET') return res.status(200).json({ documents: list, max: MAX_FILES, maxBytes: MAX_BYTES });
+      const occs = featureOn('occupations', env) ? await loadOccupations(svc, [uid]) : null;
+      // a document behind decided evidence can never be deleted, so it does not use
+      // up the room for new ones (yearly renewals); hard stop at MAX_FILES_TOTAL
+      const kept = occs ? new Set(occs.flatMap(o => o.credentials).filter(c => c.document_id && c.status !== 'pending').map(c => c.document_id)).size : 0;
+      const max = occs ? Math.min(MAX_FILES_OCCUPATIONS + kept, MAX_FILES_TOTAL) : MAX_FILES;
+      // remove a stored file only when no row refers to it: the file behind a
+      // registered (maybe accepted) document must never disappear or be replaced
+      const dropOrphan = async path => {
+        const r = await svc.from('pro_documents').select('id').eq('object_path', path).limit(1);
+        if (!r.error && !r.data?.length) await svc.storage.from(BUCKET).remove([path]);
+      };
+      if (req.method === 'GET') return res.status(200).json({ documents: list, max, maxBytes: MAX_BYTES });
 
       const { allowed, retryAfterSec } = checkRateLimit(`pro-docs:${uid}`, 60, 60 * 60 * 1000);
       if (!allowed) { res.setHeader('Retry-After', String(retryAfterSec)); return res.status(429).json({ error: 'rate_limited', retryAfterSec }); }
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       // documents change only while the profile is being prepared or corrected,
       // never while the owner reviews it (pending) or after verification
-      const editable = ['draft', 'rejected'].includes(pro?.status || 'draft');
+      let editable = ['draft', 'rejected'].includes(pro?.status || 'draft');
+      if (!editable && occs && ['pending', 'verified'].includes(pro?.status)) {
+        if (body.action === 'delete' && pro.status === 'verified') {
+          const since = await db.from('professional_profiles').select('verified_at').eq('user_id', uid).maybeSingle();
+          if (since.error) return fail(res, 503, 'unavailable');
+          const doc = (docs || []).find(d => d.id === body.id);
+          // only a later document that supports nothing yet (the reviewed ones stay)
+          if (doc && Date.parse(doc.created_at) > Date.parse(since.data?.verified_at)) {
+            if (occs.some(o => o.credentials.some(c => c.document_id === doc.id))) return fail(res, 409, 'in_use');
+            editable = true;
+          }
+        } else if (body.action !== 'delete' && body.occupation_id !== undefined) {
+          const o = occs.find(x => x.id === asUuid(body.occupation_id));
+          editable = !!o && ['declared', 'rejected', 'verified'].includes(o.status);
+        }
+      }
 
       if (body.action === 'upload_url') {
         if (!editable) return fail(res, 409, 'locked');
-        if (list.length >= MAX_FILES) return fail(res, 409, 'too_many');
+        if (list.length >= max) return fail(res, 409, 'too_many');
         const ext = TYPES[body.mime];
         if (!ext) return fail(res, 400, 'bad_type');
         if (!Number.isInteger(body.size) || body.size < 1) return fail(res, 400, 'bad_size');
@@ -94,20 +127,21 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
         if (!editable) return fail(res, 409, 'locked');
         const m = PATH_RE.exec(String(body.path || ''));
         if (!m || m[1] !== uid) return fail(res, 400, 'bad_path'); // only the caller's own folder
-        if (list.length >= MAX_FILES) return fail(res, 409, 'too_many');
+        if ((docs || []).some(d => d.object_path === body.path)) return fail(res, 409, 'already_registered'); // the stored file stays untouched
+        if (list.length >= max) return fail(res, 409, 'too_many');
         const { data: blob, error } = await svc.storage.from(BUCKET).download(body.path);
         if (error || !blob) return fail(res, 400, 'not_uploaded');
         const bytes = new Uint8Array(await blob.arrayBuffer());
         const bad = bytes.length < 1 || bytes.length > MAX_BYTES || !signatureOk(m[3], bytes.subarray(0, 8));
         if (bad) {
-          await svc.storage.from(BUCKET).remove([body.path]);
+          await dropOrphan(body.path);
           return fail(res, 400, bytes.length > MAX_BYTES ? 'too_big' : 'bad_file');
         }
         const { error: insErr } = await svc.from('pro_documents').insert({
           user_id: uid, object_path: body.path, original_name: cleanName(body.name), mime: EXT_MIME[m[3]], size_bytes: bytes.length,
         });
         if (insErr) {
-          await svc.storage.from(BUCKET).remove([body.path]);
+          if (insErr.code !== '23505') await dropOrphan(body.path);
           return fail(res, insErr.code === '23505' ? 409 : 503, insErr.code === '23505' ? 'already_registered' : 'unavailable');
         }
         const { data: again } = await db.from('pro_documents').select('id, original_name, mime, size_bytes, created_at').eq('user_id', uid).order('created_at', { ascending: true });
@@ -119,12 +153,14 @@ export function createProDocuments({ env = process.env, uuid = () => crypto.rand
         const doc = (docs || []).find(d => d.id === body.id);
         if (!doc) return fail(res, 404, 'not_found');
         const { error } = await svc.from('pro_documents').delete().eq('id', doc.id).eq('user_id', uid);
-        if (error) return fail(res, 503, 'unavailable');
-        await svc.storage.from(BUCKET).remove([doc.object_path]);
+        if (error) return /pv:not_allowed/.test(error.message || '') ? fail(res, 409, 'in_use') : fail(res, 503, 'unavailable');
+        await dropOrphan(doc.object_path);
         return res.status(200).json({ documents: list.filter(d => d.id !== doc.id) });
       }
       return fail(res, 400, 'invalid_action');
     } catch (e) {
+      if (e instanceof Invalid) return fail(res, 400, e.code);
+      if (e?.status === 503) return fail(res, 503, 'unavailable');
       console.error('[pro-documents] error:', e?.message);
       return fail(res, 500, 'internal_error');
     }

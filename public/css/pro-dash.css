@@ -174,3 +174,12 @@
 @media print {
   .d-hdr, .pd-ma, .pd-gen, .pd-pub, .pd-weeks, #pd-invite, .pd-end { display: none !important; }
 }
+
+/* V3-P2: occupations on the professional's card; suspended collaboration */
+.pd-occs h4, .occ-can h3 { font-size: .95rem; margin: 12px 0 4px; }
+.pd-occs ul, .occ-can ul { margin: 0 0 8px; padding-inline-start: 1.2em; line-height: 1.5; }
+.pd-occs li { margin-block-end: 6px; overflow-wrap: anywhere; }
+.pc-susp { margin: 12px 16px 0; padding: 12px 16px; background: #fef3c7; color: #78350f; border: 1.5px solid #f59e0b; border-radius: 12px; line-height: 1.5; }
+.pc-susp p { margin: 4px 0 0; }
+.pd-occ-alert ul { margin-block-end: 10px; }
+.pc-off { margin: 4px 0 8px; padding: 8px 12px; background: #fef3c7; color: #78350f; border-radius: 8px; }

@@ -34,6 +34,7 @@ import { checkRateLimit } from './_lib/rateLimiter.js';
 import { bearerToken, accessFromRows } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { accountRoute, PREMIUM_STEPS, PRO_STEPS } from './_lib/accountRoute.js';
+import { loadOccupations, loadAllows, hasEvidence, orThrow } from './_lib/proOccupations.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const service = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, NO_SESSION);
@@ -44,6 +45,7 @@ const asUser = token => createClient(process.env.SUPABASE_URL, process.env.SUPAB
 });
 
 const HOUR = 60 * 60 * 1000;
+const OCC_NOTICE_DAYS = 30;   // a verification that ends sooner is announced in the app
 const WRITE_MAX = 120; // writes per user per hour (a questionnaire is ~10)
 
 export const LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
@@ -114,7 +116,11 @@ export function validateStep(kind, step, answers) {
   }
   if (kind === 'pro') {
     if (step === 1) {
-      allow(['profession']);
+      allow(['profession', 'occupations']);
+      // Pro V3 extended: the occupations are saved by api/pro-occupations.js, which
+      // also sets `profession`; this step only moves the questionnaire forward
+      if (answers.occupations === true && answers.profession === undefined) return { occupations: true, nextStep: 2 };
+      if (answers.occupations !== undefined) throw new Invalid('invalid_field');
       return { pro: { profession: oneOf(answers.profession, PROFESSIONS) }, nextStep: 2 };
     }
     if (step === 2) {
@@ -177,12 +183,25 @@ async function loadAccount(db, user) {
   if (profile?.kind === 'pro') {
     const { data, error } = await db.from('professional_profiles').select('*').eq('user_id', user.id).maybeSingle();
     if (error) throw Object.assign(new Error('professional_profiles read failed'), { status: 503 });
-    pro = data || null;
+    // who verified is internal (the administrator's email): never in an answer or an export
+    if (data) { const { verified_by, ...own } = data; pro = own; }
   }
   const access = await accessByTier(user.email);
   const proEnabled = featureOn('pro');
-  const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled });
-  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, features: { pro: proEnabled, household: featureOn('household'), sync: featureOn('sync') }, next };
+  // V3-P2: what a verified professional may use now ([] = no verified occupation)
+  const occEnabled = featureOn('occupations');
+  const proAllows = occEnabled && pro?.status === 'verified' ? await loadAllows(service(), user.id) : null;
+  // counters for the in-app notices (account box, dashboard)
+  let occSummary = null;
+  if (occEnabled && pro) {
+    const occs = await loadOccupations(service(), [user.id]);
+    const soon = Date.now() + OCC_NOTICE_DAYS * 24 * HOUR;
+    const n = f => occs.filter(f).length;
+    occSummary = { total: occs.length, ...Object.fromEntries(['declared', 'pending', 'rejected', 'suspended'].map(s => [s, n(o => o.status === s)])),
+      verified: n(o => o.status === 'verified' && Date.parse(o.reverify_by) > Date.now()), expiring: n(o => o.status === 'verified' && Date.parse(o.reverify_by) < soon) };
+  }
+  const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled, proAllows });
+  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, ...(occEnabled && pro ? { proAllows: proAllows || [], occSummary } : {}), features: { pro: proEnabled, ...(occEnabled ? { occupations: true } : {}), household: featureOn('household'), sync: featureOn('sync') }, next };
 }
 
 function fail(res, status, error) { return res.status(status).json({ error }); }
@@ -250,6 +269,12 @@ export default async function handler(req, res) {
           return fail(res, 409, 'pro_submitted'); // pending/verified: only data/practice edits (verified → re-verification)
         }
         const v = validateStep(profile.kind, body.step, body.answers);
+        if (v.occupations) {
+          if (!featureOn('occupations')) return fail(res, 400, 'invalid_field');
+          if (!(await loadOccupations(service(), [user.id])).length) return fail(res, 400, 'occupation_required');
+        }
+        // with occupations the profession follows from them (api/pro-occupations.js)
+        if (v.pro?.profession !== undefined && featureOn('occupations')) return fail(res, 400, 'invalid_field');
         if (v.pro && v.pro.registration_no === null && current.pro?.profession === 'dietitian' && body.step === 2) {
           return fail(res, 400, 'registration_required');
         }
@@ -275,6 +300,21 @@ export default async function handler(req, res) {
         const { count, error: cErr } = await db.from('pro_documents').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
         if (cErr) return fail(res, 503, 'unavailable');
         if (!count) return fail(res, 400, 'documents_required');
+        if (featureOn('occupations')) {
+          // every declared occupation is sent with its own evidence (spec §3.3)
+          const occs = await loadOccupations(service(), [user.id]);
+          const sent = occs.filter(o => o.status === 'declared');
+          if (!occs.some(o => ['declared', 'pending', 'verified'].includes(o.status))) return fail(res, 400, 'occupation_required');
+          const today = new Date().toISOString().slice(0, 10);
+          const bare = sent.filter(o => !hasEvidence(o, today));
+          if (bare.length) {
+            // one refused before and given up (it cannot be deleted) does not hold back the others
+            const { data: seen, error: sErr } = await service().from('pro_occupation_reviews').select('occupation_id').eq('user_id', user.id).in('occupation_id', bare.map(o => o.id));
+            if (sErr) return fail(res, 503, 'unavailable');
+            if (bare.length === occs.filter(o => ['declared', 'pending', 'verified'].includes(o.status)).length || bare.some(o => !seen.some(r => r.occupation_id === o.id))) return fail(res, 400, 'evidence_required');
+          }
+          for (const o of sent.filter(x => !bare.includes(x))) orThrow(await service().from('pro_occupations').update({ status: 'pending' }).eq('id', o.id).eq('user_id', user.id).eq('status', 'declared').select('id'));
+        }
         const { error } = await db.from('professional_profiles').update({ status: 'pending' }).eq('user_id', user.id);
         if (error) return fail(res, 503, 'write_failed');
         const { error: e2 } = await db.from('profiles').update({ onboarding_done: true }).eq('user_id', user.id);
@@ -337,6 +377,14 @@ export default async function handler(req, res) {
         if (pro.error && !['PGRST202', '42883', '42P01', 'PGRST205'].includes(pro.error.code)) throw Object.assign(new Error('collaborations read failed'), { status: 503 });
         const collaborations = pro.error ? { as_client: [], as_professional: [] } : (pro.data || { as_client: [], as_professional: [] });
         const strip = o => { if (!o) return null; const { user_id, ...rest } = o; return rest; };
+        // V3-P2 (missing tables = never installed, so nothing is held)
+        const [occupations, occReviews, docAccess] = await Promise.all([
+          pick(svc.from('pro_occupations').select('id, occupation, specializations, other_sport, practice_country, status, granted_tier, practice_right, register_name, register_no, register_url, register_checked_at, reason, verified_at, reverify_by, created_at, updated_at').eq('user_id', user.id).order('created_at'), 'occupations'),
+          pick(svc.from('pro_occupation_reviews').select('occupation, practice_country, action, granted_tier, practice_right, register_name, register_no, register_url, reason, created_at').eq('user_id', user.id).order('created_at'), 'occupation reviews'),
+          pick(svc.from('pro_document_access_log').select('document_id, created_at').eq('user_id', user.id).order('created_at'), 'document access'),
+        ]);
+        const credentials = occupations.length
+          ? await pick(svc.from('pro_credentials').select('occupation_id, kind, issuer, credential_no, issued_on, valid_until, status, checked_at, created_at').in('occupation_id', occupations.map(o => o.id)).order('created_at'), 'credentials') : [];
         return res.status(200).json({
           format: 'meal-planner-account-export', version: 1, exported_at: new Date().toISOString(),
           account: { email: user.email },
@@ -344,6 +392,9 @@ export default async function handler(req, res) {
           consents, subscriptions, purchases, pro_documents: documents,
           // who verified is internal (the owner's email): only the decision, date and reason are yours
           pro_verification_history: reviews,
+          pro_occupations: occupations.map(({ id, ...o }) => ({ ...o, evidence: credentials.filter(c => c.occupation_id === id).map(({ occupation_id, ...c }) => c) })),
+          pro_occupation_history: occReviews,
+          pro_document_views: docAccess, // each time the administrator was given a link to a document of yours
           synced_planner: {
             current_plan: syncPlan[0] || null, history_weeks: syncWeeks, other_versions: syncVersions,
             favorites: syncItems.filter(i => i.kind === 'fav'), likes_dislikes: syncItems.filter(i => i.kind === 'taste'),
@@ -360,6 +411,7 @@ export default async function handler(req, res) {
     return res.status(200).json(await loadAccount(db, user));
   } catch (e) {
     if (e instanceof Invalid) return fail(res, 400, e.code);
+    if (e?.public && e.status !== 503) return fail(res, e.status, e.public);
     console.error('[account] error:', e?.message);
     return fail(res, e?.status === 503 ? 503 : 500, e?.status === 503 ? 'unavailable' : 'internal_error');
   }

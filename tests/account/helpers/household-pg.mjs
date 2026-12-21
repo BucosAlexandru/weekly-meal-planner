@@ -9,7 +9,8 @@ import crypto from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 const ROOT = new URL('../../../', import.meta.url);
-const read = p => fs.readFileSync(new URL(p, ROOT), 'utf8');
+// (line endings normalised: a Windows checkout may have CRLF)
+const read = p => fs.readFileSync(new URL(p, ROOT), 'utf8').replace(/\r\n/g, '\n');
 
 export const STUB = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -21,7 +22,8 @@ create function auth.role() returns text language sql stable as
   $$ select current_setting('request.jwt.claims', true)::json->>'role' $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
-create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint, token text);
+create table public.tokens (id bigint generated always as identity primary key, email text, expires_at bigint, token text,
+  subscription_status text, current_period_start timestamptz, current_period_end timestamptz, cancel_at_period_end boolean, canceled_at timestamptz);
 alter table public.tokens enable row level security;
 grant usage on schema public to anon, authenticated, service_role;
 grant all on public.tokens to service_role;
@@ -55,12 +57,13 @@ export async function syncDb({ household = false } = {}) {
  * V3-C1 + V3-F1 + V3-F2 + V3-F3: a professional's clients (plan phase F,
  * packages F2–F5), for tests/account/pro-clients-*.test.mjs and the local
  * test server. Storage gets a one-table stand-in (V3-F2 creates a bucket row).
+ * `occupations`: also V3-P2 (several verified occupations per professional).
  */
-export async function proDb() {
+export async function proDb({ occupations = false } = {}) {
   const db = new PGlite();
   await db.exec(STUB);
   await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
-  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3']) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations ? ['V3-P2'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
   return db;
 }
 

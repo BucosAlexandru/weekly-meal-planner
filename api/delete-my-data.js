@@ -18,9 +18,15 @@
 //          service). Always answers { sent: true } (no account probing).
 //   2. POST { step: 'confirm', email, code }
 //        → verifyOtp proves the requester controls the mailbox; only then:
-//          - active / lifetime subscription → 409 (cancel in the billing portal
-//            first: deleting the row would leave Stripe charging with no
-//            record here);
+//          - active / lifetime subscription and NO cancelSubscription:true →
+//            409 (the UI must first show what happens to the subscription);
+//          - active subscription WITH cancelSubscription:true (GDPR-004,
+//            owner decision 9: an active subscription no longer blocks the
+//            erasure) → every non-canceled Stripe subscription of the email is
+//            cancelled immediately; if Stripe cannot confirm that, 503 and
+//            NOTHING is deleted (no charging without a record here). Then the
+//            normal deletion below. Invoices and payment records stay with
+//            Stripe (accounting obligation); the audit row stays here;
 //          - otherwise delete `tokens` rows, the `events` rows linked by
 //            email_hash and by the anon_id(s) of those rows (except the audit
 //            rows), and the temporary Auth user.
@@ -36,6 +42,7 @@
 // email HASH, never the plaintext email, so disputes can be investigated.
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import Stripe from 'stripe';
 import { checkRateLimit } from './_lib/rateLimiter.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
@@ -98,6 +105,56 @@ function isActive(rows) {
     if (exp < 1e12) exp *= 1000;
     return exp > now;
   });
+}
+
+// Stripe states in which a subscription can still charge (not terminal).
+const OPEN_SUB = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused', 'provisional']);
+
+/** A row whose Stripe subscription may still charge, whatever expires_at says
+ *  (missed renewal webhook, past_due retries beyond the period end). */
+function mayStillCharge(rows) {
+  return rows.some(r => r.stripe_subscription_id && OPEN_SUB.has(String(r.subscription_status || 'active')));
+}
+
+// Stripe over fetch (no module-level client: tests stub fetch, and the key is
+// read when needed). Cancels every open subscription known from our rows AND
+// every open subscription Stripe lists for the rows' customers (a webhook that
+// never wrote a row must not leave a subscription charging after erasure). An
+// already deleted subscription (resource_missing) counts as cancelled.
+async function cancelSubscriptions(rows) {
+  const ids = new Set(rows.filter(r => r.stripe_subscription_id && r.subscription_status !== 'canceled').map(r => r.stripe_subscription_id));
+  const customers = [...new Set(rows.map(r => r.stripe_customer_id).filter(Boolean))];
+  if (!ids.size && !customers.length) return { ok: true, canceled: 0 };
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return { ok: false, canceled: 0 };
+  const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1 });
+  let canceled = 0;
+  for (const customer of customers) {
+    try {
+      for (let after = null, more = true; more;) {
+        const list = await stripe.subscriptions.list({ customer, status: 'all', limit: 100, ...(after ? { starting_after: after } : {}) });
+        for (const sub of list.data || []) if (OPEN_SUB.has(sub.status)) ids.add(sub.id);
+        after = list.data?.at(-1)?.id;
+        more = !!list.has_more && !!after;
+      }
+    } catch (e) {
+      // one customer deleted in Stripe must not hide the others' subscriptions
+      if (e && e.code === 'resource_missing') continue;
+      console.error('[delete-my-data] subscription lookup failed:', e && (e.code || e.type));
+      return { ok: false, canceled };
+    }
+  }
+  for (const id of ids) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(id);
+      if (OPEN_SUB.has(sub.status)) { await stripe.subscriptions.cancel(id); canceled++; }
+    } catch (e) {
+      if (e && e.code === 'resource_missing') continue;
+      console.error('[delete-my-data] subscription cancel failed:', e && (e.code || e.type));
+      return { ok: false, canceled };
+    }
+  }
+  return { ok: true, canceled };
 }
 
 // V3 tables may not exist yet (migrations staged, applied by the owner):
@@ -169,12 +226,13 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'invalid_code' });
     }
 
-    const { data: rows, error } = await supabase.from('tokens').select('expires_at, subscription_status').eq('email', email);
+    const { data: rows, error } = await supabase.from('tokens').select('expires_at, subscription_status, stripe_subscription_id, stripe_customer_id').eq('email', email);
     if (error) {
       console.error('[delete-my-data] lookup error:', error.message);
       return res.status(500).json({ error: 'database_error' });
     }
-    if (rows?.length && isActive(rows)) {
+    const active = !!(rows?.length && (isActive(rows) || mayStillCharge(rows)));
+    if (active && body.cancelSubscription !== true) {
       // V3: the Auth user may be a real account (profile, consents, Pro data,
       // all ON DELETE CASCADE). A refused deletion must leave it untouched;
       // only the temporary user created for this confirmation goes.
@@ -182,6 +240,25 @@ export default async function handler(req, res) {
       await logAttempt(email, 'blocked_active_subscription');
       return res.status(409).json({ error: 'active_subscription', requiresCancellation: true });
     }
+    // With the explicit confirmation, every open subscription of this buyer is
+    // cancelled first (also ones our rows no longer show as active).
+    let subscriptionCanceled = false;
+    if (body.cancelSubscription === true && rows?.length) {
+      const c = await cancelSubscriptions(rows);
+      if (c.canceled > 0) subscriptionCanceled = true;
+      if (!c.ok) {
+        if (!(await hasAccount(user))) await removeAuthUser(user);
+        await logAttempt(email, 'subscription_cancel_failed');
+        return res.status(503).json(subscriptionCanceled ? { error: 'deletion_unavailable', subscriptionCanceled: true } : { error: 'deletion_unavailable' });
+      }
+      if (subscriptionCanceled) await logAttempt(email, 'subscription_canceled_for_erasure');
+    }
+    // After a cancellation, a later failure must say so: the subscription is
+    // already stopped, only the data deletion has to be repeated.
+    const failAfter = async (status, error) => {
+      if (subscriptionCanceled) await logAttempt(email, 'deletion_incomplete_after_cancel');
+      return res.status(status).json(subscriptionCanceled ? { error, subscriptionCanceled: true } : { error });
+    };
 
     // V3-F2: a professional's uploaded documents live in Storage, outside the
     // database cascade. Delete the files FIRST; if that fails, stop before
@@ -189,14 +266,14 @@ export default async function handler(req, res) {
     const files = await documentPaths(user);
     if (files === null) {
       await logAttempt(email, 'documents_cleanup_failed');
-      return res.status(503).json({ error: 'deletion_unavailable' });
+      return failAfter(503, 'deletion_unavailable');
     }
     if (files.length) {
       const { error: rmError } = await supabase.storage.from(DOCS_BUCKET).remove(files);
       if (rmError) {
         console.error('[delete-my-data] documents removal failed:', rmError.message);
         await logAttempt(email, 'documents_cleanup_failed');
-        return res.status(503).json({ error: 'deletion_unavailable' });
+        return failAfter(503, 'deletion_unavailable');
       }
     }
 
@@ -204,7 +281,7 @@ export default async function handler(req, res) {
       const { error: delError } = await supabase.from('tokens').delete().eq('email', email);
       if (delError) {
         console.error('[delete-my-data] tokens delete error:', delError.message);
-        return res.status(500).json({ error: 'database_error' });
+        return failAfter(500, 'database_error');
       }
     }
 
@@ -224,8 +301,9 @@ export default async function handler(req, res) {
 
     await removeAuthUser(user);
     await logAttempt(email, rows?.length ? 'deleted' : 'no_data');
-    // Same answer whether or not there was data (no account probing).
-    return res.status(200).json({ deleted: true });
+    // Same answer whether or not there was data (no account probing); the
+    // flag is set only for the requester who confirmed the cancellation.
+    return res.status(200).json(subscriptionCanceled ? { deleted: true, subscriptionCanceled: true } : { deleted: true });
   } catch (e) {
     console.error('[delete-my-data] handler error:', e?.message);
     return res.status(500).json({ error: 'internal_error' });

@@ -53,6 +53,8 @@ globalThis.fetch = async (url, init = {}) => {
   const table = u.pathname.split('/').pop();
   if (fail[table]) return json(404, { code: fail[table], message: 'relation does not exist' });
   const rows = db[table];
+  // V3-P2 not installed here: what PostgREST says for a table it does not know
+  if (!rows && /^pro_(occupations|occupation_reviews|credentials|document_access_log)$/.test(table)) return json(404, { code: 'PGRST205', message: `Could not find the table 'public.${table}' in the schema cache` });
   const filters = [...u.searchParams.entries()].filter(([k]) => !['select', 'order', 'limit'].includes(k));
   const match = r => filters.every(([k, v]) => {
     if (v.startsWith('eq.')) return String(r[k]) === v.slice(3);

@@ -28,6 +28,18 @@ export const FOLLOW_UP_DAYS = 4;       // trainer: "has not opened the plan for 
 const SLOT_RE = /^d[1-7][lc]$/;
 
 export const isTrainer = profession => profession === 'trainer';
+// V3-P2: what the page shows follows the verified occupations and what they allow
+// (`pro.occupations`, `pro.allows` from the server), not one profession. Without
+// them (V3-P2 not installed, or a profile from before it) the profession decides.
+const MOVEMENT = ['fitness', 'sport', 'wellness', 'rehab'];
+const NOT_MOVEMENT = ['health_coach', 'holistic_nutrition_practitioner', 'naturopath'];   // wellness, but clients, not athletes
+/** The training view (athletes, training / rest days): every verified occupation is about movement. */
+export const trainerView = pro => (Array.isArray(pro?.occupations) && pro.occupations.length
+  ? allowsCat(pro, 'training_days') && pro.occupations.every(o => MOVEMENT.includes(o.domain) && !NOT_MOVEMENT.includes(o.occupation)) : isTrainer(pro?.profession));
+/** May this professional ask for this category at all (their tier)? */
+export const allowsCat = (pro, cat) => !Array.isArray(pro?.allows) || pro.allows.includes(cat);
+/** What an invitation asks by default, never more than the tier allows. */
+export const requestDefault = pro => (!allowsCat(pro, 'targets') ? CATEGORIES : trainerView(pro) ? REQUEST_DEFAULT.trainer : REQUEST_DEFAULT.dietitian).filter(c => allowsCat(pro, c));
 export const proInviteLink = (origin, token, lang) => `${origin}/cont/specialist/?lang=${encodeURIComponent(lang)}#i=${token}`;
 export const dayOf = slot => Number(slot[1]);
 export const mealOf = slot => (slot[2] === 'l' ? 'lunch' : 'dinner');
@@ -126,12 +138,33 @@ function bestFor(pool, used, target, fixed) {
   return best;
 }
 /**
+ * V3-P2, tier "general": no targets exist, so none are used or guessed. 14 recipes
+ * spread over the whole pool, two of one day never from the same country when
+ * possible; another week starts elsewhere. Deterministic; nothing repeats.
+ */
+function freePlan(pool, week, nameOf) {
+  const meals = {};
+  const used = new Set();
+  const n = pool.length;
+  const start = n ? [...String(week)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % n : 0;
+  const step = Math.max(1, Math.floor(n / SLOTS.length));
+  SLOTS.forEach((slot, i) => {
+    const other = slot[2] === 'c' ? pool.find(r => String(r.id) === meals[`d${slot[1]}l`]?.ref) : null;
+    const order = pool.map((_, k) => pool[(start + i * step + k) % n]).filter(r => !used.has(String(r.id)));
+    const r = order.find(x => !other || String(x.origin?.en || x.origin || '') !== String(other.origin?.en || other.origin || '')) || order[0];
+    if (!r) return;
+    used.add(String(r.id)); meals[slot] = mealFromRecipe(r, nameOf);
+  });
+  return { meals, empty: SLOTS.length - used.size, pool: n, noTargets: false };
+}
+/**
  * 7 days × lunch + dinner from the recipes that pass the client's restrictions
  * (never relaxed: too few recipes ⇒ empty meals, said out loud). Each day aims
  * at its own target (training / rest). Deterministic; every recipe once a week.
  */
-export function generatePlan(recipes, { targets, diets = [], dayTypes = null }, nameOf) {
+export function generatePlan(recipes, { targets, diets = [], dayTypes = null, free = false, week = '' }, nameOf) {
   const pool = proPool(recipes, { diets }).slice().sort(byId);
+  if (free) return freePlan(pool, week, nameOf);
   const used = new Set();
   const meals = {};
   let empty = 0;
@@ -155,10 +188,14 @@ export function swapChoices(recipes, { targets, diets = [], dayTypes = null }, m
   const target = targetFor(targets, dayTypes ? dayTypes[d - 1] : 'T');
   const other = meals?.[`d${d}${slot[2] === 'l' ? 'c' : 'l'}`];
   const fit = r => {
-    if (!target) return 0;
     const ok = other && Number.isFinite(other.kcal) && Number.isFinite(other.protein);
     return ok ? dayError(other.kcal + nut(r).cal, other.protein + nut(r).prot, target) : dayError(nut(r).cal * 2, nut(r).prot * 2, target);
   };
+  if (!target) { // no target to fit: a different part of the list for each meal
+    const free = pool.filter(r => !used.has(String(r.id))).sort(byId);
+    const step = Math.max(1, Math.floor(free.length / n));
+    return Array.from({ length: Math.min(n, free.length) }, (_, i) => free[(SLOTS.indexOf(slot) + i * step) % free.length]);
+  }
   return pool.filter(r => !used.has(String(r.id))).map(r => ({ r, e: fit(r) }))
     .sort((a, b) => (a.e - b.e) || byId(a.r, b.r)).slice(0, n).map(x => x.r);
 }

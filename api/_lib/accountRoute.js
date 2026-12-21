@@ -18,9 +18,10 @@ export const PRO_STEPS = 5;     // 1 profession · 2 professional data · 3 docu
  * @param {{active:boolean, found:boolean}} a.premium  access of the verified email (tokens; CA-1.4)
  * @param {{active:boolean, found:boolean}} [a.proAccess]  paid Pro access
  * @param {boolean} [a.proEnabled]  the `pro` feature switch
+ * @param {null|string[]} [a.proAllows]  V3-P2: client-data categories usable now; null = not applicable
  * @returns {{screen:string, step?:number, reason?:string}}
  */
-export function accountRoute({ profile, pro, premium, proAccess = { active: false, found: false }, proEnabled = false }) {
+export function accountRoute({ profile, pro, premium, proAccess = { active: false, found: false }, proEnabled = false, proAllows = null }) {
   // An existing buyer (tokens row) who has no profile yet keeps Premium (CA-1.4):
   // they are asked to finish the short questionnaire, never to pay again.
   if (!profile) return premium?.found ? { screen: 'onboarding', kind: 'premium', step: 1 } : { screen: 'choose' };
@@ -31,8 +32,11 @@ export function accountRoute({ profile, pro, premium, proAccess = { active: fals
     if (status === 'draft') return { screen: 'onboarding', kind: 'pro', step: clampStep(profile.onboarding_step, PRO_STEPS) };
     if (status === 'pending') return { screen: 'pro-pending' };
     if (status === 'rejected') return { screen: 'pro-rejected', reason: pro?.rejection_reason || '' };
+    // V3-P2: the profile is confirmed but no occupation is (yet, or any more): nothing to pay for or open
+    if (Array.isArray(proAllows) && !proAllows.length) return { screen: 'pro-occupations' };
     // verified: Pro is paid only after verification (nobody pays for a profile we may reject)
     if (!proAccess?.active) return { screen: proAccess?.found ? 'pro-renew' : 'pro-pay' };
+    // V3-P2: both open the same page, which follows the capabilities (A4); the name only picks texts
     return { screen: pro?.profession === 'trainer' ? 'dashboard-trainer' : 'dashboard-dietitian' };
   }
 

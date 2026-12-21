@@ -113,7 +113,7 @@ export function planRead(query = {}) {
 const STATUS = {
   not_signed_in: 401,
   invalid_field: 400, invalid_week: 400, invalid_email: 400,
-  not_pro: 403, pro_not_verified: 403, pro_inactive: 403, consent_missing: 403, invite_other_email: 403, invite_self: 403,
+  not_pro: 403, pro_not_verified: 403, pro_inactive: 403, consent_missing: 403, category_not_allowed: 403, invite_other_email: 403, invite_self: 403,
   not_found: 404, invite_unknown: 404,
   invite_expired: 410, invite_used: 410,
   already_client: 409, too_many_clients: 409, too_many_pros: 409, plan_empty: 409, pro_unavailable: 409, too_early: 409, too_late: 409,
