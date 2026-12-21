@@ -38,6 +38,7 @@ export function occDate(L, iso) {
 export const occList = (L, items) => { try { return new Intl.ListFormat(lc(L), { style: 'narrow', type: 'conjunction' }).format(items); } catch (_) { return items.join(', '); } };
 
 /** The state to show: an expired verification is not "verified". */
+const FIXED = ['verified', 'suspended'];
 export const shownStatus = o => (o.status === 'verified' && o.expired ? 'expired' : o.status);
 export const expiresSoon = (o, now = Date.now()) => o.status === 'verified' && !o.expired && !!o.reverify_by && Date.parse(o.reverify_by) - now < EXPIRY_NOTICE_DAYS * 86400000;
 
@@ -74,10 +75,18 @@ const specsFrom = (fd, code) => {
 /** Everything the person practises, in two families; `items` = what is ticked now. */
 export function pickerHtml(L, view, items) {
   const cat = view.catalog;
-  const by = new Map((items || []).map(i => [i.occupation, i]));
-  const n = by.size;
-  const country = (items || [])[0]?.country || cat.countries[0] || '';
+  // already verified or suspended: shown ticked and locked (they change one by one,
+  // in "Your occupations"), whatever the form says
+  const fixed = new Map(view.occupations.filter(o => FIXED.includes(o.status)).map(o => [o.occupation, o]));
+  const by = new Map((items || []).filter(i => !fixed.has(i.occupation)).map(i => [i.occupation, i]));
+  const n = by.size + cat.occupations.filter(o => fixed.has(o.code)).length;
+  const country = [...by.values()][0]?.country || cat.countries[0] || '';
   const occBlock = o => {
+    const f = fixed.get(o.code);
+    if (f) {
+      return `<div class="occ-opt"><label class="acct-check"><input type="checkbox" id="occ-c-${esc(o.code)}" data-occ-fixed checked disabled> <span>${esc(occName(L, o.code))} <span class="occ-badge occ-badge--${esc(shownStatus(f))}">${esc(occT(L, `st_${shownStatus(f)}`))}</span></span></label>`
+        + `<input type="hidden" name="occ" value="${esc(o.code)}"><input type="hidden" name="country:${esc(o.code)}" value="${esc(f.country)}"></div>`;
+    }
     const it = by.get(o.code);
     const specs = specFields(L, o.code, cat, it?.specializations, it?.other_sport, `occ-p-${o.code}`);
     return `<div class="occ-opt"><label class="acct-check"><input type="checkbox" name="occ" value="${esc(o.code)}" id="occ-c-${esc(o.code)}"${it ? ' checked' : ''}> <span>${esc(occName(L, o.code))}`
@@ -87,7 +96,7 @@ export function pickerHtml(L, view, items) {
   const fam = Object.entries(FAMILIES).map(([f, domains]) => {
     const inFam = domains.map(d => [d, cat.occupations.filter(o => o.domain === d)]).filter(([, l]) => l.length);
     if (!inFam.length) return '';
-    const open = inFam.some(([, l]) => l.some(o => by.has(o.code)));
+    const open = inFam.some(([, l]) => l.some(o => by.has(o.code) || fixed.has(o.code)));
     return `<details class="occ-fam"${open || !n ? ' open' : ''}><summary>${esc(occT(L, `fam_${f}`))}</summary>`
       + inFam.map(([d, l]) => `<fieldset class="occ-dom"><legend>${esc(occT(L, `dom_${d}`))}</legend>${l.map(occBlock).join('')}</fieldset>`).join('') + `</details>`;
   }).join('');
@@ -100,7 +109,7 @@ export function pickerHtml(L, view, items) {
 export function declareFrom(fd, only = null) {
   if (only) return [{ occupation: only, ...specsFrom(fd, only) }];
   const country = String(fd.get('country') || '');
-  return [...new Set(fd.getAll('occ').map(String))].map(occupation => ({ occupation, country, ...specsFrom(fd, occupation) }));
+  return [...new Set(fd.getAll('occ').map(String))].map(occupation => ({ occupation, country: String(fd.get(`country:${occupation}`) || country), ...specsFrom(fd, occupation) }));
 }
 /** Early check of the list; a text key or null. */
 export function checkItems(items, max = 5) {
@@ -195,10 +204,10 @@ function occCard(L, o, view, st, signup) {
 }
 
 /** What the verified occupations allow (the union, decided by the server). */
-export function allowsHtml(L, allows, { title = 'canTitle', note = true } = {}) {
+export function allowsHtml(L, allows, { title = 'canTitle', note = true, none = 'canNone' } = {}) {
   const a = allows || [];
   return `<section class="occ-can"><h3 class="acct-sub">${esc(occT(L, title))}</h3>`
-    + (a.length ? `<ul>${a.map(c => `<li>${esc(occT(L, `can_${c}`))}</li>`).join('')}</ul>${note && !a.includes('targets') ? `<p class="pr-small">${esc(occT(L, 'generalNote'))}</p>` : ''}` : `<p class="pr-small">${esc(occT(L, 'canNone'))}</p>`) + `</section>`;
+    + (a.length ? `<ul>${a.map(c => `<li>${esc(occT(L, `can_${c}`))}</li>`).join('')}</ul>${note && !a.includes('targets') ? `<p class="pr-small">${esc(occT(L, 'generalNote'))}</p>` : ''}` : `<p class="pr-small">${esc(occT(L, none))}</p>`) + `</section>`;
 }
 
 /** Sign-up step 3: the evidence of every occupation about to be sent. */
@@ -221,7 +230,8 @@ export function manageHtml(L, view, st) {
   return `<p class="acct-lead">${esc(occT(L, 'occLead'))}</p>`
     + (st.notice ? `<p class="pr-msg pr-msg--ok" role="status">${esc(occT(L, st.notice))}</p>` : '')
     + (st.error && !st.errorAt ? msg(L, st.error) : '')
-    + allowsHtml(L, view.allows) + `<p class="pr-small">${esc(occT(L, 'evLead'))}</p>`
+    // an occupation is verified but the person's profile is not yet: say what is still missing
+    + allowsHtml(L, view.allows, { none: view.occupations.some(o => shownStatus(o) === 'verified') ? 'canWait' : 'canNone' }) + `<p class="pr-small">${esc(occT(L, 'evLead'))}</p>`
     + `<ul class="occ-list">${view.occupations.map(o => occCard(L, o, view, st, false)).join('')}</ul>${add}`;
 }
 

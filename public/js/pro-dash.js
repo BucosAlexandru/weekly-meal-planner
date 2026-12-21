@@ -399,7 +399,7 @@ function inviteBox(m) {
 /** The professional as their clients see them (Q8: exactly what was checked, and when). */
 export function proCardHtml(L, p, { reverifyBy = null, own = false } = {}) {
   const occs = Array.isArray(p.occupations) && p.occupations.length > 0;   // V3-P2: each verified occupation and what they allow together
-  const rows = [['pfName', p.full_name], ['pfProfession', occs ? '' : professionLabel(L, p.profession)], ['pfPractice', p.practice_name && p.city ? `${p.practice_name}, ${p.city}` : p.practice_name || p.city], ['pfOrg', p.organization], ['pfReg', p.registration_no]]
+  const rows = [['pfName', p.full_name], ['pfProfession', occs || (Array.isArray(p.occupations) && p.still_verified === false) ? '' : professionLabel(L, p.profession)], ['pfPractice', p.practice_name && p.city ? `${p.practice_name}, ${p.city}` : p.practice_name || p.city], ['pfOrg', p.organization], ['pfReg', p.registration_no]]
     .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(pdT(L, k))}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('');
   const ver = p.still_verified && p.verified_at
     ? `<p class="pd-ver">✓ ${esc(pdT(L, 'verifiedLine', { date: fmtDate(p.verified_at, L), n: p.documents ?? 0 }))}${own && reverifyBy ? ` ${esc(pdT(L, 'reverifyLine', { date: fmtDate(reverifyBy, L) }))}` : ''}</p>`
