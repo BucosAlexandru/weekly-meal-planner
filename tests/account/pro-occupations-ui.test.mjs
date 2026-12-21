@@ -294,3 +294,34 @@ test('Portuguese speaks to the person as "tu" everywhere in the account and Pro 
   const own = { ...ACCT_STRINGS.pt, ...Object.fromEntries(Object.entries(OCC_STRINGS).map(([k, r]) => [`occ_${k}`, r[OCC_LANGS.indexOf('pt')]])), ...PD_STRINGS.pt };
   for (const [k, v] of Object.entries(own)) if (typeof v === 'string') assert.doesNotMatch(v, formal, k);
 });
+
+test('a dead invitation link is shown once; on the next visit the client sees their own page', async () => {
+  const { mountClient, PC_INVITE_KEY } = await import('../../public/js/pro-client.js');
+  const kept = new Map(); const sent = [];
+  const visit = async (hash, status, httpStatus = 200) => {
+    const root = { innerHTML: '', addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false };
+    const doc = { getElementById: id => (id === 'pc-root' ? root : null), documentElement: {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], activeElement: null, body: {}, head: { appendChild() {} }, createElement: () => ({ setAttribute() {}, dataset: {}, style: {} }) };
+    const tab = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) };
+    const session = JSON.stringify({ access_token: 'synthetic', refresh_token: 'synthetic', expires_at: 4102444800, user: { email: 'c@example.org' } });
+    const fetch = async (url, o = {}) => {
+      const body = o.body ? JSON.parse(o.body) : null; if (body?.action === 'preview') sent.push(body.token);
+      const [st, b] = body?.action === 'preview' ? [httpStatus, { status }] : String(url).includes('view=mine') ? [200, { week: '2026-12-21', pros: [] }] : [200, { email: 'c@example.org', profile: { lang: 'ro' }, features: { pro: true } }];
+      return { ok: st < 400, status: st, json: async () => b, text: async () => JSON.stringify(b), headers: { get: () => 'application/json' } };
+    };
+    const win = { sessionStorage: tab, localStorage: { getItem: () => session, setItem() {}, removeItem() {} }, location: { search: '?lang=ro', hash, pathname: '/cont/specialist/', origin: 'http://localhost' }, history: { replaceState() {} }, addEventListener() {}, setTimeout, clearTimeout, fetch, document: doc, navigator: { onLine: true } };
+    const real = globalThis.fetch; globalThis.fetch = fetch;
+    try { mountClient({ win, doc }); await settle(); } finally { globalThis.fetch = real; }
+    return root.innerHTML;
+  };
+  const TOKEN = 'A'.repeat(43);
+  for (const status of ['unknown', 'used', 'expired']) {
+    assert.match(await visit(`#i=${TOKEN}`, status), /role="alert"/, status);
+    assert.equal(kept.has(PC_INVITE_KEY), false, status);
+    const before = sent.length;
+    assert.doesNotMatch(await visit('', status), /role="alert"/, status);
+    assert.equal(sent.length, before, 'the dead link is not asked about again');
+  }
+  // a server problem or the hourly limit says nothing about the link: keep it
+  await visit(`#i=${TOKEN}`, null, 500); assert.equal(kept.get(PC_INVITE_KEY), TOKEN);
+  await visit(`#i=${TOKEN}`, null, 429); assert.equal(kept.get(PC_INVITE_KEY), TOKEN);
+});
