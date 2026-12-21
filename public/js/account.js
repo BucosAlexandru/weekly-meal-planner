@@ -780,7 +780,7 @@ export function mountAccount({ lang = 'en', hooks = {}, doc = (typeof document !
     dialog.addEventListener('change', e => {
       if (e.target.name === 'occ') {
         const more = dialog.querySelector(`[data-occ-more="${e.target.value}"]`); if (more) more.hidden = !e.target.checked;
-        const c = dialog.querySelector('[data-occ-count]'); if (c) c.textContent = occT(ctl.getLang(), 'chosen', { n: dialog.querySelectorAll('input[name="occ"]:checked').length, m: ctl.getDialog()?.occ?.max || 5 });
+        const c = dialog.querySelector('[data-occ-count]'); if (c) c.textContent = occT(ctl.getLang(), 'chosen', { n: dialog.querySelectorAll('input[name="occ"]:checked, input[data-occ-fixed]').length, m: ctl.getDialog()?.occ?.max || 5 });
       }
       if (e.target.matches('[data-occ-other]')) { const w = doc.getElementById(`${e.target.getAttribute('data-occ-other')}-ow`); if (w) w.hidden = !e.target.checked; }
       if (e.target.name === 'for_whom') { const f = dialog.querySelector('[data-acct-family]'); if (f) f.hidden = e.target.value !== 'family'; }

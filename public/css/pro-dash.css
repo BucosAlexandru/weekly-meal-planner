@@ -80,7 +80,8 @@
 .pd-day { border: 1px solid #eef0f2; border-radius: 12px; padding: 10px 12px; }
 .pd-day.tr { border-inline-start: 4px solid var(--g); }
 .pd-dh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-.pd-dh b { font-size: 14px; text-transform: capitalize; }
+.pd-dh b { font-size: 14px; display: inline-block; }
+.pd-dh b::first-letter { text-transform: uppercase; }
 .pd-meals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .pd-meal { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; font-size: 14px; }
 .pd-ml { font-size: 12px; color: var(--ink3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }

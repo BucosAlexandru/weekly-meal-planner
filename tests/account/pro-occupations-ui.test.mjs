@@ -231,3 +231,66 @@ test('the client: verified occupations on the card; a clear banner when the veri
     assert.doesNotMatch(h, /pc-susp/); assert.equal(h.split('class="pc-off"').length, 2); assert.ok(h.includes(occT(L, 'catStopped')));
   }
 });
+
+// ── found while testing on the Preview (21.12.2026) ─────────────────────────
+test('a refused profile is corrected: the verified occupation stays chosen, locked, and is not declared again', async () => {
+  const db = await proDb({ occupations: true });
+  local = supaLocal(db, { base: BASE });
+  const p = await person('pro@example.org');
+  p.ctl.openDialog(); await p.ctl.start('pro'); await settle();
+  await p.ctl.save('o1', form({ occ: ['personal_trainer', 'yoga_instructor'], country: 'RO' })); await settle();
+  await p.ctl.save('r2', form({ full_name: 'Persoană Sintetică', city: '', registration_no: '', organization: '' })); await settle();
+  for (const o of p.ctl.getDialog().occ.occupations) {
+    p.ctl.occOpen(`cred:${o.id}`); await p.ctl.uploadDoc(pdf(), o.id); await settle();
+    await p.ctl.saveOccForm('cred', form({ kind: 'certificate', issuer: 'Federația Sintetică', credential_no: '', issued_on: '2024-05-01', valid_until: '', document_id: p.ctl.getDialog().occUi.drafts[o.id].document_id }), o.id); await settle();
+  }
+  await p.ctl.save('r3', form({ declaration: '1' })); await settle();
+  await p.ctl.save('r4', form({ practice_name: '', practice_lang: 'ro', client_count: '1-10' })); await settle();
+  await p.ctl.submitPro(); await settle();
+  assert.equal(p.ctl.state.account.pro.status, 'pending');
+
+  const panel = createPanel({ lang: 'ro', fetch: browserFetch, storage: store(await local.login('owner@example.org')), confirm: () => true, render: () => {} });
+  await panel.init(); await settle();
+  const pid = panel.state.items[0].user_id;
+  const a = panel.state.items[0].occupations.find(o => o.occupation === 'personal_trainer');
+  await panel.decideOcc('cred_accept', a.credentials[0].id); await settle();
+  await panel.decideOcc('occ_verify', a.id, { tier: 'sport', practice_right: 'document_only' }); await settle();
+
+  // verified occupation, profile still waiting: the screen says what is missing, not "you need a verified occupation"
+  const w = await person('pro@example.org');
+  w.ctl.openOccupations(); await settle();
+  for (const L of LANGS) { const h = renderDialog(w.ctl.getDialog(), w.ctl.state.account, L); assert.ok(h.includes(occT(L, 'canWait').replace(/'/g, '&#39;')), L); assert.ok(!h.includes(occT(L, 'canNone')), L); }
+
+  await panel.decide('reject', pid, 'Lipsește adresa'); await settle();
+  const q = await person('pro@example.org');
+  assert.equal(q.ctl.state.account.pro.status, 'rejected');
+  q.ctl.openDialog(); await q.ctl.fix(); await settle();
+  const h = q.dlg(); clean(h, 'fix');
+  assert.match(h, /id="occ-c-personal_trainer" data-occ-fixed checked disabled/);
+  assert.match(h, /<input type="hidden" name="occ" value="personal_trainer">/);
+  assert.match(h, /name="occ" value="yoga_instructor" id="occ-c-yoga_instructor" checked/);
+  assert.ok(h.includes(occT('ro', 'chosen', { n: 2, m: 5 })));
+  // what the browser sends: the hidden fields and the ticked box; then the other one unticked
+  await q.ctl.save('o1', form({ occ: ['personal_trainer'], country: 'RO', 'country:personal_trainer': 'RO' })); await settle();
+  assert.equal(q.ctl.getDialog().step, 2, q.dlg().slice(0, 400));
+  const row = q.ctl.getDialog().occ.occupations.find(o => o.occupation === 'personal_trainer');
+  assert.deepEqual([row.id, row.status, row.granted_tier], [a.id, 'verified', 'sport']);
+});
+
+test('client page: a stopped professional shows no unverified profession; the sign-up questions do not cover the invitation', () => {
+  const x = { week: '2026-12-14', pros: [{ id: ID, accepted_at: '2026-12-10T10:00:00Z', pro: PRO({ still_verified: false, occupations: [], allows: [], profession: 'trainer' }), requested: GENERAL, consents: [], diets: [], training_days: [], week: '2026-12-14', plan: {}, published_at: null, weeks_published: [], marks: [], access: [] }] };
+  const h = renderClient({ L: 'ro', state: 'ok', now: new Date('2026-12-18T12:00:00'), corpus: PACK, ui: {}, account: { email: 'c@example.org', profile: null, features: { pro: true } }, mine: x, week: {}, weeks: {} });
+  assert.doesNotMatch(h, /Antrenor fitness/);
+  const src = fs.readFileSync(new URL('../../public/js/pro-client.js', import.meta.url), 'utf8');
+  assert.match(src, /onSignedIn: \(\) => \{[^\n]*closeDialog/);
+});
+
+test('Portuguese speaks to the person as "tu" everywhere in the account and Pro screens', async () => {
+  const { ACCT_STRINGS } = await import('../../public/js/account-strings.js');
+  const { PD_STRINGS } = await import('../../public/js/pro-dash-strings.js');
+  // "a sua prova" (its evidence) is third person and right in the Pro texts: the possessives are checked in the account texts only
+  for (const [k, v] of Object.entries(ACCT_STRINGS.pt)) if (typeof v === 'string') assert.doesNotMatch(v, /(^|[^\p{L}])(o seu|a sua|os seus|as suas)(?![\p{L}])/iu, k);
+  const formal = /(^|[^\p{L}])(enviamos-lhe|pedimos-lhe|escreva|escolha|carregue|assinale|peça|tente)(?![\p{L}])/iu;
+  const own = { ...ACCT_STRINGS.pt, ...Object.fromEntries(Object.entries(OCC_STRINGS).map(([k, r]) => [`occ_${k}`, r[OCC_LANGS.indexOf('pt')]])), ...PD_STRINGS.pt };
+  for (const [k, v] of Object.entries(own)) if (typeof v === 'string') assert.doesNotMatch(v, formal, k);
+});

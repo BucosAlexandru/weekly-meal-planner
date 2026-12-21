@@ -221,7 +221,8 @@ export function mountClient({ win = window, doc = document } = {}) {
   const setDoc = () => { doc.documentElement.lang = L; doc.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; doc.title = `${pdT(L, 'titleClient')} · Meal-Planner`; };
   const draw0 = makeDraw({ root, doc, render: renderClient, keepAttr: 'data-pc-keep', actAttr: 'data-pc-act', after: mm => {
     if (mm.state === 'signedOut' || (mm.state === 'invite' && !mm.account && mm.preview?.status === 'ok')) {
-      mountAccount({ lang: L, doc, win, hooks: { onSignedIn: () => { win.setTimeout(() => load(), 0); } } });
+      // working with a specialist needs no questionnaire: close the one the box may open right after sign-in
+      const acct = mountAccount({ lang: L, doc, win, hooks: { onSignedIn: () => { win.setTimeout(() => { try { acct?.closeDialog?.(); } catch (_) { /* ignore */ } load(); }, 0); } } });
     }
   } });
   const draw = (focus = null) => { setDoc(); draw0(model, focus); };
