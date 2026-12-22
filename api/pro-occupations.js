@@ -28,18 +28,30 @@ import {
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const stop = (status, code) => Object.assign(new Error(code), { status, public: code });
 
+// The administrator's reason for refusing one piece of evidence lives only in
+// the decision log (pro_occupation_reviews, with the evidence as it was
+// judged); stored evidence never changes, so it is found by its content.
+const EV_KEYS = ['kind', 'issuer', 'credential_no', 'issued_on', 'valid_until', 'document_id'];
+const evVal = v => (v === null || v === undefined ? '' : String(v));
+export function refusalReason(rows, occupationId, c) {
+  const hit = (rows || []).find(r => r.occupation_id === occupationId && r.evidence && EV_KEYS.every(k => evVal(r.evidence[k]) === evVal(c[k])));
+  return hit?.reason || null;
+}
+
 export function createProOccupations({ env = process.env, now = () => new Date() } = {}) {
   const service = () => createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, NO_SESSION);
   const fail = (res, s, e) => res.status(s).json({ error: e });
 
   async function view(svc, uid, cat, profile) {
-    const [occs, allows, docs, hist] = await Promise.all([
+    const [occs, allows, docs, hist, refused] = await Promise.all([
       loadOccupations(svc, [uid]), loadAllows(svc, uid),
       svc.from('pro_documents').select('id, original_name, size_bytes').eq('user_id', uid).order('created_at', { ascending: true }),
       svc.from('pro_occupation_reviews').select('occupation_id, occupation, action, reason, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(20),
+      svc.from('pro_occupation_reviews').select('occupation_id, reason, evidence').eq('user_id', uid).eq('action', 'credential_reject').limit(200),
     ]);
     if (docs.error) throw unavailable('documents');
     if (hist.error) throw unavailable('history');
+    if (refused.error) throw unavailable('history');
     const meta = new Map(cat.occupations.map(o => [o.code, o]));
     const t = now().getTime();
     return {
@@ -50,7 +62,7 @@ export function createProOccupations({ env = process.env, now = () => new Date()
         ...o, country: practice_country, domain: meta.get(o.occupation)?.domain ?? null, title_kind: meta.get(o.occupation)?.title_kind ?? null,
         expired: o.status === 'verified' && Date.parse(o.reverify_by) <= t,
         decided: !['declared', 'pending'].includes(o.status) || (hist.data || []).some(h => h.occupation_id === o.id),
-        credentials: o.credentials.map(({ occupation_id, ...c }) => c),
+        credentials: o.credentials.map(({ occupation_id, ...c }) => (c.status === 'rejected' ? { ...c, reason: refusalReason(refused.data, occupation_id, c) } : c)),
       })),
       documents: (docs.data || []).map(d => ({ id: d.id, name: d.original_name, size: d.size_bytes })),
       history: (hist.data || []).map(({ occupation_id, ...h }) => h),

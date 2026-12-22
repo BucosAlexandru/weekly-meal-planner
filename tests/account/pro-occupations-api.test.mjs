@@ -428,6 +428,36 @@ test('B-2: refused evidence never uses up the limit; six at once still do', asyn
   refused(await evidence(t, o.id, doc), 409, 'too_many_credentials');
 });
 
+test('one refused piece of evidence: the professional sees the reason, the occupation stays verified (Preview, 22.12)', async () => {
+  const { db, owner } = await setup();
+  const t = await verifiedPro(db, owner, 'evr@example.org', 'personal_trainer', 'sport');
+  const o = ok(await occ(t)).occupations[0];
+  const doc = ok(await docs(t)).documents[0].id;
+  const pend = async () => (await item(owner, 'occupations', 'evr@example.org')).occupations[0].credentials.find(x => x.status === 'pending');
+  ok(await evidence(t, o.id, doc, { credential_no: 'R-1' }));
+  let c = await pend();
+  ok(await admin(owner, { action: 'cred_reject', credential_id: c.id, reason: 'Documentul nu se poate citi', expected: seen(c) }));
+  ok(await evidence(t, o.id, doc, { credential_no: 'R-2' }));
+  c = await pend();
+  ok(await admin(owner, { action: 'cred_reject', credential_id: c.id, reason: 'Alt titular pe document', expected: seen(c) }));
+  ok(await evidence(t, o.id, doc, { credential_no: 'A-1' }));
+  c = await pend();
+  ok(await admin(owner, { action: 'cred_accept', credential_id: c.id, expected: seen(c) }));
+  const v = ok(await occ(t));
+  const mine = v.occupations[0];
+  assert.equal(mine.status, 'verified', 'refusing evidence does not touch the occupation');
+  const by = no => mine.credentials.find(x => x.credential_no === no);
+  assert.deepEqual([by('R-1').status, by('R-1').reason], ['rejected', 'Documentul nu se poate citi']);
+  assert.deepEqual([by('R-2').status, by('R-2').reason], ['rejected', 'Alt titular pe document'], 'each refusal keeps its own reason');
+  assert.equal(by('A-1').reason, undefined, 'accepted evidence carries no reason');
+  assert.equal(JSON.stringify(v).includes('admin_email'), false, 'who decided stays internal');
+  const { manageHtml } = await import('../../public/js/pro-occupations.js');
+  const html = manageHtml('ro', v, {});
+  assert.match(html, /Motivul: Documentul nu se poate citi/);
+  assert.match(html, /Motivul: Alt titular pe document/);
+  assert.match(manageHtml('en', v, {}), /Reason: Documentul nu se poate citi/);
+});
+
 test('N-2: renewing an occupation also renews the profile, so access does not stop earlier than shown', async () => {
   const { db, owner } = await setup();
   const t = await verifiedPro(db, owner, 'n2@example.org', 'personal_trainer', 'sport');

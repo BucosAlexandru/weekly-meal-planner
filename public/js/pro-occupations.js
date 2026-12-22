@@ -131,7 +131,8 @@ function credRow(L, o, c, docs, busy) {
   const doc = docs.find(d => d.id === c.document_id);
   const bits = [c.issuer, c.credential_no, c.valid_until ? occT(L, 'evUntil', { date: occDate(L, c.valid_until) }) : ''].filter(Boolean);
   return `<li><span class="occ-cred"><b>${esc(occT(L, `kind_${c.kind}`))}</b> <span class="occ-ev occ-ev--${esc(c.status)}">${esc(occT(L, `ev_${c.status}`))}</span><br><span dir="auto">${esc(bits.join(' · '))}</span>`
-    + (doc ? `<br><span class="pr-small" dir="auto">${esc(doc.name)}</span>` : '') + `</span>`
+    + (doc ? `<br><span class="pr-small" dir="auto">${esc(doc.name)}</span>` : '')
+    + (c.status === 'rejected' && c.reason ? `<br><span class="occ-reason" dir="auto">${esc(occT(L, 'reason', { reason: c.reason }))}</span>` : '') + `</span>`
     + (c.status === 'pending' && !locked(o) ? `<button type="button" class="pr-link" id="occ-cred-remove-${esc(c.id)}" data-acct-act="occ-cred-remove" data-id="${esc(c.id)}" data-occ="${esc(o.id)}"${busy ? ' disabled' : ''}>${esc(occT(L, 'evRemove'))}</button>` : '') + `</li>`;
 }
 function credForm(L, o, view, st) {
