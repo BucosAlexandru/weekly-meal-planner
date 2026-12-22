@@ -6,6 +6,8 @@
 //   GET  ?view=home&week=YYYY-MM-DD           → the professional's dashboard
 //   GET  ?view=client&id=<link>&week=…        → one client's card (logged; the
 //                                               client sees the log)
+//   GET  ?view=lapse                          → a professional whose Pro ended: suspended /
+//                                               closed collaborations and the closing date
 //   GET  ?view=mine&week=…                    → the client's page: their
 //                                               professionals, consents, plans
 //   POST { action:'preview', token }          → what an invitation link leads to,

@@ -58,12 +58,13 @@ export async function syncDb({ household = false } = {}) {
  * packages F2–F5), for tests/account/pro-clients-*.test.mjs and the local
  * test server. Storage gets a one-table stand-in (V3-F2 creates a bucket row).
  * `occupations`: also V3-P2 (several verified occupations per professional).
+ * `lapse`: also V3-P2 + V3-P3 (D-PRO-9: collaborations when Pro access ends).
  */
-export async function proDb({ occupations = false } = {}) {
+export async function proDb({ occupations = false, lapse = false } = {}) {
   const db = new PGlite();
   await db.exec(STUB);
   await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
-  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations ? ['V3-P2'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations || lapse ? ['V3-P2'] : []), ...(lapse ? ['V3-P3'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
   return db;
 }
 

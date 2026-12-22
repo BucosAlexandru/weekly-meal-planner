@@ -424,6 +424,18 @@ function occNotice(m) {
   return lines.length ? `<section class="pd-alert pd-occ-alert"><ul>${lines.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ul><a class="d-btn o" href="/${m.L}/?acct=occupations#access-card">${esc(occT(m.L, 'manage'))}</a></section>` : '';
 }
 
+/** D-PRO-9: the professional's Pro access ended. What happens to the
+ *  collaborations, from GET ?view=lapse (counts and dates only, no client data). */
+export function lapseScreen(m) {
+  const L = m.L, lp = m.lapse;
+  const lines = [occT(L, 'lapseProLead')];
+  if (lp.suspended > 0 && lp.closes_at) lines.push(occT(L, 'lapseProSusp', { n: lp.suspended, date: fmtDate(lp.closes_at, L) }));
+  if (lp.closed > 0) lines.push(occT(L, 'lapseProClosed', { n: lp.closed }));
+  return `<main id="pd-main" class="d-msg" tabindex="-1"><h1>${esc(pdT(L, 'titlePro'))}</h1>`
+    + lines.map((t, i) => `<p${i ? '' : ' role="status"'}>${esc(t)}</p>`).join('')
+    + `<a class="d-btn p" href="/${L}/?acct=edit#access-card">${esc(pdT(L, 'openAccount'))}</a></main>`;
+}
+
 /** The whole page for a model (pure; tested). */
 export function renderPro(m) {
   const L = m.L;
@@ -435,9 +447,10 @@ export function renderPro(m) {
   if (s === 'signedOut') return h + `<main id="pd-main" class="d-msg" tabindex="-1"><h1>${esc(pdT(L, 'signInPro'))}</h1><p>${esc(pdT(L, 'signInText'))}</p><div class="pd-signin">${boxSectionHtml(L)}</div></main>`;
   if (s === 'notPro') return h + messageScreen(m, 'titlePro', 'notPro', `<a class="d-btn p" href="/cont/specialist/?lang=${L}">${esc(pdT(L, 'titleClient'))}</a>`);
   if (s === 'pro_not_verified' && m.account?.features?.occupations) return h + messageScreen(m, 'titlePro', s, `${occNotice(m).replace(/<a [\s\S]*<\/a>/, '')}<a class="d-btn p" href="/${L}/?acct=occupations#access-card">${esc(occT(L, 'manage'))}</a>`);
+  if (s === 'pro_inactive' && m.lapse) return h + lapseScreen(m);
   if (s === 'pro_not_verified' || s === 'pro_inactive') return h + messageScreen(m, 'titlePro', s, `<a class="d-btn p" href="/${L}/?acct=edit#access-card">${esc(pdT(L, 'openAccount'))}</a>`);
   const st = homeStats(m.home, m.now || new Date());
-  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + occNotice(m) + tiles(m, st) + followUps(m, st)
+  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + occNotice(m) + (m.home.closed > 0 ? `<p class="pd-note" role="status">${esc(occT(L, 'lapseProClosed', { n: m.home.closed }))}</p>` : '') + tiles(m, st) + followUps(m, st)
     + clientsTable(m) + cardHtml(m)
     + `<div class="d-cols pd-cols"><div class="d-col">${inviteBox(m)}</div><div class="d-col">${profileBox(m)}</div></div>`
     + `</div></main>`;
@@ -535,7 +548,9 @@ export function mountPro({ win = window, doc = document } = {}) {
       if (!qLang && account?.profile?.lang) L = acctLang(account.profile.lang);
     }
     const state = proPageState({ status: r.status, error: r.body?.error, home: r.body });
-    setModel({ state, home: state === 'ok' ? r.body : null, card: null, ui: {} });
+    let lapse = null;
+    if (state === 'pro_inactive') { const lp = await call(`${PRO_ENDPOINT}?view=lapse`); lapse = lp.status === 200 ? lp.body : null; }
+    setModel({ state, lapse, home: state === 'ok' ? r.body : null, card: null, ui: {} });
     draw(focus);
     if (state === 'ok') loadCorpus().then(() => { setModel({}); draw(); });
   }
