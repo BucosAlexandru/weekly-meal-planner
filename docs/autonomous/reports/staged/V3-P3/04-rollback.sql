@@ -6,7 +6,18 @@
 -- started a new collaboration with the same professional after a closure, the
 -- V3-F3 index (one link per pair) cannot be rebuilt and the whole rollback
 -- stops with an error, changing nothing: decide about those links first.
+-- It also REFUSES to run while closures are recorded, unless the operator
+-- confirms in the same session:  set mp.p3_rollback_reopen = 'yes';
 begin;
+do $guard$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'pro_links' and column_name = 'closed_at')
+     and exists (select 1 from public.pro_links where closed_at is not null)
+     and coalesce(current_setting('mp.p3_rollback_reopen', true), '') <> 'yes' then
+    raise exception 'V3-P3 rollback refused: % closed collaboration(s) would reopen. Decide about them, then set mp.p3_rollback_reopen = ''yes''.',
+      (select count(*) from public.pro_links where closed_at is not null);
+  end if;
+end $guard$;
 drop trigger if exists tokens_pro_settle on public.tokens;
 drop trigger if exists pro_links_closed_guard on public.pro_links;
 

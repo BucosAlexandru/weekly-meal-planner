@@ -38,4 +38,10 @@ Decizia proprietarului, 22.12.2026: **D-PRO-9, varianta A**, cu condițiile 1–
 
 01 → 02 → 03, numai pe proiectul „meal-planner-preview”. **Niciodată pe „Planificator Mese”.**
 
-Rollback-ul redeschide pentru profesionist colaborările închise de P3. Dacă între timp a pornit o colaborare nouă pe aceeași pereche, rollback-ul se oprește fără să schimbe nimic: întâi trebuie luată o decizie despre acele legături.
+Rollback-ul ar redeschide pentru profesionist colaborările închise de P3, de aceea refuză să ruleze cât timp există închideri înregistrate, cu excepția cazului în care operatorul confirmă în aceeași sesiune cu `set mp.p3_rollback_reopen = 'yes';`. Dacă între timp a pornit o colaborare nouă pe aceeași pereche, rollback-ul se oprește fără să schimbe nimic: întâi trebuie luată o decizie despre acele legături.
+
+## Remedieri după review-ul independent (22.12.2026)
+
+- `pc_end`: profesionistul nu mai poate șterge o colaborare ajunsă la 60 de zile, chiar dacă închiderea nu a fost încă înregistrată de o plată (ștergerea ar fi distrus datele clientului).
+- `pc_export`: după închidere, profesionistul nu mai vede acordurile curente ale clientului.
+- `04-rollback.sql`: refuză să redeschidă închiderile fără confirmare explicită.

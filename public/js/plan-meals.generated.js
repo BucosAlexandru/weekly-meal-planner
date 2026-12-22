@@ -8,22 +8,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      455,
-      457,
-      456,
-      11,
-      10,
-      657,
-      659
+      95,
+      55,
+      161,
+      167,
+      107,
+      178,
+      179
     ],
     "dinnerIds": [
-      95,
-      107,
-      135,
+      118,
       199,
       190,
       191,
-      123
+      196,
+      194,
+      195
     ]
   },
   "asia": {
@@ -32,22 +32,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      585,
-      367,
-      28,
-      364,
-      48,
-      23,
-      85
+      174,
+      106,
+      176,
+      114,
+      112,
+      110,
+      474
     ],
     "dinnerIds": [
-      21,
-      19,
-      16,
-      87,
-      37,
-      86,
-      589
+      405,
+      404,
+      407,
+      477,
+      406,
+      470,
+      16
     ]
   },
   "buget": {
@@ -61,22 +61,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      675,
-      629,
-      676,
-      146,
-      144,
-      158,
-      151
+      707,
+      99,
+      705,
+      14,
+      708,
+      441,
+      443
     ],
     "dinnerIds": [
-      148,
-      155,
-      139,
-      138,
-      14,
-      134,
-      133
+      232,
+      230,
+      294,
+      231,
+      297,
+      469,
+      246
     ]
   },
   "tur-mondial": {
@@ -85,22 +85,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      216,
-      12,
-      72,
-      14,
-      235,
-      261,
-      346
+      147,
+      157,
+      144,
+      156,
+      196,
+      129,
+      145
     ],
     "dinnerIds": [
-      16,
-      76,
-      64,
-      17,
-      77,
-      18,
-      74
+      151,
+      199,
+      150,
+      148,
+      152,
+      149,
+      72
     ]
   },
   "latin": {
@@ -109,22 +109,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      150,
-      166,
-      157,
-      149,
-      162,
-      18,
-      163
-    ],
-    "dinnerIds": [
-      94,
-      88,
-      90,
-      74,
+      601,
+      600,
       603,
       602,
-      601
+      150,
+      187,
+      157
+    ],
+    "dinnerIds": [
+      109,
+      74,
+      104,
+      8,
+      384,
+      385,
+      387
     ]
   },
   "vegetarian": {
@@ -133,22 +133,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      231,
-      256,
-      467,
-      561,
-      570,
-      206,
-      357
+      147,
+      176,
+      179,
+      199,
+      285,
+      216,
+      215
     ],
     "dinnerIds": [
+      211,
+      495,
       203,
-      356,
-      329,
-      555,
-      359,
-      176,
-      179
+      496,
+      275,
+      206,
+      266
     ]
   },
   "rapid": {
@@ -157,22 +157,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      385,
-      380,
-      409,
-      406,
-      7,
-      1,
-      263
+      281,
+      280,
+      283,
+      285,
+      19,
+      306,
+      374
     ],
     "dinnerIds": [
-      215,
-      8,
-      216,
-      211,
-      203,
-      399,
-      364
+      263,
+      364,
+      376,
+      409,
+      406,
+      359,
+      59
     ]
   },
   "iarna-confort": {
@@ -181,22 +181,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
-      219,
-      218,
-      294,
-      133,
-      123,
-      297,
-      134
+      631,
+      649,
+      630,
+      693,
+      692,
+      629,
+      635
     ],
     "dinnerIds": [
-      10,
-      26,
-      135,
-      151,
-      17,
-      27,
-      116
+      645,
+      691,
+      637,
+      636,
+      389,
+      238,
+      235
     ]
   },
   "vara-usoara": {
@@ -205,22 +205,22 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": false,
     "lunchIds": [
+      451,
       444,
-      486,
-      432,
-      483,
+      440,
       561,
-      505,
-      506
+      85,
+      577,
+      576
     ],
     "dinnerIds": [
-      577,
-      576,
-      501,
-      228,
-      85,
-      10,
-      227
+      605,
+      25,
+      696,
+      697,
+      543,
+      689,
+      12
     ]
   },
   "duminica-familie": {
@@ -229,12 +229,12 @@ export const PLAN_MEALS = {
     "isBudget": false,
     "weekend": true,
     "lunchIds": [
-      31,
-      80
+      298,
+      299
     ],
     "dinnerIds": [
-      107,
-      135
+      229,
+      228
     ]
   }
 };
