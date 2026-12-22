@@ -45,3 +45,5 @@ Rollback-ul ar redeschide pentru profesionist colaborările închise de P3, de a
 - `pc_end`: profesionistul nu mai poate șterge o colaborare ajunsă la 60 de zile, chiar dacă închiderea nu a fost încă înregistrată de o plată (ștergerea ar fi distrus datele clientului).
 - `pc_export`: după închidere, profesionistul nu mai vede acordurile curente ale clientului.
 - `04-rollback.sql`: refuză să redeschidă închiderile fără confirmare explicită.
+- Trecerea Pro → Premium în portal (sau schimbarea e-mailului pe un rând Pro) nu mai șterge istoricul Pro: rămâne un rând Pro încheiat la momentul schimbării, deci colaborările primesc cele 60 de zile de la schimbare, nu se închid imediat.
+- `04-rollback.sql` poate fi rulat de două ori.

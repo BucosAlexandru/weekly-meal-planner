@@ -10,12 +10,15 @@
 -- confirms in the same session:  set mp.p3_rollback_reopen = 'yes';
 begin;
 do $guard$
+declare n bigint := 0;
 begin
-  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'pro_links' and column_name = 'closed_at')
-     and exists (select 1 from public.pro_links where closed_at is not null)
-     and coalesce(current_setting('mp.p3_rollback_reopen', true), '') <> 'yes' then
-    raise exception 'V3-P3 rollback refused: % closed collaboration(s) would reopen. Decide about them, then set mp.p3_rollback_reopen = ''yes''.',
-      (select count(*) from public.pro_links where closed_at is not null);
+  -- dynamic SQL: the column may already be gone (a second run), and a static
+  -- reference to it would fail at planning time
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'pro_links' and column_name = 'closed_at') then
+    execute 'select count(*) from public.pro_links where closed_at is not null' into n;
+  end if;
+  if n > 0 and coalesce(current_setting('mp.p3_rollback_reopen', true), '') <> 'yes' then
+    raise exception 'V3-P3 rollback refused: % closed collaboration(s) would reopen. Decide about them, then set mp.p3_rollback_reopen = ''yes''.', n;
   end if;
 end $guard$;
 drop trigger if exists tokens_pro_settle on public.tokens;
