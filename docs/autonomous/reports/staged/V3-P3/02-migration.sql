@@ -119,15 +119,30 @@ end $$;
 -- owner's manual grant), close what was already 60 days past due under the
 -- OLD rows. A failure aborts the write (the webhook answers 500 and Stripe
 -- retries): reopening a closed collaboration is never the fallback.
+--
+-- A Pro row that stops being Pro for its email (a portal plan switch Pro ->
+-- Premium rewrites the row's tier; an email change moves it) would otherwise
+-- erase that professional's Pro history: "paid until" would fall back to the
+-- acceptance date and close collaborations without the 60 days. So the Pro
+-- access it carried is kept as an ENDED row (no Stripe ids, so no webhook ever
+-- writes it): paid until = the switch, or its own end if that came first
+-- (review 22.12.2026).
 create or replace function public.pc_tokens_settle() returns trigger
-language plpgsql security definer set search_path = public, pg_temp as $$
+language plpgsql security definer set search_path = public, pg_temp as $fn$
+declare nowms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; oldms bigint;
 begin
   if tg_op = 'UPDATE' and old.tier = 'pro' then perform public.pc_settle_lapsed(old.email); end if;
+  if tg_op = 'UPDATE' and old.tier = 'pro' and old.email is not null
+     and (new.tier is distinct from 'pro' or lower(trim(new.email)) is distinct from lower(trim(old.email))) then
+    oldms := case when old.expires_at is null then null when old.expires_at < 1000000000000 then old.expires_at * 1000 else old.expires_at end;
+    insert into public.tokens (email, expires_at, tier, subscription_status)
+    values (old.email, least(coalesce(oldms, nowms), nowms), 'pro', 'canceled');
+  end if;
   if new.tier = 'pro' and (tg_op = 'INSERT' or new.email is distinct from old.email or old.tier is distinct from 'pro') then
     perform public.pc_settle_lapsed(new.email);
   end if;
   return new;
-end $$;
+end $fn$;
 drop trigger if exists tokens_pro_settle on public.tokens;
 create trigger tokens_pro_settle before insert or update of expires_at, tier, email on public.tokens
   for each row execute function public.pc_tokens_settle();

@@ -321,3 +321,44 @@ test('the rollback refuses to reopen recorded closures unless the operator confi
   await db.exec(`set mp.p3_rollback_reopen = 'yes'; ${P3_ROLLBACK}`);
   assert.equal((await db.query(`select count(*)::int n from information_schema.columns where table_name = 'pro_links' and column_name = 'closed_at'`)).rows[0].n, 0);
 });
+
+// ── final review, 22.12.2026 ───────────────────────────────────────────────
+test('a Pro -> Premium plan switch (the same row rewritten) ends Pro now and keeps the 60 days; nothing closes early', async () => {
+  const { db, MA, RA, link, week } = await setup();
+  await db.query(`update public.pro_links set accepted_at = now() - interval '200 days' where id = $1`, [link]);  // accepted long ago
+  const t0 = Date.now();
+  await as(db, 'service', `update public.tokens set tier = 'premium' where lower(email) = 'maria@example.org' and tier = 'pro'`);
+  const s = await stateOf(db, RA, week, link);
+  assert.equal(s.state, 'suspended', 'suspended, not closed from the acceptance date');
+  const closes = Date.parse(s.closes_at);
+  assert.ok(closes >= t0 + 60 * DAY - 5000 && closes <= Date.now() + 60 * DAY + 5000, 'closes 60 days after the switch');
+  await assert.rejects(home(db, MA, week), pcErr('pro_inactive'));
+  const ended = (await db.query(`select expires_at, subscription_status from public.tokens where lower(email) = 'maria@example.org' and tier = 'pro'`)).rows;
+  assert.equal(ended.length, 1, 'one ended Pro row keeps the history');
+  assert.equal(ended[0].subscription_status, 'canceled', 'an ended row (no Stripe ids: the trigger sets none)');
+  // switching back to Pro within the 60 days resumes it
+  await newPayment(db, 'maria@example.org', Date.now() + 30 * DAY);
+  assert.equal((await stateOf(db, RA, week, link)).state, 'active');
+});
+
+test('a Pro row whose email changes keeps the old email\'s Pro history (no early closure)', async () => {
+  const { db, RA, link, week } = await setup();
+  await db.query(`update public.pro_links set accepted_at = now() - interval '200 days' where id = $1`, [link]);
+  await as(db, 'service', `update public.tokens set email = 'other@example.org' where lower(email) = 'maria@example.org' and tier = 'pro'`);
+  assert.equal((await stateOf(db, RA, week, link)).state, 'suspended');
+});
+
+test('a Pro row that stays Pro (renewal, status change) adds no history row', async () => {
+  const { db } = await setup();
+  await setPaidUntil(db, 'maria@example.org', Date.now() + 60 * DAY);
+  await as(db, 'service', `update public.tokens set subscription_status = 'active' where lower(email) = 'maria@example.org'`);
+  assert.equal((await db.query(`select count(*)::int n from public.tokens where lower(email) = 'maria@example.org'`)).rows[0].n, 1);
+});
+
+test('the rollback can run twice', async () => {
+  const { db } = await setup();
+  await db.exec(P3_ROLLBACK);
+  await db.exec(P3_ROLLBACK);
+  await db.exec(P3);
+  for (const [k, v] of Object.entries((await db.query(P3_POST)).rows[0])) if (k !== 'closed_now') assert.equal(v, true, k);
+});
