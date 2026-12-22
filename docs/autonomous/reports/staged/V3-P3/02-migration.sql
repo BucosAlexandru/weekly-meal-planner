@@ -129,7 +129,7 @@ end $$;
 -- (review 22.12.2026).
 create or replace function public.pc_tokens_settle() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $fn$
-declare nowms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; oldms bigint;
+declare nowms bigint := (extract(epoch from now()) * 1000)::bigint; oldms bigint;   -- transaction time, as pc_link_state reads it
 begin
   if tg_op = 'UPDATE' and old.tier = 'pro' then perform public.pc_settle_lapsed(old.email); end if;
   if tg_op = 'UPDATE' and old.tier = 'pro' and old.email is not null

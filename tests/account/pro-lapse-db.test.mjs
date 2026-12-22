@@ -362,3 +362,13 @@ test('the rollback can run twice', async () => {
   await db.exec(P3);
   for (const [k, v] of Object.entries((await db.query(P3_POST)).rows[0])) if (k !== 'closed_now') assert.equal(v, true, k);
 });
+
+test('the plan switch is suspended at once, also inside the transaction that wrote it', async () => {
+  const { db, link } = await setup();
+  const r = await db.transaction(async tx => {
+    await tx.exec(`set local role service_role`);
+    await tx.query(`update public.tokens set tier = 'premium' where lower(email) = 'maria@example.org' and tier = 'pro'`);
+    return (await tx.query(`select public.pc_link_state(l)->>'state' s from public.pro_links l where id = $1`, [link])).rows[0].s;
+  });
+  assert.equal(r, 'suspended');
+});
