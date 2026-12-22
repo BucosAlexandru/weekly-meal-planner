@@ -152,7 +152,22 @@ test('Pro checkout: verified Pro → Stripe Checkout on the Pro price, email fro
   assert.deepEqual(c.metadata, { tier: 'pro', user_id: 'u-pro' });
   assert.deepEqual(c.subscription_data.metadata, { tier: 'pro', user_id: 'u-pro' });
   assert.equal(c.mode, 'subscription'); assert.equal(c.locale, 'ro');
-  assert.match(c.success_url, /^https:\/\/meal-planner\.ro\/\?pro=success/);
+  assert.equal(c.success_url, 'https://meal-planner.ro/ro/?pro=success&session_id={CHECKOUT_SESSION_ID}', 'back to the buyer\'s own language');
+  assert.equal(c.cancel_url, 'https://meal-planner.ro/ro/?pro=canceled');
+});
+
+test('Pro checkout: the return page keeps the language; hi gets its home page; junk falls back to /', async () => {
+  const { returnHome } = await import('../../api/pro-checkout.js');
+  const O = 'https://meal-planner.ro';
+  for (const L of ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko']) assert.equal(returnHome(O, { lang: L }), O + '/' + L + '/', L);
+  assert.equal(returnHome(O, { locale: 'de' }), O + '/de/', 'lang falls back to the Stripe locale');
+  assert.equal(returnHome(O, { locale: 'auto', lang: 'hi' }), O + '/hi/');
+  for (const lang of ['../evil', 'xx', 'https://evil.example', '', null, 7, ['ro']]) assert.equal(returnHome(O, { lang }), O + '/', String(lang));
+  assert.equal(returnHome(O, undefined), O + '/');
+  setPro('verified'); db.tokens = [];
+  const p = proCheckout(); await p.call('at_pro', { locale: 'hi' });
+  assert.equal(p.calls[0].locale, 'auto', 'Stripe has no Hindi');
+  assert.equal(p.calls[0].success_url, O + '/hi/?pro=success&session_id={CHECKOUT_SESSION_ID}');
 });
 
 test('Pro checkout: an active Pro subscription is not sold twice; a Premium row does not block it', async () => {

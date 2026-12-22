@@ -27,6 +27,13 @@ import { loadAllows } from './_lib/proOccupations.js';
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const STRIPE_LOCALES = new Set(['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'tr', 'it', 'ko', 'auto']);
 const PRICE_RE = /^price_[A-Za-z0-9]{8,}$/;
+// The site's 14 home pages (/ro/, /en/, …): the buyer comes back to the page in
+// their own language, not to / (which picks a language from the browser).
+const HOME_LANGS = new Set(['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko']);
+export function returnHome(origin, body) {
+  const lang = [body?.lang, body?.locale].find(v => typeof v === 'string' && HOME_LANGS.has(v));
+  return lang ? `${origin}/${lang}/` : `${origin}/`;
+}
 const SITE = 'https://meal-planner.ro';
 
 export function proPriceId(env = process.env) {
@@ -73,6 +80,7 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
 
       const origin = trustedOrigin(req.headers?.origin, env) || SITE;
       const locale = typeof req.body?.locale === 'string' && STRIPE_LOCALES.has(req.body.locale) ? req.body.locale : 'auto';
+      const home = returnHome(origin, req.body);
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         locale,
@@ -80,8 +88,8 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
         line_items: [{ price, quantity: 1 }],
         metadata: { tier: 'pro', user_id: user.id },
         subscription_data: { metadata: { tier: 'pro', user_id: user.id } },
-        success_url: `${origin}/?pro=success&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/?pro=canceled`,
+        success_url: `${home}?pro=success&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${home}?pro=canceled`,
       });
       return res.status(200).json({ url: session.url });
     } catch (e) {

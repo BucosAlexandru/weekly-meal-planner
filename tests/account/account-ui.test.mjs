@@ -96,6 +96,12 @@ test('status line follows the account state', () => {
   assert.equal(statusLine({ premium: { active: true, found: true, until: null } }, 'ro'), ACCT_STRINGS.ro.premiumLife);
   assert.equal(statusLine({ premium: { active: false, found: true } }, 'ro'), ACCT_STRINGS.ro.premiumExpired);
   assert.equal(statusLine({ profile: { kind: 'pro' }, next: { screen: 'pro-pending' }, premium: {} }, 'ro'), ACCT_STRINGS.ro.proPending);
+  // an expired Pro is not a "free account" (seen on Preview, 22.12.2026)
+  for (const L of ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko']) {
+    const line = statusLine({ profile: { kind: 'pro' }, next: { screen: 'pro-renew' }, premium: { found: false } }, L);
+    assert.equal(line, ACCT_STRINGS[L].proRenewTitle, L);
+    assert.notEqual(line, ACCT_STRINGS[L].free, L);
+  }
 });
 
 // ── form → answers ──────────────────────────────────────────────────────────
