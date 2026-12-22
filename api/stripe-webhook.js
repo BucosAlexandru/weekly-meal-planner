@@ -2,6 +2,7 @@
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import { featureOn } from './_lib/features.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -162,7 +163,12 @@ function rowFor(sub, access) {
   // purchase. Only then is `tier` written (needs the V3-C1 column); every
   // other row is written exactly as before and keeps the column default
   // 'premium'. Decided from the price Stripe reports, never from the client.
+  // With the Pro switch on (the V3-C1 column exists) the tier is written on
+  // EVERY row, so a row that changes price (portal plan switch, or a takeover
+  // of a released row) never keeps the tier of its old price: a Premium
+  // payment must never renew Pro access, nor Pro unlock Premium.
   if (isProPrice(row.price_id)) row.tier = 'pro';
+  else if (featureOn('pro')) row.tier = 'premium';
   if (access.expiresAt !== undefined) row.expires_at = access.expiresAt;
   else console.error('[webhook] subscription without a period end — expires_at left unchanged', sub.id);
   return row;
@@ -176,14 +182,15 @@ function rowFor(sub, access) {
 //   already terminal (canceled / incomplete_expired).
 //   A live write of the same subscription never shortens a later expiry
 //   (a slow delivery that read the old period around a renewal).
-function targetFilter(subId, live, expiresAt) {
+function targetFilter(subId, live, expiresAt, tier) {
   if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;
   // (a provisional row, written while Stripe was unreachable, may be corrected down)
   const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional)` : '';
   return [
     'stripe_subscription_id.is.null',
     `and(stripe_subscription_id.eq.${subId},or(subscription_status.is.null,subscription_status.not.in.(${TERMINAL.join(',')}))${notShorter})`,
-    `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')}))`,
+    // a released row is taken over only by a subscription of the same tier
+    `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')})${tier ? `,tier.eq.${tier}` : ''})`,
   ].join(',');
 }
 
@@ -204,7 +211,7 @@ async function syncSubscription(sub, readAt) {
     .from('tokens')
     .update(r)
     .eq('stripe_customer_id', sub.customer)
-    .or(targetFilter(sub.id, access.live, access.expiresAt))
+    .or(targetFilter(sub.id, access.live, access.expiresAt, row.tier))
     .select('id'), row, readAt);
   if (error) throw new Error('tokens update failed: ' + error.message);
 
@@ -341,7 +348,7 @@ export default async function handler(req, res) {
           // unlinked / ended row; an ended subscription (late or duplicate
           // delivery) only touches its own row and never resurrects it.
           const { data: existing, error: upErr } = await guardedUpdate(r => supabase.from('tokens').update(r)
-            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt)).select('id'), row, readAt);
+            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt, row.tier)).select('id'), row, readAt);
           if (upErr) throw new Error('tokens update failed: ' + upErr.message);
 
           if (!existing?.length) {

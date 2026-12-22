@@ -79,9 +79,41 @@ test('webhook: a subscription on the Pro price is inserted as tier pro', async (
   assert.equal(upd.body.tier, 'pro', 'updates of a Pro subscription keep tier pro');
 });
 
-test('webhook: a Premium subscription is written exactly as before (no tier key at all)', async () => {
-  const w = await event('customer.subscription.created', sub('sub_prem', 'cus_prem', PREMIUM));
-  for (const x of w.filter(x => x.table === 'tokens' && x.body)) assert.equal('tier' in x.body, false, JSON.stringify(x.body));
+test('webhook: with the Pro switch OFF a Premium subscription is written exactly as before (no tier key at all)', async () => {
+  const was = process.env.MP_FEATURES; process.env.MP_FEATURES = 'accounts';
+  try {
+    const w = await event('customer.subscription.created', sub('sub_prem', 'cus_prem', PREMIUM));
+    for (const x of w.filter(x => x.table === 'tokens' && x.body)) assert.equal('tier' in x.body, false, JSON.stringify(x.body));
+    assert.equal(w.some(x => /tier\.eq\./.test(x.query)), false, 'no tier filter without the column');
+  } finally { process.env.MP_FEATURES = was; }
+});
+
+// Review 22.12.2026: a Premium payment must never renew Pro access. With the
+// Pro switch on every row carries its own tier, and a released row is taken
+// over only by a subscription of the same tier.
+test('webhook: with the Pro switch ON a Premium subscription is written as tier premium', async () => {
+  const w = await event('customer.subscription.created', sub('sub_prem2', 'cus_prem', PREMIUM));
+  const writesWithBody = w.filter(x => x.table === 'tokens' && x.body);
+  assert.ok(writesWithBody.length > 0);
+  for (const x of writesWithBody) assert.equal(x.body.tier, 'premium', JSON.stringify(x.body));
+});
+
+test('webhook: a released Pro row is never taken over by a Premium subscription (and vice versa)', async () => {
+  const takeover = q => /stripe_subscription_id\.neq\./.test(q);
+  const prem = await event('customer.subscription.updated', sub('sub_prem3', 'cus_pro', PREMIUM));
+  const pu = prem.find(x => x.method === 'PATCH' && x.table === 'tokens' && takeover(x.query));
+  assert.ok(pu, 'update with a takeover branch');
+  assert.match(pu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.premium\)/);
+  assert.doesNotMatch(pu.query, /tier\.eq\.pro\b/);
+  const pro = await event('customer.subscription.updated', sub('sub_pro3', 'cus_pro', PRO));
+  const qu = pro.find(x => x.method === 'PATCH' && x.table === 'tokens' && takeover(x.query));
+  assert.match(qu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.pro\)/);
+});
+
+test('webhook: a plan switch on the same subscription rewrites the tier (Pro → Premium)', async () => {
+  const w = await event('customer.subscription.updated', sub('sub_pro', 'cus_pro', PREMIUM));
+  const upd = w.find(x => x.method === 'PATCH' && x.table === 'tokens');
+  assert.equal(upd.body.tier, 'premium', 'the row of the switched subscription is no longer Pro');
 });
 
 test('webhook: a Pro checkout never takes over a hand-made Premium row by email', async () => {
