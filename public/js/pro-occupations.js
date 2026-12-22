@@ -236,8 +236,12 @@ export function manageHtml(L, view, st) {
 }
 
 // ── the card shown to clients (and to the professional about themselves) ────
+/** The occupations to present as verified: none while the profile's own
+ *  verification does not hold (still_verified false), even if an occupation's
+ *  date is still good, so the card never contradicts the "not valid now" notice. */
+export const shownOccs = p => (Array.isArray(p?.occupations) ? (p.still_verified === false ? [] : p.occupations) : null);
 export function verifiedOccsHtml(L, p) {
-  const occs = p?.occupations;
+  const occs = shownOccs(p);
   if (!Array.isArray(occs)) return '';
   const items = occs.map(o => {
     const sp = (o.specializations || []).filter(x => x !== 'other_sport').map(x => specName(L, x));
@@ -248,4 +252,4 @@ export function verifiedOccsHtml(L, p) {
   return `<div class="pd-occs"><h4>${esc(occT(L, 'cardOccs'))}</h4>${items ? `<ul>${items}</ul>` : `<p class="d-small">—</p>`}</div>`;
 }
 /** "Dietitian, Personal trainer" for titles; '' when the server sent no occupations. */
-export const occTitles = (L, p) => (Array.isArray(p?.occupations) ? [...new Set(p.occupations.map(o => o.occupation))].map(c => occName(L, c)).join(', ') : '');
+export const occTitles = (L, p) => (Array.isArray(shownOccs(p)) ? [...new Set(shownOccs(p).map(o => o.occupation))].map(c => occName(L, c)).join(', ') : '');
