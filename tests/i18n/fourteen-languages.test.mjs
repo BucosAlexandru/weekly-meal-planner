@@ -91,9 +91,12 @@ test('every user-visible literal outside the tables is listed in the audit repor
 });
 
 test('the literal scan sees || fallbacks, thrown errors and API plain-text bodies', () => {
-  const portal = bypasses('public/js/portal.js').map(b => `${b.line} ${b.kind} ${b.text}`);
-  assert.ok(portal.includes('22 alert() Eroare la deschiderea portalului.'), 'alert(e.message || fallback)');
-  assert.ok(portal.includes('16 throw Portal session failed'), 'throw new Error(data?.error || fallback)');
+  // (public/js/portal.js no longer has these since its 14-language fix; the old patterns live in a fixture)
+  const sample = bypasses('tests/i18n/fixtures/scan-sample.js').map(b => `${b.line} ${b.kind} ${b.text}`);
+  assert.ok(sample.includes('11 alert() Eroare la deschiderea portalului.'), 'alert(e.message || fallback)');
+  assert.ok(sample.includes('6 throw Portal session failed'), 'throw new Error(data?.error || fallback)');
+  assert.ok(sample.includes('9 alert() Nu am putut deschide portalul.'), 'alert(literal)');
+  assert.deepEqual(bypasses('public/js/portal.js'), [], 'portal.js shows only its 14-language table');
   assert.ok(bypasses('api/stripe-webhook.js').some(b => b.kind === 'API send()'), 'res.send(text)');
 });
 
