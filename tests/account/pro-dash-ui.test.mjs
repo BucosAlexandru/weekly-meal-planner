@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PD_STRINGS, PD_LANGS, pdT } from '../../public/js/pro-dash-strings.js';
 import { PRO_MENU, menuItems } from '../../public/js/profile-menu.js';
-import { renderPro, proPageState, planStatus, proCardHtml, cardDayTypes } from '../../public/js/pro-dash.js';
+import { renderPro, proPageState, planStatus, proCardHtml, cardDayTypes, practiceLabel } from '../../public/js/pro-dash.js';
 import { renderClient, clientPageState, mealName } from '../../public/js/pro-client.js';
 import { generatePlan, dayTotals, homeStats } from '../../public/js/pro-dash-core.js';
 import { renderDialog } from '../../public/js/account.js';
@@ -257,6 +257,23 @@ test('Q8: the profile card states the manual check, its date and the documents, 
   // a lapsed verification is said plainly on both sides
   assert.match(proCardHtml('ro', PRO({ still_verified: false }), { own: true }), /nu mai este verificat acum/);
   assert.match(proCardHtml('ro', PRO({ still_verified: false })), /Profilul acestui specialist nu mai este verificat acum/);
+});
+
+test('card: an expired profile does not present its in-date occupations as verified (Preview, 22.12)', () => {
+  const occ = { occupation: 'personal_trainer', domain: 'sport', title_kind: 'commercial', specializations: [], country: 'RO', tier: 'sport', practice_right: 'not_applicable' };
+  const ok = PRO({ still_verified: true, occupations: [occ] });
+  assert.match(proCardHtml('ro', ok), /Antrenor personal/);
+  for (const L of ['ro', 'en', 'ar']) {
+    const lapsed = PRO({ still_verified: false, occupations: [occ], allows: [] });
+    const html = proCardHtml(L, lapsed);
+    assert.doesNotMatch(html, /pd-occs/, L + ': no "verified occupations" list');
+    assert.doesNotMatch(html, /Antrenor personal|Personal trainer/, L + ': no occupation title');
+    assert.doesNotMatch(html, /Dietetician|Dietitian/, L + ': no profession either');
+  }
+  // the client page heading follows the same rule
+  const x = { id: '00000000-0000-4000-8000-000000000001', pro: PRO({ still_verified: false, occupations: [occ], allows: [] }) };
+  assert.equal(practiceLabel('ro', x.pro), '');
+  assert.equal(practiceLabel('ro', { ...x.pro, still_verified: true }), 'Antrenor personal');
 });
 
 // ── the client's page ───────────────────────────────────────────────────────

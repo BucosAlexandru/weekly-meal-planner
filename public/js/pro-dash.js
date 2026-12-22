@@ -15,7 +15,7 @@ import { acctLang, acctT, ACCT_LANGS } from './account-strings.js';
 import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
 import { occT, occHas } from './pro-occupations-strings.js';
-import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines } from './pro-occupations.js';
+import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines, shownOccs } from './pro-occupations.js';
 import { weekOf, addWeeks } from './household-core.js';
 import { recipeName } from './dashboard-core.js';
 import {
@@ -398,7 +398,7 @@ function inviteBox(m) {
 
 /** The professional as their clients see them (Q8: exactly what was checked, and when). */
 export function proCardHtml(L, p, { reverifyBy = null, own = false } = {}) {
-  const occs = Array.isArray(p.occupations) && p.occupations.length > 0;   // V3-P2: each verified occupation and what they allow together
+  const occs = (shownOccs(p) || []).length > 0;   // V3-P2: each verified occupation and what they allow together
   const rows = [['pfName', p.full_name], ['pfProfession', occs || (Array.isArray(p.occupations) && p.still_verified === false) ? '' : professionLabel(L, p.profession)], ['pfPractice', p.practice_name && p.city ? `${p.practice_name}, ${p.city}` : p.practice_name || p.city], ['pfOrg', p.organization], ['pfReg', p.registration_no]]
     .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(pdT(L, k))}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('');
   const ver = p.still_verified && p.verified_at
