@@ -55,6 +55,7 @@ export function statusLine(account, L) {
   if (pro === 'pro-rejected') return acctT(L, 'proRejected');
   if (pro === 'pro-occupations') return occT(L, 'canNone');
   if (pro === 'pro-pay') return acctT(L, 'proPay');
+  if (pro === 'pro-renew') return acctT(L, 'proRenewTitle');
   if (pro.startsWith('dashboard-')) return acctT(L, 'proActive');
   const p = account.premium || {};
   if (p.active) return p.until ? acctT(L, 'premiumUntil', { date: formatDate(p.until, L) }) : acctT(L, 'premiumLife');
