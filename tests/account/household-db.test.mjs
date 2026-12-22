@@ -64,7 +64,25 @@ async function as(db, who, sql, params = []) {
 }
 const one = async (db, who, sql, params) => (await as(db, who, sql, params)).rows[0];
 const hhErr = code => new RegExp(`hh:${code}\\b`);
-const state = async (db, who, week = '2026-12-14') => (await one(db, who, `select public.hh_state($1::date) s`, [week])).s;
+// Weeks relative to the day the tests run (UTC, like current_date in the
+// database), so the calendar rules hold on any date: a vote closes on its
+// week's Friday 20:00 Bucharest, plans only for weeks from 13 days back to 70 ahead.
+const DAY = 86400e3;
+const isoDay = t => new Date(t).toISOString().slice(0, 10);
+const TODAY = Date.parse(isoDay(Date.now()));
+const THIS_MONDAY = TODAY - ((new Date(TODAY).getUTCDay() + 6) % 7) * DAY;
+const WEEK = isoDay(THIS_MONDAY + 7 * DAY);        // next week: its Friday 20:00 is always ahead
+const WEEK_AFTER = isoDay(THIS_MONDAY + 14 * DAY);
+const WEEK_PAST = isoDay(THIS_MONDAY - 7 * DAY);    // last week: its Friday 20:00 has passed
+const NOT_MONDAY = isoDay(THIS_MONDAY + 8 * DAY);
+// Friday 20:00 in Bucharest of the week that starts on the given Monday, in ms
+function fridayEvening(monday) {
+  const friday = isoDay(Date.parse(monday) + 4 * DAY);
+  const off = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Bucharest', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(friday + 'T18:00:00Z')).find(x => x.type === 'timeZoneName').value.replace('GMT', '');
+  return Date.parse(friday + 'T20:00:00' + off);
+}
+const state = async (db, who, week = WEEK) => (await one(db, who, `select public.hh_state($1::date) s`, [week])).s;
 
 // Mihai creates "Familia N." and Ana joins with an email invitation.
 async function family(db) {
@@ -93,12 +111,12 @@ test('privileges: anon has nothing; users only read, never write directly; the p
   const db = await freshDb();
   await family(db);
   await assert.rejects(as(db, 'anon', `select * from public.households`), /permission denied/);
-  await assert.rejects(as(db, 'anon', `select public.hh_state('2026-12-14')`), /permission denied/);
+  await assert.rejects(as(db, 'anon', `select public.hh_state('${WEEK}')`), /permission denied/);
   await assert.rejects(as(db, MI, `insert into public.household_list (household_id, label) select id, 'x' from public.households`), /permission denied/);
   await assert.rejects(as(db, MI, `update public.households set name='x'`), /permission denied/);
   await assert.rejects(as(db, MI, `delete from public.household_members`), /permission denied/);
   await assert.rejects(as(db, MI, `select public.hh_invite_preview($1)`, [h('a')]), /permission denied/);
-  await assert.rejects(as(db, MI, `select public.hh_finalize(gen_random_uuid(), '2026-12-14')`), /permission denied/);
+  await assert.rejects(as(db, MI, `select public.hh_finalize(gen_random_uuid(), '${WEEK}')`), /permission denied/);
   const p = await one(db, 'service', `select public.hh_invite_preview($1) p`, [h('a')]);
   assert.deepEqual(p.p, { status: 'used', household_name: 'Familia N.', inviter: 'Mihai', for_email: true });
 });
@@ -205,7 +223,7 @@ test('roles: last administrator protected; leaving; empty household deleted; acc
   await as(db, MI, `select public.hh_invite('elena@example.org', $1, 7)`, [h('c')]);
   // Elena would need Premium to... no: accepting needs the HOUSEHOLD to be active, not her
   await as(db, EL, `select public.hh_accept($1, 'Elena')`, [h('c')]);
-  await as(db, AN, `select public.hh_set_cook('2026-12-14', 'd1c', $1)`, [AN]);
+  await as(db, AN, `select public.hh_set_cook('${WEEK}', 'd1c', $1)`, [AN]);
   await db.query(`delete from auth.users where id = $1`, [MI]);
   s = await state(db, AN);
   assert.deepEqual(s.members.map(m => [m.display_name, m.role]), [['Ana', 'admin'], ['Elena', 'member']]);
@@ -214,7 +232,7 @@ test('roles: last administrator protected; leaving; empty household deleted; acc
 test('shared plan: set, keep cook and presence, validation, portions inputs', async () => {
   const db = await freshDb();
   await family(db);
-  const W = '2026-12-14';
+  const W = WEEK;
   await as(db, AN, `select public.hh_set_plan($1, $2)`, [W, JSON.stringify({ d1l: { ref: '12', label: 'Minestrone' }, d3c: { ref: '40', label: 'Gnocchi' } })]);
   await as(db, MI, `select public.hh_set_cook($1, 'd3c', $2)`, [W, AN]);       // admin assigns Ana
   await as(db, MI, `select public.hh_set_present($1, 'd3c', $2, false)`, [W, MI]);
@@ -247,7 +265,7 @@ test('shared plan: set, keep cook and presence, validation, portions inputs', as
   for (const bad of [{ d8l: { ref: '1' } }, { d1x: { ref: '1' } }, { d1l: 'x' }, { d1l: {} }, []]) {
     await assert.rejects(as(db, MI, `select public.hh_set_plan($1, $2)`, [W, JSON.stringify(bad)]), hhErr('invalid_field'), JSON.stringify(bad));
   }
-  await assert.rejects(as(db, MI, `select public.hh_set_plan('2026-12-15', '{}')`), hhErr('invalid_week'), 'not a Monday');
+  await assert.rejects(as(db, MI, `select public.hh_set_plan('${NOT_MONDAY}', '{}')`), hhErr('invalid_week'), 'not a Monday');
   await assert.rejects(as(db, MI, `select public.hh_set_plan($1, $2)`, [W, JSON.stringify({ d1l: { ref: 'x'.repeat(65) } })]), /check constraint/);
   await assert.rejects(as(db, MI, `select public.hh_set_present($1, 'd9c', $2, true)`, [W, MI]), hhErr('invalid_field'));
 });
@@ -309,25 +327,18 @@ test('two real sessions tick the same item concurrently: one row, ticked, no err
 test('vote for Saturday: start, vote, change vote, close on time, winner into the plan', async () => {
   const db = await freshDb();
   await family(db);
-  const W = '2026-12-14';
+  const W = WEEK;
   const closes = new Date(Date.now() + 3600e3).toISOString();
   // a week whose Friday 20:00 has passed cannot get a vote
-  await assert.rejects(as(db, AN, `select public.hh_poll_start('2026-12-07', $1, $2, $3)`, [['12', '40'], ['A', 'B'], closes]), hhErr('invalid_week'));
+  await assert.rejects(as(db, AN, `select public.hh_poll_start('${WEEK_PAST}', $1, $2, $3)`, [['12', '40'], ['A', 'B'], closes]), hhErr('invalid_week'));
   await assert.rejects(as(db, AN, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['12', '12'], ['A', 'B'], closes]), hhErr('invalid_field'), 'duplicate candidates');
   await assert.rejects(as(db, AN, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['12'], ['A'], closes]), hhErr('invalid_field'), 'one candidate');
   await assert.rejects(as(db, AN, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['1', '2', '3', '4', '5', '6'], ['a', 'b', 'c', 'd', 'e', 'f'], closes]), hhErr('invalid_field'), 'six candidates');
   await assert.rejects(as(db, AN, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['12', '40'], ['A'], closes]), /hh:invalid_field|household_polls_labels/);
-  const now = Date.now();
-  const friday20 = Date.parse('2026-12-18T20:00:00+02:00');
-  if (now < friday20) { // this test can only start a vote for 14.12 before that Friday 20:00
-    // the caller asks for "in one hour" (a member shortening the vote): the database keeps Friday 20:00
-    await as(db, MI, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['12', '40', '7'], ['Mușchi la cuptor', 'Ciorbă rădăuțeană', 'Mămăligă'], closes]);
-    const c = (await db.query('select closes_at from public.household_polls')).rows[0].closes_at;
-    assert.equal(new Date(c).getTime(), friday20, 'always Friday 20:00 Bucharest');
-  } else {
-    await db.query(`insert into public.household_polls (household_id, week, candidates, labels, closes_at, created_by)
-      select household_id, $1, $2, $3, $4, $5 from public.household_members where user_id = $5`, [W, ['12', '40', '7'], ['Mușchi la cuptor', 'Ciorbă rădăuțeană', 'Mămăligă'], closes, AN]);
-  }
+  // the caller asks for "in one hour" (a member shortening the vote): the database keeps Friday 20:00
+  await as(db, MI, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['12', '40', '7'], ['Mușchi la cuptor', 'Ciorbă rădăuțeană', 'Mămăligă'], closes]);
+  const c = (await db.query('select closes_at from public.household_polls')).rows[0].closes_at;
+  assert.equal(new Date(c).getTime(), fridayEvening(W), 'always Friday 20:00 Bucharest');
   await assert.rejects(as(db, MI, `select public.hh_poll_start($1, $2, $3, $4)`, [W, ['1', '2'], ['a', 'b'], closes]), hhErr('poll_exists'));
   await as(db, MI, `select public.hh_vote($1, '40')`, [W]);
   await as(db, MI, `select public.hh_vote($1, '12')`, [W]);       // changes his mind: one vote
@@ -353,16 +364,16 @@ test('vote: tie goes to the earlier candidate; no votes leaves Saturday as it wa
   await family(db);
   const ins = (week, closes) => db.query(`insert into public.household_polls (household_id, week, candidates, labels, closes_at, created_by)
       select household_id, $1, array['7','40'], array['Mămăligă','Ciorbă'], $2, $3 from public.household_members where user_id = $3`, [week, closes, MI]);
-  await ins('2026-12-14', new Date(Date.now() + 3600e3).toISOString());
-  await as(db, MI, `select public.hh_vote('2026-12-14', '40')`);
-  await as(db, AN, `select public.hh_vote('2026-12-14', '7')`);
-  await as(db, MI, `select public.hh_poll_close('2026-12-14')`);
-  let s = await state(db, AN, '2026-12-14');
+  await ins(WEEK, new Date(Date.now() + 3600e3).toISOString());
+  await as(db, MI, `select public.hh_vote('${WEEK}', '40')`);
+  await as(db, AN, `select public.hh_vote('${WEEK}', '7')`);
+  await as(db, MI, `select public.hh_poll_close('${WEEK}')`);
+  let s = await state(db, AN, WEEK);
   assert.equal(s.polls[0].winner, '7', 'tie → first candidate');
-  await assert.rejects(as(db, MI, `select public.hh_poll_close('2026-12-14')`), hhErr('not_found'), 'already closed');
-  await as(db, MI, `select public.hh_set_plan('2026-12-21', $1)`, [JSON.stringify({ d6c: { ref: '99', label: 'Sarmale' } })]);
-  await ins('2026-12-21', new Date(Date.now() - 1000).toISOString());
-  s = await state(db, AN, '2026-12-21');
+  await assert.rejects(as(db, MI, `select public.hh_poll_close('${WEEK}')`), hhErr('not_found'), 'already closed');
+  await as(db, MI, `select public.hh_set_plan('${WEEK_AFTER}', $1)`, [JSON.stringify({ d6c: { ref: '99', label: 'Sarmale' } })]);
+  await ins(WEEK_AFTER, new Date(Date.now() - 1000).toISOString());
+  s = await state(db, AN, WEEK_AFTER);
   assert.equal(s.polls[0].winner, null);
   assert.equal(s.slots.find(x => x.slot === 'd6c').recipe_ref, '99', 'no votes: Saturday unchanged');
 });
@@ -370,7 +381,7 @@ test('vote: tie goes to the earlier candidate; no votes leaves Saturday as it wa
 test('a member who leaves loses their open vote, cook duty and absence marks', async () => {
   const db = await freshDb();
   await family(db);
-  const W = '2026-12-14';
+  const W = WEEK;
   await db.query(`insert into public.household_polls (household_id, week, candidates, labels, closes_at, created_by)
       select household_id, $1, array['7','40'], array['A','B'], now() + interval '1 hour', $2 from public.household_members where user_id = $2`, [W, MI]);
   await as(db, AN, `select public.hh_vote($1, '7')`, [W]);
@@ -407,8 +418,8 @@ test('expired Premium: the household stays readable, changes stop, nothing is lo
   const s = await state(db, AN);
   assert.equal(s.household.active, false);
   assert.equal(s.list.length, 1);
-  for (const sql of [`select public.hh_list_add('x', null, null)`, `select public.hh_set_plan('2026-12-14', '{}')`,
-    `select public.hh_vote('2026-12-14', '1')`, `select public.hh_list_clear_checked()`]) {
+  for (const sql of [`select public.hh_list_add('x', null, null)`, `select public.hh_set_plan('${WEEK}', '{}')`,
+    `select public.hh_vote('${WEEK}', '1')`, `select public.hh_list_clear_checked()`]) {
     await assert.rejects(as(db, AN, sql), hhErr('premium_needed'), sql);
   }
   await assert.rejects(as(db, MI, `select public.hh_invite(null, $1, 7)`, [h('b')]), hhErr('premium_needed'));
