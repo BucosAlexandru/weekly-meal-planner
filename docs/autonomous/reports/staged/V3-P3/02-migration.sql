@@ -155,11 +155,16 @@ begin
 end $$;
 
 -- Ending by the professional: only an open collaboration (a closed one holds
--- only the client's data now; the client decides about it).
+-- only the client's data now; the client decides about it). A collaboration
+-- already 60 days past due is recorded as closed FIRST, so it is refused even
+-- if no payment has recorded the closure yet (review 22.12.2026).
 create or replace function public.pc_end(p_link uuid) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
+declare me text;
 begin
   if auth.uid() is null then perform public.pc_fail('not_signed_in'); end if;
+  select email into me from auth.users where id = auth.uid();
+  perform public.pc_settle_lapsed(me);
   -- allowed even when the professional's Pro has lapsed: ending never needs a payment
   delete from public.pro_links where id = p_link and pro_id = auth.uid() and client_id is not null and closed_at is null;
   if not found then perform public.pc_fail('not_found'); end if;
@@ -383,8 +388,10 @@ begin
         'label', l.label, 'email', l.email, 'requested', to_jsonb(l.requested), 'invited_at', l.created_at,
         'expires_at', case when l.accepted_at is null then l.expires_at end, 'accepted_at', l.accepted_at,
         'state', public.pc_link_state(l)->>'state', 'closed_at', public.pc_link_state(l)->'closed_at',
-        'consents_now', coalesce((select jsonb_agg(c.category order by c.category) from public.pro_link_consents c
-                                    where c.link_id = l.id and c.withdrawn_at is null), '[]'::jsonb),
+        -- a closed collaboration no longer shows the client's current consents to the professional
+        'consents_now', case when public.pc_link_state(l)->>'state' = 'closed' then null
+                        else coalesce((select jsonb_agg(c.category order by c.category) from public.pro_link_consents c
+                                    where c.link_id = l.id and c.withdrawn_at is null), '[]'::jsonb) end,
         'plans', coalesce((select jsonb_agg(jsonb_build_object('week', p.week, 'published_at', p.published_at) order by p.week)
                              from public.pro_plans p where p.link_id = l.id), '[]'::jsonb)
       ) order by l.created_at, l.id) from public.pro_links l where l.pro_id = auth.uid()), '[]'::jsonb));

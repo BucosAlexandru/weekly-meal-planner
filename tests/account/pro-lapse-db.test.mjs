@@ -278,3 +278,46 @@ test('after a closure only a NEW invitation, accepted by the client, starts a ne
   const again = await one(db, MA, `select public.pc_invite('radu@example.org', 'Radu', $1::text[], $2, 7) id`, [['feedback'], h('d')]).catch(e => e);
   assert.ok(again instanceof Error && /pc:already_client/.test(again.message));
 });
+
+// ── independent review, 22.12.2026 ─────────────────────────────────────────
+test('a collaboration 60 days past due cannot be deleted by the professional, even before any payment recorded the closure', async () => {
+  const { db, MA, RA, link, week } = await setup();
+  await setPaidUntil(db, 'maria@example.org', Date.now() - 61 * DAY);      // the trigger settled under the OLD rows: nothing recorded yet
+  assert.equal((await db.query(`select closed_at from public.pro_links where id = $1`, [link])).rows[0].closed_at, null, 'precondition: not recorded');
+  const before = await counts(db, link);
+  await assert.rejects(as(db, MA, `select public.pc_end($1::uuid)`, [link]), pcErr('not_found'));
+  assert.deepEqual(await counts(db, link), before, 'the client\'s plans, marks, consents and log are all kept');
+  // (the refusal rolls its transaction back, so the closure stays computed; the next payment records it)
+  assert.equal((await stateOf(db, RA, week, link)).state, 'closed');
+  await newPayment(db, 'maria@example.org', Date.now() + 30 * DAY);
+  assert.equal((await db.query(`select closed_reason from public.pro_links where id = $1`, [link])).rows[0].closed_reason, 'pro_lapsed');
+  await assert.rejects(as(db, MA, `select public.pc_end($1::uuid)`, [link]), pcErr('not_found'), 'still refused once recorded and paid again');
+  assert.deepEqual(await counts(db, link), before);
+  // a suspended (not yet closed) collaboration may still be ended by the professional
+  const s = await setup();
+  await setPaidUntil(s.db, 'maria@example.org', Date.now() - 10 * DAY);
+  await as(s.db, s.MA, `select public.pc_end($1::uuid)`, [s.link]);
+  assert.equal((await mine(s.db, s.RA, s.week)).pros.length, 0);
+});
+
+test('after the closure the professional\'s export no longer shows the client\'s current consents', async () => {
+  const { db, MA } = await setup();
+  const open = (await exportOf(db, MA)).as_professional.find(x => x.state === 'active');
+  assert.deepEqual(open.consents_now, [...CATS].sort());
+  await setPaidUntil(db, 'maria@example.org', Date.now() - 61 * DAY);
+  const closed = (await exportOf(db, MA)).as_professional[0];
+  assert.equal(closed.state, 'closed');
+  assert.equal(closed.consents_now, null);
+});
+
+test('the rollback refuses to reopen recorded closures unless the operator confirms', async () => {
+  const { db, link } = await setup();
+  await setPaidUntil(db, 'maria@example.org', Date.now() - 61 * DAY);
+  await newPayment(db, 'maria@example.org', Date.now() + 30 * DAY);   // the payment records the closure
+  await assert.rejects(db.exec(P3_ROLLBACK), /V3-P3 rollback refused: 1 closed/);
+  await db.exec('rollback');                                          // the script's own transaction is aborted, as in the SQL editor
+  assert.equal((await db.query(`select count(*)::int n from pg_trigger where tgname = 'tokens_pro_settle'`)).rows[0].n, 1, 'nothing was changed');
+  assert.ok((await db.query(`select closed_at from public.pro_links where id = $1`, [link])).rows[0].closed_at);
+  await db.exec(`set mp.p3_rollback_reopen = 'yes'; ${P3_ROLLBACK}`);
+  assert.equal((await db.query(`select count(*)::int n from information_schema.columns where table_name = 'pro_links' and column_name = 'closed_at'`)).rows[0].n, 0);
+});
