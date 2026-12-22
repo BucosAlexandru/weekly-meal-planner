@@ -230,10 +230,16 @@ test('without a purchase, answering before choosing is still refused (409 no_pro
 test('a Pro purchase row does not count as Premium, and vice versa', async () => {
   setFeatures('accounts,pro');
   const email = fresh();
-  tables.tokens.push({ id: nextId++, email, expires_at: null, tier: 'pro' });
   const tok = await signIn(email);
+  // V3-P3B: a Pro row counts for the account that owns it (tokens.user_id)
+  tables.tokens.push({ id: nextId++, email, expires_at: null, tier: 'pro', user_id: auth.users.get(email).id });
   const r = await call('GET', tok);
   assert.equal(r.body.premium.found, false); assert.equal(r.body.proAccess.active, true);
+  // a Pro row that only carries the same address grants nothing (D-PRO-9, 6A)
+  const other = fresh(); const tok2 = await signIn(other);
+  tables.tokens.push({ id: nextId++, email: other, expires_at: null, tier: 'pro' });
+  const r2 = await call('GET', tok2);
+  assert.equal(r2.body.proAccess.active, false); assert.equal(r2.body.premium.found, false);
 });
 
 test('validation: unknown fields, wrong types, markup and out-of-range values are refused', async () => {

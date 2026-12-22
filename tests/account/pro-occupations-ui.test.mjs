@@ -57,7 +57,7 @@ test('14 languages: every text present, same placeholders, every occupation, spe
   }
   // Latin-script languages must not carry another language's sentence untranslated
   for (const [k, row] of Object.entries(OCC_STRINGS)) if (row[0].split(' ').length > 5) assert.equal(new Set(row).size, 14, `${k}: the same sentence twice`);
-  const db = await proDb({ occupations: true });
+  const db = await proDb({ identity: true });
   for (const { code } of (await db.query('select code from public.pro_occupation_catalog')).rows) assert.ok(OCC_STRINGS[`o_${code}`], code);
   for (const { code } of (await db.query('select code from public.pro_specialization_catalog')).rows) assert.ok(OCC_STRINGS[`s_${code}`], code);
   for (const s of ['declared', 'pending', 'verified', 'rejected', 'suspended', 'expired']) assert.ok(OCC_STRINGS[`st_${s}`], s);
@@ -74,7 +74,7 @@ test('every error the API can answer has a text of its own', () => {
 
 // ── the professional ────────────────────────────────────────────────────────
 test('sign-up, evidence, review, notices: the professional’s and the owner’s screens against the real API', async () => {
-  const db = await proDb({ occupations: true });
+  const db = await proDb({ identity: true });
   local = supaLocal(db, { base: BASE });
   const p = await person('pro@example.org');
   p.ctl.openDialog(); await p.ctl.start('pro'); await settle();
@@ -143,7 +143,7 @@ test('sign-up, evidence, review, notices: the professional’s and the owner’s
 });
 
 test('review 1: choices kept through an error, double submit, a dialog reopened meanwhile, safe links, reopening only from suspended', async () => {
-  const db = await proDb({ occupations: true }); local = supaLocal(db, { base: BASE });
+  const db = await proDb({ identity: true }); local = supaLocal(db, { base: BASE });
   const p = await person('r1@example.org');
   p.ctl.openDialog(); await p.ctl.start('pro'); await settle();
   await p.ctl.save('o1', form({ occ: ['sports_coach'], country: 'RO' })); await settle();
@@ -234,7 +234,7 @@ test('the client: verified occupations on the card; a clear banner when the veri
 
 // ── found while testing on the Preview (21.12.2026) ─────────────────────────
 test('a refused profile is corrected: the verified occupation stays chosen, locked, and is not declared again', async () => {
-  const db = await proDb({ occupations: true });
+  const db = await proDb({ identity: true });
   local = supaLocal(db, { base: BASE });
   const p = await person('pro@example.org');
   p.ctl.openDialog(); await p.ctl.start('pro'); await settle();

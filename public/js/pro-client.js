@@ -103,7 +103,7 @@ function markForm(m, x, slot, mark) {
   const rec = [[true, 'mYes'], [false, 'mNo']].map(([v, k]) => `<label><input type="radio" name="pc-rec" value="${v}"${(f.recommend ?? mark?.recommend) === v ? ' checked' : ''}> ${esc(pdT(L, k))}</label>`).join('');
   return `<div class="pc-mark" role="group" aria-label="${esc(pdT(L, cooked ? 'mCooked' : 'mSkipped'))}"><b>${esc(pdT(L, cooked ? 'mCooked' : 'mSkipped'))}</b>`
     + (cooked ? `<fieldset><legend>${esc(pdT(L, 'mStars'))}</legend>${stars}</fieldset><fieldset><legend>${esc(pdT(L, 'mRecommend'))}</legend>${rec}</fieldset>` : '')
-    + `<label class="pd-f"><span>${esc(pdT(L, 'mNote', { name: x.pro?.full_name || '' }))}</span><textarea id="pc-note" maxlength="280" dir="auto" data-pc-keep>${esc(mark?.note || '')}</textarea></label><p class="d-small">${esc(occT(L, 'healthHint'))}</p>`
+    + `<label class="pd-f"><span>${esc(pdT(L, 'mNote', { name: proName(L, x) }))}</span><textarea id="pc-note" maxlength="280" dir="auto" data-pc-keep>${esc(mark?.note || '')}</textarea></label><p class="d-small">${esc(occT(L, 'healthHint'))}</p>`
     + `<div class="pd-acts">${btn(L, 'mark-save', 'mSave', { cls: 'p', attrs: ` data-id="${esc(x.id)}" data-slot="${slot}"`, disabled: !!m.ui?.busy })}${btn(L, 'mark-cancel', 'cancel')}</div></div>`;
 }
 
@@ -144,7 +144,7 @@ function planBox(m, x) {
   }).join('');
   return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}`
     + `<ol class="pd-days-list">${dayHtml}</ol><p class="pd-note">${esc(pdT(L, 'estimateNote'))}</p>`
-    + (shares ? '' : `<p class="d-small">${esc(pdT(L, 'mShareNote', { name: x.pro?.full_name || '' }))}</p>`) + `</div>`;
+    + (shares ? '' : `<p class="d-small">${esc(pdT(L, 'mShareNote', { name: proName(L, x) }))}</p>`) + `</div>`;
 }
 
 function logBox(m, x) {
@@ -156,9 +156,13 @@ function logBox(m, x) {
     : `<p class="pd-muted">${esc(pdT(L, 'logNone'))}</p>`}</div>`;
 }
 
+// D-PRO-9 4A: a collaboration whose professional deleted the account has no card any more
+const proGone = x => x.closed_reason === 'pro_deleted' || !x.pro;
+const proName = (L, x) => x.pro?.full_name || (proGone(x) ? occT(L, 'proGoneName') : '');
+
 function leaveBox(m, x) {
   const L = m.L;
-  const name = x.pro?.full_name || '';
+  const name = proName(L, x);
   const confirm = m.ui?.confirm === `leave-${x.id}`
     ? `<div class="pd-confirm" role="alertdialog" aria-labelledby="pc-leave-q-${esc(x.id)}"><p id="pc-leave-q-${esc(x.id)}">${esc(pdT(L, 'leaveConfirm', { name }))}</p>${btn(L, 'leave', 'endYes', { cls: 'p danger', attrs: ` data-id="${esc(x.id)}" data-sure="1"` })}${btn(L, 'confirm-cancel', 'cancel')}</div>`
     : btn(L, 'leave', 'endAsk', { cls: 'o danger', attrs: ` data-id="${esc(x.id)}"` });
@@ -169,6 +173,7 @@ function leaveBox(m, x) {
 // D-PRO-9: the professional's Pro access ended (suspended up to 60 days, then closed)
 function suspended(L, p, x) {
   const box = (t, txt) => `<div class="pc-susp" role="status"><b>${esc(t)}</b><p>${esc(txt)}</p></div>`;
+  if (x.closed_reason === 'pro_deleted') return box(occT(L, 'proGoneTitle'), occT(L, 'proGoneText', { date: fmtDate(x.closed_at, L) }));
   if (x.state === 'closed') return box(occT(L, 'lapseClosedTitle'), occT(L, 'lapseClosedText', { name: p.full_name || '', date: fmtDate(x.closed_at, L) }));
   if (x.state === 'suspended') return box(occT(L, 'suspTitle'), occT(L, 'lapseSuspText', { name: p.full_name || '', date: fmtDate(x.closes_at, L) }));
   return p.still_verified === false
@@ -178,9 +183,9 @@ function suspended(L, p, x) {
 function proSection(m, x) {
   const L = m.L;
   const p = x.pro || {};
-  return `<section class="d-sec pd-sec pc-pro" id="pc-pro-${esc(x.id)}" aria-labelledby="pc-pro-h-${esc(x.id)}"><div class="d-sh"><span class="ic" aria-hidden="true">${trainerView(p) ? '🏋️' : '🥗'}</span><h2 id="pc-pro-h-${esc(x.id)}" dir="auto">${esc([p.full_name, practiceLabel(L, p)].filter(Boolean).join(' · '))}</h2></div>`
+  return `<section class="d-sec pd-sec pc-pro" id="pc-pro-${esc(x.id)}" aria-labelledby="pc-pro-h-${esc(x.id)}"><div class="d-sh"><span class="ic" aria-hidden="true">${trainerView(p) ? '🏋️' : '🥗'}</span><h2 id="pc-pro-h-${esc(x.id)}" dir="auto">${esc(proGone(x) ? proName(L, x) : [p.full_name, practiceLabel(L, p)].filter(Boolean).join(' · '))}</h2></div>`
     + suspended(L, p, x)
-    + `<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, x)}</div><div class="pd-card-side"><div class="pd-box">${proCardHtml(L, p)}${trainerView(p) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : ''}</div>`
+    + `<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, x)}</div><div class="pd-card-side"><div class="pd-box">${proGone(x) ? `<p class="pd-muted">${esc(occT(L, 'proGoneName'))}</p>` : proCardHtml(L, p)}${trainerView(p) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : ''}</div>`
     + `${consentsBox(m, x)}${setBox(m, x)}${logBox(m, x)}${leaveBox(m, x)}</div></div></section>`;
 }
 

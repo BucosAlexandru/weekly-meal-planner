@@ -43,7 +43,7 @@ const ok = r => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.
 const refused = (r, status, error) => assert.deepEqual([r.status, r.body?.error], [status, error]);
 
 async function setup() {
-  const db = await proDb({ occupations: true });
+  const db = await proDb({ identity: true });   // the target schema: V3-P2 + V3-P3 + V3-P3B
   local = supaLocal(db, { base: BASE });
   created = [];
   return { db, owner: (await local.login('owner@example.org')).access_token };
@@ -81,7 +81,7 @@ async function verifiedPro(db, owner, email, code, tier, right) {
   ok(await acc(t, { action: 'submit_pro' }));
   ok(await admin(owner, { action: 'verify', user_id: await userId(db, email) }));
   ok(await approveOcc(owner, email, code, tier, right));
-  await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, null, 'pro')`, [email]);
+  await db.query(`insert into public.tokens (email, expires_at, tier, user_id) values ($1, null, 'pro', $2)`, [email, await userId(db, email)]);
   return t;
 }
 
@@ -495,7 +495,9 @@ test('tiers stay separate: Pro never unlocks Premium, Premium never opens the pr
   // a paid Premium token on an unpaid professional opens nothing
   await db.query(`update public.tokens set tier = 'premium' where email = 'ana@example.org'`);
   const b = ok(await acc(t));
-  assert.deepEqual([b.proAccess.active, b.next.screen], [false, 'pro-pay']);
+  // V3-P3B: the switch keeps an ENDED Pro row of her account (the 60 days of
+  // D-PRO-9 stay), so she is asked to renew, not to buy a first time
+  assert.deepEqual([b.proAccess.active, b.premium.active, b.next.screen], [false, true, 'pro-renew']);   // Premium is paid, the professional side stays shut
   refused(await clients(t, undefined, { view: 'home', week: weekOf(new Date()) }), 403, 'pro_inactive');
 });
 

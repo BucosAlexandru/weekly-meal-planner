@@ -59,12 +59,14 @@ export async function syncDb({ household = false } = {}) {
  * test server. Storage gets a one-table stand-in (V3-F2 creates a bucket row).
  * `occupations`: also V3-P2 (several verified occupations per professional).
  * `lapse`: also V3-P2 + V3-P3 (D-PRO-9: collaborations when Pro access ends).
+ * `identity`: also V3-P3B (Pro access owned by the account; a deleted professional's
+ * collaborations close instead of taking the client's data with them).
  */
-export async function proDb({ occupations = false, lapse = false } = {}) {
+export async function proDb({ occupations = false, lapse = false, identity = false } = {}) {
   const db = new PGlite();
   await db.exec(STUB);
   await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
-  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations || lapse ? ['V3-P2'] : []), ...(lapse ? ['V3-P3'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations || lapse || identity ? ['V3-P2'] : []), ...(lapse || identity ? ['V3-P3'] : []), ...(identity ? ['V3-P3B'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
   return db;
 }
 
@@ -88,7 +90,12 @@ export async function addPro(db, email, { profession = 'dietitian', name = 'Mari
         [id, `${id}/${crypto.randomUUID()}.pdf`]);
     }
   });
-  if (paidUntil !== null) await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, $2, 'pro')`, [email, paidUntil === 0 ? null : paidUntil]);
+  if (paidUntil !== null) {
+    // V3-P3B: Pro access belongs to the account (tokens.user_id), as the webhook writes it
+    const owner = (await db.query(`select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tokens' and column_name = 'user_id'`)).rows.length;
+    if (owner) await db.query(`insert into public.tokens (email, expires_at, tier, user_id) values ($1, $2, 'pro', $3)`, [email, paidUntil === 0 ? null : paidUntil, id]);
+    else await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, $2, 'pro')`, [email, paidUntil === 0 ? null : paidUntil]);
+  }
   return id;
 }
 

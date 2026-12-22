@@ -44,6 +44,7 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import Stripe from 'stripe';
 import { checkRateLimit } from './_lib/rateLimiter.js';
+import { featureOn } from './_lib/features.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, NO_SESSION);
@@ -181,14 +182,21 @@ async function documentPaths(user) {
 // Best effort: the deletion that matters (tokens, events) is already done; a
 // leftover temporary auth user must not turn that into an error for the user.
 async function removeAuthUser(user) {
-  if (!user?.id) return;
+  if (!user?.id) return true;
   try {
     const { error } = await supabase.auth.admin.deleteUser(user.id);
-    if (error) console.warn('[delete-my-data] auth user cleanup failed:', error.message);
+    if (error) { console.warn('[delete-my-data] auth user cleanup failed:', error.message); return false; }
+    return true;
   } catch (e) {
     console.warn('[delete-my-data] auth user cleanup failed:', e?.message);
+    return false;
   }
 }
+
+// V3-P3B (D-PRO-9 6A): with Pro on, a row that only carries this address but
+// belongs to ANOTHER account (a Pro who used to have it) is not the caller's:
+// never cancelled, deleted or counted for them.
+const notOthers = (q, user) => featureOn('pro') ? q.or(`user_id.is.null,user_id.eq.${user.id}`) : q;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -226,11 +234,24 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'invalid_code' });
     }
 
-    const { data: rows, error } = await supabase.from('tokens').select('expires_at, subscription_status, stripe_subscription_id, stripe_customer_id').eq('email', email);
+    const COLS = 'email, expires_at, subscription_status, stripe_subscription_id, stripe_customer_id';
+    const { data: byEmail, error } = await notOthers(supabase.from('tokens').select(COLS).eq('email', email), user);
     if (error) {
       console.error('[delete-my-data] lookup error:', error.message);
       return res.status(500).json({ error: 'database_error' });
     }
+    // V3-P3B: a Pro row belongs to the account (tokens.user_id) and may carry
+    // an earlier address of it; it is this person's too (cancelled, deleted).
+    let owned = [];
+    if (featureOn('pro')) {
+      const { data, error: oErr } = await supabase.from('tokens').select(COLS).eq('user_id', user.id);
+      if (oErr) {
+        console.error('[delete-my-data] lookup error:', oErr.message);
+        return res.status(500).json({ error: 'database_error' });
+      }
+      owned = (data || []).filter(r => r.email !== email);   // the others are already in byEmail (same filter)
+    }
+    const rows = [...(byEmail || []), ...owned];
     const active = !!(rows?.length && (isActive(rows) || mayStillCharge(rows)));
     if (active && body.cancelSubscription !== true) {
       // V3: the Auth user may be a real account (profile, consents, Pro data,
@@ -278,7 +299,8 @@ export default async function handler(req, res) {
     }
 
     if (rows?.length) {
-      const { error: delError } = await supabase.from('tokens').delete().eq('email', email);
+      let { error: delError } = await notOthers(supabase.from('tokens').delete().eq('email', email), user);
+      if (!delError && owned.length) ({ error: delError } = await supabase.from('tokens').delete().eq('user_id', user.id));
       if (delError) {
         console.error('[delete-my-data] tokens delete error:', delError.message);
         return failAfter(500, 'database_error');
@@ -299,7 +321,15 @@ export default async function handler(req, res) {
       if (e2) console.warn('[delete-my-data] anon events cleanup failed:', e2.message);
     }
 
-    await removeAuthUser(user);
+    // V3-P3B (4A): deleting a real account is what closes a professional's
+    // collaborations and revokes every permission (database trigger on
+    // auth.users). If it fails, say so: the request is repeated, never
+    // reported as done with the collaborations still open.
+    const accountGone = await hasAccount(user) ? await removeAuthUser(user) : (await removeAuthUser(user), true);
+    if (!accountGone) {
+      await logAttempt(email, 'account_delete_failed');
+      return failAfter(503, 'deletion_unavailable');
+    }
     await logAttempt(email, rows?.length ? 'deleted' : 'no_data');
     // Same answer whether or not there was data (no account probing); the
     // flag is set only for the requester who confirmed the cancellation.

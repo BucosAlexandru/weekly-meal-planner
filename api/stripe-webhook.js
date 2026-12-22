@@ -182,17 +182,59 @@ function rowFor(sub, access) {
 //   already terminal (canceled / incomplete_expired).
 //   A live write of the same subscription never shortens a later expiry
 //   (a slow delivery that read the old period around a renewal).
-function targetFilter(subId, live, expiresAt, tier) {
+// owner: undefined = not a Pro write with the Pro feature on (no user_id column
+// involved); null = a Pro write without an owner; a uuid = that account.
+function targetFilter(subId, live, expiresAt, tier, owner) {
   if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;
   // (a provisional row, written while Stripe was unreachable, may be corrected down)
   const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional)` : '';
+  // V3-P3B: a Pro purchase never extends or takes over a row of ANOTHER account;
+  // one without an owner touches only rows without an owner (review 22.12.2026)
+  const mine = owner ? `,or(user_id.is.null,user_id.eq.${owner})` : owner === null ? ',user_id.is.null' : '';
   return [
-    'stripe_subscription_id.is.null',
+    mine ? `and(stripe_subscription_id.is.null${mine})` : 'stripe_subscription_id.is.null',
     `and(stripe_subscription_id.eq.${subId},or(subscription_status.is.null,subscription_status.not.in.(${TERMINAL.join(',')}))${notShorter})`,
-    // a released row is taken over only by a subscription of the same tier
-    `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')})${tier ? `,tier.eq.${tier}` : ''})`,
+    // a released row is taken over only by a subscription of the same tier (and owner)
+    `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')})${tier ? `,tier.eq.${tier}` : ''}${mine})`,
   ].join(',');
 }
+
+// V3-P3B (owner, 22.12.2026, D-PRO-9 point 6A): a Pro row belongs to an
+// ACCOUNT (tokens.user_id), never to an email address. The owner comes from
+// the Pro checkout's server-set metadata (api/pro-checkout.js: the signed-in,
+// verified professional who started it), checked against a Pro profile; a
+// subscription without it (made in the Stripe dashboard) gets the owner the
+// same Stripe customer's Pro rows already have, if exactly one. Otherwise
+// none: the row grants no Pro until it is linked. The database refuses to
+// move an owner to another account (pc:pro_owner_fixed), so the owner is never
+// part of an UPDATE body: claimOwner only fills it where it is still empty.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function proOwner(customerId, ...metaIds) {
+  for (const id of metaIds) {
+    if (typeof id !== 'string' || !UUID_RE.test(id)) continue;
+    const { data, error } = await supabase.from('profiles').select('user_id').eq('user_id', id.toLowerCase()).eq('kind', 'pro').limit(1);
+    if (error) throw new Error('profiles lookup failed: ' + error.message);   // 500 → Stripe retries
+    if (data?.length) return id.toLowerCase();
+  }
+  if (!customerId) return null;
+  const { data, error } = await supabase.from('tokens').select('user_id')
+    .eq('stripe_customer_id', customerId).eq('tier', 'pro').not('user_id', 'is', null);
+  if (error) throw new Error('tokens owner lookup failed: ' + error.message);
+  const owners = [...new Set((data || []).map(r => r.user_id).filter(Boolean))];
+  return owners.length === 1 ? owners[0] : null;
+}
+async function claimOwner(customerId, subId, owner) {
+  if (!owner || !customerId || !subId) return;
+  const { error } = await supabase.from('tokens').update({ user_id: owner })
+    .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId).eq('tier', 'pro').is('user_id', null);
+  if (error) throw new Error('tokens owner update failed: ' + error.message);
+}
+const ownerFor = (row, customerId, ...metaIds) =>
+  row.tier === 'pro' && featureOn('pro') ? proOwner(customerId, ...metaIds) : Promise.resolve(undefined);
+// A row merged BY EMAIL (hand-made, not linked to Stripe yet) is never one an
+// account owns, nor a Pro row (e.g. the ended Pro row a Pro -> Premium switch
+// leaves behind): a payment under that address must not inherit either.
+const unownedNonPro = q => featureOn('pro') ? q.is('user_id', null).or('tier.is.null,tier.neq.pro') : q;
 
 // Insert a new row for this customer/subscription. Plain insert (no reliance on
 // a UNIQUE constraint on stripe_customer_id, which the repo cannot prove); if
@@ -207,11 +249,12 @@ async function insertRow(row) {
 async function syncSubscription(sub, readAt) {
   const access = accessFor(sub);
   const row = rowFor(sub, access);
+  const owner = await ownerFor(row, sub.customer, sub.metadata?.user_id);
   const { data: updated, error } = await guardedUpdate(r => supabase
     .from('tokens')
     .update(r)
     .eq('stripe_customer_id', sub.customer)
-    .or(targetFilter(sub.id, access.live, access.expiresAt, row.tier))
+    .or(targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner))
     .select('id'), row, readAt);
   if (error) throw new Error('tokens update failed: ' + error.message);
 
@@ -237,8 +280,9 @@ async function syncSubscription(sub, readAt) {
       if (!isMissing(e)) throw e;
       return access;
     }
-    await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, expires_at: row.expires_at ?? Date.now() }, readAt);
+    await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, readAt);
   }
+  await claimOwner(sub.customer, sub.id, owner);
   return access;
 }
 
@@ -308,9 +352,9 @@ export default async function handler(req, res) {
           if (!existing?.length) {
             let merged = false;
             if (email) {
-              const { data: byEmail } = await supabase.from('tokens')
+              const { data: byEmail } = await unownedNonPro(supabase.from('tokens')
                 .update({ stripe_customer_id: customerId, ...linkRow })
-                .eq('email', email).is('stripe_customer_id', null).select('id');
+                .eq('email', email).is('stripe_customer_id', null)).select('id');
               merged = !!(byEmail?.length);
             }
             if (!merged) await insertRow({ stripe_customer_id: customerId, ...linkRow });
@@ -342,13 +386,14 @@ export default async function handler(req, res) {
           }
           const access = accessFor(sub);
           const row = { email, ...rowFor(sub, access) };
+          const owner = await ownerFor(row, customerId, session.metadata?.user_id, sub.metadata?.user_id);
           status    = sub.status;
           expiresAt = row.expires_at ?? null;
           // Same targeting as the subscription events: a live purchase links an
           // unlinked / ended row; an ended subscription (late or duplicate
           // delivery) only touches its own row and never resurrects it.
           const { data: existing, error: upErr } = await guardedUpdate(r => supabase.from('tokens').update(r)
-            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt, row.tier)).select('id'), row, readAt);
+            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt, row.tier, owner)).select('id'), row, readAt);
           if (upErr) throw new Error('tokens update failed: ' + upErr.message);
 
           if (!existing?.length) {
@@ -356,20 +401,21 @@ export default async function handler(req, res) {
             let merged = false;
             // (never for Pro: a hand-made Premium row must not become a Pro one)
             if (email && access.live && row.tier !== 'pro') {
-              const { data: byEmail } = await guardedUpdate(r => supabase.from('tokens')
+              const { data: byEmail } = await guardedUpdate(r => unownedNonPro(supabase.from('tokens')
                 .update({ stripe_customer_id: customerId, ...r })
-                .eq('email', email).is('stripe_customer_id', null).select('id'), row, readAt);
+                .eq('email', email).is('stripe_customer_id', null)).select('id'), row, readAt);
               merged = !!(byEmail?.length);
             }
             if (!merged && !TERMINAL.includes(sub.status)) {
               const { data: own } = await supabase.from('tokens').select('id')
                 .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
               if (!own?.length) {
-                await guardedInsert({ stripe_customer_id: customerId, ...row,
+                await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
                   expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) }, readAt);
               }
             }
           }
+          await claimOwner(customerId, subId, owner);
         }
         if (customerId) console.log(`checkout.session.completed → email_hash=${(hashEmail(email) || '').slice(0, 12)}, expires_at=${expiresAt}, status=${status}`);
 
