@@ -68,7 +68,7 @@ function consentsBox(m, x) {
       // V3-P2: one occupation stopped while another still counts (the full stop has its own banner)
       const off = on && x.pro?.still_verified !== false && Array.isArray(x.pro?.allows) && !x.pro.allows.includes(c);
       return `<li><b>${esc(pdT(L, `cat_${c}`))}: ${esc(pdT(L, on ? 'yes' : 'no'))}</b><p>${esc(pdT(L, `desc_${c}`))}</p>${off ? `<p class="pc-off">${esc(occT(L, 'catStopped'))}</p>` : ''}`
-        + btn(L, 'consent', on ? 'withdraw' : 'give', { cls: on ? 'o danger' : 'o', attrs: ` data-id="${esc(x.id)}" data-cat="${c}" data-on="${on ? 1 : 0}"`, disabled: !!m.ui?.busy }) + `</li>`;
+        + (!on && x.state === 'closed' ? '' : btn(L, 'consent', on ? 'withdraw' : 'give', { cls: on ? 'o danger' : 'o', attrs: ` data-id="${esc(x.id)}" data-cat="${c}" data-on="${on ? 1 : 0}"`, disabled: !!m.ui?.busy })) + `</li>`;
     }).join('')
     + `<li><b>${esc(pdT(L, 'cat_weight'))}: ${esc(pdT(L, 'later'))}</b></li></ul></div>`;
 }
@@ -130,7 +130,7 @@ function planBox(m, x) {
       if (!meal) return `<li class="pd-meal"><span class="pd-ml">${esc(pdT(L, mealOf(slot)))}</span><span class="pd-mn pd-muted">${esc(pdT(L, 'emptySlot'))}</span></li>`;
       const nm = mealName(meal, m.corpus, L);
       const mk = marks.get(slot);
-      const can = markable(week, slot, now);
+      const can = x.state !== 'closed' && markable(week, slot, now);   // a closed collaboration takes no new marks (removing one still works)
       const done = mk ? `<span class="pc-done">✓ ${esc(pdT(L, mk.status === 'cooked' ? 'mCooked' : 'mSkipped'))}${mk.stars ? ` · ${'★'.repeat(mk.stars)}` : ''}</span>` : '';
       const actions = !can ? '' : mk
         ? btn(L, 'mark-open', 'swap', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="${mk.status}"` }) + btn(L, 'unmark', 'mClear', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}"`, disabled: !!m.ui?.busy })
@@ -166,7 +166,11 @@ function leaveBox(m, x) {
 }
 
 /** V3-P2 (A13): the professional's verification does not hold now: say what that means. */
-function suspended(L, p) {
+// D-PRO-9: the professional's Pro access ended (suspended up to 60 days, then closed)
+function suspended(L, p, x) {
+  const box = (t, txt) => `<div class="pc-susp" role="status"><b>${esc(t)}</b><p>${esc(txt)}</p></div>`;
+  if (x.state === 'closed') return box(occT(L, 'lapseClosedTitle'), occT(L, 'lapseClosedText', { name: p.full_name || '', date: fmtDate(x.closed_at, L) }));
+  if (x.state === 'suspended') return box(occT(L, 'suspTitle'), occT(L, 'lapseSuspText', { name: p.full_name || '', date: fmtDate(x.closes_at, L) }));
   return p.still_verified === false
     ? `<div class="pc-susp" role="status"><b>${esc(occT(L, 'suspTitle'))}</b><p>${esc(occT(L, 'suspText', { name: p.full_name || '' }))}</p></div>` : '';
 }
@@ -175,7 +179,7 @@ function proSection(m, x) {
   const L = m.L;
   const p = x.pro || {};
   return `<section class="d-sec pd-sec pc-pro" id="pc-pro-${esc(x.id)}" aria-labelledby="pc-pro-h-${esc(x.id)}"><div class="d-sh"><span class="ic" aria-hidden="true">${trainerView(p) ? '🏋️' : '🥗'}</span><h2 id="pc-pro-h-${esc(x.id)}" dir="auto">${esc([p.full_name, practiceLabel(L, p)].filter(Boolean).join(' · '))}</h2></div>`
-    + suspended(L, p)
+    + suspended(L, p, x)
     + `<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, x)}</div><div class="pd-card-side"><div class="pd-box">${proCardHtml(L, p)}${trainerView(p) ? `<p class="pd-note">${esc(pdT(L, 'trainerLimit'))}</p>` : ''}</div>`
     + `${consentsBox(m, x)}${setBox(m, x)}${logBox(m, x)}${leaveBox(m, x)}</div></div></section>`;
 }

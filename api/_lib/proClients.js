@@ -106,6 +106,9 @@ export function planRead(query = {}) {
   if (view === 'home') return { fn: 'pc_home', args: { p_week: week(query.week) } };
   if (view === 'client') return { fn: 'pc_client', args: { p_link: uuid(query.id), p_week: week(query.week) } };
   if (view === 'mine') return { fn: 'pc_mine', args: { p_week: week(query.week) } };
+  // D-PRO-9: a professional whose Pro ended: until when it was paid, when the
+  // suspended collaborations close, how many are suspended / closed (no client data)
+  if (view === 'lapse') return { fn: 'pc_pro_lapse', args: {} };
   throw new Invalid('invalid_view');
 }
 
@@ -116,7 +119,7 @@ const STATUS = {
   not_pro: 403, pro_not_verified: 403, pro_inactive: 403, consent_missing: 403, category_not_allowed: 403, invite_other_email: 403, invite_self: 403,
   not_found: 404, invite_unknown: 404,
   invite_expired: 410, invite_used: 410,
-  already_client: 409, too_many_clients: 409, too_many_pros: 409, plan_empty: 409, pro_unavailable: 409, too_early: 409, too_late: 409,
+  already_client: 409, link_closed: 409, too_many_clients: 409, too_many_pros: 409, plan_empty: 409, pro_unavailable: 409, too_early: 409, too_late: 409,
 };
 
 /** A PostgREST / database error → { status, error } safe to show. */
