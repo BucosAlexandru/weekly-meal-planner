@@ -62,6 +62,18 @@ export function supaLocal(db, { base = 'http://127.0.0.1:9', serviceKey = 'offli
     const where = [];
     for (const [k, raw] of u.searchParams) {
       if (['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k)) continue;
+      if (k === 'or') {   // a flat or=(col.op.value,…) — what the API sends (no nesting)
+        const parts = [];
+        for (const item of raw.replace(/^\(|\)$/g, '').split(',')) {
+          const [c, op, ...r] = item.split('.'); const v = r.join('.');
+          if (!types.has(c)) return json(400, { code: '42703', message: `column ${c} does not exist` });
+          if (OPS[op]) parts.push(`${ident(c)} ${OPS[op]} ${bind(v, types.get(c))}`);
+          else if (op === 'is' && v === 'null') parts.push(`${ident(c)} is null`);
+          else throw new Error('fake PostgREST: or filter ' + raw);
+        }
+        where.push(`(${parts.join(' or ')})`);
+        continue;
+      }
       if (!types.has(k)) return json(400, { code: '42703', message: `column ${k} does not exist` });
       const [op, ...r] = raw.split('.'); const v = r.join('.');
       if (OPS[op]) where.push(`${ident(k)} ${OPS[op]} ${bind(v, types.get(k))}`);

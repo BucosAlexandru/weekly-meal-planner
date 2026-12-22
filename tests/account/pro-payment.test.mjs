@@ -107,7 +107,7 @@ test('webhook: a released Pro row is never taken over by a Premium subscription 
   assert.doesNotMatch(pu.query, /tier\.eq\.pro\b/);
   const pro = await event('customer.subscription.updated', sub('sub_pro3', 'cus_pro', PRO));
   const qu = pro.find(x => x.method === 'PATCH' && x.table === 'tokens' && takeover(x.query));
-  assert.match(qu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.pro\)/);
+  assert.match(qu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.pro,user_id\.is\.null\)/);   // V3-P3B: no owner known here → only ownerless rows
 });
 
 test('webhook: a plan switch on the same subscription rewrites the tier (Pro → Premium)', async () => {
@@ -122,6 +122,97 @@ test('webhook: a Pro checkout never takes over a hand-made Premium row by email'
   assert.equal(w.some(x => x.method === 'PATCH' && /stripe_customer_id=is\.null/.test(x.query)), false, 'no merge into a row without a Stripe customer');
   assert.equal(w.find(x => x.method === 'POST' && x.table === 'tokens')?.body.tier, 'pro');
 });
+
+// ── V3-P3B (owner, 22.12.2026, D-PRO-9 6A): a Pro row belongs to an account ──
+const MA_ID = '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b', PREM_ID = '0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d';
+const ownerWrites = w => w.filter(x => x.table === 'tokens' && x.body && 'user_id' in x.body);
+const withSub = (s, meta) => ({ ...s, metadata: meta });
+async function withProfiles(fn) {
+  const was = db.profiles, wasT = db.tokens;
+  db.profiles = [{ user_id: MA_ID, kind: 'pro' }, { user_id: PREM_ID, kind: 'premium' }];
+  try { return await fn(); } finally { db.profiles = was; db.tokens = wasT; }
+}
+
+test('webhook 6A: the owner comes only from the Pro checkout metadata of a Pro account, never from an address', () => withProfiles(async () => {
+  db.tokens = [];
+  const w = await event('customer.subscription.created', withSub(sub('sub_own1', 'cus_pro', PRO), { tier: 'pro', user_id: MA_ID }));
+  const main = w.filter(x => x.method === 'PATCH' && x.table === 'tokens' && !/user_id=is\.null/.test(x.query));
+  for (const x of main) assert.equal('user_id' in x.body, false, 'the owner is never part of the main update');
+  assert.match(main[0].query, new RegExp(`user_id\\.eq\\.${MA_ID}`), 'never extends or takes over a row of another account');
+  assert.equal(w.find(x => x.method === 'POST' && x.table === 'tokens').body.user_id, MA_ID);
+  const claim = w.find(x => x.method === 'PATCH' && /user_id=is\.null/.test(x.query));
+  assert.deepEqual(claim.body, { user_id: MA_ID }); assert.match(claim.query, /stripe_subscription_id=eq\.sub_own1/); assert.match(claim.query, /tier=eq\.pro/);
+}));
+
+test('webhook 6A: metadata naming a Premium account, junk, or an injection attempt gives no owner', () => withProfiles(async () => {
+  db.tokens = [];
+  for (const id of [PREM_ID, 'u-pro', `${MA_ID},user_id.is.null`, `x),or(id.gt.0`, 42, null]) {
+    const w = await event('customer.subscription.created', withSub(sub('sub_own2', 'cus_pro', PRO), { tier: 'pro', user_id: id }));
+    assert.deepEqual(ownerWrites(w), [], String(id));
+    assert.equal(w.some(x => /user_id\.eq\./.test(x.query)), false, String(id));
+  }
+}));
+
+test('webhook 6A: a Premium subscription never gets an owner, even with Pro metadata', () => withProfiles(async () => {
+  db.tokens = [];
+  const w = await event('customer.subscription.created', withSub(sub('sub_own3', 'cus_prem', PREMIUM), { tier: 'pro', user_id: MA_ID }));
+  assert.deepEqual(ownerWrites(w), []);
+}));
+
+test('webhook 6A: without metadata, the owner the same Stripe customer already has (exactly one), else none', () => withProfiles(async () => {
+  db.tokens = [{ stripe_customer_id: 'cus_pro', tier: 'pro', user_id: MA_ID }];
+  let w = await event('customer.subscription.created', sub('sub_own4', 'cus_pro', PRO));
+  assert.equal(w.find(x => x.method === 'POST' && x.table === 'tokens').body.user_id, MA_ID);
+  db.tokens.push({ stripe_customer_id: 'cus_pro', tier: 'pro', user_id: PREM_ID });
+  w = await event('customer.subscription.created', sub('sub_own5', 'cus_pro', PRO));
+  assert.deepEqual(ownerWrites(w), [], 'two accounts on one customer: nobody is guessed');
+  db.tokens = [{ stripe_customer_id: 'cus_pro', tier: 'premium', user_id: MA_ID }];
+  w = await event('customer.subscription.created', sub('sub_own6', 'cus_pro', PRO));
+  assert.deepEqual(ownerWrites(w), [], 'a Premium row names no Pro owner');
+}));
+
+test('webhook 7: a repeated or late delivery writes the same thing and never moves an owner', () => withProfiles(async () => {
+  db.tokens = [];
+  const s = withSub(sub('sub_own7', 'cus_pro', PRO), { tier: 'pro', user_id: MA_ID });
+  const a = await event('customer.subscription.updated', s);
+  const b = await event('customer.subscription.updated', s);
+  assert.deepEqual(b.map(x => [x.method, x.query, x.body]), a.map(x => [x.method, x.query, x.body]), 'idempotent');
+  // late: Stripe now says canceled → the row ends now; the owner is only ever filled where empty
+  const late = await event('customer.subscription.deleted', { ...s, status: 'canceled' });
+  for (const x of late.filter(x => x.method === 'PATCH' && !/user_id=is\.null/.test(x.query))) {
+    assert.equal('user_id' in x.body, false);
+    assert.ok(x.body.expires_at <= Date.now(), 'an ended subscription grants nothing');
+  }
+  for (const x of ownerWrites(late)) assert.ok(x.method === 'POST' || /user_id=is\.null/.test(x.query), 'only an empty owner is filled');
+}));
+
+test('webhook 6A (review 22.12.2026): a Pro write without an owner touches only rows without one', () => withProfiles(async () => {
+  db.tokens = [];
+  const w = await event('customer.subscription.updated', sub('sub_own9', 'cus_none', PRO));
+  const q = w.find(x => x.method === 'PATCH' && x.table === 'tokens').query;
+  assert.match(q, /and\(stripe_subscription_id\.is\.null,user_id\.is\.null\)/);
+  assert.match(q, /tier\.eq\.pro,user_id\.is\.null\)/, 'a released row of an account is not taken over by an ownerless subscription');
+}));
+
+test('webhook 6A (review 22.12.2026): the merge by email never takes a row an account owns, nor a Pro row', async () => {
+  for (const [subId, extra] of [['sub_prem9', {}], [null, {}]]) {
+    if (subId) st.subs.set(subId, sub(subId, 'cus_prem', PREMIUM));
+    const w = await event('checkout.session.completed', { id: 'cs_m' + subId, object: 'checkout.session', customer: 'cus_prem', subscription: subId,
+      customer_email: 'family@example.org', payment_status: 'paid', ...extra });
+    const merge = w.find(x => x.method === 'PATCH' && /stripe_customer_id=is\.null/.test(x.query));
+    assert.ok(merge, `merge attempted (${subId || 'one-time'})`);
+    assert.match(merge.query, /user_id=is\.null/); assert.match(merge.query, /or=\(tier\.is\.null,tier\.neq\.pro\)/);
+  }
+});
+
+test('webhook 6A: checkout.session.completed takes the owner from the session metadata', () => withProfiles(async () => {
+  db.tokens = [];
+  st.subs.set('sub_own8', sub('sub_own8', 'cus_pro', PRO));
+  const w = await event('checkout.session.completed', { id: 'cs_own', object: 'checkout.session', customer: 'cus_pro', subscription: 'sub_own8',
+    customer_email: 'dietolog@example.org', payment_status: 'paid', metadata: { tier: 'pro', user_id: MA_ID } });
+  assert.equal(w.find(x => x.method === 'POST' && x.table === 'tokens')?.body.user_id, MA_ID);
+  assert.ok(w.some(x => x.method === 'PATCH' && /user_id=is\.null/.test(x.query) && x.body.user_id === MA_ID));
+}));
 
 test('webhook: with STRIPE_PRICE_PRO unset nothing is ever Pro', () => {
   assert.equal(isProPrice(PRO, {}), false);
@@ -206,8 +297,11 @@ test('Pro checkout: an active Pro subscription is not sold twice; a Premium row 
   setPro('verified');
   db.tokens = [{ email: 'dietolog@example.org', expires_at: Date.now() + 864e5, tier: 'premium' }];
   assert.equal((await proCheckout().call('at_pro')).statusCode, 200);
+  // V3-P3B: a Pro row with this address but no owner (or another owner) is not hers
   db.tokens.push({ email: 'dietolog@example.org', expires_at: Date.now() + 864e5, tier: 'pro' });
-  assert.equal((await proCheckout().call('at_pro')).body.error, 'already_active');
+  assert.equal((await proCheckout().call('at_pro')).statusCode, 200);
+  db.tokens.push({ email: 'someone@else.org', expires_at: Date.now() + 864e5, tier: 'pro', user_id: 'u-pro' });
+  assert.equal((await proCheckout().call('at_pro')).body.error, 'already_active', 'her own Pro row, whatever address it carries');
   db.tokens = [];
 });
 

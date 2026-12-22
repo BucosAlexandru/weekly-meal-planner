@@ -166,13 +166,21 @@ async function sessionUser(token) {
 }
 
 // No .single() on tokens: an email may have several rows (renewals, two tiers).
-async function accessByTier(email) {
-  const { data, error } = await service().from('tokens').select('expires_at, tier').eq('email', email).order('expires_at', { ascending: false });
+// Premium: the household's rows, by the verified email (as before).
+// Pro (V3-P3B, owner 22.12.2026, D-PRO-9 6A): only the rows OWNED by this
+// account (tokens.user_id), never rows that merely carry the same address.
+async function accessByTier(user) {
+  const { data, error } = await service().from('tokens').select('expires_at, tier').eq('email', user.email).order('expires_at', { ascending: false });
   if (error) throw Object.assign(new Error('tokens lookup failed'), { status: 503 });
-  const rows = data || [];
+  let proRows = [];
+  if (featureOn('pro')) {
+    const { data: own, error: oErr } = await service().from('tokens').select('expires_at, tier').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
+    if (oErr) throw Object.assign(new Error('tokens lookup failed'), { status: 503 });
+    proRows = own || [];
+  }
   return {
-    premium: accessFromRows(rows.filter(r => (r.tier || 'premium') === 'premium')),
-    pro: accessFromRows(rows.filter(r => r.tier === 'pro')),
+    premium: accessFromRows((data || []).filter(r => (r.tier || 'premium') === 'premium')),
+    pro: accessFromRows(proRows),
   };
 }
 
@@ -186,7 +194,7 @@ async function loadAccount(db, user) {
     // who verified is internal (the administrator's email): never in an answer or an export
     if (data) { const { verified_by, ...own } = data; pro = own; }
   }
-  const access = await accessByTier(user.email);
+  const access = await accessByTier(user);
   const proEnabled = featureOn('pro');
   // V3-P2: what a verified professional may use now ([] = no verified occupation)
   const occEnabled = featureOn('occupations');
@@ -362,7 +370,13 @@ export default async function handler(req, res) {
           pick(db.from('consents').select('kind, text_version, granted_at, withdrawn_at').eq('user_id', user.id).order('granted_at'), 'consents'),
           pick(db.from('subscriptions').select('tier, linked_at').eq('user_id', user.id), 'subscriptions'),
           pick(db.from('pro_documents').select('original_name, mime, size_bytes, created_at').eq('user_id', user.id).order('created_at'), 'documents'),
-          pick(svc.from('tokens').select('tier, subscription_status, expires_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at').eq('email', user.email).order('expires_at', { ascending: false }), 'purchases'),
+          // V3-P3B: this account's purchases: by address (not another account's), plus its own Pro rows under an earlier address
+          featureOn('pro')
+            ? Promise.all([
+                pick(svc.from('tokens').select('tier, subscription_status, expires_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at, email').eq('email', user.email).or(`user_id.is.null,user_id.eq.${user.id}`), 'purchases'),
+                pick(svc.from('tokens').select('tier, subscription_status, expires_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at, email').eq('user_id', user.id).neq('email', user.email), 'purchases'),
+              ]).then(([a, b]) => [...a, ...b].map(({ email, ...r }) => r).sort((x, y) => (y.expires_at ?? Infinity) - (x.expires_at ?? Infinity)))
+            : pick(svc.from('tokens').select('tier, subscription_status, expires_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at').eq('email', user.email).order('expires_at', { ascending: false }), 'purchases'),
           pick(svc.from('pro_reviews').select('action, reason, created_at').eq('user_id', user.id).order('created_at'), 'reviews'),
           // V3-D3: the planner data synced with the account (missing tables = sync never installed)
           pick(db.from('sync_plan').select('slots, saved_at, updated_at').eq('user_id', user.id), 'sync plan'),

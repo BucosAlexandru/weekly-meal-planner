@@ -73,8 +73,9 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
       // V3-P2: nobody pays before at least one occupation is verified and usable
       if (featureOn('occupations', env) && !(await loadAllows(service(), user.id)).length) return res.status(403).json({ error: 'occupations_not_verified' });
 
-      // No .single() on tokens: several rows per email are normal.
-      const { data: rows, error: tErr } = await service().from('tokens').select('expires_at, tier').eq('email', email).order('expires_at', { ascending: false });
+      // No .single() on tokens: several rows per account are normal. V3-P3B:
+      // Pro rows are this ACCOUNT's (tokens.user_id), not the address's.
+      const { data: rows, error: tErr } = await service().from('tokens').select('expires_at, tier').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
       if (tErr) return res.status(503).json({ error: 'unavailable' });
       if (accessFromRows((rows || []).filter(r => r.tier === 'pro')).active) return res.status(409).json({ error: 'already_active' });
 

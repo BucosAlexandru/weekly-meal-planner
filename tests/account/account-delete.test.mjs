@@ -35,6 +35,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname === '/auth/v1/user') { const e = auth.sessions.get((h.get('authorization') || '').replace(/^Bearer /, '')); return e ? json(200, { ...user(e), aud: 'authenticated' }) : json(401, {}); }
   const del = /^\/auth\/v1\/admin\/users\/(.+)$/.exec(u.pathname);
   if (del && method === 'DELETE') {
+    if (fail.authDelete) return json(500, { code: 'unexpected_failure', msg: 'auth down' });
     order.push('auth.deleteUser'); auth.deleted.push(del[1]);
     for (const t of ['profiles', 'professional_profiles', 'pro_documents', 'consents', 'subscriptions', 'pro_reviews']) db[t] = db[t].filter(r => r.user_id !== del[1]); // ON DELETE CASCADE
     return json(200, {});
@@ -61,7 +62,9 @@ globalThis.fetch = async (url, init = {}) => {
     if (v.startsWith('neq.')) return String(r[k]) !== v.slice(4);
     if (v.startsWith('in.(')) return v.slice(4, -1).split(',').includes(String(r[k]));
     if (v.startsWith('not.is.null')) return r[k] != null;
-    return true; // or=() filters: not needed for these tests
+    const own = /^\(user_id\.is\.null,user_id\.eq\.([0-9a-f-]+)\)$/.exec(v);
+    if (k === 'or' && own) return r.user_id == null || r.user_id === own[1];   // V3-P3B: not another account's row
+    return true; // other or=() filters: not needed for these tests
   });
   if (method === 'GET') { const out = rows.filter(match); return (h.get('accept') || '').includes('vnd.pgrst.object') ? (out.length ? json(200, out[0]) : json(406, {})) : json(200, out); }
   if (method === 'POST') { rows.push(...[].concat(body)); return json(201, []); }
@@ -113,6 +116,48 @@ test('Pro account, no active subscription: files deleted FIRST, then data, then 
   assert.equal(db.profiles.length + db.pro_documents.length + db.tokens.length, 0);
 });
 
+// V3-P3B (D-PRO-9, 6A): a Pro row belongs to the account (tokens.user_id) and
+// may still carry an earlier address of it: it counts and goes with the account.
+test('Pro rows owned by the account under an earlier address: an active one blocks, an ended one is deleted', async () => {
+  reset();
+  const email = fresh(); const u = user(email);
+  db.profiles.push({ user_id: u.id, kind: 'pro' });
+  db.tokens.push({ email: 'old-address@example.org', user_id: u.id, tier: 'pro', expires_at: Date.now() + 30 * 864e5 },
+                 { email: 'someone@else.org', tier: 'pro', expires_at: Date.now() + 30 * 864e5 });
+  let r = await deleteAccount(email);
+  assert.equal(r.statusCode, 409); assert.equal(r.body.error, 'active_subscription');
+  assert.equal(auth.deleted.includes(u.id), false);
+  db.tokens[0].expires_at = Date.now() - 864e5;
+  r = await deleteAccount(email);
+  assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+  assert.deepEqual(db.tokens.map(t => t.email), ['someone@else.org'], 'her rows gone, nobody else\'s touched');
+  assert.ok(auth.deleted.includes(u.id));
+});
+
+test('review 22.12.2026: another account\'s Pro row under my address is not mine: not counted, not deleted', async () => {
+  reset();
+  const email = fresh(); const u = user(email);
+  db.profiles.push({ user_id: u.id, kind: 'premium' });
+  const otherPro = crypto.randomUUID();
+  db.tokens.push({ email, user_id: otherPro, tier: 'pro', expires_at: Date.now() + 30 * 864e5, stripe_customer_id: 'cus_other', stripe_subscription_id: 'sub_other' },
+                 { email, tier: 'premium', expires_at: Date.now() - 864e5 });
+  const r = await deleteAccount(email);
+  assert.equal(r.statusCode, 200, 'the other account\'s active Pro does not block (and is never cancelled: no Stripe call needed)');
+  assert.deepEqual(db.tokens.map(t => t.user_id), [otherPro], 'only my rows deleted');
+});
+
+test('review 22.12.2026: the account itself could not be deleted → 503, never "deleted" (the professional\'s collaborations would stay open)', async () => {
+  reset();
+  const email = fresh(); const u = user(email);
+  db.profiles.push({ user_id: u.id, kind: 'pro' });
+  fail.authDelete = true;
+  const r = await deleteAccount(email);
+  assert.equal(r.statusCode, 503); assert.equal(r.body.error, 'deletion_unavailable');
+  assert.equal(auth.deleted.includes(u.id), false);
+  fail.authDelete = false;
+  assert.equal((await deleteAccount(email)).statusCode, 200, 'repeating it works');
+});
+
 test('Storage down: 503 and NOTHING deleted (the request can simply be repeated)', async () => {
   reset();
   const email = fresh(); const u = user(email);
@@ -149,7 +194,8 @@ test('export: everything of THIS account, nothing of anyone else, no internal id
   db.professional_profiles.push({ user_id: u.id, status: 'verified', profession: 'dietitian', full_name: 'Ana Pop' });
   db.consents.push({ user_id: u.id, kind: 'terms', text_version: '2026-12', granted_at: '2026-12-12' }, { user_id: other.id, kind: 'terms' });
   db.pro_documents.push({ user_id: u.id, original_name: 'atestat.pdf', mime: 'application/pdf', size_bytes: 10, created_at: '2026-12-12' });
-  db.tokens.push({ email, tier: 'pro', expires_at: 1 }, { email: 'someone@else.org', tier: 'premium', expires_at: 2 });
+  db.tokens.push({ email, tier: 'pro', expires_at: 1 }, { email: 'someone@else.org', tier: 'premium', expires_at: 2 },
+    { email, tier: 'pro', expires_at: 3, user_id: other.id });   // V3-P3B: another account's Pro row under this address is not in the export
   db.pro_reviews.push({ user_id: u.id, action: 'verify', reason: null, created_at: '2026-12-12' });
   db.sync_plan.push({ user_id: u.id, slots: { d1l: { en: 'Sarmale' } }, saved_at: 1, updated_at: '2026-12-13' }, { user_id: other.id, slots: { d1l: { en: 'OtherPlan' } } });
   db.sync_weeks.push({ user_id: u.id, week: '2026-12-07', slots: {}, removed: false }, { user_id: u.id, week: '2026-11-30', slots: {}, removed: true });
