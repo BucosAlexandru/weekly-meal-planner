@@ -231,7 +231,11 @@ test('isolation: another professional and another client see nothing; the state 
 
 test('concurrency: renewal, consent changes and leaving at the same moment end in one consistent state', async () => {
   // PGlite runs one transaction at a time, so this proves the outcome of every
-  // interleaving it schedules, not real parallel locking (that is checked on TEST).
+  // interleaving it schedules, not real parallel locking. On PostgreSQL the two
+  // serialise on the link row: pc_consent takes it FOR UPDATE and the payment's
+  // trigger (pc_settle_lapsed) UPDATEs it; either order ends closed, because a
+  // link 60 days past due is computed as closed before the closure is recorded.
+  // NOT run as a parallel test on Supabase TEST.
   for (const order of [0, 1, 2]) {
     const { db, MA, RA, link, week } = await setup();
     await setPaidUntil(db, 'maria@example.org', Date.now() - 61 * DAY);
