@@ -5,6 +5,7 @@ Decizia proprietarului (24.12.2026): „Da, 30 de zile”.
 ## Regula
 
 - Cât timp Stripe reîncearcă o plată Pro eșuată (`past_due` / `unpaid`), webhook-ul scrie `tokens.paid_until` = sfârșitul ultimei perioade plătite (V3-P3C).
+- Limita se aplică doar cât timp Stripe raportează plata restantă (`past_due` / `unpaid`). O perioadă de probă (`trialing`) are și ea `paid_until`, dar nu e limitată (review 24.12.2026).
 - Accesul Pro al rândului se termină acum la `least(expires_at, paid_until + 30 de zile)`, indiferent de setările de reîncercare din Stripe.
 - Colaborările: suspendate din ziua 30, închise în ziua 60 după ultima perioadă plătită (regula D-PRO-9 rămâne neschimbată).
 - Dacă plata se recuperează, webhook-ul scrie `paid_until = null` și accesul revine imediat.
@@ -31,9 +32,12 @@ Ordinea dintre migrare și cod nu contează: fiecare parte aplică singură acee
 
 Rollback: `04-rollback.sql`, generat de `build.mjs`. Înregistrează întâi închiderile deja scadente, apoi readuce V3-P3C.
 
+Precheck-ul numără și rândurile cu plată restantă fără `paid_until` (`pro_owing_without_paid_end`): acolo limita nu se poate aplica, așa că valoarea așteptată este 0.
+
 ## Teste
 
-- `tests/account/pro-pastdue-cap-db.test.mjs`: 10 teste pe PostgreSQL (PGlite). 7 pică fără migrare.
+- `tests/account/pro-pastdue-cap-db.test.mjs`: 11 teste pe PostgreSQL (PGlite). 7 din primele 10 pică fără migrare.
+- `tests/account/account-api.test.mjs`: pagina de cont aplică limita; perioada de probă nu e limitată.
 - `tests/account/pro-payment.test.mjs`: 2 teste noi pentru checkout și `accessFromRows`, care pică pe codul vechi.
-- `scripts/mutation-p3d.mjs`: 12/12 mutanți prinși.
+- `scripts/mutation-p3d.mjs`: 15/15 mutanți prinși.
 - `npm test`: toate suitele trec.

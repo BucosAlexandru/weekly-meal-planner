@@ -100,13 +100,22 @@ test('paid up rows, lifetime rows and seconds are unaffected / read as before', 
   const { db, MA } = await setup();
   await webhookWrites(db, MA, { subscription_status: 'active', expires_at: Date.now() + 200 * DAY, paid_until: null });
   assert.equal(await paid(db, MA), true, 'no payment outstanding: up to expires_at');
-  await webhookWrites(db, MA, { expires_at: Math.floor((Date.now() + 20 * DAY) / 1000), paid_until: Math.floor((Date.now() - 31 * DAY) / 1000) });
+  await webhookWrites(db, MA, { subscription_status: 'past_due', expires_at: Math.floor((Date.now() + 20 * DAY) / 1000), paid_until: Math.floor((Date.now() - 31 * DAY) / 1000) });
   assert.equal(await paid(db, MA), false, 'seconds: capped as ms');
   await webhookWrites(db, MA, { paid_until: Math.floor((Date.now() - 10 * DAY) / 1000) });
   // the earliest paid end is kept (V3-P3C), so it stays capped
   assert.equal(await paid(db, MA), false);
   await as(db, 'service', `insert into public.tokens (email, user_id, expires_at, paid_until, tier) values ('maria@example.org', $1, null, $2, 'pro')`, [MA, Date.now() - 90 * DAY]);
   assert.equal(await paid(db, MA), true, 'a lifetime row is never capped');
+});
+
+test('a trial carries paid_until (nothing paid yet) but is not capped: only past_due / unpaid are', async () => {
+  const { db, MA, RA, link, week } = await setup();
+  await webhookWrites(db, MA, { subscription_status: 'trialing', expires_at: Date.now() + 20 * DAY, paid_until: Date.now() - 40 * DAY });
+  assert.equal(await paid(db, MA), true);
+  assert.equal((await stateOf(db, RA, week, link)).state, 'active');
+  await webhookWrites(db, MA, { subscription_status: 'unpaid' });
+  assert.equal(await paid(db, MA), false, 'unpaid is capped too');
 });
 
 test('the cap never extends access: expires_at earlier than paid_until + 30 days wins', async () => {

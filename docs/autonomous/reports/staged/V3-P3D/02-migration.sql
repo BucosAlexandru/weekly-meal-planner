@@ -4,6 +4,11 @@
 -- first; production only after a separate approval. Idempotent and atomic.
 -- Rollback: 04-rollback.sql.
 --
+-- Applies only while Stripe reports the payment outstanding (subscription_status
+-- past_due / unpaid): the webhook also writes paid_until during a trial (the
+-- trial start, nothing paid yet, for the 60 days of D-PRO-9), and a trial is
+-- not an unpaid renewal (review 24.12.2026).
+--
 -- Until now a Pro row gave access while expires_at was in the future, also
 -- while Stripe was retrying an unpaid renewal (past_due / unpaid): how long
 -- that lasted depended only on the Stripe retry settings. Now the access of a
@@ -37,11 +42,12 @@ language sql stable security definer set search_path = public, pg_temp as $$
   with r as (
     select case when t.expires_at < 1000000000000 then t.expires_at * 1000 else t.expires_at end as e,
            case when t.paid_until is null then null when t.paid_until < 1000000000000 then t.paid_until * 1000 else t.paid_until end as p,
-           t.expires_at is null as lifetime
+           t.expires_at is null as lifetime,
+           t.subscription_status in ('past_due', 'unpaid') as owing
       from public.tokens t
      where p_user is not null and t.user_id = p_user and t.tier = 'pro')
   select case when bool_or(lifetime) then 'infinity'::timestamptz
-              else max(least(to_timestamp(e / 1000.0), coalesce(to_timestamp(p / 1000.0) + public.pc_pastdue_cap(), to_timestamp(e / 1000.0)))) end
+              else max(least(to_timestamp(e / 1000.0), coalesce(to_timestamp(case when owing then p end / 1000.0) + public.pc_pastdue_cap(), to_timestamp(e / 1000.0)))) end
     from r
 $$;
 
@@ -52,12 +58,13 @@ language sql stable security definer set search_path = public, pg_temp as $$
   with r as (
     select case when t.expires_at < 1000000000000 then t.expires_at * 1000 else t.expires_at end as e,
            case when t.paid_until is null then null when t.paid_until < 1000000000000 then t.paid_until * 1000 else t.paid_until end as p,
-           t.expires_at is null as lifetime
+           t.expires_at is null as lifetime,
+           t.subscription_status in ('past_due', 'unpaid') as owing
       from public.tokens t
      where p_user is not null and t.user_id = p_user and t.tier = 'pro')
   select case when bool_or(lifetime) then 'infinity'::timestamptz
               else greatest(to_timestamp(max(least(e, coalesce(p, e))) / 1000.0) + public.pc_lapse_grace(),
-                            max(least(to_timestamp(e / 1000.0), coalesce(to_timestamp(p / 1000.0) + public.pc_pastdue_cap(), to_timestamp(e / 1000.0))))) end
+                            max(least(to_timestamp(e / 1000.0), coalesce(to_timestamp(case when owing then p end / 1000.0) + public.pc_pastdue_cap(), to_timestamp(e / 1000.0))))) end
     from r
 $$;
 

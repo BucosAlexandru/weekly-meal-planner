@@ -337,14 +337,16 @@ test('V3-P3D: accessFromRows caps a Pro row with a payment outstanding at paid_u
   const { accessFromRows, PRO_PASTDUE_CAP_MS } = await import('../../api/_lib/verifiedIdentity.js');
   const D = 864e5, P = Date.now() - 31 * D, E = Date.now() + 20 * D;
   assert.equal(PRO_PASTDUE_CAP_MS, 30 * D);
-  assert.deepEqual(accessFromRows([{ tier: 'pro', expires_at: E, paid_until: P }]), { active: false, found: true, until: P + 30 * D });
-  assert.equal(accessFromRows([{ tier: 'pro', expires_at: E, paid_until: Date.now() - 29 * D }]).active, true);
-  assert.equal(accessFromRows([{ tier: 'pro', expires_at: Math.floor(E / 1000), paid_until: Math.floor(P / 1000) }]).active, false, 'seconds');
-  assert.equal(accessFromRows([{ tier: 'pro', expires_at: E, paid_until: null }]).active, true, 'paid up');
+  assert.deepEqual(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: P }]), { active: false, found: true, until: P + 30 * D });
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: Date.now() - 29 * D }]).active, true);
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: Math.floor(E / 1000), paid_until: Math.floor(P / 1000) }]).active, false, 'seconds');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: null }]).active, true, 'paid up');
   const X = Date.now() - D;
-  assert.equal(accessFromRows([{ tier: 'pro', expires_at: X, paid_until: Date.now() - 5 * D }]).until, X, 'the cap never extends the access');
-  assert.equal(accessFromRows([{ tier: 'premium', expires_at: E, paid_until: P }]).active, true, 'Premium: not capped');
-  assert.equal(accessFromRows([{ tier: 'pro', expires_at: null, paid_until: P }]).active, true, 'lifetime');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: X, paid_until: Date.now() - 5 * D }]).until, X, 'the cap never extends the access');
+  assert.equal(accessFromRows([{ tier: 'premium', subscription_status: 'past_due', expires_at: E, paid_until: P }]).active, true, 'Premium: not capped');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: null, paid_until: P }]).active, true, 'lifetime');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'trialing', expires_at: E, paid_until: P }]).active, true, 'a trial is not capped');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'unpaid', expires_at: E, paid_until: P }]).active, false, 'unpaid is');
 });
 
 test('Pro checkout: missing or malformed STRIPE_PRICE_PRO → 503, Stripe never called', async () => {

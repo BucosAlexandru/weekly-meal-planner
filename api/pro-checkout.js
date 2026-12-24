@@ -18,8 +18,7 @@
 // The Stripe client is lazy and injectable for offline tests (createProCheckout).
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { bearerToken, accessFromRows } from './_lib/verifiedIdentity.js';
-const toMsTs = v => { const n = Number(v); return n < 1e12 ? n * 1000 : n; };
+import { bearerToken, accessFromRows, toMs } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { trustedOrigin } from './create-checkout-session.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
@@ -84,7 +83,7 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
       // V3-P3D: past the 30-day cap the access is off, but Stripe may still be
       // retrying the old subscription. A second subscription would charge twice
       // once that invoice is paid: the outstanding invoice is paid instead (portal).
-      if (own.some(r => ['past_due', 'unpaid'].includes(r.subscription_status) && r.expires_at && toMsTs(r.expires_at) > Date.now())) {
+      if (own.some(r => ['past_due', 'unpaid'].includes(r.subscription_status) && r.expires_at && toMs(r.expires_at) > Date.now())) {
         return res.status(409).json({ error: 'payment_outstanding' });
       }
 

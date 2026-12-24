@@ -70,9 +70,12 @@ export function premiumRowsOnly(rows) {
 // V3-P3D (owner 24.12.2026, "Da, 30 de zile"): a Pro row with a payment
 // outstanding (paid_until set by the webhook while Stripe retries) gives access
 // at most 30 days past its paid end, whatever the Stripe retry settings. The
-// same cap as public.pc_pastdue_cap() in the database. Premium rows: unchanged.
+// same cap as public.pc_pastdue_cap() in the database. Only while Stripe says
+// the payment is outstanding (past_due / unpaid): a trial also carries
+// paid_until and is not capped. Premium rows: unchanged.
 export const PRO_PASTDUE_CAP_MS = 30 * 864e5;
-const toMs = v => { const n = Number(v); return n < 1e12 ? n * 1000 : n; };
+const OWING = new Set(['past_due', 'unpaid']);
+export const toMs = v => { const n = Number(v); return n < 1e12 ? n * 1000 : n; };
 
 export function accessFromRows(rows) {
   if (!rows || rows.length === 0) return { active: false, found: false, until: null };
@@ -80,7 +83,7 @@ export function accessFromRows(rows) {
   for (const row of rows) {
     if (!row.expires_at) return { active: true, found: true, until: null };
     let exp = toMs(row.expires_at);
-    if (row.tier === 'pro' && row.paid_until != null && Number.isFinite(Number(row.paid_until))) exp = Math.min(exp, toMs(row.paid_until) + PRO_PASTDUE_CAP_MS);
+    if (row.tier === 'pro' && OWING.has(row.subscription_status) && row.paid_until != null && Number.isFinite(Number(row.paid_until))) exp = Math.min(exp, toMs(row.paid_until) + PRO_PASTDUE_CAP_MS);
     if (maxExpiry === null || exp > maxExpiry) maxExpiry = exp;
   }
   return { active: maxExpiry > Date.now(), found: true, until: maxExpiry };
