@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Preços – Gratuito vs Premium | Meal-Planner.ro</title>
-  <meta name="description" content="Compare os planos Gratuito e Premium. PDFs ilimitados, 701 receitas de 53 países, menu com orçamento — apenas €3/mês." />
+  <title>Preços – Gratuito, Premium e Pro | Meal-Planner.ro</title>
+  <meta name="description" content="Compara Gratuito e Premium (3 €/mês: PDF completo, menu com orçamento, casa). O Pro, para profissionais verificados, é uma subscrição separada." />
   <link rel="canonical" href="https://meal-planner.ro/pt/precos/" />
   <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro/en/pricing/" />
   <link rel="alternate" hreflang="ro" href="https://meal-planner.ro/ro/premium/" />
@@ -24,8 +24,8 @@
 
   <!-- OG -->
   <meta property="og:type"        content="website" />
-  <meta property="og:title"       content="Preços – Gratuito vs Premium | Meal-Planner.ro" />
-  <meta property="og:description" content="Compare os planos Gratuito e Premium. PDFs ilimitados, 701 receitas de 53 países, menu com orçamento — apenas €3/mês." />
+  <meta property="og:title"       content="Preços – Gratuito, Premium e Pro | Meal-Planner.ro" />
+  <meta property="og:description" content="Compara Gratuito e Premium (3 €/mês: PDF completo, menu com orçamento, casa). O Pro, para profissionais verificados, é uma subscrição separada." />
   <meta property="og:url"         content="https://meal-planner.ro/pt/precos/" />
   <meta property="og:image"       content="https://meal-planner.ro/images/cover2.jpg" />
 
@@ -93,6 +93,72 @@
       }
     ]
   }
+  </script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "pt",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "O que inclui o plano Gratuito?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Acesso completo ao planejador de 7 dias, lista de compras automática, 701 receitas em 14 idiomas e uma pré-visualização PDF gratuita (2 de 7 dias)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O que o Premium adiciona?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Um PDF com o seu plano completo de 7 dias, menu semanal com orçamento, acesso a todas as 701 receitas de 53 países e novas receitas regularmente — tudo ilimitado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como funciona a cobrança?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "€3/mês, cobrado via Stripe. Você pode cancelar a qualquer momento pelo portal do cliente."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como entro na conta depois de pagar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Na página inicial, em «A tua conta», escreve o e-mail usado no pagamento e recebes um código de 6 dígitos. Não precisas de palavra-passe e o Premium aparece automaticamente na conta."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Está disponível no meu idioma?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim — em 14 idiomas: português, inglês, romeno, espanhol, francês, alemão, russo, árabe, chinês, japonês, hindi, turco, italiano e coreano."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O que é a casa?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Com o Premium crias uma casa e convidas quem vive contigo através de um link. Entram com uma conta gratuita, veem o plano comum, assinalam a lista de compras e votam no jantar de sábado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O que é o Pro e inclui o Premium?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O Pro é a subscrição separada para profissionais verificados de nutrição, desporto e bem-estar que trabalham com clientes. Não inclui o Premium. Os detalhes estão na página do Pro."
+      }
+    }
+  ]
+}
   </script>
 
   <!-- Pricing-page styles now live in /css/content.css under
@@ -163,6 +229,9 @@
             <li>✅ Tudo no Gratuito, mais:</li>
             <li>✅ PDF completo de 7 dias</li>
             <li>✅ Menu semanal com orçamento</li>
+            <li>✅ Conta com código por e-mail, sem palavra-passe</li>
+            <li>✅ Plano e histórico em todos os dispositivos</li>
+            <li>✅ Casa: lista partilhada e votação do jantar</li>
             <li>✅ 701 receitas de 53 países</li>
             <li>✅ Novas receitas regularmente</li>
             <li>✅ Acesso ilimitado, a qualquer momento</li>
@@ -196,13 +265,7 @@
     <div class="access-mini">
       <p><i class="bi bi-gem"></i> <strong>Já tem uma assinatura?</strong></p>
       <div class="access-mini-form">
-        <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" aria-label="Email" />
-        <!-- P1 trust fix (real-payment finding F5): the Activate link jumps to
-             the homepage access card, which used to arrive with an EMPTY email
-             field — whatever the user typed here was silently lost. Stash it in
-             mp:lastEmail so restorePremiumFromHint() verifies it on arrival. -->
-        <a href="/pt/#access-card" class="btn btn-verify"
-           onclick="try{var v=document.getElementById('emailInput').value.trim();if(v)localStorage.setItem('mp:lastEmail',v);}catch(e){}">Ativar →</a>
+        <a href="/pt/#access-card" class="btn btn-verify">A tua conta →</a>
       </div>
     </div>
 
@@ -223,12 +286,20 @@
           <dd>€3/mês, cobrado via Stripe. Você pode cancelar a qualquer momento pelo portal do cliente.</dd>
         </div>
         <div class="faq-item">
-          <dt>Como ativo após o pagamento?</dt>
-          <dd>Volte à página principal e insira seu email na seção "Já assinante?". Seu status premium será verificado instantaneamente.</dd>
+          <dt>Como entro na conta depois de pagar?</dt>
+          <dd>Na página inicial, em «A tua conta», escreve o e-mail usado no pagamento e recebes um código de 6 dígitos. Não precisas de palavra-passe e o Premium aparece automaticamente na conta.</dd>
         </div>
         <div class="faq-item">
           <dt>Está disponível no meu idioma?</dt>
           <dd>Sim — em 14 idiomas: português, inglês, romeno, espanhol, francês, alemão, russo, árabe, chinês, japonês, hindi, turco, italiano e coreano.</dd>
+        </div>
+        <div class="faq-item">
+          <dt>O que é a casa?</dt>
+          <dd>Com o Premium crias uma casa e convidas quem vive contigo através de um link. Entram com uma conta gratuita, veem o plano comum, assinalam a lista de compras e votam no jantar de sábado.</dd>
+        </div>
+        <div class="faq-item">
+          <dt>O que é o Pro e inclui o Premium?</dt>
+          <dd>O Pro é a subscrição separada para profissionais verificados de nutrição, desporto e bem-estar que trabalham com clientes. Não inclui o Premium. Os detalhes estão na página do Pro.</dd>
         </div>
       </dl>
     </div>

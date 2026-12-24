@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>料金プラン – 無料 vs プレミアム | Meal-Planner.ro</title>
-  <meta name="description" content="無料プランとプレミアムプランを比較。無制限PDF、70カ国以上から701のレシピ、週次予算メニュー — わずか€3/月。" />
+  <title>料金 – 無料・Premium・Pro | Meal-Planner.ro</title>
+  <meta name="description" content="無料と Premium（月額 3 €：完全版 PDF、予算メニュー、家族）を比較。確認済みの専門家向け Pro は別プランです。" />
   <link rel="canonical" href="https://meal-planner.ro/ja/pricing/" />
   <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro/en/pricing/" />
   <link rel="alternate" hreflang="ro" href="https://meal-planner.ro/ro/premium/" />
@@ -24,8 +24,8 @@
 
   <!-- OG -->
   <meta property="og:type"        content="website" />
-  <meta property="og:title"       content="料金プラン – 無料 vs プレミアム | Meal-Planner.ro" />
-  <meta property="og:description" content="無料プランとプレミアムプランを比較。無制限PDF、70カ国以上から701のレシピ、週次予算メニュー — わずか€3/月。" />
+  <meta property="og:title"       content="料金 – 無料・Premium・Pro | Meal-Planner.ro" />
+  <meta property="og:description" content="無料と Premium（月額 3 €：完全版 PDF、予算メニュー、家族）を比較。確認済みの専門家向け Pro は別プランです。" />
   <meta property="og:url"         content="https://meal-planner.ro/ja/pricing/" />
   <meta property="og:image"       content="https://meal-planner.ro/images/cover2.jpg" />
 
@@ -93,6 +93,72 @@
       }
     ]
   }
+  </script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ja",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "無料プランには何が含まれますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "7日間プランナー、自動買い物リスト、14言語の701レシピ、無料PDFプレビュー（7日中2日）への完全アクセス。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "プレミアムは何を追加しますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "7日間完全PDF、週次予算メニュー、70カ国以上から701のレシピへのアクセス、定期的に追加される新レシピ — すべて無制限。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "請求はどのように機能しますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "月額€3、Stripe経由で請求。カスタマーポータルからいつでもキャンセルできます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支払い後、どうやってログインしますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "トップページの「アカウント」で、支払いに使ったメールアドレスを入力すると 6 桁のコードが届きます。パスワードは不要で、Premium は自動的にアカウントに表示されます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "自分の言語で利用できますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい — 14言語対応：日本語、英語、ルーマニア語、スペイン語、フランス語、ドイツ語、ポルトガル語、ロシア語、アラビア語、中国語、ヒンディー語、トルコ語、イタリア語、韓国語。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「家族」とは何ですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Premium では家族グループを作り、同居の家族をリンクで招待できます。招待された人は無料アカウントで参加し、共通のプランを見て、買い物リストにチェックを入れ、土曜の夕食を投票で決めます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Pro とは？ Premium は含まれますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro は、クライアントと仕事をする栄養・スポーツ・ウェルネスの確認済み専門家向けの別プランで、Premium は含まれません。詳しくは Pro のページをご覧ください。"
+      }
+    }
+  ]
+}
   </script>
 
   <!-- Pricing-page styles now live in /css/content.css under
@@ -163,6 +229,9 @@
             <li>✅ 無料版のすべて、さらに：</li>
             <li>✅ 7日間完全PDFダウンロード</li>
             <li>✅ 週次予算メニュー</li>
+            <li>✅ メールのコードでログイン、パスワード不要</li>
+            <li>✅ プランと履歴をすべての端末で</li>
+            <li>✅ 家族：共有リストと夕食の投票</li>
             <li>✅ 70カ国以上から701のレシピ</li>
             <li>✅ 定期的に新レシピ追加</li>
             <li>✅ いつでも無制限アクセス</li>
@@ -196,13 +265,7 @@
     <div class="access-mini">
       <p><i class="bi bi-gem"></i> <strong>すでにサブスクリプションをお持ちですか？</strong></p>
       <div class="access-mini-form">
-        <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" aria-label="Email" />
-        <!-- P1 trust fix (real-payment finding F5): the Activate link jumps to
-             the homepage access card, which used to arrive with an EMPTY email
-             field — whatever the user typed here was silently lost. Stash it in
-             mp:lastEmail so restorePremiumFromHint() verifies it on arrival. -->
-        <a href="/ja/#access-card" class="btn btn-verify"
-           onclick="try{var v=document.getElementById('emailInput').value.trim();if(v)localStorage.setItem('mp:lastEmail',v);}catch(e){}">有効化 →</a>
+        <a href="/ja/#access-card" class="btn btn-verify">アカウント →</a>
       </div>
     </div>
 
@@ -223,12 +286,20 @@
           <dd>月額€3、Stripe経由で請求。カスタマーポータルからいつでもキャンセルできます。</dd>
         </div>
         <div class="faq-item">
-          <dt>支払い後のアクティベート方法は？</dt>
-          <dd>ホームページに戻り、「すでに登録済みですか？」セクションにメールアドレスを入力してください。プレミアムステータスが即時確認されます。</dd>
+          <dt>支払い後、どうやってログインしますか？</dt>
+          <dd>トップページの「アカウント」で、支払いに使ったメールアドレスを入力すると 6 桁のコードが届きます。パスワードは不要で、Premium は自動的にアカウントに表示されます。</dd>
         </div>
         <div class="faq-item">
           <dt>自分の言語で利用できますか？</dt>
           <dd>はい — 14言語対応：日本語、英語、ルーマニア語、スペイン語、フランス語、ドイツ語、ポルトガル語、ロシア語、アラビア語、中国語、ヒンディー語、トルコ語、イタリア語、韓国語。</dd>
+        </div>
+        <div class="faq-item">
+          <dt>「家族」とは何ですか？</dt>
+          <dd>Premium では家族グループを作り、同居の家族をリンクで招待できます。招待された人は無料アカウントで参加し、共通のプランを見て、買い物リストにチェックを入れ、土曜の夕食を投票で決めます。</dd>
+        </div>
+        <div class="faq-item">
+          <dt>Pro とは？ Premium は含まれますか？</dt>
+          <dd>Pro は、クライアントと仕事をする栄養・スポーツ・ウェルネスの確認済み専門家向けの別プランで、Premium は含まれません。詳しくは Pro のページをご覧ください。</dd>
         </div>
       </dl>
     </div>

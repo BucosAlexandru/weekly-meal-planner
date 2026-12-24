@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Prețuri – Gratuit vs Premium | Meal-Planner.ro</title>
-  <meta name="description" content="Compară planurile Gratuit și Premium. PDF-uri nelimitate, 701 rețete din 53 țări, meniu cu buget — doar €3/lună." />
+  <title>Prețuri – Gratuit, Premium și Pro | Meal-Planner.ro</title>
+  <meta name="description" content="Compară Gratuit și Premium (3 €/lună: PDF complet, meniu cu buget, gospodărie). Pro, pentru specialiștii verificați, e un abonament separat." />
   <link rel="canonical" href="https://meal-planner.ro/ro/premium/" />
   <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro/en/pricing/" />
   <link rel="alternate" hreflang="ro" href="https://meal-planner.ro/ro/premium/" />
@@ -24,8 +24,8 @@
 
   <!-- OG -->
   <meta property="og:type"        content="website" />
-  <meta property="og:title"       content="Prețuri – Gratuit vs Premium | Meal-Planner.ro" />
-  <meta property="og:description" content="Compară planurile Gratuit și Premium. PDF-uri nelimitate, 701 rețete din 53 țări, meniu cu buget — doar €3/lună." />
+  <meta property="og:title"       content="Prețuri – Gratuit, Premium și Pro | Meal-Planner.ro" />
+  <meta property="og:description" content="Compară Gratuit și Premium (3 €/lună: PDF complet, meniu cu buget, gospodărie). Pro, pentru specialiștii verificați, e un abonament separat." />
   <meta property="og:url"         content="https://meal-planner.ro/ro/premium/" />
   <meta property="og:image"       content="https://meal-planner.ro/images/cover2.jpg" />
 
@@ -93,6 +93,72 @@
       }
     ]
   }
+  </script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ro",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Ce include planul Gratuit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Acces complet la planificatorul de 7 zile, listă de cumpărături automată, 701 rețete în 14 limbi și o previzualizare PDF gratuită (2 zile din 7)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ce adaugă Premium?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Un PDF cu întregul plan de 7 zile, meniu cu buget săptămânal, acces la toate cele 701 rețete din 53 țări și rețete noi adăugate regulat — toate nelimitate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Cum funcționează facturarea?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "€3/lună, facturat prin Stripe. Poți anula oricând din portalul clienților."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Cum intru în cont după plată?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pe pagina principală, la „Contul tău”, scrii adresa de e-mail folosită la plată și primești un cod de 6 cifre. Nu ai nevoie de parolă, iar Premium apare automat în cont."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Este disponibil în limba mea?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Da — în 14 limbi: română, engleză, spaniolă, franceză, germană, portugheză, rusă, arabă, chineză, japoneză, hindi, turcă, italiană și coreeană."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ce este gospodăria?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cu Premium creezi o gospodărie și îi inviți pe cei din casă printr-un link. Ei intră cu un cont gratuit, văd planul comun, bifează lista de cumpărături și votează cina de sâmbătă."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ce este Pro și include Premium?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro e abonamentul separat pentru specialiștii verificați în nutriție, sport și wellness care lucrează cu clienți. Nu include Premium. Detaliile sunt pe pagina Pro."
+      }
+    }
+  ]
+}
   </script>
 
   <!-- Pricing-page styles now live in /css/content.css under
@@ -163,6 +229,9 @@
             <li>✅ Tot ce e în Gratuit, plus:</li>
             <li>✅ PDF complet 7 zile</li>
             <li>✅ Meniu cu buget săptămânal</li>
+            <li>✅ Cont cu cod pe e-mail, fără parolă</li>
+            <li>✅ Planul și istoricul pe toate dispozitivele</li>
+            <li>✅ Gospodărie: listă comună și vot pentru cină</li>
             <li>✅ 701 rețete din 53 țări</li>
             <li>✅ Rețete noi adăugate regulat</li>
             <li>✅ Acces nelimitat, oricând</li>
@@ -196,13 +265,7 @@
     <div class="access-mini">
       <p><i class="bi bi-gem"></i> <strong>Ai deja un abonament?</strong></p>
       <div class="access-mini-form">
-        <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" aria-label="Email" />
-        <!-- P1 trust fix (real-payment finding F5): the Activate link jumps to
-             the homepage access card, which used to arrive with an EMPTY email
-             field — whatever the user typed here was silently lost. Stash it in
-             mp:lastEmail so restorePremiumFromHint() verifies it on arrival. -->
-        <a href="/ro/#access-card" class="btn btn-verify"
-           onclick="try{var v=document.getElementById('emailInput').value.trim();if(v)localStorage.setItem('mp:lastEmail',v);}catch(e){}">Activează →</a>
+        <a href="/ro/#access-card" class="btn btn-verify">Contul tău →</a>
       </div>
     </div>
 
@@ -223,12 +286,20 @@
           <dd>€3/lună, facturat prin Stripe. Poți anula oricând din portalul clienților.</dd>
         </div>
         <div class="faq-item">
-          <dt>Cum activez după plată?</dt>
-          <dd>Revino pe pagina principală și introdu emailul în secțiunea „Ai deja abonament?". Statusul tău premium va fi verificat instant.</dd>
+          <dt>Cum intru în cont după plată?</dt>
+          <dd>Pe pagina principală, la „Contul tău”, scrii adresa de e-mail folosită la plată și primești un cod de 6 cifre. Nu ai nevoie de parolă, iar Premium apare automat în cont.</dd>
         </div>
         <div class="faq-item">
           <dt>Este disponibil în limba mea?</dt>
           <dd>Da — în 14 limbi: română, engleză, spaniolă, franceză, germană, portugheză, rusă, arabă, chineză, japoneză, hindi, turcă, italiană și coreeană.</dd>
+        </div>
+        <div class="faq-item">
+          <dt>Ce este gospodăria?</dt>
+          <dd>Cu Premium creezi o gospodărie și îi inviți pe cei din casă printr-un link. Ei intră cu un cont gratuit, văd planul comun, bifează lista de cumpărături și votează cina de sâmbătă.</dd>
+        </div>
+        <div class="faq-item">
+          <dt>Ce este Pro și include Premium?</dt>
+          <dd>Pro e abonamentul separat pentru specialiștii verificați în nutriție, sport și wellness care lucrează cu clienți. Nu include Premium. Detaliile sunt pe pagina Pro.</dd>
         </div>
       </dl>
     </div>
