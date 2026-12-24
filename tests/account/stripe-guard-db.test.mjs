@@ -117,6 +117,9 @@ test('one row per (customer, subscription): a second insert is refused; the migr
   const db = await setup();
   await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'active', expires_at: Date.now() + DAY });
   await assert.rejects(subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'canceled', expires_at: Date.now() }), /duplicate key|unique/);
+  // an UPDATE that would put two rows on one subscription is refused too (why a takeover writes ONE row)
+  const r2 = await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_old', subscription_status: 'canceled', expires_at: Date.now() - DAY });
+  await assert.rejects(svc(db, `update public.tokens set stripe_subscription_id = 'sub_1', stripe_sync_seq = 9 where id = $1`, [r2]), /duplicate key|unique/);
   await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', subscription_status: 'active', expires_at: null });   // one-time rows: no subscription id, any number
   await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', subscription_status: 'active', expires_at: null });
   const fresh = await proDb({ paidBase: true });

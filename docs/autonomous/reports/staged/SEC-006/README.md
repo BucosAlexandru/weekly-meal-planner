@@ -61,6 +61,8 @@ Registrul nu conține date personale și e accesibil doar serverului (RLS activ,
 | S2 | Un abonament putea prelua o achiziție pe viață, iar unul Pro un rând Premium nelegat. | Rândurile pe viață și cele de alt nivel nu mai sunt preluate. |
 | S3 | O schimbare de plan cu perioadă mai scurtă (Pro anual → Premium lunar) era refuzată, deci rândul rămânea Pro. | O schimbare de preț e aplicată chiar dacă perioada se termină mai devreme. |
 | S4 | O eroare a bazei de date la bilet era tratată ca „Stripe indisponibil” și scria acces provizoriu. | Răspunde 500 fără acces provizoriu; Stripe reîncearcă. |
+| N-M1 (re-review) | Cu indexul unic, scrierea care prelua mai multe rânduri vechi deodată eșua la fiecare reîncercare: un client care revenea plătea fără acces. | Scrierea actualizează întâi rândul propriu al abonamentului; dacă nu există, preia UN singur rând vechi. Un conflict e reconciliat. |
+| N-M2 (re-review) | Un rând Pro fără acces (plată refuzată, abonament anulat) primea proprietar și repornea cele 60 de zile D-PRO-9 fără plată. | Un rând fără acces nu primește niciodată proprietar; proprietarul e legat doar când accesul e plătit. |
 | S5 | Trigger-ul ignora în tăcere și modificările făcute de un administrator. | Doar scrierile webhook-ului (bilet nou) sunt ignorate în tăcere. Un administrator primește o eroare clară la reactivarea unui abonament încheiat și poate prelungi intenționat un rând încheiat. |
 
 Note păstrate, fără schimbare de cod:
@@ -81,9 +83,9 @@ Rulezi `04-rollback.sql`. Șterge doar obiectele SEC-006, iar datele de acces r�
 
 ## Teste
 
-- `tests/security/stripe-webhook-idempotency.test.mjs` (27, inclusiv câte un test pentru fiecare corectură M1, M2, S1–S4): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
+- `tests/security/stripe-webhook-idempotency.test.mjs` (30, inclusiv câte un test pentru fiecare corectură M1, M2, S1–S4, N-M1, N-M2): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
 - `tests/account/stripe-guard-db.test.mjs` (10, inclusiv indexul unic, refuzul peste duplicate și S5; PostgreSQL real prin PGlite): biletul, registrul (inclusiv o încercare de injecție SQL în ID), trigger-ul, privilegiile, D-PRO-9, rollback-ul.
-- `scripts/mutation-sec006.mjs`: 27 de mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
+- `scripts/mutation-sec006.mjs`: 29 de mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
 - Suitele SEC-002 / SEC-005 / V3 rulează neschimbate. Doar stub-urile de test care modelează un proiect fără migrare răspund acum 404 PGRST202 la funcții, cum face PostgREST.
 
 ## Limite declarate

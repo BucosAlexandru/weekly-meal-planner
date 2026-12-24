@@ -293,10 +293,12 @@ function rowFor(sub, access) {
 //   (a slow delivery that read the old period around a renewal).
 // owner: undefined = not a Pro write with the Pro feature on (no user_id column
 // involved); null = a Pro write without an owner; a uuid = that account.
+// [linked-unlinked row, own row, released row] — the alternatives a live write
+// may target (or the single own-row one when the subscription has ended).
 function targetFilter(subId, live, expiresAt, tier, owner, priceId) {
   // SEC-006: an ENDED subscription writes only its own rows (it used to write
   // the customer's unlinked rows too, and revoked a one-time lifetime purchase)
-  if (!live) return `stripe_subscription_id.eq.${subId}`;
+  if (!live) return [`stripe_subscription_id.eq.${subId}`];
   // (a provisional row, written while Stripe was unreachable, may be corrected down)
   // A plan switch (another price) is applied even when its period ends earlier
   // (Pro yearly → Premium monthly): the tier must follow the price (review S3).
@@ -312,7 +314,7 @@ function targetFilter(subId, live, expiresAt, tier, owner, priceId) {
     `and(stripe_subscription_id.eq.${subId},or(subscription_status.is.null,subscription_status.not.in.(${TERMINAL.join(',')}))${notShorter})`,
     // a released row is taken over only by a subscription of the same tier (and owner)
     `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')})${tier ? `,tier.eq.${tier}` : ''}${mine})`,
-  ].join(',');
+  ];
 }
 
 // V3-P3B (owner, 22.12.2026, D-PRO-9 point 6A): a Pro row belongs to an
@@ -373,14 +375,35 @@ async function insertRow(row) {
 // A live write: the targeted rows (targetFilter). An ending write (SEC-006):
 // only this subscription's own rows; those that still grant access end now,
 // those whose access already ended keep their end (never moved later).
+// Returns the rows written, or CONFLICT when a concurrent delivery created this
+// subscription's row first (the caller reconciles).
+const CONFLICT = -1;
 async function writeAccess(customerId, sub, access, row, owner, order) {
-  const target = targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner, row.price_id);
+  const alts = targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner, row.price_id);
   const upd = (r, t) => withOr(supabase.from('tokens').update(r).eq('stripe_customer_id', customerId), t).select('id');
   if (access.live) {
-    const { data, error } = await guardedUpdate(upd, row, order, [target]);
-    if (error) throw new Error('tokens update failed: ' + error.message);
-    return data?.length || 0;
+    // (review 24.12.2026, N-M1) One row per (customer, subscription): first the
+    // subscription's own row; only when it has none, take over exactly ONE
+    // unlinked / released row (taking several would collide on the unique key).
+    const own = await guardedUpdate(upd, row, order, [alts[1]]);
+    if (own.error) throw new Error('tokens update failed: ' + own.error.message);
+    if (own.data?.length) return own.data.length;
+    const { data: mine, error: mineErr } = await supabase.from('tokens').select('id')
+      .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', sub.id).limit(1);
+    if (mineErr) throw new Error('tokens lookup failed: ' + mineErr.message);
+    if (mine?.length) return 0;   // its own row exists but refused the write (stale / ended)
+    const others = [alts[0], alts[2]].join(',');
+    const { data: cand, error: candErr } = await supabase.from('tokens').select('id')
+      .eq('stripe_customer_id', customerId).or(others).order('id', { ascending: true }).limit(1);
+    if (candErr) throw new Error('tokens lookup failed: ' + candErr.message);
+    if (!cand?.length) return 0;
+    const one = (r, t) => withOr(supabase.from('tokens').update(r).eq('stripe_customer_id', customerId).eq('id', cand[0].id), t).select('id');
+    const took = await guardedUpdate(one, row, order, [others]);
+    if (took.error?.code === '23505') return CONFLICT;
+    if (took.error) throw new Error('tokens update failed: ' + took.error.message);
+    return took.data?.length || 0;
   }
+  const target = alts[0];
   const { stillOpen, ended } = endAlts();
   const a = await guardedUpdate(upd, withoutExpiry(row), order, [target, ended]);
   if (a.error) throw new Error('tokens update failed: ' + a.error.message);
@@ -397,6 +420,7 @@ async function syncSubscription(sub, order) {
   const row = rowFor(sub, access);
   const owner = await ownerFor(row, sub.customer, sub.metadata?.user_id);
   const updated = await writeAccess(sub.customer, sub, access, row, owner, order);
+  if (updated === CONFLICT) return { ...access, stale: true };
 
   if (!updated) {
     if (await staleFor(sub.customer, sub.id, order)) return { ...access, stale: true };
@@ -425,10 +449,12 @@ async function syncSubscription(sub, order) {
       if (!isMissing(e)) throw e;
       return access;
     }
-    const ins = await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, order);
+    // (review N-M2) a row WITHOUT access never gets an owner: it would count as
+    // Pro access in the D-PRO-9 closing rule and restart the 60 days unpaid.
+    const ins = await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner && access.live ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, order);
     if (ins === 'conflict') return { ...access, stale: true };
   }
-  await claimOwner(sub.customer, sub.id, owner);
+  if (access.live) await claimOwner(sub.customer, sub.id, owner);   // (N-M2) only once it is paid access
   return access;
 }
 // Re-read and write once more with a fresh ticket (SEC-006 reconciliation).
@@ -590,7 +616,9 @@ export default async function handler(req, res) {
           // delivery) only touches its own row and never resurrects it.
           const written = await writeAccess(customerId, sub, access, row, owner, order);
 
-          if (!written) {
+          if (written === CONFLICT) {
+            await reconcile(subId);   // a concurrent delivery created this subscription's row first
+          } else if (!written) {
             if (await staleFor(customerId, subId, order)) {
               await reconcile(subId);   // a newer read wrote first: write the CURRENT state
             } else {
@@ -607,7 +635,7 @@ export default async function handler(req, res) {
                 const { data: own } = await supabase.from('tokens').select('id')
                   .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
                 if (!own?.length) {
-                  const ins = await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
+                  const ins = await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner && access.live ? { user_id: owner } : {}),
                     expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) }, order);
                   if (ins === 'conflict') await reconcile(subId);   // a concurrent delivery inserted it first
                 } else if (await staleFor(customerId, subId, order)) {
@@ -616,7 +644,7 @@ export default async function handler(req, res) {
               }
             }
           }
-          await claimOwner(customerId, subId, owner);
+          if (access.live) await claimOwner(customerId, subId, owner);   // (N-M2)
         }
         if (customerId) console.log(`checkout.session.completed → email_hash=${(hashEmail(email) || '').slice(0, 12)}, expires_at=${expiresAt}, status=${status}`);
 

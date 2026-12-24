@@ -29,7 +29,7 @@ const web = [
   ['W6 a concurrent delivery of the same id is processed too', "if (claim === 'busy') return", "if (false) return"],
   ['W7 a failed attempt keeps its claim (Stripe retry blocked)', '    await settleEvent(event, claim, false);\n', '\n'],
   ['W8 paid_until = start of the unpaid period (no proof)', 'return Number.isFinite(start) ? Math.min(paidEnd, start) : paidEnd;', 'return Number.isFinite(start) ? start : paidEnd;'],
-  ['W9 an ended subscription writes the customer\'s unlinked rows', 'if (!live) return `stripe_subscription_id.eq.${subId}`;', 'if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;'],
+  ['W9 an ended subscription writes the customer\'s unlinked rows', 'if (!live) return [`stripe_subscription_id.eq.${subId}`];', 'if (!live) return [`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`];'],
   ['W10 the ledger is skipped altogether', '    claim = await claimEvent(event);', '    claim = null;'],
   ['W11 a NULL end on a subscription row is left lifetime', '    stillOpen: `expires_at.is.null,expires_at.gt.', '    stillOpen: `expires_at.gt.'],
   ['W12 an insert conflict is ignored (no reconciliation)', "if (error && error.code === '23505') return 'conflict';", "if (error && error.code === '23505') return 'inserted';"],
@@ -38,6 +38,8 @@ const web = [
   ['W15 a subscription takes over a lifetime purchase', ',expires_at.not.is.null${tier', '${tier'],
   ['W16 a plan switch with an earlier end is refused', "const switched = priceId ? `,price_id.is.null,price_id.neq.${priceId}` : '';", "const switched = '';"],
   ['W17 a ticket failure is taken for a Stripe outage', '            if (e?.ticket) throw e;', ''],
+  ['W18 a live write takes over every candidate row at once', '.eq(\'id\', cand[0].id), t)', ', t)'],
+  ['W19 an unpaid Pro row gets an owner', '...(owner && access.live ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }', '...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }'],
 ];
 const sql = [
   ['S1 the trigger keeps an older ticket\'s write', 'if new.stripe_sync_seq < old.stripe_sync_seq then', 'if false then'],

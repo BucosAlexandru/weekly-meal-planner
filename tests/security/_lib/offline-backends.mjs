@@ -135,8 +135,24 @@ export function fakeTokens() {
       if (miss) return pgError('PGRST204', `Could not find the '${miss}' column of 'tokens' in the schema cache`);
     }
     let out = [];
-    if (method === 'GET') out = rows.filter(r => matches(r, params));
-    else if (method === 'PATCH') { out = rows.filter(r => matches(r, params)); out.forEach(r => Object.assign(r, body)); }
+    if (method === 'GET') {
+      out = rows.filter(r => matches(r, params));
+      const ord = params.find(([k]) => k === 'order')?.[1];
+      if (ord) { const [col, dir] = ord.split('.'); out.sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (dir === 'desc' ? -1 : 1)); }
+      const lim = params.find(([k]) => k === 'limit')?.[1];
+      if (lim) out = out.slice(0, Number(lim));
+    } else if (method === 'PATCH') {
+      out = rows.filter(r => matches(r, params));
+      // SEC-006 (with the migration): the unique (customer, subscription) key holds for UPDATE too
+      if (table === 'tokens' && seq) {
+        const after = rows.map(r => (out.includes(r) ? { ...r, ...body } : r)).filter(r => r.stripe_subscription_id != null);
+        const keys = after.map(r => `${r.stripe_customer_id}|${r.stripe_subscription_id}`);
+        if (new Set(keys).size !== keys.length) {
+          return new Response(JSON.stringify({ code: '23505', message: 'duplicate key value violates unique constraint "tokens_customer_subscription_key"', details: null, hint: null }), { status: 409, headers: { 'content-type': 'application/json' } });
+        }
+      }
+      out.forEach(r => Object.assign(r, body));
+    }
     else if (method === 'DELETE') { out = rows.filter(r => matches(r, params)); for (const r of out) rows.splice(rows.indexOf(r), 1); }
     else if (method === 'POST') {
       const conflict = u.searchParams.get('on_conflict');

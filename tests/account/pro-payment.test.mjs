@@ -103,12 +103,13 @@ test('webhook: with the Pro switch ON a Premium subscription is written as tier 
 test('webhook: a released Pro row is never taken over by a Premium subscription (and vice versa)', async () => {
   const takeover = q => /stripe_subscription_id\.neq\./.test(q);
   const prem = await event('customer.subscription.updated', sub('sub_prem3', 'cus_pro', PREMIUM));
-  const pu = prem.find(x => x.method === 'PATCH' && x.table === 'tokens' && takeover(x.query));
+  // SEC-006 (N-M1): the takeover candidates are looked up (GET) and one is updated; the filter is the same
+  const pu = prem.find(x => (x.method === 'PATCH' || x.method === 'GET') && x.table === 'tokens' && takeover(x.query));
   assert.ok(pu, 'update with a takeover branch');
   assert.match(pu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.premium\)/);
   assert.doesNotMatch(pu.query, /tier\.eq\.pro\b/);
   const pro = await event('customer.subscription.updated', sub('sub_pro3', 'cus_pro', PRO));
-  const qu = pro.find(x => x.method === 'PATCH' && x.table === 'tokens' && takeover(x.query));
+  const qu = pro.find(x => (x.method === 'PATCH' || x.method === 'GET') && x.table === 'tokens' && takeover(x.query));
   assert.match(qu.query, /subscription_status\.in\.\([^)]*\),tier\.eq\.pro,user_id\.is\.null\)/);   // V3-P3B: no owner known here → only ownerless rows
 });
 
@@ -140,7 +141,8 @@ test('webhook 6A: the owner comes only from the Pro checkout metadata of a Pro a
   const w = await event('customer.subscription.created', withSub(sub('sub_own1', 'cus_pro', PRO), { tier: 'pro', user_id: MA_ID }));
   const main = w.filter(x => x.method === 'PATCH' && x.table === 'tokens' && !/user_id=is\.null/.test(x.query));
   for (const x of main) assert.equal('user_id' in x.body, false, 'the owner is never part of the main update');
-  assert.match(main[0].query, new RegExp(`user_id\\.eq\\.${MA_ID}`), 'never extends or takes over a row of another account');
+  const lookup = w.find(x => x.method === 'GET' && x.table === 'tokens' && /stripe_subscription_id\.neq\./.test(x.query));   // SEC-006 (N-M1): takeover candidates
+  assert.match(lookup.query, new RegExp(`user_id\\.eq\\.${MA_ID}`), 'never extends or takes over a row of another account');
   assert.equal(w.find(x => x.method === 'POST' && x.table === 'tokens').body.user_id, MA_ID);
   const claim = w.find(x => x.method === 'PATCH' && /user_id=is\.null/.test(x.query));
   assert.deepEqual(claim.body, { user_id: MA_ID }); assert.match(claim.query, /stripe_subscription_id=eq\.sub_own1/); assert.match(claim.query, /tier=eq\.pro/);
@@ -194,7 +196,9 @@ test('webhook 7: a repeated or late delivery writes the same thing and never mov
 test('webhook 6A (review 22.12.2026): a Pro write without an owner touches only rows without one', () => withProfiles(async () => {
   db.tokens = [];
   const w = await event('customer.subscription.updated', sub('sub_own9', 'cus_none', PRO));
-  const q = w.find(x => x.method === 'PATCH' && x.table === 'tokens').query;
+  // SEC-006 (N-M1): the rows a live write may take over are looked up first (one is taken);
+  // the ownership rule lives in that lookup's filter (and in the takeover update that repeats it)
+  const q = w.find(x => x.method === 'GET' && x.table === 'tokens' && /stripe_subscription_id\.is\.null/.test(x.query)).query;
   assert.match(q, /and\(stripe_subscription_id\.is\.null,user_id\.is\.null[,)]/);
   assert.match(q, /tier\.eq\.pro,user_id\.is\.null\)/, 'a released row of an account is not taken over by an ownerless subscription');
 }));

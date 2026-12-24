@@ -307,6 +307,39 @@ test('M2: a newer read whose insert loses the race to an older "active" insert r
   assert.equal(hasAccess(mine[0]), false, 'the older "active" insert won the race');
   assert.equal(mine[0].subscription_status, 'unpaid');
 });
+test('N-M1: a returning customer with SEVERAL ended rows (and an incomplete first event) gets access — one row per subscription', async () => {
+  reset();
+  for (const [id, old] of [[960, 'sub_a'], [961, 'sub_b']]) {
+    db.tables.tokens.push({ id, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: old, subscription_status: 'canceled', expires_at: Date.now() - 9 * DAY * 1000, stripe_sync_seq: 0 });
+  }
+  st.subs.set('sub_n', sub('sub_n', 'incomplete'));
+  assert.equal(await send('customer.subscription.created', sub('sub_n', 'incomplete')), 200);   // 3DS pending
+  st.subs.set('sub_n', sub('sub_n', 'active'));
+  assert.equal(await send('customer.subscription.updated', sub('sub_n', 'active')), 200);
+  const mine = rows().filter(r => r.stripe_subscription_id === 'sub_n');
+  assert.equal(mine.length, 1, 'one row per (customer, subscription)');
+  assert.equal(hasAccess(mine[0]), true, 'the returning customer paid but got no access');
+  reset();
+  for (const [id, old] of [[962, 'sub_a'], [963, 'sub_b']]) {
+    db.tables.tokens.push({ id, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: old, subscription_status: 'canceled', expires_at: Date.now() - 9 * DAY * 1000, stripe_sync_seq: 0 });
+  }
+  st.subs.set('sub_n', sub('sub_n', 'active'));
+  assert.equal(await send('customer.subscription.created', sub('sub_n', 'active')), 200);           // two released rows, one taken
+  assert.equal(rows().filter(r => r.stripe_subscription_id === 'sub_n').length, 1);
+  assert.equal(hasAccess(rows().find(r => r.stripe_subscription_id === 'sub_n')), true);
+});
+test('N-M2: a Pro subscription that never paid (incomplete, then expired / canceled) never gets an owner row (no D-PRO-9 restart)', async () => {
+  for (const end of ['incomplete_expired', 'canceled']) {
+    reset({ pro: true });
+    st.subs.set('sub_np', sub('sub_np', 'incomplete', { price: PRO_PRICE, metadata: { user_id: PRO_A } }));
+    assert.equal(await send('customer.subscription.created', sub('sub_np', 'incomplete')), 200);
+    st.subs.set('sub_np', sub('sub_np', end, { price: PRO_PRICE, metadata: { user_id: PRO_A } }));
+    assert.equal(await send('customer.subscription.updated', sub('sub_np', end)), 200);
+    const mine = rows().filter(r => r.stripe_subscription_id === 'sub_np');
+    assert.ok(mine.every(r => r.user_id == null), `${end}: an unpaid Pro row got an owner`);
+    assert.ok(mine.every(r => !hasAccess(r)));
+  }
+});
 test('S1: a $0 invoice (trial, 100% coupon) is not proof of a paid period', async () => {
   reset({ pro: true });
   await buy('sub_pro', { price: PRO_PRICE, meta: PRO_A });
