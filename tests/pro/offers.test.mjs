@@ -13,7 +13,8 @@ import { ACCT_STRINGS } from '../../public/js/account-strings.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
 const PRICING = { ro: 'premium', en: 'pricing', es: 'precios', fr: 'tarifs', de: 'preise', pt: 'precos', ru: 'tseny', ar: 'asaar', zh: 'jiage', ja: 'pricing', hi: 'pricing', tr: 'fiyatlar', it: 'prezzi', ko: 'pricing' };
-const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+// CRLF-normalised: Windows checkouts (core.autocrlf) must give the same result.
+const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const V3_BUILD = read('public/ro/index.html').includes('data-acct-root');
 const HOMEPAGES = [...LANGS.map(lc => [lc, `public/${lc}/index.html`]), ['ro', 'public/index.html']];
 
