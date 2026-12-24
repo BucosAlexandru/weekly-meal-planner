@@ -83,9 +83,9 @@ Rulezi `04-rollback.sql`. Șterge doar obiectele SEC-006, iar datele de acces r�
 
 ## Teste
 
-- `tests/security/stripe-webhook-idempotency.test.mjs` (30, inclusiv câte un test pentru fiecare corectură M1, M2, S1–S4, N-M1, N-M2): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
+- `tests/security/stripe-webhook-idempotency.test.mjs` (32, inclusiv câte un test pentru fiecare corectură M1, M2, S1–S4, N-M1, N-M2): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
 - `tests/account/stripe-guard-db.test.mjs` (10, inclusiv indexul unic, refuzul peste duplicate și S5; PostgreSQL real prin PGlite): biletul, registrul (inclusiv o încercare de injecție SQL în ID), trigger-ul, privilegiile, D-PRO-9, rollback-ul.
-- `scripts/mutation-sec006.mjs`: 29 de mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
+- `scripts/mutation-sec006.mjs`: 30 de mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
 - Suitele SEC-002 / SEC-005 / V3 rulează neschimbate. Doar stub-urile de test care modelează un proiect fără migrare răspund acum 404 PGRST202 la funcții, cum face PostgREST.
 
 ## Limite declarate

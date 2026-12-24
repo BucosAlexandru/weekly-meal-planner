@@ -73,7 +73,7 @@ export function fakeTokens() {
   let nextId = 1;
   const log = [];
   let syncedColumn = false;
-  let seq = false, ticket = 0, ticketDown = false, beforeInsert = null;
+  let seq = false, ticket = 0, ticketDown = false, beforeInsert = null, beforeTakeover = null;
   let ledger = false; const ledgerRows = new Map();
   const rpcs = {
     stripe_sync_ticket: () => (seq ? ++ticket : undefined),
@@ -142,6 +142,7 @@ export function fakeTokens() {
       const lim = params.find(([k]) => k === 'limit')?.[1];
       if (lim) out = out.slice(0, Number(lim));
     } else if (method === 'PATCH') {
+      if (table === 'tokens' && beforeTakeover && params.some(([k, v]) => k === 'id' && v.startsWith('eq.'))) { const f = beforeTakeover; beforeTakeover = null; f(rows); }
       out = rows.filter(r => matches(r, params));
       // SEC-006 (with the migration): the unique (customer, subscription) key holds for UPDATE too
       if (table === 'tokens' && seq) {
@@ -175,7 +176,8 @@ export function fakeTokens() {
     setSyncedColumn: v => { syncedColumn = !!v; },
     setSeq: v => { seq = !!v; ticket = 0; ticketDown = false; },
     setTicketDown: v => { ticketDown = !!v; },
-    onceBeforeInsert: f => { beforeInsert = f; },   // a concurrent writer that lands just before the next insert
+    onceBeforeInsert: f => { beforeInsert = f; },
+    onceBeforeTakeover: f => { beforeTakeover = f; },   // a concurrent writer between the candidate lookup and the update by id   // a concurrent writer that lands just before the next insert
     setLedger: v => { ledger = !!v; ledgerRows.clear(); },
     ledger: ledgerRows };
 }

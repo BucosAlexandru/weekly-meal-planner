@@ -328,6 +328,36 @@ test('N-M1: a returning customer with SEVERAL ended rows (and an incomplete firs
   assert.equal(rows().filter(r => r.stripe_subscription_id === 'sub_n').length, 1);
   assert.equal(hasAccess(rows().find(r => r.stripe_subscription_id === 'sub_n')), true);
 });
+test('N-M1: two subscriptions racing for ONE released row — the loser never overwrites the winner (with and without the migration)', async () => {
+ for (const seq of [true, false]) {
+  reset({ seq, ledger: seq });
+  db.tables.tokens.push({ id: 970, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_old', subscription_status: 'canceled', expires_at: Date.now() - 9 * DAY * 1000, stripe_sync_seq: 0 });
+  st.subs.set('sub_b', sub('sub_b', 'active'));
+  st.subs.set('sub_c', sub('sub_c', 'active', { end: P1 + 30 * DAY }));
+  const slow = await startHeld(() => send('customer.subscription.created', sub('sub_b', 'active')));   // B read, then waits
+  assert.equal(await send('customer.subscription.created', sub('sub_c', 'active')), 200);            // C takes the released row
+  slow.release(); assert.equal(await slow.done, 200);
+  const r = rows().find(x => x.id === 970);
+  assert.equal(r.stripe_subscription_id, 'sub_c', 'the later takeover overwrote the winner');
+  assert.equal(Number(r.expires_at), (P1 + 30 * DAY) * 1000);
+  const b = rows().filter(x => x.stripe_subscription_id === 'sub_b');
+  assert.equal(b.length, 1, `seq=${seq}`); assert.equal(hasAccess(b[0]), true);
+ }
+});
+test('N-M1: a released row taken by another subscription between the lookup and the update is not overwritten (with and without the migration)', async () => {
+  for (const seq of [true, false]) {
+    reset({ seq, ledger: seq });
+    db.tables.tokens.push({ id: 971, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_old', subscription_status: 'canceled', expires_at: Date.now() - 9 * DAY * 1000, stripe_sync_seq: 0 });
+    st.subs.set('sub_b', sub('sub_b', 'active'));
+    const cEnd = (P1 + 30 * DAY) * 1000;
+    db.onceBeforeTakeover(rs => Object.assign(rs.find(r => r.id === 971), { stripe_subscription_id: 'sub_c', subscription_status: 'active', expires_at: cEnd }));
+    assert.equal(await send('customer.subscription.created', sub('sub_b', 'active')), 200);
+    const r = rows().find(x => x.id === 971);
+    assert.deepEqual([r.stripe_subscription_id, Number(r.expires_at)], ['sub_c', cEnd], `seq=${seq}: the winner was overwritten`);
+    const b = rows().filter(x => x.stripe_subscription_id === 'sub_b');
+    assert.equal(b.length, 1, `seq=${seq}`); assert.equal(hasAccess(b[0]), true);
+  }
+});
 test('N-M2: a Pro subscription that never paid (incomplete, then expired / canceled) never gets an owner row (no D-PRO-9 restart)', async () => {
   for (const end of ['incomplete_expired', 'canceled']) {
     reset({ pro: true });

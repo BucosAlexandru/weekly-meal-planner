@@ -39,6 +39,7 @@ const web = [
   ['W16 a plan switch with an earlier end is refused', "const switched = priceId ? `,price_id.is.null,price_id.neq.${priceId}` : '';", "const switched = '';"],
   ['W17 a ticket failure is taken for a Stripe outage', '            if (e?.ticket) throw e;', ''],
   ['W18 a live write takes over every candidate row at once', '.eq(\'id\', cand[0].id), t)', ', t)'],
+  ['W20 the takeover update drops the takeover conditions', 'const took = await guardedUpdate(one, row, order, [others]);', 'const took = await guardedUpdate(one, row, order, []);'],
   ['W19 an unpaid Pro row gets an owner', '...(owner && access.live ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }', '...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }'],
 ];
 const sql = [
