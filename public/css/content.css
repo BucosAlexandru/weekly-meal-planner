@@ -5863,6 +5863,98 @@ body:has(#pricing-main) .app-header {
 }
 #pricing-main .pricing-back a:hover { border-bottom-color: currentColor; }
 
+/* ── V3: Pro card on the pricing page + the Pro landing (/{lc}/pro/) ── */
+#pricing-main .pricing-page-wrap:has(.pricing-card--pro) { max-width: 1100px; }
+#pricing-main .pricing-cards-row:has(.pricing-card--pro) { grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
+#pricing-main .pricing-card--pro {
+  border-color: color-mix(in srgb, var(--hp-ink) 22%, var(--hp-hairline));
+  display: flex;
+  flex-direction: column;
+}
+#pricing-main .pricing-card--pro .pcard-features { flex: 1; }
+#pricing-main .pcard-sub--tbd { font-style: italic; }
+#pricing-main a.pcard-cta { display: block; text-align: center; text-decoration: none; }
+#pricing-main .btn-pro {
+  background: var(--hp-ink);
+  color: var(--hp-cream);
+  border-radius: 999px;
+  padding: 0.85rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+#pricing-main .btn-pro:hover,
+#pricing-main .btn-pro:focus-visible { background: var(--hp-warm-deep); color: var(--hp-cream); }
+#pricing-main .pro-kicker {
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-style: normal !important;
+  font-size: 0.72rem !important;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hp-warm-deep) !important;
+  margin-bottom: 0.6rem !important;
+}
+#pricing-main .pro-cta-row { margin-top: 1.6rem !important; }
+#pricing-main .pro-cta-note {
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-style: normal !important;
+  font-size: 0.85rem !important;
+  color: var(--hp-muted) !important;
+  margin-top: 0.75rem !important;
+}
+#pricing-main .pro-sec { margin: 0 0 2.4rem; }
+#pricing-main .pro-sec h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.6rem;
+  color: var(--hp-ink);
+  margin: 0 0 0.9rem;
+}
+#pricing-main .pro-sec p,
+#pricing-main .pro-steps li,
+#pricing-main .pro-list li {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.97rem;
+  line-height: 1.6;
+  color: var(--hp-ink-soft);
+}
+#pricing-main .pro-steps { padding-inline-start: 1.3rem; margin: 0; }
+#pricing-main .pro-steps li { padding: 0.3rem 0; }
+#pricing-main .pro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 2rem; }
+#pricing-main .pro-list { list-style: none; padding: 0; margin: 0; }
+#pricing-main .pro-list li { padding-block: 0.45rem; padding-inline: 1.4rem 0; position: relative; border-bottom: 1px solid var(--hp-hairline-soft); }
+#pricing-main .pro-list li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: var(--hp-warm-deep); font-weight: 700; }
+#pricing-main .pro-list--not li::before { content: '–'; color: var(--hp-muted); }
+#pricing-main .pro-not {
+  background: #fffefa;
+  border: 1px solid var(--hp-hairline-soft);
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem 0.8rem;
+}
+#pricing-main .pro-table-wrap:focus-visible { outline: 2px solid var(--hp-warm-deep); outline-offset: 2px; }
+#pricing-main .pro-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#pricing-main .pro-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.93rem;
+  background: #fffefa;
+  min-width: 34rem;
+}
+#pricing-main .pro-compare th,
+#pricing-main .pro-compare td { padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--hp-hairline); text-align: center; vertical-align: top; color: var(--hp-ink); }
+#pricing-main .pro-compare tbody th { text-align: start; font-weight: 500; color: var(--hp-ink-soft); }
+#pricing-main .pro-compare thead th { font-weight: 700; border-bottom-width: 2px; }
+#pricing-main .pro-compare .pro-yes { color: #2f6b2f; font-weight: 600; }
+#pricing-main .pro-compare .pro-no { color: var(--hp-muted); }
+#pricing-main .pro-price-row th,
+#pricing-main .pro-price-row td { font-weight: 600; }
+#pricing-main .pro-pricing-link { margin-top: 0.9rem; font-size: 0.9rem; }
+#pricing-main .pro-pricing-link a { color: var(--hp-warm-deep); }
+
 /* Mobile */
 @media (max-width: 600px) {
   #pricing-main .pricing-page-hero {
