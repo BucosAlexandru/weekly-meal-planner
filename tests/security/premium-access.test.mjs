@@ -97,6 +97,53 @@ test('failed payment: past_due keeps both gates open to the period end; unpaid c
   assert.equal((await gate(email)).status, 403);
 });
 
+const withPro = async fn => { const was = process.env.MP_FEATURES; process.env.MP_FEATURES = 'accounts,pro';
+  try { await fn(); } finally { if (was === undefined) delete process.env.MP_FEATURES; else process.env.MP_FEATURES = was; db.setAbsentColumns([]); } };
+
+test('V3-P3C: an outstanding payment records the end of the last PAID period (paid_until); paid again clears it; the end keeps it', () => withPro(async () => {
+  reset(); st.subs.set('sub_1', sub('active')); await event('checkout.session.completed', checkout());
+  const row = () => db.tables.tokens.find(r => r.stripe_subscription_id === 'sub_1');
+  assert.equal(row().paid_until ?? null, null, 'paid: nothing outstanding');
+  // the renewal fails: Stripe starts the new (unpaid) period at `now` and retries
+  st.subs.set('sub_1', sub('past_due', P2)); await event('customer.subscription.updated', sub('past_due', P2));
+  assert.deepEqual([row().expires_at, row().paid_until], [P2 * 1000, now * 1000], 'access to the period end; paid only to its start');
+  st.subs.set('sub_1', sub('past_due', P2));
+  await event('invoice.payment_failed', { id: 'in_2', object: 'invoice', customer: 'cus_1', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } }, lines: { data: [] } });
+  assert.equal(row().paid_until, now * 1000);
+  // Stripe gives up: the end keeps what was paid
+  st.subs.set('sub_1', sub('canceled', P2, { ended_at: now }));
+  await event('customer.subscription.deleted', sub('canceled', P2));
+  assert.equal(row().paid_until, now * 1000, 'the cancellation does not erase the last paid end');
+  assert.ok(row().expires_at <= Date.now());
+  // a new subscription that is paid: nothing outstanding
+  reset(); st.subs.set('sub_1', sub('past_due', P2)); await event('customer.subscription.created', sub('past_due', P2));
+  st.subs.set('sub_1', sub('active', P2));
+  await event('invoice.payment_succeeded', { id: 'in_3', object: 'invoice', customer: 'cus_1', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } }, lines: { data: [] } });
+  assert.equal(row().paid_until, null, 'recovered: paid up to the period end');
+  st.subs.set('sub_1', sub('unpaid', P2)); await event('customer.subscription.updated', sub('unpaid', P2));
+  assert.equal(row().paid_until, now * 1000, 'unpaid: paid only to the start of the unpaid period');
+}));
+
+test('V3-P3C: with Pro off nothing about paid_until is written (the site behaves exactly as before)', async () => {
+  reset(); const from = db.log.length;
+  st.subs.set('sub_1', sub('active')); await event('checkout.session.completed', checkout());
+  st.subs.set('sub_1', sub('past_due', P2));
+  assert.equal(await event('customer.subscription.updated', sub('past_due', P2)), 200);
+  assert.ok(db.log.length > from);
+  assert.ok(!db.log.slice(from).some(l => l.table === 'tokens' && [].concat(l.body || []).some(b => b && 'paid_until' in b)), 'no paid_until in any write');
+});
+
+test('V3-P3C: a project without the column (migration not run yet) still syncs Premium and Pro', () => withPro(async () => {
+  reset(); db.setAbsentColumns(['paid_until']);
+  st.subs.set('sub_1', sub('past_due', P2));
+  assert.equal(await event('checkout.session.completed', checkout()), 200, 'new row inserted without the field');
+  assert.equal(await event('customer.subscription.updated', sub('past_due', P2)), 200);
+  assert.equal(await event('invoice.payment_failed', { id: 'in_9', object: 'invoice', customer: 'cus_1', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } }, lines: { data: [] } }), 200);
+  const r = db.tables.tokens.find(x => x.stripe_subscription_id === 'sub_1');
+  assert.deepEqual([r.subscription_status, r.expires_at, 'paid_until' in r], ['past_due', P2 * 1000, false]);
+  assert.equal((await access({ email })).body.active, true);
+}));
+
 test('expiry semantics shared by both gates: seconds vs ms, lifetime NULL, max over several rows', async () => {
   reset();
   const fut = Date.now() + 86400e3, past = Date.now() - 1000;

@@ -63,7 +63,7 @@ Clientul păstrează doar ce este al lui:
 
 Le poate citi (`pc_mine`) și exporta (`pc_export`, cu `closed_reason`). Le șterge prin „încheie colaborarea” (`pc_leave`) sau prin ștergerea propriului cont.
 
-**Retenție:** aceste date rămân până când clientul încheie colaborarea sau își șterge contul. Nu există o ștergere automată după un termen: o astfel de regulă ar fi o decizie nouă a proprietarului, care nu este luată aici. Datele profesionistului (profil, documente, ocupații, istoricul verificărilor) se șterg odată cu contul, prin cascadele existente.
+**Retenție:** aceste date rămân până când clientul încheie colaborarea sau își șterge contul. Nu există o ștergere automată după un termen: proprietarul a decis pe 23.12.2026 ca datele să fie păstrate până le șterge clientul. Datele profesionistului (profil, documente, ocupații, istoricul verificărilor) se șterg odată cu contul, prin cascadele existente.
 
 ## Teste (offline, PGlite)
 
