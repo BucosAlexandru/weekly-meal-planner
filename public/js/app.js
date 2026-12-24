@@ -5131,6 +5131,19 @@ function enhanceExportSection() {
 }
 
 function renderPremiumPreview() {
+  // V3 builds (Preview) write their own Premium + Pro section (#hp-offers);
+  // this older Premium-only preview would repeat it right above. The section is
+  // static, in the page's language: after an in-page language switch (root /)
+  // it is hidden and this translated preview takes its place again.
+  const offers = document.getElementById('hp-offers');
+  if (offers) {
+    const same = offers.getAttribute('data-lang') === lang;
+    offers.hidden = !same;
+    if (same) {
+      document.getElementById('hp-premium-preview')?.remove();
+      return;
+    }
+  }
   // Don't show the upsell to users who already have Premium.
   if (window.hasUnlimited) {
     document.getElementById('hp-premium-preview')?.remove();
@@ -7682,7 +7695,8 @@ if (verifyBtn && emailInput && resultDiv) {
     }
     const premiumEl = document.getElementById('pricing-section')
       || document.getElementById('hp-premium-preview')
-      || document.querySelector('.hp-premium-preview');
+      || document.querySelector('.hp-premium-preview')
+      || document.getElementById('hp-offers'); // V3 builds: Premium + Pro section
     if (premiumEl) {
       let sent = false;
       const io = new IntersectionObserver((entries) => {
