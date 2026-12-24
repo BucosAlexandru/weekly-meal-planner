@@ -122,7 +122,10 @@ const missingFn = (err, name) => !!err && (err.code === 'PGRST202' || err.code =
 async function orderTicket() {
   const { data, error } = await supabase.rpc('stripe_sync_ticket');
   if (!error && Number.isSafeInteger(Number(data)) && Number(data) > 0) return { seq: Number(data) };
-  if (error && !missingFn(error, 'stripe_sync_ticket')) throw new Error('ordering ticket failed: ' + error.message);
+  if (error && !missingFn(error, 'stripe_sync_ticket')) {
+    // a DATABASE failure, never to be taken for a Stripe outage (no provisional access)
+    throw Object.assign(new Error('ordering ticket failed: ' + error.message), { ticket: true });
+  }
   return { ms: Date.now() };                     // BEFORE the read: a later read sees a newer state
 }
 async function currentSubscription(subId) {
@@ -202,7 +205,8 @@ async function staleFor(customerId, subId, order) {
 function endAlts(nowMs = Date.now()) {
   const nowSec = Math.floor(nowMs / 1000);
   return {
-    stillOpen: `expires_at.gt.${nowMs},and(expires_at.lt.1000000000000,expires_at.gt.${nowSec})`,
+    // a row tied to a subscription is never lifetime: no end = still open (review M1)
+    stillOpen: `expires_at.is.null,expires_at.gt.${nowMs},and(expires_at.lt.1000000000000,expires_at.gt.${nowSec})`,
     ended: `expires_at.lte.${nowSec},and(expires_at.gte.1000000000000,expires_at.lte.${nowMs})`,
   };
 }
@@ -225,8 +229,9 @@ const withoutExpiry = ({ expires_at, ...rest }) => rest;   // eslint-disable-lin
 //   collaborations): Premium writes are unchanged and cost no extra Stripe read.
 const OUTSTANDING = new Set(['past_due', 'unpaid']);
 async function lastPaidEndSec(sub) {
-  const list = await stripe.invoices.list({ subscription: sub.id, status: 'paid', limit: 1 });
-  const inv = list?.data?.[0];
+  // a $0 "paid" invoice (trial, 100% coupon) is not a paid period (review S1)
+  const list = await stripe.invoices.list({ subscription: sub.id, status: 'paid', limit: 10 });
+  const inv = (list?.data || []).find(i => Number(i?.amount_paid) > 0);
   const ends = (inv?.lines?.data || []).map(l => l?.period?.end).filter(Number.isFinite);
   const paidEnd = ends.length ? Math.max(...ends) : (Number.isFinite(sub.start_date) ? sub.start_date : null);
   const start = periodStartSec(sub);
@@ -288,17 +293,22 @@ function rowFor(sub, access) {
 //   (a slow delivery that read the old period around a renewal).
 // owner: undefined = not a Pro write with the Pro feature on (no user_id column
 // involved); null = a Pro write without an owner; a uuid = that account.
-function targetFilter(subId, live, expiresAt, tier, owner) {
+function targetFilter(subId, live, expiresAt, tier, owner, priceId) {
   // SEC-006: an ENDED subscription writes only its own rows (it used to write
   // the customer's unlinked rows too, and revoked a one-time lifetime purchase)
   if (!live) return `stripe_subscription_id.eq.${subId}`;
   // (a provisional row, written while Stripe was unreachable, may be corrected down)
-  const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional)` : '';
+  // A plan switch (another price) is applied even when its period ends earlier
+  // (Pro yearly → Premium monthly): the tier must follow the price (review S3).
+  const switched = priceId ? `,price_id.is.null,price_id.neq.${priceId}` : '';
+  const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional${switched})` : '';
   // V3-P3B: a Pro purchase never extends or takes over a row of ANOTHER account;
   // one without an owner touches only rows without an owner (review 22.12.2026)
   const mine = owner ? `,or(user_id.is.null,user_id.eq.${owner})` : owner === null ? ',user_id.is.null' : '';
   return [
-    mine ? `and(stripe_subscription_id.is.null${mine})` : 'stripe_subscription_id.is.null',
+    // an unlinked row is linked only if it is not a one-time LIFETIME purchase and
+    // is of the same tier (review S2: a subscription never takes over either)
+    `and(stripe_subscription_id.is.null${mine},expires_at.not.is.null${tier ? `,tier.eq.${tier}` : ''})`,
     `and(stripe_subscription_id.eq.${subId},or(subscription_status.is.null,subscription_status.not.in.(${TERMINAL.join(',')}))${notShorter})`,
     // a released row is taken over only by a subscription of the same tier (and owner)
     `and(stripe_subscription_id.neq.${subId},subscription_status.in.(${RELEASED.join(',')})${tier ? `,tier.eq.${tier}` : ''}${mine})`,
@@ -348,9 +358,14 @@ const nonProAlts = () => (featureOn('pro') ? ['tier.is.null,tier.neq.pro'] : [])
 // Insert a new row for this customer/subscription. Plain insert (no reliance on
 // a UNIQUE constraint on stripe_customer_id, which the repo cannot prove); if
 // such a constraint exists and a row is already there, 23505 = nothing to do.
+// SEC-006: with the migration (customer, subscription) is UNIQUE, so 23505 means
+// a concurrent delivery inserted it first: returns 'conflict' and the caller
+// writes through the ordered UPDATE instead (reconcile).
 async function insertRow(row) {
   const { error } = await supabase.from('tokens').insert(row);
-  if (error && error.code !== '23505') throw new Error('tokens insert failed: ' + error.message, { cause: error });
+  if (error && error.code === '23505') return 'conflict';
+  if (error) throw new Error('tokens insert failed: ' + error.message, { cause: error });
+  return 'inserted';
 }
 
 // Write `row` (the access `access` implies) to the rows of `customerId` that an
@@ -359,7 +374,7 @@ async function insertRow(row) {
 // only this subscription's own rows; those that still grant access end now,
 // those whose access already ended keep their end (never moved later).
 async function writeAccess(customerId, sub, access, row, owner, order) {
-  const target = targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner);
+  const target = targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner, row.price_id);
   const upd = (r, t) => withOr(supabase.from('tokens').update(r).eq('stripe_customer_id', customerId), t).select('id');
   if (access.live) {
     const { data, error } = await guardedUpdate(upd, row, order, [target]);
@@ -390,7 +405,11 @@ async function syncSubscription(sub, order) {
     // live / to this subscription after it ended. Never overwrite it — add a
     // separate row for this subscription (readers take the best row per email).
     // An ended subscription has nothing to create.
-    if (TERMINAL.includes(sub.status)) return access;
+    // Without the ordering ticket an ended subscription has nothing to create.
+    // With it, its no-access row is written as well (review M2): a concurrent
+    // older "active" read then collides with it and is reconciled, instead of
+    // creating access after the end.
+    if (TERMINAL.includes(sub.status) && order?.seq == null) return access;
     // A row of THIS subscription that the update could not write (terminal,
     // guarded above) must not be duplicated into a live one.
     const { data: own, error: selErr } = await supabase.from('tokens').select('id')
@@ -406,7 +425,8 @@ async function syncSubscription(sub, order) {
       if (!isMissing(e)) throw e;
       return access;
     }
-    await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, order);
+    const ins = await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, order);
+    if (ins === 'conflict') return { ...access, stale: true };
   }
   await claimOwner(sub.customer, sub.id, owner);
   return access;
@@ -540,6 +560,7 @@ export default async function handler(req, res) {
           try {
             ({ sub, order } = await currentSubscription(subId));
           } catch (e) {
+            if (e?.ticket) throw e;   // the database, not Stripe: 500, Stripe retries; nothing provisional
             if (isMissing(e)) {
               // also withdraw a provisional row written for it during an outage
               await supabase.from('tokens').update({ expires_at: Date.now(), subscription_status: 'incomplete_expired' })
@@ -586,8 +607,11 @@ export default async function handler(req, res) {
                 const { data: own } = await supabase.from('tokens').select('id')
                   .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
                 if (!own?.length) {
-                  await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
+                  const ins = await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
                     expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) }, order);
+                  if (ins === 'conflict') await reconcile(subId);   // a concurrent delivery inserted it first
+                } else if (await staleFor(customerId, subId, order)) {
+                  await reconcile(subId);
                 }
               }
             }

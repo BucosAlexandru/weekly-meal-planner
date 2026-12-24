@@ -4,6 +4,7 @@
 begin;
 drop trigger if exists tokens_0_stripe_guard on public.tokens;
 drop function if exists public.tokens_stripe_guard();
+drop index if exists public.tokens_customer_subscription_key;
 drop function if exists public.stripe_event_claim(text, text, bigint);
 drop function if exists public.stripe_event_finish(text, text);
 drop function if exists public.stripe_event_release(text);

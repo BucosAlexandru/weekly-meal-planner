@@ -36,6 +36,19 @@ create sequence if not exists public.stripe_sync_seq as bigint;
 revoke all on sequence public.stripe_sync_seq from public, anon, authenticated;
 
 alter table public.tokens add column if not exists stripe_sync_seq bigint not null default 0;
+-- One row per (customer, subscription): two concurrent first deliveries can no
+-- longer both insert, and an older "active" read collides with the no-access row
+-- a newer read wrote and is reconciled (review 24.12.2026, M2). Refuses to run
+-- while duplicates exist (01-precheck: duplicate_subscription_rows).
+do $$ begin
+  if exists (select 1 from public.tokens where stripe_subscription_id is not null
+             group by stripe_customer_id, stripe_subscription_id having count(*) > 1) then
+    raise exception 'SEC-006: duplicate (stripe_customer_id, stripe_subscription_id) rows — resolve them first (01-precheck)';
+  end if;
+end $$;
+create unique index if not exists tokens_customer_subscription_key
+  on public.tokens (stripe_customer_id, stripe_subscription_id) where stripe_subscription_id is not null;
+
 comment on column public.tokens.stripe_sync_seq is
   'SEC-006: ordering ticket of the Stripe read behind the last webhook write of this row (0 = never). A write with an older ticket is refused.';
 
@@ -90,9 +103,14 @@ $$ update public.stripe_webhook_events set lease_until = null where event_id = p
 
 -- Second line of defence for every write path (the webhook filters the same way).
 -- Named tokens_0_… so it runs BEFORE tokens_pro_settle (triggers fire by name).
+-- The webhook's own writes carry a new ticket (stripe_sync_seq changes): for
+-- them a stale or resurrecting write is skipped silently (the webhook then
+-- reconciles). Any other writer (an admin in the SQL editor, a function) is
+-- told so by an error instead of being dropped silently (review S5); an admin
+-- may still extend an ended row on purpose.
 create or replace function public.tokens_stripe_guard() returns trigger
 language plpgsql set search_path = public, pg_temp as $fn$
-declare oe bigint; ne bigint;
+declare oe bigint; ne bigint; webhook boolean := new.stripe_sync_seq is distinct from old.stripe_sync_seq;
 begin
   if old.stripe_customer_id is not null and new.stripe_customer_id is distinct from old.stripe_customer_id then
     raise exception 'stripe:customer_fixed' using errcode = 'P0001';
@@ -102,7 +120,7 @@ begin
     return null;
   end if;
   -- a row that grants no access never gets a later end (duplicate / late cancellation)
-  if new.subscription_status in ('canceled', 'unpaid', 'incomplete_expired', 'incomplete', 'paused')
+  if webhook and new.subscription_status in ('canceled', 'unpaid', 'incomplete_expired', 'incomplete', 'paused')
      and old.expires_at is not null and new.expires_at is not null then
     oe := case when old.expires_at < 1000000000000 then old.expires_at * 1000 else old.expires_at end;
     ne := case when new.expires_at < 1000000000000 then new.expires_at * 1000 else new.expires_at end;
@@ -112,7 +130,9 @@ begin
   if old.subscription_status in ('canceled', 'incomplete_expired')
      and new.stripe_subscription_id is not distinct from old.stripe_subscription_id
      and new.subscription_status is distinct from old.subscription_status then
-    return null;
+    if webhook then return null; end if;
+    raise exception 'stripe:ended_subscription' using errcode = 'P0001',
+      hint = 'This subscription has ended in Stripe; a new subscription gets its own id.';
   end if;
   return new;
 end $fn$;

@@ -43,7 +43,7 @@ const sub = (id, status, { end = P1, start = now, price = 'price_1', cust = 'cus
 const checkout = (subId, extra = {}) => ({ id: 'cs_' + subId, object: 'checkout.session', customer: 'cus_1', subscription: subId, customer_email: 'buyer@example.com', payment_status: 'paid', ...extra });
 const invoice = (subId, extra = {}) => ({ id: 'in_' + subId, object: 'invoice', customer: 'cus_1', billing_reason: 'subscription_cycle',
   parent: { type: 'subscription_details', subscription_details: { subscription: subId } }, lines: { data: [] }, ...extra });
-const paidInvoice = (subId, periodEnd, created) => ({ id: `in_paid_${subId}_${periodEnd}`, object: 'invoice', subscription: subId, status: 'paid', created,
+const paidInvoice = (subId, periodEnd, created, amount = 1500) => ({ id: `in_paid_${subId}_${periodEnd}`, object: 'invoice', subscription: subId, status: 'paid', created, amount_paid: amount,
   parent: { type: 'subscription_details', subscription_details: { subscription: subId } },
   lines: { object: 'list', data: [{ id: 'il_' + periodEnd, period: { start: periodEnd - 30 * DAY, end: periodEnd } }] } });
 
@@ -261,6 +261,91 @@ test('an ended subscription never revokes another, unlinked access of the same c
   assert.equal(await send('customer.subscription.deleted', sub('sub_1', 'canceled')), 200);
   const other = rows().find(r => r.id === 901);
   assert.deepEqual([other.expires_at, other.subscription_status, other.stripe_subscription_id], [until, 'active', null]);
+});
+
+// ── Review 24.12.2026 (M1, M2, S1–S4) ───────────────────────────────────────
+test('M1: a subscription row with NO end (legacy lifetime-shaped) is ended by the cancellation', async () => {
+  reset();
+  db.tables.tokens.push({ id: 902, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'active', expires_at: null, stripe_sync_seq: 0 });
+  st.subs.set('sub_1', sub('sub_1', 'canceled'));
+  assert.equal(await send('customer.subscription.deleted', sub('sub_1', 'canceled')), 200);
+  const r = rows().find(x => x.id === 902);
+  assert.equal(r.subscription_status, 'canceled');
+  assert.ok(r.expires_at != null && Number(r.expires_at) <= Date.now(), 'the canceled subscription kept lifetime access');
+});
+test('M2: first deliveries with no row yet — an older "active" read never creates access after a newer read saw the end', async () => {
+  for (const firstWins of [false, true]) {
+    reset();
+    st.subs.set('sub_1', sub('sub_1', 'active'));
+    const slow = await startHeld(() => send('checkout.session.completed', checkout('sub_1')));            // ticket 1 reads ACTIVE
+    st.subs.set('sub_1', sub('sub_1', 'canceled'));                                                       // canceled at once
+    if (firstWins) { slow.release(); assert.equal(await slow.done, 200); }
+    assert.equal(await send('customer.subscription.deleted', sub('sub_1', 'canceled')), 200);            // ticket 2 reads CANCELED
+    if (!firstWins) { slow.release(); assert.equal(await slow.done, 200); }
+    const mine = rows().filter(r => r.stripe_subscription_id === 'sub_1');
+    assert.equal(mine.length, 1, `firstWins=${firstWins}: ${mine.length} rows for one subscription`);
+    assert.equal(hasAccess(mine[0]), false, `firstWins=${firstWins}: access after the cancellation`);
+  }
+});
+test('M2: two concurrent first deliveries of a live subscription create ONE row', async () => {
+  reset();
+  st.subs.set('sub_1', sub('sub_1', 'active'));
+  const slow = await startHeld(() => send('customer.subscription.created', sub('sub_1', 'active')));
+  assert.equal(await send('checkout.session.completed', checkout('sub_1')), 200);
+  slow.release(); assert.equal(await slow.done, 200);
+  assert.equal(rows().filter(r => r.stripe_subscription_id === 'sub_1').length, 1);
+  assert.equal(hasAccess(row()), true);
+});
+test('M2: a newer read whose insert loses the race to an older "active" insert reconciles and wins', async () => {
+  reset();
+  st.subs.set('sub_1', sub('sub_1', 'unpaid'));
+  db.onceBeforeInsert(rows => rows.push({ id: 950, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1',
+    subscription_status: 'active', expires_at: Date.now() + 30 * DAY * 1000, stripe_sync_seq: 0 }));   // the older delivery's insert
+  assert.equal(await send('customer.subscription.updated', sub('sub_1', 'unpaid')), 200);
+  const mine = rows().filter(r => r.stripe_subscription_id === 'sub_1');
+  assert.equal(mine.length, 1);
+  assert.equal(hasAccess(mine[0]), false, 'the older "active" insert won the race');
+  assert.equal(mine[0].subscription_status, 'unpaid');
+});
+test('S1: a $0 invoice (trial, 100% coupon) is not proof of a paid period', async () => {
+  reset({ pro: true });
+  await buy('sub_pro', { price: PRO_PRICE, meta: PRO_A });
+  st.invoices.length = 0;
+  st.invoices.push(paidInvoice('sub_pro', P1, now, 0));                       // the trial invoice: "paid", 0
+  st.subs.set('sub_pro', sub('sub_pro', 'past_due', { price: PRO_PRICE, start: P1, end: P1 + 30 * DAY }));
+  assert.equal(await send('customer.subscription.updated', sub('sub_pro', 'past_due')), 200);
+  assert.equal(Number(row().paid_until), (now - 90 * DAY) * 1000, 'a $0 invoice counted as a paid period');
+});
+test('S2: a live subscription never takes over a one-time lifetime purchase, nor a Pro one a Premium row', async () => {
+  reset();
+  db.tables.tokens.push({ id: 903, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: null, subscription_status: 'active', expires_at: null, stripe_sync_seq: 0 });
+  await buy();
+  const life = rows().find(r => r.id === 903);
+  assert.deepEqual([life.expires_at, life.stripe_subscription_id], [null, null], 'the lifetime purchase was turned into a subscription row');
+  reset({ pro: true });
+  const until = Date.now() + 40 * DAY * 1000;
+  db.tables.tokens.push({ id: 904, email: 'buyer@example.com', stripe_customer_id: 'cus_1', stripe_subscription_id: null, subscription_status: 'active', expires_at: until, tier: 'premium', stripe_sync_seq: 0 });
+  await buy('sub_pro', { price: PRO_PRICE, meta: PRO_A });
+  const prem = rows().find(r => r.id === 904);
+  assert.deepEqual([prem.tier, prem.stripe_subscription_id], ['premium', null], 'a Pro purchase took the Premium row');
+});
+test('S3: a plan switch whose new period ends EARLIER (Pro yearly → Premium monthly) still rewrites the tier', async () => {
+  reset({ pro: true });
+  await buy('sub_x', { price: PRO_PRICE, meta: PRO_A, end: now + 365 * DAY });
+  st.subs.set('sub_x', sub('sub_x', 'active', { price: 'price_1', end: P1 }));
+  assert.equal(await send('customer.subscription.updated', sub('sub_x', 'active')), 200);
+  const r = rows().find(x => x.stripe_subscription_id === 'sub_x');
+  assert.deepEqual([r.tier, Number(r.expires_at)], ['premium', P1 * 1000], 'a Premium plan kept the Pro row alive');
+});
+test('S4: a database ticket failure is not taken for a Stripe outage (no provisional access is written)', async () => {
+  reset();
+  st.subs.set('sub_1', sub('sub_1', 'active'));
+  db.setTicketDown(true);
+  assert.equal(await send('checkout.session.completed', checkout('sub_1')), 500);
+  db.setTicketDown(false);
+  assert.equal(rows().length, 0, 'a provisional row was written although Stripe was never asked');
+  assert.equal(await send('checkout.session.completed', checkout('sub_1')), 200);
+  assert.equal(hasAccess(row()), true);
 });
 
 // ── paid_until needs proof of a PAID period ──────────────────────────────────

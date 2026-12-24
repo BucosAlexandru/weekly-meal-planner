@@ -31,6 +31,13 @@ const web = [
   ['W8 paid_until = start of the unpaid period (no proof)', 'return Number.isFinite(start) ? Math.min(paidEnd, start) : paidEnd;', 'return Number.isFinite(start) ? start : paidEnd;'],
   ['W9 an ended subscription writes the customer\'s unlinked rows', 'if (!live) return `stripe_subscription_id.eq.${subId}`;', 'if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;'],
   ['W10 the ledger is skipped altogether', '    claim = await claimEvent(event);', '    claim = null;'],
+  ['W11 a NULL end on a subscription row is left lifetime', '    stillOpen: `expires_at.is.null,expires_at.gt.', '    stillOpen: `expires_at.gt.'],
+  ['W12 an insert conflict is ignored (no reconciliation)', "if (error && error.code === '23505') return 'conflict';", "if (error && error.code === '23505') return 'inserted';"],
+  ['W13 an ended subscription writes no row of its own (older active read wins)', 'if (TERMINAL.includes(sub.status) && order?.seq == null) return access;', 'if (TERMINAL.includes(sub.status)) return access;'],
+  ['W14 a $0 invoice counts as paid', '.find(i => Number(i?.amount_paid) > 0)', '.find(i => true)'],
+  ['W15 a subscription takes over a lifetime purchase', ',expires_at.not.is.null${tier', '${tier'],
+  ['W16 a plan switch with an earlier end is refused', "const switched = priceId ? `,price_id.is.null,price_id.neq.${priceId}` : '';", "const switched = '';"],
+  ['W17 a ticket failure is taken for a Stripe outage', '            if (e?.ticket) throw e;', ''],
 ];
 const sql = [
   ['S1 the trigger keeps an older ticket\'s write', 'if new.stripe_sync_seq < old.stripe_sync_seq then', 'if false then'],
@@ -42,6 +49,8 @@ const sql = [
   ['S5 a processed event is claimed again', "if r.processed_at is not null then return 'done'; end if;", ''],
   ['S6 a held event is claimed by a second delivery', "if r.lease_until is not null and r.lease_until > clock_timestamp() then return 'busy'; end if;", ''],
   ['S7 clients may take tickets', 'grant execute on function public.stripe_sync_ticket() to service_role;', 'grant execute on function public.stripe_sync_ticket() to service_role, anon, authenticated;'],
+  ['S9 two rows per subscription allowed', 'create unique index if not exists tokens_customer_subscription_key', 'create index if not exists tokens_customer_subscription_key'],
+  ['S10 an admin re-activation of an ended subscription is dropped silently', 'if webhook then return null; end if;\n    raise exception', 'return null;\n    raise exception'],
   ['S8 the ledger is readable by clients', 'revoke all on public.stripe_webhook_events from public, anon, authenticated;', 'grant select on public.stripe_webhook_events to authenticated;'],
 ];
 

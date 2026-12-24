@@ -195,7 +195,7 @@ test('webhook 6A (review 22.12.2026): a Pro write without an owner touches only 
   db.tokens = [];
   const w = await event('customer.subscription.updated', sub('sub_own9', 'cus_none', PRO));
   const q = w.find(x => x.method === 'PATCH' && x.table === 'tokens').query;
-  assert.match(q, /and\(stripe_subscription_id\.is\.null,user_id\.is\.null\)/);
+  assert.match(q, /and\(stripe_subscription_id\.is\.null,user_id\.is\.null[,)]/);
   assert.match(q, /tier\.eq\.pro,user_id\.is\.null\)/, 'a released row of an account is not taken over by an ownerless subscription');
 }));
 

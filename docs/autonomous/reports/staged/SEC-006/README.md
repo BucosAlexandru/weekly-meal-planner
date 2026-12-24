@@ -51,9 +51,26 @@ Registrul nu conține date personale și e accesibil doar serverului (RLS activ,
 - separarea Premium/Pro (nivelul vine din prețul raportat de Stripe; un rând eliberat e preluat doar de același nivel și același cont);
 - cititorii accesului (`check-access`, `requirePremium`, `pc_*`).
 
+## Corecturi după review-ul independent (24.12.2026)
+
+| # | Găsit de review | Corectat |
+|---|---|---|
+| M1 | Un rând de abonament fără dată de sfârșit (formă veche, „pe viață”) rămânea activ după anulare. | Un rând legat de un abonament nu e niciodată „pe viață”: anularea îl încheie acum. |
+| M2 | Când încă nu exista rândul, o citire veche „activ” putea insera acces după ce o citire nouă văzuse anularea; două livrări simultane puteau crea două rânduri. | Index unic (client, abonament). Abonamentul încheiat își scrie rândul fără acces. Inserarea care se lovește de el e reconciliată. |
+| S1 | O factură „plătită” de 0 (perioadă de probă, cupon 100%) conta ca perioadă plătită. | Contează doar facturile cu sumă plătită > 0. |
+| S2 | Un abonament putea prelua o achiziție pe viață, iar unul Pro un rând Premium nelegat. | Rândurile pe viață și cele de alt nivel nu mai sunt preluate. |
+| S3 | O schimbare de plan cu perioadă mai scurtă (Pro anual → Premium lunar) era refuzată, deci rândul rămânea Pro. | O schimbare de preț e aplicată chiar dacă perioada se termină mai devreme. |
+| S4 | O eroare a bazei de date la bilet era tratată ca „Stripe indisponibil” și scria acces provizoriu. | Răspunde 500 fără acces provizoriu; Stripe reîncearcă. |
+| S5 | Trigger-ul ignora în tăcere și modificările făcute de un administrator. | Doar scrierile webhook-ului (bilet nou) sunt ignorate în tăcere. Un administrator primește o eroare clară la reactivarea unui abonament încheiat și poate prelungi intenționat un rând încheiat. |
+
+Note păstrate, fără schimbare de cod:
+- sintaxa PostgREST a filtrelor se verifică pe TEST, cu scrieri reale;
+- registrul nu are încă o politică de curățare;
+- testul cu 120 de permutări verifică idempotența, nu ordinea.
+
 ## Ordinea publicării
 
-1. `01-precheck-readonly.sql` pe proiectul TEST. Așteptat: `already_applied = false`, `server_ok = true`.
+1. `01-precheck-readonly.sql` pe proiectul TEST. Așteptat: `already_applied = false`, `duplicate_subscription_rows = 0`, `server_ok = true`. Dacă există duplicate, migrarea refuză să ruleze și nu schimbă nimic.
 2. `02-migration.sql`. Așteptat: COMMIT, fără erori.
 3. `03-postcheck-readonly.sql`. Așteptat: toate coloanele `true`.
 4. Codul (webhook-ul). Ordinea inversă e sigură: fără migrare, webhook-ul folosește comportamentul SEC-005 / SEC-002, fără bilet și fără registru.
@@ -64,9 +81,9 @@ Rulezi `04-rollback.sql`. Șterge doar obiectele SEC-006, iar datele de acces r�
 
 ## Teste
 
-- `tests/security/stripe-webhook-idempotency.test.mjs` (19): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
-- `tests/account/stripe-guard-db.test.mjs` (9, PostgreSQL real prin PGlite): biletul, registrul (inclusiv o încercare de injecție SQL în ID), trigger-ul, privilegiile, D-PRO-9, rollback-ul.
-- `scripts/mutation-sec006.mjs`: 18 mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
+- `tests/security/stripe-webhook-idempotency.test.mjs` (27, inclusiv câte un test pentru fiecare corectură M1, M2, S1–S4): cele două defecte raportate, registrul, reconcilierea, nivelurile, proprietarul, achiziția pe viață, dovada plății, toate ordinile de livrare (120 permutări cu duplicate, plus retrimiterea acelorași ID-uri) și livrările concurente.
+- `tests/account/stripe-guard-db.test.mjs` (10, inclusiv indexul unic, refuzul peste duplicate și S5; PostgreSQL real prin PGlite): biletul, registrul (inclusiv o încercare de injecție SQL în ID), trigger-ul, privilegiile, D-PRO-9, rollback-ul.
+- `scripts/mutation-sec006.mjs`: 27 de mutanți, câte o garanție stricată pe rând; fiecare trebuie prins de teste.
 - Suitele SEC-002 / SEC-005 / V3 rulează neschimbate. Doar stub-urile de test care modelează un proiect fără migrare răspund acum 404 PGRST202 la funcții, cum face PostgREST.
 
 ## Limite declarate

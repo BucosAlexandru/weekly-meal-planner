@@ -96,26 +96,44 @@ test('guard: a write with an older ticket is dropped; the same or a newer one is
   assert.equal((await rowById(db, id)).subscription_status, 'active');
 });
 
-test('guard: a row without access never gets a later end (ms and legacy seconds); an open row may end now', async () => {
+test('guard: a webhook write never gives a row without access a later end (ms and legacy seconds); an open row may end now; an admin may extend on purpose', async () => {
   const db = await setup();
   const ended = Date.now() - 5 * DAY;
   const a = await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'canceled', expires_at: ended });
-  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2 where id = $1`, [a, Date.now()]);
+  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2, stripe_sync_seq = 1 where id = $1`, [a, Date.now()]);
   assert.equal(Number((await rowById(db, a)).expires_at), ended);
   const s = await subRow(db, { email: 'b@example.test', stripe_customer_id: 'cus_2', stripe_subscription_id: 'sub_2', subscription_status: 'unpaid', expires_at: Math.floor(ended / 1000) });
-  await svc(db, `update public.tokens set expires_at = $2 where id = $1`, [s, Date.now()]);
+  await svc(db, `update public.tokens set expires_at = $2, stripe_sync_seq = 2 where id = $1`, [s, Date.now()]);
   assert.equal(Number((await rowById(db, s)).expires_at), Math.floor(ended / 1000));
   const open = await subRow(db, { email: 'c@example.test', stripe_customer_id: 'cus_3', stripe_subscription_id: 'sub_3', subscription_status: 'active', expires_at: Date.now() + 20 * DAY });
   const now = Date.now();
-  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2 where id = $1`, [open, now]);
+  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2, stripe_sync_seq = 3 where id = $1`, [open, now]);
   assert.equal(Number((await rowById(db, open)).expires_at), now);
+  const goodwill = Date.now() + 7 * DAY;                                   // an admin's deliberate extension (no ticket)
+  await db.query(`update public.tokens set expires_at = $2 where id = $1`, [a, goodwill]);
+  assert.equal(Number((await rowById(db, a)).expires_at), goodwill);
+});
+test('one row per (customer, subscription): a second insert is refused; the migration refuses to run over duplicates', async () => {
+  const db = await setup();
+  await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'active', expires_at: Date.now() + DAY });
+  await assert.rejects(subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'canceled', expires_at: Date.now() }), /duplicate key|unique/);
+  await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', subscription_status: 'active', expires_at: null });   // one-time rows: no subscription id, any number
+  await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', subscription_status: 'active', expires_at: null });
+  const fresh = await proDb({ paidBase: true });
+  await fresh.exec(`alter table public.tokens add column if not exists stripe_customer_id text, add column if not exists stripe_subscription_id text`);
+  for (let i = 0; i < 2; i++) await fresh.query(`insert into public.tokens (email, stripe_customer_id, stripe_subscription_id, expires_at) values ('d@example.test', 'cus_d', 'sub_d', 1)`);
+  assert.equal(Number((await fresh.query(sqlFile('SEC-006/01-precheck-readonly.sql'))).rows[0].duplicate_subscription_rows), 1);
+  await assert.rejects(fresh.exec(sqlFile('SEC-006/02-migration.sql')), /duplicate \(stripe_customer_id, stripe_subscription_id\)/);
+  await fresh.exec('rollback');   // the SQL editor ends the failed script's transaction the same way
+  assert.equal((await fresh.query(sqlFile('SEC-006/01-precheck-readonly.sql'))).rows[0].already_applied, false, 'a refused migration left something behind');
 });
 
 test('guard: an ended subscription is never written back to life by its own id; a NEW subscription may take the row over', async () => {
   const db = await setup();
   const id = await subRow(db, { email: 'a@example.test', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', subscription_status: 'canceled', expires_at: Date.now() - DAY });
-  await svc(db, `update public.tokens set subscription_status = 'active', expires_at = $2 where id = $1`, [id, Date.now() + 30 * DAY]);
-  assert.equal((await rowById(db, id)).subscription_status, 'canceled');
+  await svc(db, `update public.tokens set subscription_status = 'active', expires_at = $2, stripe_sync_seq = 5 where id = $1`, [id, Date.now() + 30 * DAY]);
+  assert.equal((await rowById(db, id)).subscription_status, 'canceled', 'a webhook write is skipped');
+  await assert.rejects(svc(db, `update public.tokens set subscription_status = 'active' where id = $1`, [id]), /stripe:ended_subscription/, 'any other writer is told');
   await svc(db, `update public.tokens set stripe_subscription_id = 'sub_2', subscription_status = 'active', expires_at = $2 where id = $1`, [id, Date.now() + 30 * DAY]);
   const r = await rowById(db, id);
   assert.deepEqual([r.stripe_subscription_id, r.subscription_status], ['sub_2', 'active']);
@@ -142,7 +160,7 @@ test('Pro (D-PRO-9): a duplicate cancellation does not move the closing date of 
   const closes = async () => (await svc(db, `select public.pc_link_state(l) s from public.pro_links l where id = $1`, [link]))[0].s;
   const before = await closes();
   assert.equal(before.state, 'suspended');
-  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2 where user_id = $1 and tier = 'pro'`, [MA, Date.now()]);
+  await svc(db, `update public.tokens set subscription_status = 'canceled', expires_at = $2, stripe_sync_seq = stripe_sync_seq + 1 where user_id = $1 and tier = 'pro'`, [MA, Date.now()]);
   assert.deepEqual(await closes(), before, 'a re-delivered cancellation moved the closing date');
 });
 

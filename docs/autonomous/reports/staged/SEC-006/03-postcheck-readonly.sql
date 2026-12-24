@@ -3,6 +3,7 @@ select
   exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'tokens'
           and column_name = 'stripe_sync_seq' and is_nullable = 'NO') as seq_column,
   to_regclass('public.stripe_sync_seq') is not null as seq_sequence,
+  to_regclass('public.tokens_customer_subscription_key') is not null as one_row_per_subscription,
   to_regclass('public.stripe_webhook_events') is not null
     and (select relrowsecurity from pg_class where oid = 'public.stripe_webhook_events'::regclass) as ledger_rls_on,
   not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and table_name = 'stripe_webhook_events'

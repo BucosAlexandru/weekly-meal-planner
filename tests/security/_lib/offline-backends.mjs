@@ -73,7 +73,7 @@ export function fakeTokens() {
   let nextId = 1;
   const log = [];
   let syncedColumn = false;
-  let seq = false, ticket = 0;
+  let seq = false, ticket = 0, ticketDown = false, beforeInsert = null;
   let ledger = false; const ledgerRows = new Map();
   const rpcs = {
     stripe_sync_ticket: () => (seq ? ++ticket : undefined),
@@ -104,6 +104,7 @@ export function fakeTokens() {
       const args = init.body ? JSON.parse(init.body) : {};
       log.push({ method: 'RPC', table, query: '', body: args });
       const out = rpcs[table] ? rpcs[table](args) : undefined;
+      if (table === 'stripe_sync_ticket' && ticketDown) return pgError('57P01', 'offline fake: database restarting');
       if (out === undefined) return new Response(JSON.stringify({ code: 'PGRST202', message: `Could not find the function public.${table} in the schema cache`, details: null, hint: null }), { status: 404, headers: { 'content-type': 'application/json' } });
       return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
     }
@@ -139,7 +140,14 @@ export function fakeTokens() {
     else if (method === 'DELETE') { out = rows.filter(r => matches(r, params)); for (const r of out) rows.splice(rows.indexOf(r), 1); }
     else if (method === 'POST') {
       const conflict = u.searchParams.get('on_conflict');
+      if (table === 'tokens' && beforeInsert) { const f = beforeInsert; beforeInsert = null; f(rows); }
       for (const b of [].concat(body)) {
+        // SEC-006 (with the migration): unique (stripe_customer_id, stripe_subscription_id)
+        if (table === 'tokens' && seq && b.stripe_subscription_id != null
+            && rows.some(r => r.stripe_customer_id === b.stripe_customer_id && r.stripe_subscription_id === b.stripe_subscription_id)) {
+          return new Response(JSON.stringify({ code: '23505', message: 'duplicate key value violates unique constraint "tokens_customer_subscription_key"', details: null, hint: null }), { status: 409, headers: { 'content-type': 'application/json' } });
+        }
+        if (table === 'tokens' && seq && b.stripe_sync_seq == null) b.stripe_sync_seq = 0;
         const hit = conflict && rows.find(r => r[conflict] != null && r[conflict] === b[conflict]);
         if (hit) { if (/merge-duplicates/.test(prefer)) { Object.assign(hit, b); out.push(hit); } continue; }
         const r = { id: nextId++, ...b }; rows.push(r); out.push(r);
@@ -149,7 +157,9 @@ export function fakeTokens() {
   };
   return { tables, log, setAbsentColumns: cols => { absent = new Set(cols); }, row: cust => tables.tokens.find(r => r.stripe_customer_id === cust),
     setSyncedColumn: v => { syncedColumn = !!v; },
-    setSeq: v => { seq = !!v; ticket = 0; },
+    setSeq: v => { seq = !!v; ticket = 0; ticketDown = false; },
+    setTicketDown: v => { ticketDown = !!v; },
+    onceBeforeInsert: f => { beforeInsert = f; },   // a concurrent writer that lands just before the next insert
     setLedger: v => { ledger = !!v; ledgerRows.clear(); },
     ledger: ledgerRows };
 }
