@@ -64,6 +64,7 @@ export function fakeTokens() {
   let nextId = 1;
   const log = [];
   let syncedColumn = false;
+  let absent = new Set();   // other columns a project may not have yet (V3-P3C: paid_until)
   const pgError = (code, message) => new Response(JSON.stringify({ code, message, details: null, hint: null }), { status: 400, headers: { 'content-type': 'application/json' } });
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -83,6 +84,10 @@ export function fakeTokens() {
         return pgError('42703', `column tokens.${PENDING_COLUMN} does not exist`);
       }
     }
+    if (table === 'tokens') {
+      const miss = [...absent].find(c => [].concat(body || []).some(b => b && Object.prototype.hasOwnProperty.call(b, c)));
+      if (miss) return pgError('PGRST204', `Could not find the '${miss}' column of 'tokens' in the schema cache`);
+    }
     let out = [];
     if (method === 'GET') out = rows.filter(r => matches(r, params));
     else if (method === 'PATCH') { out = rows.filter(r => matches(r, params)); out.forEach(r => Object.assign(r, body)); }
@@ -97,7 +102,7 @@ export function fakeTokens() {
     } else throw new Error('fake PostgREST: unsupported method ' + method);
     return new Response(JSON.stringify(out.map(r => ({ ...r }))), { status: method === 'POST' ? 201 : 200, headers: { 'content-type': 'application/json' } });
   };
-  return { tables, log, row: cust => tables.tokens.find(r => r.stripe_customer_id === cust),
+  return { tables, log, setAbsentColumns: cols => { absent = new Set(cols); }, row: cust => tables.tokens.find(r => r.stripe_customer_id === cust),
     setSyncedColumn: v => { syncedColumn = !!v; } };
 }
 

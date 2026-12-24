@@ -118,7 +118,21 @@ const missingSyncedColumn = err => !!err && (err.code === 'PGRST204' || err.code
 // the column is not there yet. readAt null (no fresh read, e.g. a .deleted
 // snapshot applied while Stripe is unreachable — revoking is always safe) means
 // no guard and no stripe_synced_at written.
+// V3-P3C: tokens.paid_until exists only once the owner's V3-P3C migration
+// ran. Until then (or on a project without it) the write is retried without
+// the field: Premium and Pro sync never fail because of it.
+const missingPaidColumn = err => !!err && (err.code === 'PGRST204' || err.code === '42703')
+  && /paid_until/.test(`${err.message || ''} ${err.details || ''} ${err.hint || ''}`);
+const withoutPaid = ({ paid_until, ...rest }) => rest;   // eslint-disable-line no-unused-vars
 async function guardedUpdate(build, row, readAt) {
+  const res = await guardedUpdate0(build, row, readAt);
+  if ('paid_until' in row && missingPaidColumn(res.error)) {
+    console.warn('[webhook] tokens.paid_until missing (V3-P3C migration not run) — written without it');
+    return guardedUpdate0(build, withoutPaid(row), readAt);
+  }
+  return res;
+}
+async function guardedUpdate0(build, row, readAt) {
   if (readAt == null) return build(row);
   const res = await build({ ...row, stripe_synced_at: readAt })
     .or(`stripe_synced_at.is.null,stripe_synced_at.lte.${readAt}`);
@@ -127,6 +141,15 @@ async function guardedUpdate(build, row, readAt) {
 }
 // Same for an INSERT of a new row.
 async function guardedInsert(row, readAt) {
+  try {
+    return await guardedInsert0(row, readAt);
+  } catch (e) {
+    if (!('paid_until' in row) || !missingPaidColumn(e.cause)) throw e;
+    console.warn('[webhook] tokens.paid_until missing (V3-P3C migration not run) — inserted without it');
+    return guardedInsert0(withoutPaid(row), readAt);
+  }
+}
+async function guardedInsert0(row, readAt) {
   if (readAt == null) return insertRow(row);
   try {
     return await insertRow({ ...row, stripe_synced_at: readAt });
@@ -139,12 +162,28 @@ async function guardedInsert(row, readAt) {
 // Access implied by a subscription's current state.
 //   expiresAt: ms to write; undefined = leave the stored value (active
 //   subscription without a readable period end: never guess, never null).
+//   paidUntil (V3-P3C, owner 24.12.2026: the 60 days count from the end of
+//   the last PAID period): while a payment is outstanding (past_due, unpaid)
+//   the start of the unpaid period = the end of the last paid one; null once
+//   paid (active, trialing); undefined = leave the stored value (an ended
+//   subscription keeps what was last known about its payments). While the
+//   payment stays outstanding across several periods the database keeps the
+//   EARLIEST value (pc_tokens_settle), so it never moves onto an unpaid period.
+const OUTSTANDING = new Set(['past_due', 'unpaid']);
+function paidUntilFor(sub) {
+  if (!featureOn('pro')) return undefined;          // a V3 column: with Pro off, written exactly as before
+  if (sub.status === 'active' || sub.status === 'trialing') return null;
+  if (!OUTSTANDING.has(sub.status)) return undefined;
+  const startSec = periodStartSec(sub);
+  return startSec ? startSec * 1000 : undefined;
+}
 function accessFor(sub) {
-  if (NO_ACCESS.has(sub.status)) return { live: false, expiresAt: Date.now() };
+  const paidUntil = paidUntilFor(sub);
+  if (NO_ACCESS.has(sub.status)) return { live: false, expiresAt: Date.now(), paidUntil };
   const endSec = periodEndSec(sub);
   // active, trialing, past_due (Stripe is retrying the payment; the dunning
   // setting "cancel / mark unpaid" ends it, see the SEC-002 checklist).
-  return { live: true, expiresAt: endSec ? endSec * 1000 : undefined };
+  return { live: true, expiresAt: endSec ? endSec * 1000 : undefined, paidUntil };
 }
 
 function rowFor(sub, access) {
@@ -171,6 +210,7 @@ function rowFor(sub, access) {
   else if (featureOn('pro')) row.tier = 'premium';
   if (access.expiresAt !== undefined) row.expires_at = access.expiresAt;
   else console.error('[webhook] subscription without a period end — expires_at left unchanged', sub.id);
+  if (access.paidUntil !== undefined) row.paid_until = access.paidUntil;
   return row;
 }
 
@@ -508,7 +548,8 @@ export default async function handler(req, res) {
           .eq('stripe_customer_id', invoice.customer)
           .eq('stripe_subscription_id', subId)
           .or(`and(${notCanceled}${notShorter})`),
-          { expires_at: access.expiresAt, current_period_end: isoOrNull(periodEndSec(sub)) }, readAt);
+          { expires_at: access.expiresAt, current_period_end: isoOrNull(periodEndSec(sub)),
+            ...(access.paidUntil !== undefined ? { paid_until: access.paidUntil } : {}) }, readAt);
         if (error) throw new Error('tokens update failed: ' + error.message);
         console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
         break;
