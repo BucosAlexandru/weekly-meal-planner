@@ -20,6 +20,7 @@ import { displayTags }                from '../public/js/recipe-lookup.js';
 import { buildShoppingListV2 }        from '../public/js/shopping-list.js';
 import { CUISINE_INTRO }              from './cuisine-intros.mjs';
 import { REGION_FLAVOURS, CUISINE_HUB_PROSE } from './cuisine-hub-prose.mjs';
+import { PRO_COPY, PRO_LANDING_PUBLIC, PRO_PRICE } from './pro-landing-copy.mjs';
 import { RELATED_CUISINES, MAX_RELATED_CUISINES,
          enrichCatalog, selectByTagMix, resolveDiscoveryTarget } from './discovery-config.mjs';
 import { MEAL_TYPE_IDS, MEAL_TYPE_LABELS } from './taxonomy/meal-types.mjs';
@@ -1632,6 +1633,182 @@ function makePricingNav(lc_code) {
 </header>`;
 }
 
+/* ════════════════════════════════════════════════════════════════
+   PRO LANDING (V3) — /{lc}/pro/, copy in scripts/pro-landing-copy.mjs.
+   noindex and out of the sitemap until PRO_LANDING_PUBLIC (owner's launch).
+   ════════════════════════════════════════════════════════════════ */
+const PRO_SLUG = 'pro';
+// Offer Pro (pricing card + the page's CTA) only where accounts are on: without
+// them #access-card is the Premium unlock box and cannot open a Pro account.
+const PRO_OFFERED = parseFeatures(process.env.MP_FEATURES).has('accounts');
+const proHref = lc_code => `/${lc_code}/${PRO_SLUG}/`;
+const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function proPricingCard(lc_code) {
+  const c = PRO_COPY[lc_code].card;
+  return `        <div class="pricing-card pricing-card--pro">
+          <div class="pcard-name">${escHtml(c.name)}</div>
+          <div class="pcard-price-block">
+            <span class="pcard-sub pcard-sub--tbd">${escHtml(c.price)}</span>
+          </div>
+          <ul class="pcard-features">
+${c.feats.map(f => `            <li>${escHtml(f)}</li>`).join('\n')}
+          </ul>
+          <a class="btn btn-pro pcard-cta" href="${proHref(lc_code)}">${escHtml(c.cta)}</a>
+        </div>`;
+}
+
+function makeProNav(lc_code) {
+  const lc = LANG_CONFIGS[lc_code];
+  const options = Object.keys(PRICING_SLUGS)
+    .map(code => `<option value="${proHref(code)}"${code === lc_code ? ' selected' : ''}>${NAV_LANG_NAMES[code]}</option>`).join('');
+  const labels = a11y(lc_code);
+  return `<header class="app-header no-print" role="banner">
+  <nav class="app-nav" aria-label="${labels.mainNav}">
+    <a class="nav-brand" href="/${lc_code}/" aria-label="Meal-Planner.ro – home">
+      <span class="nav-icon" aria-hidden="true">🥗</span>
+      <span class="nav-title">Meal-Planner<span class="nav-tld">.ro</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="${lc.dir}/" class="nav-link nav-link--plans">${navPlansLink(lc_code)}</a>
+      <a href="${RECIPES_NAV[lc_code].href}" class="nav-link">${RECIPES_NAV[lc_code].label}</a>
+      <a href="/${lc_code}/${PRICING_SLUGS[lc_code]}/" class="nav-link">⭐ Premium</a>
+    </div>
+    <div class="nav-lang">
+      <label class="visually-hidden" for="pro-lang-${lc_code}">${labels.selectLang}</label>
+      <select id="pro-lang-${lc_code}" class="lang-select" aria-label="${labels.selectLang}" onchange="location.href=this.value">
+        ${options}
+      </select>
+    </div>
+  </nav>
+</header>`;
+}
+
+const PRO_HREFLANGS_FULL = `  <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro${proHref('en')}" />\n` +
+  Object.keys(PRICING_SLUGS).map(c => `  <link rel="alternate" hreflang="${c}" href="https://meal-planner.ro${proHref(c)}" />`).join('\n');
+
+function proPage(lc_code) {
+  const lc = LANG_CONFIGS[lc_code];
+  const cp = PRICING_COPY[lc_code];
+  const t = PRO_COPY[lc_code];
+  const canonical = `https://meal-planner.ro${proHref(lc_code)}`;
+  const list = (items, cls) => `<ul class="${cls}">\n${items.map(x => `          <li>${escHtml(x)}</li>`).join('\n')}\n        </ul>`;
+  const yes = v => /^(da|yes|sí|oui|ja|sim|да|نعم|是|あり|हाँ|evet|sì|예)$/i.test(v) ? ' class="pro-yes"' : (/^(nu|no|non|nein|não|нет|لا|否|なし|नहीं|hayır|아니요)$/i.test(v) ? ' class="pro-no"' : '');
+  const rows = t.rows.map(([f, a, b, c]) => `            <tr><th scope="row">${escHtml(f)}</th><td${yes(a)}>${escHtml(a)}</td><td${yes(b)}>${escHtml(b)}</td><td${yes(c)}>${escHtml(c)}</td></tr>`).join('\n');
+  const proPriceText = PRO_PRICE ? `${PRO_PRICE.amount} ${PRO_PRICE.currency}` : t.proPrice;
+  const faq = t.faq.map(([q, a]) => `        <div class="faq-item">
+          <dt>${escHtml(q)}</dt>
+          <dd>${escHtml(a)}</dd>
+        </div>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="${lc_code}" dir="${lc.dir_attr || 'ltr'}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escHtml(t.metaTitle)}</title>
+  <meta name="description" content="${escHtml(t.metaDesc)}" />
+${PRO_LANDING_PUBLIC ? '' : '  <!-- noindex until the owner launches Pro (scripts/pro-landing-copy.mjs PRO_LANDING_PUBLIC) -->\n  <meta name="robots" content="noindex,follow" />\n'}  <link rel="canonical" href="${canonical}" />
+${PRO_HREFLANGS_FULL}
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="${escHtml(t.metaTitle)}" />
+  <meta property="og:description" content="${escHtml(t.metaDesc)}" />
+  <meta property="og:url"         content="${canonical}" />
+  <meta property="og:image"       content="https://meal-planner.ro/images/cover2.jpg" />
+  <link rel="icon" type="image/svg+xml"  href="/images/favicon.svg">
+  <link rel="icon" type="image/x-icon"  href="/images/favicon.ico">
+  <link rel="apple-touch-icon"          href="/images/apple-touch-icon.png">
+  <link rel="manifest"                  href="/images/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/bi-subset.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.min.css">
+  <link rel="stylesheet" href="/css/content.css">
+  <meta name="theme-color" content="#1d1812">
+</head>
+
+<body>
+
+  ${makeProNav(lc_code)}
+
+  <main id="pricing-main" class="pro-landing" aria-labelledby="pro-title">
+
+  <div class="pricing-page-hero">
+    <p class="pro-kicker">${escHtml(t.kicker)}</p>
+    <h1 id="pro-title">Meal-Planner Pro</h1>
+    <p>${escHtml(t.subtitle)}</p>
+${PRO_OFFERED
+    ? `    <p class="pro-cta-row"><a class="btn btn-pro" href="${appHref(lc)}#access-card">${escHtml(t.cta)}</a></p>
+    <p class="pro-cta-note">${escHtml(t.ctaNote)}</p>`
+    : `    <p class="pro-cta-note pro-cta-soon">${escHtml(t.ctaSoon)}</p>`}
+  </div>
+
+  <div class="pricing-page-wrap">
+    <section class="pro-sec" aria-labelledby="pro-who">
+      <h2 id="pro-who">${escHtml(t.whoTitle)}</h2>
+      <p>${escHtml(t.whoText)}</p>
+    </section>
+
+    <section class="pro-sec" aria-labelledby="pro-steps">
+      <h2 id="pro-steps">${escHtml(t.stepsTitle)}</h2>
+      <ol class="pro-steps">
+${t.steps.map(x => `        <li>${escHtml(x)}</li>`).join('\n')}
+      </ol>
+    </section>
+
+    <div class="pro-grid">
+      <section class="pro-sec" aria-labelledby="pro-feat">
+        <h2 id="pro-feat">${escHtml(t.featTitle)}</h2>
+        ${list(t.feats, 'pro-list')}
+      </section>
+      <section class="pro-sec" aria-labelledby="pro-care">
+        <h2 id="pro-care">${escHtml(t.careTitle)}</h2>
+        ${list(t.care, 'pro-list')}
+      </section>
+    </div>
+
+    <section class="pro-sec pro-not" aria-labelledby="pro-not">
+      <h2 id="pro-not">${escHtml(t.notTitle)}</h2>
+      ${list(t.not, 'pro-list pro-list--not')}
+    </section>
+
+    <section class="pro-sec" aria-labelledby="pro-compare">
+      <h2 id="pro-compare">${escHtml(t.compareTitle)}</h2>
+      <div class="pro-table-wrap" role="region" tabindex="0" aria-labelledby="pro-compare">
+        <table class="pro-compare">
+          <thead><tr><th scope="col">${escHtml(t.colFeature)}</th><th scope="col">${escHtml(cp.freeName)}</th><th scope="col">Premium</th><th scope="col">Pro</th></tr></thead>
+          <tbody>
+${rows}
+            <tr class="pro-price-row"><th scope="row">${escHtml(t.priceRow)}</th><td>${escHtml(t.freePrice)}</td><td>${escHtml(cp.price)}</td><td>${escHtml(proPriceText)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pro-pricing-link"><a href="/${lc_code}/${PRICING_SLUGS[lc_code]}/">${escHtml(t.pricingLink)}</a></p>
+    </section>
+
+    <div class="pricing-faq">
+      <h2>${escHtml(t.faqTitle)}</h2>
+      <dl>
+${faq}
+      </dl>
+    </div>
+
+    <div class="pricing-back">
+      <a href="${appHref(lc)}">${escHtml(t.backLabel)}</a>
+    </div>
+  </div>
+
+  </main>
+
+  ${makeFooter(lc, Object.fromEntries(Object.keys(PRICING_SLUGS).map(c => [c, proHref(c)])))}
+
+  <script src="/js/analytics.min.js" data-page-type="pro" defer></script>
+</body>
+</html>`;
+}
+
 // Build hreflang block for all pricing pages
 const PRICING_HREFLANGS = Object.entries(PRICING_SLUGS)
   .map(([lc, sl]) => `  <link rel="alternate" hreflang="${lc}" href="https://meal-planner.ro/${lc}/${sl}/" />`)
@@ -1789,7 +1966,10 @@ ${premRows}
             <a href="${appHref(lc)}#access-card">${cp.alreadyLabel}</a>
           </p>
         </div>
-
+${PRO_OFFERED ? `
+        <!-- PRO (V3): separate subscription for verified professionals; never part of Premium -->
+${proPricingCard(lc_code)}
+` : ''}
       </div>
     </div>
 
@@ -5582,6 +5762,13 @@ for (const [lc_code] of Object.entries(LANG_CONFIGS)) {
 }
 console.log(`✅ 14 pricing pages generated → /{lang}/{slug}/`);
 
+// Pro landing — one per language (V3). noindex + out of the sitemap until launch.
+for (const lc_code of Object.keys(PRICING_SLUGS)) {
+  write(path.join(PUBLIC, lc_code, PRO_SLUG, 'index.html'), proPage(lc_code));
+  count++;
+}
+console.log(`✅ 14 Pro pages generated → /{lang}/pro/ (${PRO_LANDING_PUBLIC ? 'indexable, in the sitemap' : 'noindex, not in the sitemap'})`);
+
 // ── Country pages: ≥2 recipes per origin × 14 languages ─────────
 // Phase 5: country pages live UNDER the recipe-index dir at
 // /<lc>/<recipe-prefix>/<country-slug>/. The recipe-index itself IS the
@@ -5686,6 +5873,8 @@ for (const [code, lc] of Object.entries(LANG_CONFIGS)) {
 for (const [lc_code, sl] of Object.entries(PRICING_SLUGS)) {
   sitemapUrls.push(`https://meal-planner.ro/${lc_code}/${sl}/`);
 }
+// Pro landing: only once the owner launches Pro (noindex until then)
+if (PRO_LANDING_PUBLIC) for (const lc_code of Object.keys(PRICING_SLUGS)) sitemapUrls.push(`https://meal-planner.ro${proHref(lc_code)}`);
 
 // Recipe pages ALL 14 languages
 for (const rl of Object.values(RECIPE_LANG)) {

@@ -16,7 +16,7 @@ npm run sitemap       # alias for npm run content — generate-sitemap.cjs used 
 ```
 
 No test runner is configured. The CI workflow (`.github/workflows/build-check.yml`) is the de facto test suite: it runs the curly-quote check, `node --check` on every API file, the full build, then asserts:
-- HTML page + sitemap counts match a **content-derived** invariant (not a magic number): `scripts/verify-corpus-counts.mjs` computes `EXPECTED_PAGES = 14 × (recipes + eligibleCuisines + plans) + 57` from `recipes.js` + `plan-meals.generated.js`, tolerance ±14. Currently 701 recipes + 53 cuisine hubs + 11 plans → 10767 pages / 10766 sitemap URLs. Adding recipes/cuisines/plans auto-tracks; a regenerate bug still fails.
+- HTML page + sitemap counts match a **content-derived** invariant (not a magic number): `scripts/verify-corpus-counts.mjs` computes `EXPECTED_PAGES = 14 × (recipes + eligibleCuisines + plans) + 71` (57 + 14 Pro landing pages) from `recipes.js` + `plan-meals.generated.js`, tolerance ±14. Currently 701 recipes + 53 cuisine hubs + 11 plans → 10781 pages / 10766 sitemap URLs (the 14 `/{lc}/pro/` pages stay out of the sitemap, noindex, until `PRO_LANDING_PUBLIC` in `scripts/pro-landing-copy.mjs`; the script also asserts that explicitly). Adding recipes/cuisines/plans auto-tracks; a regenerate bug still fails.
 - No `sk_live_` Stripe keys anywhere in source
 - No hard-coded `SUPABASE_SERVICE_ROLE_KEY=…` assignments (only `process.env.SUPABASE_SERVICE_ROLE_KEY` reads allowed, in `api/`)
 

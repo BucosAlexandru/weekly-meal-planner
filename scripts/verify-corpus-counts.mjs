@@ -35,6 +35,7 @@ import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { recipes } from '../public/js/recipes.js';
 import { PLAN_MEALS } from '../public/js/plan-meals.generated.js';
+import { PRO_LANDING_PUBLIC } from './pro-landing-copy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -58,9 +59,12 @@ for (const r of recipes) { const o = r.origin?.en; if (o) originCounts[o] = (ori
 const eligibleCuisines = Object.values(originCounts).filter(n => n >= MIN_CUISINE_RECIPES).length;
 const planCount = Object.keys(PLAN_MEALS).length;
 
-const FIXED = 4 * LANGS + 1; // recipe-index + plan-index + pricing + homes, per locale, + bare root
+// recipe-index + plan-index + pricing + homes + Pro landing (V3), per locale, + bare root
+const FIXED = 5 * LANGS + 1;
+// The Pro landing stays out of the sitemap (noindex) until the owner launches Pro.
+const PRO_NOT_IN_SITEMAP = PRO_LANDING_PUBLIC ? 0 : LANGS;
 const EXPECTED_PAGES = LANGS * (recipeCount + eligibleCuisines + planCount) + FIXED;
-const EXPECTED_URLS = EXPECTED_PAGES - SITEMAP_ROOT_OMITTED;
+const EXPECTED_URLS = EXPECTED_PAGES - SITEMAP_ROOT_OMITTED - PRO_NOT_IN_SITEMAP;
 
 // ── actual counts from the built output ─────────────────────────────────────
 const actualPages = Number(execSync(`find "${path.join(ROOT, 'public')}" -name '*.html' | wc -l`).toString().trim());
@@ -72,7 +76,7 @@ const actualUrls = (fs.readFileSync(sitemapPath, 'utf8').match(/<url>/g) || []).
 console.log('Corpus composition (content-derived):');
 console.log(`  recipes=${recipeCount}  eligibleCuisines(>=${MIN_CUISINE_RECIPES})=${eligibleCuisines}  plans=${planCount}  langs=${LANGS}`);
 console.log(`  expected pages = ${LANGS}×(${recipeCount}+${eligibleCuisines}+${planCount}) + ${FIXED} = ${EXPECTED_PAGES}`);
-console.log(`  expected URLs  = ${EXPECTED_PAGES} - ${SITEMAP_ROOT_OMITTED} = ${EXPECTED_URLS}`);
+console.log(`  expected URLs  = ${EXPECTED_PAGES} - ${SITEMAP_ROOT_OMITTED} - ${PRO_NOT_IN_SITEMAP} (Pro, noindex) = ${EXPECTED_URLS}`);
 console.log(`  actual pages=${actualPages}  actual URLs=${actualUrls}  tolerance=±${TOLERANCE}`);
 
 let ok = true;
@@ -89,6 +93,15 @@ function assertNear(label, actual, expected) {
 }
 assertNear('HTML page count', actualPages, EXPECTED_PAGES);
 assertNear('sitemap URL count', actualUrls, EXPECTED_URLS);
+
+// The ±14 tolerance equals the 14 Pro pages, so check them explicitly: all 14
+// on disk, and none in the sitemap until the owner launches Pro.
+const LOCALES = ['ro','en','es','fr','de','pt','ru','ar','zh','ja','hi','tr','it','ko'];
+const proMissing = LOCALES.filter(lc => !fs.existsSync(path.join(ROOT, 'public', lc, 'pro', 'index.html')));
+if (proMissing.length) { console.error(`ERROR: Pro landing missing for: ${proMissing.join(', ')}`); ok = false; }
+const proInSitemap = (fs.readFileSync(sitemapPath, 'utf8').match(/meal-planner\.ro\/[a-z]{2}\/pro\//g) || []).length;
+if (PRO_LANDING_PUBLIC ? proInSitemap !== LANGS : proInSitemap !== 0) { console.error(`ERROR: ${proInSitemap} Pro URLs in the sitemap (expected ${PRO_LANDING_PUBLIC ? LANGS : 0})`); ok = false; }
+else console.log(`  OK: 14 Pro pages on disk, ${proInSitemap} in the sitemap`);
 
 if (!ok) process.exit(1);
 console.log('\n✓ Corpus counts OK.');
