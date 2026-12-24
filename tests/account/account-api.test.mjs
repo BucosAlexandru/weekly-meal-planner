@@ -72,6 +72,12 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(null, { status: 200, headers: { 'content-range': `*/${n}` } });
   }
   if (method === 'GET') out = rows.filter(r => match(r, fs));
+  // tokens: return only the selected columns, as PostgREST does (V3-P3D: paid_until must be read)
+  const sel = u.searchParams.get('select');
+  if (method === 'GET' && table === 'tokens' && sel && sel !== '*') {
+    const cols = sel.split(',').map(c => c.trim());
+    out = out.map(r => Object.fromEntries(cols.filter(c => c in r).map(c => [c, r[c]])));
+  }
   else if (method === 'PATCH') { out = rows.filter(r => match(r, fs)); out.forEach(r => Object.assign(r, body)); }
   else if (method === 'POST') {
     const ignore = (h.get('prefer') || '').includes('ignore-duplicates');
@@ -240,6 +246,18 @@ test('a Pro purchase row does not count as Premium, and vice versa', async () =>
   tables.tokens.push({ id: nextId++, email: other, expires_at: null, tier: 'pro' });
   const r2 = await call('GET', tok2);
   assert.equal(r2.body.proAccess.active, false); assert.equal(r2.body.premium.found, false);
+});
+
+test('V3-P3D: past_due Pro more than 30 days after the last paid period → no Pro access; a trial is not capped', async () => {
+  setFeatures('accounts,pro');
+  const D = 864e5, email = fresh(); const tok = await signIn(email);
+  const row = { id: nextId++, email, tier: 'pro', user_id: auth.users.get(email).id, subscription_status: 'past_due', expires_at: Date.now() + 20 * D, paid_until: Date.now() - 31 * D };
+  tables.tokens.push(row);
+  assert.equal((await call('GET', tok)).body.proAccess.active, false, 'capped at paid_until + 30 days');
+  row.paid_until = Date.now() - 29 * D;
+  assert.equal((await call('GET', tok)).body.proAccess.active, true, 'inside the 30 days');
+  Object.assign(row, { subscription_status: 'trialing', paid_until: Date.now() - 40 * D });
+  assert.equal((await call('GET', tok)).body.proAccess.active, true, 'a trial carries paid_until but owes nothing');
 });
 
 test('validation: unknown fields, wrong types, markup and out-of-range values are refused', async () => {

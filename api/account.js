@@ -174,7 +174,8 @@ async function accessByTier(user) {
   if (error) throw Object.assign(new Error('tokens lookup failed'), { status: 503 });
   let proRows = [];
   if (featureOn('pro')) {
-    const { data: own, error: oErr } = await service().from('tokens').select('expires_at, tier').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
+    // '*': paid_until (V3-P3C) caps a row with a payment outstanding (V3-P3D)
+    const { data: own, error: oErr } = await service().from('tokens').select('*').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
     if (oErr) throw Object.assign(new Error('tokens lookup failed'), { status: 503 });
     proRows = own || [];
   }

@@ -18,7 +18,7 @@
 // The Stripe client is lazy and injectable for offline tests (createProCheckout).
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { bearerToken, accessFromRows } from './_lib/verifiedIdentity.js';
+import { bearerToken, accessFromRows, toMs } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 import { trustedOrigin } from './create-checkout-session.js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
@@ -75,9 +75,17 @@ export function createProCheckout({ stripe, env = process.env, supabaseUrl = env
 
       // No .single() on tokens: several rows per account are normal. V3-P3B:
       // Pro rows are this ACCOUNT's (tokens.user_id), not the address's.
-      const { data: rows, error: tErr } = await service().from('tokens').select('expires_at, tier').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
+      // '*': paid_until / subscription_status (V3-P3C) work before and after those migrations.
+      const { data: rows, error: tErr } = await service().from('tokens').select('*').eq('user_id', user.id).eq('tier', 'pro').order('expires_at', { ascending: false });
       if (tErr) return res.status(503).json({ error: 'unavailable' });
-      if (accessFromRows((rows || []).filter(r => r.tier === 'pro')).active) return res.status(409).json({ error: 'already_active' });
+      const own = (rows || []).filter(r => r.tier === 'pro');
+      if (accessFromRows(own).active) return res.status(409).json({ error: 'already_active' });
+      // V3-P3D: past the 30-day cap the access is off, but Stripe may still be
+      // retrying the old subscription. A second subscription would charge twice
+      // once that invoice is paid: the outstanding invoice is paid instead (portal).
+      if (own.some(r => ['past_due', 'unpaid'].includes(r.subscription_status) && r.expires_at && toMs(r.expires_at) > Date.now())) {
+        return res.status(409).json({ error: 'payment_outstanding' });
+      }
 
       const origin = trustedOrigin(req.headers?.origin, env) || SITE;
       const locale = typeof req.body?.locale === 'string' && STRIPE_LOCALES.has(req.body.locale) ? req.body.locale : 'auto';

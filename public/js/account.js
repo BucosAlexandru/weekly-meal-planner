@@ -686,6 +686,8 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
         return;
       }
       if (r.status === 401) return endLocal();
+      // V3-P3D: past the 30-day cap with Stripe still retrying: pay that invoice, never a second subscription
+      if (r.status === 409 && r.body.error === 'payment_outstanding') { dlg.busy = false; dlg.error = 'proPayOutstanding'; drawDlg(); return; }
       if (r.status === 409) { dlg = null; drawDlg(); await load(); return; } // already active: show the real state
       dlg.busy = false;
       dlg.error = r.status === 503 && r.body.error === 'pro_price_missing' ? 'proPayClosed' : failMsg(r).key;

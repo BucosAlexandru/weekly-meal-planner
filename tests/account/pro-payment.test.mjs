@@ -314,6 +314,41 @@ test('Pro checkout: an active Pro subscription is not sold twice; a Premium row 
   db.tokens = [];
 });
 
+test('V3-P3D: past_due Pro — within 30 days still active; past the cap no access, and no second subscription while Stripe retries', async () => {
+  // its own account: the checkout's per-account rate limit (10/h) is not shared with the other tests
+  sessions.set('at_cap', { id: 'u-cap', email: 'cap@example.org' });
+  setPro('verified');
+  db.profiles.push({ user_id: 'u-cap', kind: 'pro' }); db.professional_profiles.push({ user_id: 'u-cap', status: 'verified' });
+  const D = 864e5, mine = { email: 'cap@example.org', tier: 'pro', user_id: 'u-cap', subscription_status: 'past_due', expires_at: Date.now() + 20 * D };
+  db.tokens = [{ ...mine, paid_until: Date.now() - 29 * D }];
+  assert.equal((await proCheckout().call('at_cap')).body.error, 'already_active', 'inside the 30 days: still Pro');
+  db.tokens = [{ ...mine, paid_until: Date.now() - 31 * D }];
+  const p = proCheckout(); const r = await p.call('at_cap');
+  assert.deepEqual([r.statusCode, r.body.error], [409, 'payment_outstanding'], 'pay the open invoice, not a new subscription');
+  assert.equal(p.calls.length, 0, 'Stripe never called');
+  db.tokens = [{ ...mine, subscription_status: 'canceled', expires_at: Date.now() - D, paid_until: Date.now() - 40 * D }];
+  assert.equal((await proCheckout().call('at_cap')).statusCode, 200, 'the old subscription ended: a new one may start');
+  db.tokens = [{ ...mine, subscription_status: 'unpaid', expires_at: Date.now() - D, paid_until: Date.now() - 40 * D }];
+  assert.equal((await proCheckout().call('at_cap')).statusCode, 200, 'unpaid and past its period: nothing left to retry, a new one may start');
+  db.tokens = [];
+});
+
+test('V3-P3D: accessFromRows caps a Pro row with a payment outstanding at paid_until + 30 days; Premium untouched', async () => {
+  const { accessFromRows, PRO_PASTDUE_CAP_MS } = await import('../../api/_lib/verifiedIdentity.js');
+  const D = 864e5, P = Date.now() - 31 * D, E = Date.now() + 20 * D;
+  assert.equal(PRO_PASTDUE_CAP_MS, 30 * D);
+  assert.deepEqual(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: P }]), { active: false, found: true, until: P + 30 * D });
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: Date.now() - 29 * D }]).active, true);
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: Math.floor(E / 1000), paid_until: Math.floor(P / 1000) }]).active, false, 'seconds');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: E, paid_until: null }]).active, true, 'paid up');
+  const X = Date.now() - D;
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: X, paid_until: Date.now() - 5 * D }]).until, X, 'the cap never extends the access');
+  assert.equal(accessFromRows([{ tier: 'premium', subscription_status: 'past_due', expires_at: E, paid_until: P }]).active, true, 'Premium: not capped');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'past_due', expires_at: null, paid_until: P }]).active, true, 'lifetime');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'trialing', expires_at: E, paid_until: P }]).active, true, 'a trial is not capped');
+  assert.equal(accessFromRows([{ tier: 'pro', subscription_status: 'unpaid', expires_at: E, paid_until: P }]).active, false, 'unpaid is');
+});
+
 test('Pro checkout: missing or malformed STRIPE_PRICE_PRO → 503, Stripe never called', async () => {
   setPro('verified');
   for (const v of ['', 'not-a-price', 'price_']) {
