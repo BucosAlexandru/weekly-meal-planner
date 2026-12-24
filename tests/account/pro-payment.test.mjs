@@ -37,6 +37,8 @@ globalThis.fetch = async (url, init = {}) => {
     return s ? json(200, { ...s, aud: 'authenticated' }) : json(401, { msg: 'bad jwt' });
   }
   const table = u.pathname.split('/').pop();
+  // a project without the SEC-006 migration: PostgREST does not know its functions
+  if (u.pathname.includes('/rpc/')) return json(404, { code: 'PGRST202', message: `Could not find the function public.${table} in the schema cache` });
   const method = (init.method || 'GET').toUpperCase();
   writes.push({ method, table, query: decodeURIComponent(u.search), body: init.body ? JSON.parse(init.body) : null });
   if (method !== 'GET') return json(method === 'POST' ? 201 : 200, method === 'POST' ? [{ id: 1 }] : []);
@@ -181,8 +183,11 @@ test('webhook 7: a repeated or late delivery writes the same thing and never mov
   const late = await event('customer.subscription.deleted', { ...s, status: 'canceled' });
   for (const x of late.filter(x => x.method === 'PATCH' && !/user_id=is\.null/.test(x.query))) {
     assert.equal('user_id' in x.body, false);
-    assert.ok(x.body.expires_at <= Date.now(), 'an ended subscription grants nothing');
+    // SEC-006: rows whose access already ended keep their end (no expires_at in
+    // the body); rows still open end now
+    assert.ok(!('expires_at' in x.body) || x.body.expires_at <= Date.now(), 'an ended subscription grants nothing');
   }
+  assert.ok(late.some(x => x.method === 'PATCH' && x.body && x.body.expires_at <= Date.now()), 'an open row is ended now');
   for (const x of ownerWrites(late)) assert.ok(x.method === 'POST' || /user_id=is\.null/.test(x.query), 'only an empty owner is filled');
 }));
 
@@ -201,7 +206,7 @@ test('webhook 6A (review 22.12.2026): the merge by email never takes a row an ac
       customer_email: 'family@example.org', payment_status: 'paid', ...extra });
     const merge = w.find(x => x.method === 'PATCH' && /stripe_customer_id=is\.null/.test(x.query));
     assert.ok(merge, `merge attempted (${subId || 'one-time'})`);
-    assert.match(merge.query, /user_id=is\.null/); assert.match(merge.query, /or=\(tier\.is\.null,tier\.neq\.pro\)/);
+    assert.match(merge.query, /user_id=is\.null/); assert.match(merge.query, /or(=\(|\()tier\.is\.null,tier\.neq\.pro\)/);
   }
 });
 

@@ -97,8 +97,19 @@ test('failed payment: past_due keeps both gates open to the period end; unpaid c
   assert.equal((await gate(email)).status, 403);
 });
 
-const withPro = async fn => { const was = process.env.MP_FEATURES; process.env.MP_FEATURES = 'accounts,pro';
-  try { await fn(); } finally { if (was === undefined) delete process.env.MP_FEATURES; else process.env.MP_FEATURES = was; db.setAbsentColumns([]); } };
+// SEC-006: paid_until is written for Pro rows only, and only with proof of a paid
+// period (the latest PAID invoice, read from Stripe). price_1 is the Pro price here;
+// its last paid invoice covered the period that ended at `now`.
+const withPro = async fn => { const was = process.env.MP_FEATURES, wasPrice = process.env.STRIPE_PRICE_PRO;
+  process.env.MP_FEATURES = 'accounts,pro'; process.env.STRIPE_PRICE_PRO = 'price_1';
+  st.invoices.length = 0;
+  st.invoices.push({ id: 'in_paid_1', object: 'invoice', subscription: 'sub_1', status: 'paid', created: now - 30 * 86400,
+    lines: { object: 'list', data: [{ id: 'il_paid_1', period: { start: now - 30 * 86400, end: now } }] } });
+  try { await fn(); } finally {
+    if (was === undefined) delete process.env.MP_FEATURES; else process.env.MP_FEATURES = was;
+    if (wasPrice === undefined) delete process.env.STRIPE_PRICE_PRO; else process.env.STRIPE_PRICE_PRO = wasPrice;
+    st.invoices.length = 0; db.setAbsentColumns([]);
+  } };
 
 test('V3-P3C: an outstanding payment records the end of the last PAID period (paid_until); paid again clears it; the end keeps it', () => withPro(async () => {
   reset(); st.subs.set('sub_1', sub('active')); await event('checkout.session.completed', checkout());
@@ -140,7 +151,13 @@ test('V3-P3C: a project without the column (migration not run yet) still syncs P
   assert.equal(await event('customer.subscription.updated', sub('past_due', P2)), 200);
   assert.equal(await event('invoice.payment_failed', { id: 'in_9', object: 'invoice', customer: 'cus_1', parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_1' } }, lines: { data: [] } }), 200);
   const r = db.tables.tokens.find(x => x.stripe_subscription_id === 'sub_1');
-  assert.deepEqual([r.subscription_status, r.expires_at, 'paid_until' in r], ['past_due', P2 * 1000, false]);
+  assert.deepEqual([r.tier, r.subscription_status, r.expires_at, 'paid_until' in r], ['pro', 'past_due', P2 * 1000, false]);
+  // the same on the Premium price (SEC-006: price_1 is the Pro price in withPro)
+  process.env.STRIPE_PRICE_PRO = 'price_other';
+  reset(); db.setAbsentColumns(['paid_until']);
+  st.subs.set('sub_1', sub('past_due', P2));
+  assert.equal(await event('checkout.session.completed', checkout()), 200);
+  assert.equal(await event('customer.subscription.updated', sub('past_due', P2)), 200);
   assert.equal((await access({ email })).body.active, true);
 }));
 

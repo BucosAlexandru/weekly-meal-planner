@@ -59,17 +59,54 @@ const header = (h, name) => (h instanceof Headers ? h.get(name) : (h?.[name] ?? 
 // setSyncedColumn(true).
 const PENDING_COLUMN = 'stripe_synced_at';
 
+// SEC-006: the ordering ticket (rpc stripe_sync_ticket + tokens.stripe_sync_seq)
+// and the event ledger (rpc stripe_event_claim / _finish / _release) exist only
+// after the SEC-006 migration. Off by default (= a project without it):
+// PostgREST answers PGRST202 for an unknown function, PGRST204 / 42703 for the
+// column. setSeq(true) / setLedger(true) model the migrated project, with the
+// same semantics as the SQL (see docs/autonomous/reports/staged/SEC-006).
+const SEQ_COLUMN = 'stripe_sync_seq';
+const LEASE_MS = 120000;
+
 export function fakeTokens() {
   const tables = { tokens: [], events: [] };
   let nextId = 1;
   const log = [];
   let syncedColumn = false;
+  let seq = false, ticket = 0;
+  let ledger = false; const ledgerRows = new Map();
+  const rpcs = {
+    stripe_sync_ticket: () => (seq ? ++ticket : undefined),
+    stripe_event_claim: ({ p_id, p_type }) => {
+      if (!ledger) return undefined;
+      const r = ledgerRows.get(p_id);
+      if (!r) { ledgerRows.set(p_id, { type: p_type, attempts: 1, lease: Date.now() + LEASE_MS, processed: null }); return 'new'; }
+      if (r.processed) return 'done';
+      if (r.lease && r.lease > Date.now()) return 'busy';
+      r.attempts++; r.lease = Date.now() + LEASE_MS; return 'new';
+    },
+    stripe_event_finish: ({ p_id, p_outcome }) => {
+      if (!ledger) return undefined;
+      const r = ledgerRows.get(p_id); if (r) { r.processed = Date.now(); r.lease = null; r.outcome = p_outcome; } return null;
+    },
+    stripe_event_release: ({ p_id }) => {
+      if (!ledger) return undefined;
+      const r = ledgerRows.get(p_id); if (r && !r.processed) r.lease = null; return null;
+    },
+  };
   let absent = new Set();   // other columns a project may not have yet (V3-P3C: paid_until)
   const pgError = (code, message) => new Response(JSON.stringify({ code, message, details: null, hint: null }), { status: 400, headers: { 'content-type': 'application/json' } });
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
     if (u.origin !== LOCAL_SUPABASE) throw new Error('blocked non-local fetch: ' + u.origin);
     const table = u.pathname.split('/').pop();
+    if (u.pathname.includes('/rpc/')) {
+      const args = init.body ? JSON.parse(init.body) : {};
+      log.push({ method: 'RPC', table, query: '', body: args });
+      const out = rpcs[table] ? rpcs[table](args) : undefined;
+      if (out === undefined) return new Response(JSON.stringify({ code: 'PGRST202', message: `Could not find the function public.${table} in the schema cache`, details: null, hint: null }), { status: 404, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify(out), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
     const rows = tables[table] || (tables[table] = []);
     const method = (init.method || 'GET').toUpperCase();
     const params = [...u.searchParams.entries()];
@@ -82,6 +119,14 @@ export function fakeTokens() {
       }
       if (params.some(([k, v]) => k === PENDING_COLUMN || v.includes(PENDING_COLUMN))) {
         return pgError('42703', `column tokens.${PENDING_COLUMN} does not exist`);
+      }
+    }
+    if (table === 'tokens' && !seq) {
+      if ([].concat(body || []).some(b => b && Object.prototype.hasOwnProperty.call(b, SEQ_COLUMN))) {
+        return pgError('PGRST204', `Could not find the '${SEQ_COLUMN}' column of 'tokens' in the schema cache`);
+      }
+      if (params.some(([k, v]) => k === SEQ_COLUMN || v.includes(SEQ_COLUMN))) {
+        return pgError('42703', `column tokens.${SEQ_COLUMN} does not exist`);
       }
     }
     if (table === 'tokens') {
@@ -103,17 +148,28 @@ export function fakeTokens() {
     return new Response(JSON.stringify(out.map(r => ({ ...r }))), { status: method === 'POST' ? 201 : 200, headers: { 'content-type': 'application/json' } });
   };
   return { tables, log, setAbsentColumns: cols => { absent = new Set(cols); }, row: cust => tables.tokens.find(r => r.stripe_customer_id === cust),
-    setSyncedColumn: v => { syncedColumn = !!v; } };
+    setSyncedColumn: v => { syncedColumn = !!v; },
+    setSeq: v => { seq = !!v; ticket = 0; },
+    setLedger: v => { ledger = !!v; ledgerRows.clear(); },
+    ledger: ledgerRows };
 }
 
 // ── Stripe API subset ───────────────────────────────────────────────────────
 export function fakeStripe() {
   const subs = new Map(), customers = new Map();
+  const invoices = [];   // GET /v1/invoices?subscription=&status= (newest first, as Stripe lists)
   const calls = [];
   let fail = false;
   let hold = null;      // next response: READ when the request is sent, DELIVERED when the gate opens
   let unread = false;   // a hold is armed and its object has not been read yet
   function respond(p) {
+    if (fail) return { status: 500, payload: { error: { type: 'api_error', message: 'offline fake: failure' } } };
+    if (/^\/v1\/invoices(\?|$)/.test(p || '')) {
+      const q = new URLSearchParams((p.split('?')[1]) || '');
+      const data = invoices.filter(i => (!q.get('subscription') || i.subscription === q.get('subscription')) && (!q.get('status') || i.status === q.get('status')))
+        .sort((a, b) => b.created - a.created).slice(0, Number(q.get('limit') || 10));
+      return { status: 200, payload: { object: 'list', data: JSON.parse(JSON.stringify(data)), has_more: false, url: '/v1/invoices' } };
+    }
     const m = /^\/v1\/(subscriptions|customers)\/([^/?]+)/.exec(p || '');
     const obj = m && (m[1] === 'subscriptions' ? subs : customers).get(decodeURIComponent(m[2]));
     if (fail) return { status: 500, payload: { error: { type: 'api_error', message: 'offline fake: failure' } } };
@@ -141,7 +197,7 @@ export function fakeStripe() {
     return req;
   };
   return {
-    subs, customers, calls,
+    subs, customers, calls, invoices,
     setFail: v => { fail = v; },
     // Race simulation: the next Stripe request reads the object now, but its
     // response arrives only when the returned release() is called.

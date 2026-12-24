@@ -102,17 +102,40 @@ const TERMINAL = ['canceled', 'incomplete_expired'];
 // The SEC-002 guards (terminal states, never shorter, re-read on every event)
 // stay as a second line of defence.
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// SEC-006 (owner brief 24.12.2026): ordering by a DATABASE TICKET, not a clock.
+// Two reads in the same millisecond, or on two instances whose clocks differ,
+// are not ordered by a time, and event.created (1 s, the time of the EVENT) is
+// not the time of the state we write. Before each Stripe read the webhook takes
+// a ticket from a database sequence (rpc stripe_sync_ticket): unique, strictly
+// increasing for the whole project. The read that started later always has the
+// higher ticket. A row keeps the ticket of its last write (stripe_sync_seq); a
+// write with an older ticket is refused by the UPDATE's own filter (atomic in
+// PostgreSQL) and, as a second line, by the tokens_0_stripe_guard trigger.
+// A refused delivery may have read a NEWER state than the winner (it took its
+// ticket first but read later), so it re-reads Stripe once with a fresh ticket
+// (reconcile). Without the SEC-006 migration: SEC-005 read time (ms), as before.
+// `order` = { seq } | { ms } | null (no fresh read: no guard).
+// ─────────────────────────────────────────────────────────────────────────────
+const errText = err => `${err?.message || ''} ${err?.details || ''} ${err?.hint || ''}`;
+const missingFn = (err, name) => !!err && (err.code === 'PGRST202' || err.code === '42883') && errText(err).includes(name);
+async function orderTicket() {
+  const { data, error } = await supabase.rpc('stripe_sync_ticket');
+  if (!error && Number.isSafeInteger(Number(data)) && Number(data) > 0) return { seq: Number(data) };
+  if (error && !missingFn(error, 'stripe_sync_ticket')) throw new Error('ordering ticket failed: ' + error.message);
+  return { ms: Date.now() };                     // BEFORE the read: a later read sees a newer state
+}
 async function currentSubscription(subId) {
-  const readAt = Date.now();                     // BEFORE the read: a later read sees a newer state
+  const order = await orderTicket();             // BEFORE the read
   const sub = await stripe.subscriptions.retrieve(subId);
-  return { sub, readAt };
+  return { sub, order };
 }
 const isMissing = e => e?.code === 'resource_missing' || e?.statusCode === 404;
 
 // PostgREST answers for a column that does not exist yet (before the migration):
 // PGRST204 (unknown column in the payload) or 42703 (unknown column in a filter).
 const missingSyncedColumn = err => !!err && (err.code === 'PGRST204' || err.code === '42703')
-  && /stripe_synced_at/.test(`${err.message || ''} ${err.details || ''} ${err.hint || ''}`);
+  && /stripe_synced_at/.test(errText(err));
 
 // Run an UPDATE built by `build(row)` with the read-time guard; without it if
 // the column is not there yet. readAt null (no fresh read, e.g. a .deleted
@@ -122,42 +145,68 @@ const missingSyncedColumn = err => !!err && (err.code === 'PGRST204' || err.code
 // ran. Until then (or on a project without it) the write is retried without
 // the field: Premium and Pro sync never fail because of it.
 const missingPaidColumn = err => !!err && (err.code === 'PGRST204' || err.code === '42703')
-  && /paid_until/.test(`${err.message || ''} ${err.details || ''} ${err.hint || ''}`);
+  && /paid_until/.test(errText(err));
 const withoutPaid = ({ paid_until, ...rest }) => rest;   // eslint-disable-line no-unused-vars
-async function guardedUpdate(build, row, readAt) {
-  const res = await guardedUpdate0(build, row, readAt);
+// `build(row, tree)` must apply `tree` (or null) as the query's ONLY .or():
+// every condition of a write is one PostgREST logic tree, and(or(..),or(..)).
+const tree = alts => (alts.length ? `and(${alts.map(a => `or(${a})`).join(',')})` : null);
+async function guardedUpdate(build, row, order, alts = []) {
+  const res = await guardedUpdate0(build, row, order, alts);
   if ('paid_until' in row && missingPaidColumn(res.error)) {
     console.warn('[webhook] tokens.paid_until missing (V3-P3C migration not run) — written without it');
-    return guardedUpdate0(build, withoutPaid(row), readAt);
+    return guardedUpdate0(build, withoutPaid(row), order, alts);
   }
   return res;
 }
-async function guardedUpdate0(build, row, readAt) {
-  if (readAt == null) return build(row);
-  const res = await build({ ...row, stripe_synced_at: readAt })
-    .or(`stripe_synced_at.is.null,stripe_synced_at.lte.${readAt}`);
+async function guardedUpdate0(build, row, order, alts) {
+  if (order?.seq != null) return build({ ...row, stripe_sync_seq: order.seq }, tree([...alts, `stripe_sync_seq.lte.${order.seq}`]));
+  if (order?.ms == null) return build(row, tree(alts));
+  const res = await build({ ...row, stripe_synced_at: order.ms }, tree([...alts, `stripe_synced_at.is.null,stripe_synced_at.lte.${order.ms}`]));
   if (!missingSyncedColumn(res.error)) return res;
-  return build(row);
+  return build(row, tree(alts));
 }
 // Same for an INSERT of a new row.
-async function guardedInsert(row, readAt) {
+async function guardedInsert(row, order) {
   try {
-    return await guardedInsert0(row, readAt);
+    return await guardedInsert0(row, order);
   } catch (e) {
     if (!('paid_until' in row) || !missingPaidColumn(e.cause)) throw e;
     console.warn('[webhook] tokens.paid_until missing (V3-P3C migration not run) — inserted without it');
-    return guardedInsert0(withoutPaid(row), readAt);
+    return guardedInsert0(withoutPaid(row), order);
   }
 }
-async function guardedInsert0(row, readAt) {
-  if (readAt == null) return insertRow(row);
+async function guardedInsert0(row, order) {
+  if (order?.seq != null) return insertRow({ ...row, stripe_sync_seq: order.seq });
+  if (order?.ms == null) return insertRow(row);
   try {
-    return await insertRow({ ...row, stripe_synced_at: readAt });
+    return await insertRow({ ...row, stripe_synced_at: order.ms });
   } catch (e) {
     if (!missingSyncedColumn(e.cause)) throw e;
     return insertRow(row);
   }
 }
+const withOr = (q, t) => (t ? q.or(t) : q);
+// A refused write (0 rows) is STALE when a row of this subscription already
+// carries a newer ticket: a later read wrote first. The caller reconciles.
+async function staleFor(customerId, subId, order) {
+  if (order?.seq == null) return false;
+  const { data, error } = await supabase.from('tokens').select('stripe_sync_seq')
+    .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
+  if (error) throw new Error('tokens lookup failed: ' + error.message);
+  return (data || []).some(r => Number(r.stripe_sync_seq) > order.seq);
+}
+// SEC-006: a write that ends access never moves expires_at LATER. Rows that
+// still grant access get expires_at = now; rows whose access already ended keep
+// their end (a duplicate / late cancellation used to move it forward). Values
+// below 1e12 are seconds (legacy rows), as everywhere else.
+function endAlts(nowMs = Date.now()) {
+  const nowSec = Math.floor(nowMs / 1000);
+  return {
+    stillOpen: `expires_at.gt.${nowMs},and(expires_at.lt.1000000000000,expires_at.gt.${nowSec})`,
+    ended: `expires_at.lte.${nowSec},and(expires_at.gte.1000000000000,expires_at.lte.${nowMs})`,
+  };
+}
+const withoutExpiry = ({ expires_at, ...rest }) => rest;   // eslint-disable-line no-unused-vars
 
 // Access implied by a subscription's current state.
 //   expiresAt: ms to write; undefined = leave the stored value (active
@@ -169,16 +218,31 @@ async function guardedInsert0(row, readAt) {
 //   subscription keeps what was last known about its payments). While the
 //   payment stays outstanding across several periods the database keeps the
 //   EARLIEST value (pc_tokens_settle), so it never moves onto an unpaid period.
+//   SEC-006: the value needs PROOF of a paid period: the end of the latest
+//   PAID invoice of the subscription, read from Stripe (never later than the
+//   start of the current, unpaid period; the subscription start if nothing was
+//   ever paid). A trial is not a paid period. Only for Pro rows (Premium has no
+//   collaborations): Premium writes are unchanged and cost no extra Stripe read.
 const OUTSTANDING = new Set(['past_due', 'unpaid']);
-function paidUntilFor(sub) {
-  if (!featureOn('pro')) return undefined;          // a V3 column: with Pro off, written exactly as before
-  if (sub.status === 'active' || sub.status === 'trialing') return null;
-  if (!OUTSTANDING.has(sub.status)) return undefined;
-  const startSec = periodStartSec(sub);
-  return startSec ? startSec * 1000 : undefined;
+async function lastPaidEndSec(sub) {
+  const list = await stripe.invoices.list({ subscription: sub.id, status: 'paid', limit: 1 });
+  const inv = list?.data?.[0];
+  const ends = (inv?.lines?.data || []).map(l => l?.period?.end).filter(Number.isFinite);
+  const paidEnd = ends.length ? Math.max(...ends) : (Number.isFinite(sub.start_date) ? sub.start_date : null);
+  const start = periodStartSec(sub);
+  if (paidEnd == null) return Number.isFinite(start) ? start : null;
+  return Number.isFinite(start) ? Math.min(paidEnd, start) : paidEnd;
 }
-function accessFor(sub) {
-  const paidUntil = paidUntilFor(sub);
+async function paidUntilFor(sub) {
+  if (!featureOn('pro')) return undefined;          // a V3 column: with Pro off, written exactly as before
+  if (!isProPrice(sub.items?.data?.[0]?.price?.id)) return undefined;
+  if (sub.status === 'active') return null;          // Stripe: the latest invoice is paid
+  if (!OUTSTANDING.has(sub.status) && sub.status !== 'trialing') return undefined;
+  const sec = await lastPaidEndSec(sub);             // throws → 500, Stripe retries; nothing written
+  return Number.isFinite(sec) ? sec * 1000 : undefined;
+}
+async function accessFor(sub) {
+  const paidUntil = await paidUntilFor(sub);
   if (NO_ACCESS.has(sub.status)) return { live: false, expiresAt: Date.now(), paidUntil };
   const endSec = periodEndSec(sub);
   // active, trialing, past_due (Stripe is retrying the payment; the dunning
@@ -225,7 +289,9 @@ function rowFor(sub, access) {
 // owner: undefined = not a Pro write with the Pro feature on (no user_id column
 // involved); null = a Pro write without an owner; a uuid = that account.
 function targetFilter(subId, live, expiresAt, tier, owner) {
-  if (!live) return `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subId}`;
+  // SEC-006: an ENDED subscription writes only its own rows (it used to write
+  // the customer's unlinked rows too, and revoked a one-time lifetime purchase)
+  if (!live) return `stripe_subscription_id.eq.${subId}`;
   // (a provisional row, written while Stripe was unreachable, may be corrected down)
   const notShorter = Number.isFinite(expiresAt) ? `,or(expires_at.is.null,expires_at.lte.${expiresAt},subscription_status.eq.provisional)` : '';
   // V3-P3B: a Pro purchase never extends or takes over a row of ANOTHER account;
@@ -275,6 +341,9 @@ const ownerFor = (row, customerId, ...metaIds) =>
 // account owns, nor a Pro row (e.g. the ended Pro row a Pro -> Premium switch
 // leaves behind): a payment under that address must not inherit either.
 const unownedNonPro = q => featureOn('pro') ? q.is('user_id', null).or('tier.is.null,tier.neq.pro') : q;
+// The same as conditions of a guarded write (which owns the query's only .or()).
+const unownedNonProQ = q => featureOn('pro') ? q.is('user_id', null) : q;
+const nonProAlts = () => (featureOn('pro') ? ['tier.is.null,tier.neq.pro'] : []);
 
 // Insert a new row for this customer/subscription. Plain insert (no reliance on
 // a UNIQUE constraint on stripe_customer_id, which the repo cannot prove); if
@@ -284,21 +353,38 @@ async function insertRow(row) {
   if (error && error.code !== '23505') throw new Error('tokens insert failed: ' + error.message, { cause: error });
 }
 
+// Write `row` (the access `access` implies) to the rows of `customerId` that an
+// event about `sub` may write. Returns how many rows were written.
+// A live write: the targeted rows (targetFilter). An ending write (SEC-006):
+// only this subscription's own rows; those that still grant access end now,
+// those whose access already ended keep their end (never moved later).
+async function writeAccess(customerId, sub, access, row, owner, order) {
+  const target = targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner);
+  const upd = (r, t) => withOr(supabase.from('tokens').update(r).eq('stripe_customer_id', customerId), t).select('id');
+  if (access.live) {
+    const { data, error } = await guardedUpdate(upd, row, order, [target]);
+    if (error) throw new Error('tokens update failed: ' + error.message);
+    return data?.length || 0;
+  }
+  const { stillOpen, ended } = endAlts();
+  const a = await guardedUpdate(upd, withoutExpiry(row), order, [target, ended]);
+  if (a.error) throw new Error('tokens update failed: ' + a.error.message);
+  const b = await guardedUpdate(upd, row, order, [target, stillOpen]);
+  if (b.error) throw new Error('tokens update failed: ' + b.error.message);
+  return (a.data?.length || 0) + (b.data?.length || 0);
+}
+
 // Write the current state of `sub` to the customer's row (idempotent).
-// readAt: when the Stripe read behind `sub` started (SEC-005), or null.
-async function syncSubscription(sub, readAt) {
-  const access = accessFor(sub);
+// order: the ticket taken before the Stripe read behind `sub` (SEC-006), or null.
+// Returns the access, with stale: true when a newer read already wrote the row.
+async function syncSubscription(sub, order) {
+  const access = await accessFor(sub);
   const row = rowFor(sub, access);
   const owner = await ownerFor(row, sub.customer, sub.metadata?.user_id);
-  const { data: updated, error } = await guardedUpdate(r => supabase
-    .from('tokens')
-    .update(r)
-    .eq('stripe_customer_id', sub.customer)
-    .or(targetFilter(sub.id, access.live, access.expiresAt, row.tier, owner))
-    .select('id'), row, readAt);
-  if (error) throw new Error('tokens update failed: ' + error.message);
+  const updated = await writeAccess(sub.customer, sub, access, row, owner, order);
 
-  if (!updated?.length) {
+  if (!updated) {
+    if (await staleFor(sub.customer, sub.id, order)) return { ...access, stale: true };
     // No row we may write: either the customer has no row yet (event before
     // checkout) or their row belongs to another subscription that is still
     // live / to this subscription after it ended. Never overwrite it — add a
@@ -320,10 +406,44 @@ async function syncSubscription(sub, readAt) {
       if (!isMissing(e)) throw e;
       return access;
     }
-    await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, readAt);
+    await guardedInsert({ email, stripe_customer_id: sub.customer, ...row, ...(owner ? { user_id: owner } : {}), expires_at: row.expires_at ?? Date.now() }, order);
   }
   await claimOwner(sub.customer, sub.id, owner);
   return access;
+}
+// Re-read and write once more with a fresh ticket (SEC-006 reconciliation).
+async function reconcile(subId) {
+  const { sub, order } = await currentSubscription(subId);
+  const r = await syncSubscription(sub, order);
+  if (r?.stale) console.warn('[webhook] still stale after one reconciliation — a newer read wrote it', subId);
+  return r;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEC-006: event ledger. Each Stripe event id is claimed once (rpc
+// stripe_event_claim, primary key + lease): 'done' = already processed (200,
+// nothing read or written), 'busy' = another delivery is processing it now (409,
+// Stripe retries later), 'new' = process. A failure releases the claim so
+// Stripe's retry runs. Without the migration: null (processed as before).
+// ─────────────────────────────────────────────────────────────────────────────
+const HANDLED = new Set(['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated',
+  'customer.subscription.deleted', 'invoice.payment_succeeded', 'invoice.payment_failed']);
+async function claimEvent(event) {
+  const { data, error } = await supabase.rpc('stripe_event_claim',
+    { p_id: event.id, p_type: event.type, p_created: Number.isFinite(event.created) ? event.created : null });
+  if (error) {
+    if (missingFn(error, 'stripe_event_claim')) { console.warn('[webhook] SEC-006 ledger missing — processed without it'); return null; }
+    throw new Error('event claim failed: ' + error.message);
+  }
+  if (!['new', 'done', 'busy'].includes(data)) throw new Error('event claim: unexpected answer');
+  return data;
+}
+async function settleEvent(event, claim, ok) {
+  if (claim !== 'new') return;
+  const { error } = ok
+    ? await supabase.rpc('stripe_event_finish', { p_id: event.id, p_outcome: 'ok' })
+    : await supabase.rpc('stripe_event_release', { p_id: event.id });
+  if (error) console.warn(`[webhook] event ${ok ? 'finish' : 'release'} failed:`, error.message);
 }
 
 export default async function handler(req, res) {
@@ -346,6 +466,19 @@ export default async function handler(req, res) {
   }
 
   console.log('✅ Stripe event:', event.type);
+
+  // Event types this webhook does not handle: answered without any database work.
+  if (!HANDLED.has(event.type)) return res.status(200).json({ received: true });
+
+  let claim = null;
+  try {
+    claim = await claimEvent(event);
+  } catch (e) {
+    console.error('❌ Webhook handler error:', e);
+    return res.status(500).send('Internal webhook handler error');
+  }
+  if (claim === 'done') return res.status(200).json({ received: true, duplicate: true });
+  if (claim === 'busy') return res.status(409).send('Event is being processed');
 
   try {
     switch (event.type) {
@@ -386,9 +519,11 @@ export default async function handler(req, res) {
         if (!customerId) {
           console.warn('checkout.session.completed: missing customerId');
         } else if (!subId) {
-          // One-time payment: unchanged behaviour (lifetime row).
+          // One-time payment: unchanged behaviour (lifetime row) — never on a Pro row
+          // (SEC-006: a Premium payment never turns Pro into lifetime Pro).
           const linkRow = { email, stripe_subscription_id: null, subscription_status: status, expires_at: null };
-          const { data: existing } = await supabase.from('tokens').update(linkRow).eq('stripe_customer_id', customerId).select('id');
+          const q = supabase.from('tokens').update(linkRow).eq('stripe_customer_id', customerId);
+          const { data: existing } = await (featureOn('pro') ? q.or('tier.is.null,tier.neq.pro') : q).select('id');
           if (!existing?.length) {
             let merged = false;
             if (email) {
@@ -401,9 +536,9 @@ export default async function handler(req, res) {
           }
         } else {
           let sub = null;
-          let readAt = null;
+          let order = null;
           try {
-            ({ sub, readAt } = await currentSubscription(subId));
+            ({ sub, order } = await currentSubscription(subId));
           } catch (e) {
             if (isMissing(e)) {
               // also withdraw a provisional row written for it during an outage
@@ -424,7 +559,7 @@ export default async function handler(req, res) {
             }
             throw new Error('checkout: subscription fetch failed — retry: ' + e.message);
           }
-          const access = accessFor(sub);
+          const access = await accessFor(sub);
           const row = { email, ...rowFor(sub, access) };
           const owner = await ownerFor(row, customerId, session.metadata?.user_id, sub.metadata?.user_id);
           status    = sub.status;
@@ -432,26 +567,28 @@ export default async function handler(req, res) {
           // Same targeting as the subscription events: a live purchase links an
           // unlinked / ended row; an ended subscription (late or duplicate
           // delivery) only touches its own row and never resurrects it.
-          const { data: existing, error: upErr } = await guardedUpdate(r => supabase.from('tokens').update(r)
-            .eq('stripe_customer_id', customerId).or(targetFilter(subId, access.live, access.expiresAt, row.tier, owner)).select('id'), row, readAt);
-          if (upErr) throw new Error('tokens update failed: ' + upErr.message);
+          const written = await writeAccess(customerId, sub, access, row, owner, order);
 
-          if (!existing?.length) {
-            // Legacy row created by hand for this email, not linked to Stripe yet
-            let merged = false;
-            // (never for Pro: a hand-made Premium row must not become a Pro one)
-            if (email && access.live && row.tier !== 'pro') {
-              const { data: byEmail } = await guardedUpdate(r => unownedNonPro(supabase.from('tokens')
-                .update({ stripe_customer_id: customerId, ...r })
-                .eq('email', email).is('stripe_customer_id', null)).select('id'), row, readAt);
-              merged = !!(byEmail?.length);
-            }
-            if (!merged && !TERMINAL.includes(sub.status)) {
-              const { data: own } = await supabase.from('tokens').select('id')
-                .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
-              if (!own?.length) {
-                await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
-                  expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) }, readAt);
+          if (!written) {
+            if (await staleFor(customerId, subId, order)) {
+              await reconcile(subId);   // a newer read wrote first: write the CURRENT state
+            } else {
+              // Legacy row created by hand for this email, not linked to Stripe yet
+              let merged = false;
+              // (never for Pro: a hand-made Premium row must not become a Pro one)
+              if (email && access.live && row.tier !== 'pro') {
+                const { data: byEmail } = await guardedUpdate((r, t) => withOr(unownedNonProQ(supabase.from('tokens')
+                  .update({ stripe_customer_id: customerId, ...r })
+                  .eq('email', email).is('stripe_customer_id', null)), t).select('id'), row, order, nonProAlts());
+                merged = !!(byEmail?.length);
+              }
+              if (!merged && !TERMINAL.includes(sub.status)) {
+                const { data: own } = await supabase.from('tokens').select('id')
+                  .eq('stripe_customer_id', customerId).eq('stripe_subscription_id', subId);
+                if (!own?.length) {
+                  await guardedInsert({ stripe_customer_id: customerId, ...row, ...(owner ? { user_id: owner } : {}),
+                    expires_at: row.expires_at ?? (access.live ? Date.now() + 35 * 24 * 60 * 60 * 1000 : Date.now()) }, order);
+                }
               }
             }
           }
@@ -460,8 +597,8 @@ export default async function handler(req, res) {
         if (customerId) console.log(`checkout.session.completed → email_hash=${(hashEmail(email) || '').slice(0, 12)}, expires_at=${expiresAt}, status=${status}`);
 
         // Funnel analytics — final step. Recorded server-side (no raw email).
-        // Wrapped so a telemetry failure can never break billing. Dedupe in
-        // queries via props.stripeEventId if Stripe re-delivers the event.
+        // Wrapped so a telemetry failure can never break billing. With the
+        // SEC-006 ledger a re-delivered event never gets here twice.
         try {
           await supabase.from('events').insert({
             event: 'subscription_active',
@@ -489,27 +626,32 @@ export default async function handler(req, res) {
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
         const snapshot = event.data.object;
-        let sub;
-        let readAt = null;
-        try {
-          ({ sub, readAt } = await currentSubscription(snapshot.id));
-        } catch (e) {
-          if (event.type === 'customer.subscription.deleted') {
-            // Revoking is always safe: apply the ended snapshot (no fresh read →
-            // readAt stays null: no ordering guard, stripe_synced_at untouched).
-            sub = { ...snapshot, status: 'canceled' };
-          } else if (isMissing(e)) {
-            console.error(`[webhook] ${event.type}: subscription ${snapshot.id} not found — ignored`);
-            break;
-          } else {
-            throw e; // 500 → Stripe retries; nothing granted from a stale snapshot
+        const once = async () => {
+          let sub;
+          let order = null;
+          try {
+            ({ sub, order } = await currentSubscription(snapshot.id));
+          } catch (e) {
+            if (event.type === 'customer.subscription.deleted') {
+              // Revoking is always safe: apply the ended snapshot (no fresh read →
+              // no ordering ticket; it can only end access, never move it later).
+              sub = { ...snapshot, status: 'canceled' };
+            } else if (isMissing(e)) {
+              console.error(`[webhook] ${event.type}: subscription ${snapshot.id} not found — ignored`);
+              return null;
+            } else {
+              throw e; // 500 → Stripe retries; nothing granted from a stale snapshot
+            }
           }
-        }
-        if (event.type === 'customer.subscription.deleted' && !NO_ACCESS.has(sub.status)) {
-          console.warn(`[webhook] .deleted but ${sub.id} is ${sub.status} now — current state applied`);
-        }
-        const access = await syncSubscription(sub, readAt);
-        console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+          if (event.type === 'customer.subscription.deleted' && !NO_ACCESS.has(sub.status)) {
+            console.warn(`[webhook] .deleted but ${sub.id} is ${sub.status} now — current state applied`);
+          }
+          const access = await syncSubscription(sub, order);
+          console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+          return access;
+        };
+        const first = await once();
+        if (first?.stale) await reconcile(snapshot.id);
         break;
       }
 
@@ -519,39 +661,53 @@ export default async function handler(req, res) {
         const subId = invoiceSubId(invoice);
         if (!subId) break; // one-off invoice, not a subscription
 
-        let sub;
-        let readAt;
-        try {
-          ({ sub, readAt } = await currentSubscription(subId));
-        } catch (e) {
-          if (isMissing(e)) { console.error(`[webhook] ${event.type}: subscription ${subId} not found — ignored`); break; }
-          throw e; // 500 → Stripe retries
-        }
-        // The invoice is only a trigger. It moves the EXPIRY of the row already
-        // tied to this subscription to what the current subscription implies
-        // (new period after a renewal or a recovery; now if it has ended).
-        // The status itself is written by the customer.subscription.* events
-        // Stripe sends with every status change; a canceled row is never
-        // touched from here (a late invoice cannot re-grant it).
-        const access = accessFor(sub);
-        if (access.expiresAt === undefined) { console.error('[webhook] invoice: subscription without a period end — unchanged', subId); break; }
-        // A LIVE re-read never shortens a later expiry (same guard as
-        // targetFilter): a delivery that read the subscription before a
-        // renewal must not cut the renewed period back. A provisional row may
-        // be corrected down. An ended subscription (expiresAt = now) revokes.
-        const notCanceled = 'or(subscription_status.is.null,subscription_status.neq.canceled)';
-        const notShorter = access.live && Number.isFinite(access.expiresAt)
-          ? `,or(expires_at.is.null,expires_at.lte.${access.expiresAt},subscription_status.eq.provisional)` : '';
-        const { error } = await guardedUpdate(r => supabase
-          .from('tokens')
-          .update(r)
-          .eq('stripe_customer_id', invoice.customer)
-          .eq('stripe_subscription_id', subId)
-          .or(`and(${notCanceled}${notShorter})`),
-          { expires_at: access.expiresAt, current_period_end: isoOrNull(periodEndSec(sub)),
-            ...(access.paidUntil !== undefined ? { paid_until: access.paidUntil } : {}) }, readAt);
-        if (error) throw new Error('tokens update failed: ' + error.message);
-        console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+        const once = async () => {
+          let sub;
+          let order;
+          try {
+            ({ sub, order } = await currentSubscription(subId));
+          } catch (e) {
+            if (isMissing(e)) { console.error(`[webhook] ${event.type}: subscription ${subId} not found — ignored`); return null; }
+            throw e; // 500 → Stripe retries
+          }
+          // The invoice is only a trigger. It moves the EXPIRY of the row already
+          // tied to this subscription to what the current subscription implies
+          // (new period after a renewal or a recovery; now if it has ended).
+          // The status itself is written by the customer.subscription.* events
+          // Stripe sends with every status change; a canceled row is never
+          // touched from here (a late invoice cannot re-grant it).
+          const access = await accessFor(sub);
+          if (access.expiresAt === undefined) { console.error('[webhook] invoice: subscription without a period end — unchanged', subId); return null; }
+          // A LIVE re-read never shortens a later expiry (same guard as
+          // targetFilter): a delivery that read the subscription before a
+          // renewal must not cut the renewed period back. A provisional row may
+          // be corrected down. An ended subscription (expiresAt = now) revokes,
+          // and never moves an access that already ended (SEC-006).
+          const notCanceled = 'subscription_status.is.null,subscription_status.neq.canceled';
+          const body = { expires_at: access.expiresAt, current_period_end: isoOrNull(periodEndSec(sub)),
+            ...(access.paidUntil !== undefined ? { paid_until: access.paidUntil } : {}) };
+          const upd = (r, t) => withOr(supabase.from('tokens').update(r)
+            .eq('stripe_customer_id', invoice.customer).eq('stripe_subscription_id', subId), t).select('id');
+          let written = 0;
+          if (access.live) {
+            const alts = [notCanceled];
+            if (Number.isFinite(access.expiresAt)) alts.push(`expires_at.is.null,expires_at.lte.${access.expiresAt},subscription_status.eq.provisional`);
+            const { data, error } = await guardedUpdate(upd, body, order, alts);
+            if (error) throw new Error('tokens update failed: ' + error.message);
+            written = data?.length || 0;
+          } else {
+            const { stillOpen, ended } = endAlts();
+            const a = await guardedUpdate(upd, withoutExpiry(body), order, [notCanceled, ended]);
+            if (a.error) throw new Error('tokens update failed: ' + a.error.message);
+            const b = await guardedUpdate(upd, body, order, [notCanceled, stillOpen]);
+            if (b.error) throw new Error('tokens update failed: ' + b.error.message);
+            written = (a.data?.length || 0) + (b.data?.length || 0);
+          }
+          console.log(`${event.type} → current status=${sub.status}, expires_at=${access.expiresAt}`);
+          return { stale: !written && await staleFor(invoice.customer, subId, order) };
+        };
+        const first = await once();
+        if (first?.stale) await once();   // reconcile once with a fresh ticket
         break;
       }
 
@@ -559,9 +715,11 @@ export default async function handler(req, res) {
         break;
     }
 
+    await settleEvent(event, claim, true);
     return res.status(200).json({ received: true });
   } catch (e) {
     console.error('❌ Webhook handler error:', e);
+    await settleEvent(event, claim, false);
     return res.status(500).send('Internal webhook handler error');
   }
 }

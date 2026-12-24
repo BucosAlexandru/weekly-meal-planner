@@ -24,6 +24,8 @@ const writes = [];
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   if (!u.startsWith('http://127.0.0.1:9/')) throw new Error('blocked non-local fetch: ' + u);
+  // a project without the SEC-006 migration: PostgREST does not know its functions
+  if (u.includes('/rpc/')) return new Response(JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.' + u.split('/rpc/')[1] + ' in the schema cache' }), { status: 404, headers: { 'content-type': 'application/json' } });
   writes.push({ method: init.method, body: init.body ? JSON.parse(init.body) : null });
   // "no row yet": updates and lookups find nothing (SEC-002 also looks up the row); inserts succeed
   const rows = init.method === 'POST' ? [{ id: 1 }] : [];
