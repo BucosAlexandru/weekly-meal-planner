@@ -21,6 +21,8 @@ import { buildShoppingListV2 }        from '../public/js/shopping-list.js';
 import { CUISINE_INTRO }              from './cuisine-intros.mjs';
 import { REGION_FLAVOURS, CUISINE_HUB_PROSE } from './cuisine-hub-prose.mjs';
 import { PRO_COPY, PRO_LANDING_PUBLIC, PRO_PRICE } from './pro-landing-copy.mjs';
+import { HOME_OFFERS, PRICING_V3, onFor } from './offers-copy.mjs';
+import { ACCT_STRINGS } from '../public/js/account-strings.js';
 import { RELATED_CUISINES, MAX_RELATED_CUISINES,
          enrichCatalog, selectByTagMix, resolveDiscoveryTarget } from './discovery-config.mjs';
 import { MEAL_TYPE_IDS, MEAL_TYPE_LABELS } from './taxonomy/meal-types.mjs';
@@ -1638,9 +1640,13 @@ function makePricingNav(lc_code) {
    noindex and out of the sitemap until PRO_LANDING_PUBLIC (owner's launch).
    ════════════════════════════════════════════════════════════════ */
 const PRO_SLUG = 'pro';
-// Offer Pro (pricing card + the page's CTA) only where accounts are on: without
-// them #access-card is the Premium unlock box and cannot open a Pro account.
-const PRO_OFFERED = parseFeatures(process.env.MP_FEATURES).has('accounts');
+// V3 switches of this build (MP_FEATURES; Preview today, none in production).
+// Everything V3 on the public pages (homepage offers, pricing V3 copy, the Pro
+// card and CTA) is emitted only with `accounts`: without it #access-card is the
+// Premium unlock box, so production output stays exactly as it is.
+const BUILD_FEATURES = parseFeatures(process.env.MP_FEATURES);
+const V3_PUBLIC = BUILD_FEATURES.has('accounts');
+const PRO_OFFERED = V3_PUBLIC && BUILD_FEATURES.has('pro');
 const proHref = lc_code => `/${lc_code}/${PRO_SLUG}/`;
 const escHtml = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -1687,6 +1693,28 @@ function makeProNav(lc_code) {
 const PRO_HREFLANGS_FULL = `  <link rel="alternate" hreflang="x-default" href="https://meal-planner.ro${proHref('en')}" />\n` +
   Object.keys(PRICING_SLUGS).map(c => `  <link rel="alternate" hreflang="${c}" href="https://meal-planner.ro${proHref(c)}" />`).join('\n');
 
+// JSON for a <script type="application/ld+json">: "<" escaped so no text can
+// close the script element.
+const jsonLdScript = obj => JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+
+function proJsonLd(lc_code) {
+  const t = PRO_COPY[lc_code];
+  const url = `https://meal-planner.ro${proHref(lc_code)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: t.metaTitle, description: t.metaDesc, inLanguage: lc_code,
+        isPartOf: { '@type': 'WebSite', name: 'Meal-Planner.ro', url: 'https://meal-planner.ro/' },
+        breadcrumb: { '@id': `${url}#breadcrumb` } },
+      { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Meal-Planner.ro', item: `https://meal-planner.ro/${lc_code}/` },
+        { '@type': 'ListItem', position: 2, name: 'Pro', item: url } ] },
+      { '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: lc_code, mainEntity: t.faq.map(([q, a]) => (
+        { '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+  };
+}
+
 function proPage(lc_code) {
   const lc = LANG_CONFIGS[lc_code];
   const cp = PRICING_COPY[lc_code];
@@ -1727,6 +1755,9 @@ ${PRO_HREFLANGS_FULL}
   <link rel="stylesheet" href="/css/style.min.css">
   <link rel="stylesheet" href="/css/content.css">
   <meta name="theme-color" content="#1d1812">
+  <script type="application/ld+json">
+${jsonLdScript(proJsonLd(lc_code))}
+  </script>
 </head>
 
 <body>
@@ -1826,11 +1857,23 @@ function pricingPage(lc_code) {
   // in the pricing copy uses the {{RECIPE_COUNT}} token, filled here from the
   // live RECIPE_COUNT so Free, Premium, FAQ and meta description never diverge.
   const fillN = s => s.replace(/\{\{RECIPE_COUNT\}\}/g, String(RECIPE_COUNT));
-  const mTitle = fillN(cp.metaTitle);
-  const mDesc  = fillN(cp.metaDesc);
+  // V3 build (accounts on): the account/sync/household lines in the Premium
+  // card, the sign-in answer instead of "activate after payment", household
+  // and Pro questions, Pro in the title. Production keeps the copy above.
+  const v3 = V3_PUBLIC ? PRICING_V3[lc_code] : null;
+  // The V3 title/description name Pro and the household: only when both are on.
+  const v3Meta = v3 && PRO_OFFERED && BUILD_FEATURES.has('household');
+  const mTitle = fillN(v3Meta ? v3.metaTitle : cp.metaTitle);
+  const mDesc  = fillN(v3Meta ? v3.metaDesc : cp.metaDesc);
+  const premList = v3 ? [...cp.premFeats.slice(0, 3), ...onFor(v3.premFeats, BUILD_FEATURES).map(x => x.t), ...cp.premFeats.slice(3)] : cp.premFeats;
+  const faqList = v3 ? [
+    ...cp.faq.slice(0, 3), v3.faqSignIn, ...cp.faq.slice(4),
+    ...(BUILD_FEATURES.has('household') ? [v3.faqHousehold] : []),
+    ...(PRO_OFFERED ? [v3.faqPro] : []),
+  ] : cp.faq;
   const freeRows  = cp.freeFeats.map(f => `            <li class="${f.startsWith('✗') ? 'feat-no' : ''}">${fillN(f)}</li>`).join('\n');
-  const premRows  = cp.premFeats.map(f => `            <li>${fillN(f)}</li>`).join('\n');
-  const faqRows   = cp.faq.map(([q, a]) => `        <div class="faq-item">
+  const premRows  = premList.map(f => `            <li>${fillN(f)}</li>`).join('\n');
+  const faqRows   = faqList.map(([q, a]) => `        <div class="faq-item">
           <dt>${fillN(q)}</dt>
           <dd>${fillN(a)}</dd>
         </div>`).join('\n');
@@ -1889,7 +1932,7 @@ ${PRICING_HREFLANGS_FULL}
     "@context": "https://schema.org",
     "@type": "Product",
     "name": "Meal-Planner.ro Premium",
-    "description": "${mDesc.replace(/"/g, '\\"')}",
+    "description": "${fillN(cp.metaDesc).replace(/"/g, '\\"')}",
     "url": "${canonical}",
     "image": "https://meal-planner.ro/images/cover2.jpg",
     "brand": { "@type": "Brand", "name": "Meal-Planner.ro" },
@@ -1918,7 +1961,12 @@ ${PRICING_HREFLANGS_FULL}
   }
   </script>
 
-  <!-- Pricing-page styles now live in /css/content.css under
+${v3 ? `  <script type="application/ld+json">
+${jsonLdScript({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lc_code,
+  mainEntity: faqList.map(([q, a]) => ({ '@type': 'Question', name: fillN(q), acceptedAnswer: { '@type': 'Answer', text: fillN(a) } })) })}
+  </script>
+
+` : ''}  <!-- Pricing-page styles now live in /css/content.css under
        #pricing-main scope (Phase 25). Inline <style> block removed. -->
 </head>
 
@@ -1974,7 +2022,13 @@ ${proPricingCard(lc_code)}
     </div>
 
     <!-- Already subscribed mini-form -->
-    <div class="access-mini">
+${v3 ? `    <div class="access-mini">
+      <p><i class="bi bi-gem"></i> <strong>${cp.alreadyLabel}</strong></p>
+      <div class="access-mini-form">
+        <a href="${appHref(lc)}#access-card" class="btn btn-verify">${escHtml(ACCT_STRINGS[lc_code].title)} ${dir_attr === 'rtl' ? '←' : '→'}</a>
+      </div>
+    </div>
+` : `    <div class="access-mini">
       <p><i class="bi bi-gem"></i> <strong>${cp.alreadyLabel}</strong></p>
       <div class="access-mini-form">
         <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" aria-label="Email" />
@@ -1986,7 +2040,7 @@ ${proPricingCard(lc_code)}
            onclick="try{var v=document.getElementById('emailInput').value.trim();if(v)localStorage.setItem('mp:lastEmail',v);}catch(e){}">${cp.alreadyActivate}</a>
       </div>
     </div>
-
+`}
     <!-- FAQ -->
     <div class="pricing-faq">
       <h2>${cp.faqTitle}</h2>
@@ -5708,6 +5762,69 @@ function findAccessRegion(html) {
   return [s0, e0 + '</section>'.length];
 }
 
+/* V3 homepage offers: one compact section, Premium and Pro side by side, right
+   before the account box (owner 24.12.2026: Preview only, no redesign). Written
+   only by a V3 build; any other build removes it, so production homepages stay
+   byte-identical. Its styles come from /css/offers.css, loaded by the section
+   itself, and app.js skips its own Premium preview when this section exists. */
+const OFFERS_START = '<!-- V3:offers:start -->';
+const OFFERS_END   = '<!-- V3:offers:end -->';
+
+function offersSectionHtml(lc_code) {
+  const t = HOME_OFFERS[lc_code];
+  const li = x => `            <li>${escHtml(x)}</li>`;
+  const premium = `        <article class="hp-offer hp-offer--premium" aria-labelledby="hp-offer-premium">
+          <p class="hp-offer-kicker">${escHtml(t.premium.kicker)}</p>
+          <h3 id="hp-offer-premium" class="hp-offer-name">Premium <span class="hp-offer-price">${escHtml(t.premium.price)}</span></h3>
+          <p class="hp-offer-lead">${escHtml(t.premium.lead)}</p>
+          <ul class="hp-offer-list">
+${onFor(t.premium.feats, BUILD_FEATURES).map(x => li(x.t)).join('\n')}
+          </ul>
+          <a class="hp-offer-cta" href="/${lc_code}/${PRICING_SLUGS[lc_code]}/">${escHtml(t.premium.cta)}</a>
+        </article>`;
+  const pro = `        <article class="hp-offer hp-offer--pro" aria-labelledby="hp-offer-pro">
+          <p class="hp-offer-kicker">${escHtml(t.pro.kicker)}</p>
+          <h3 id="hp-offer-pro" class="hp-offer-name">Pro</h3>
+          <p class="hp-offer-lead">${escHtml(t.pro.lead)}</p>
+          <ul class="hp-offer-list">
+${t.pro.feats.map(li).join('\n')}
+          </ul>
+          <p class="hp-offer-note">${escHtml(t.pro.note)}</p>
+          <a class="hp-offer-cta hp-offer-cta--pro" href="${proHref(lc_code)}">${escHtml(t.pro.cta)}</a>
+        </article>`;
+  return `${OFFERS_START}
+      <link rel="stylesheet" href="/css/offers.css">
+      <section class="hp-offers no-print" id="hp-offers" data-lang="${lc_code}" aria-labelledby="hp-offers-title">
+        <div class="hp-offers-head">
+          <h2 id="hp-offers-title" class="hp-offers-title">${escHtml(PRO_OFFERED ? t.title : 'Premium')}</h2>
+          ${PRO_OFFERED ? `<p class="hp-offers-lead">${escHtml(t.lead)}</p>` : ''}
+        </div>
+        <div class="hp-offers-grid${PRO_OFFERED ? '' : ' hp-offers-grid--one'}">
+${premium}${PRO_OFFERED ? '\n' + pro : ''}
+        </div>
+      </section>
+      ${OFFERS_END}`;
+}
+
+function injectOffers(filePath, lc_code, on) {
+  if (!fs.existsSync(filePath)) return false;
+  const original = fs.readFileSync(filePath, 'utf8');
+  let html = original;
+  const s0 = html.indexOf(OFFERS_START), e0 = html.indexOf(OFFERS_END);
+  if (s0 !== -1 && e0 > s0) {   // drop the old block with the indentation and newline before it
+    const lineStart = html.lastIndexOf('\n', s0);
+    html = html.slice(0, lineStart) + html.slice(e0 + OFFERS_END.length);
+  }
+  if (on) {
+    const region = findAccessRegion(html);
+    if (!region) return false;
+    const lineStart = html.lastIndexOf('\n', region[0]);
+    html = html.slice(0, lineStart) + '\n      ' + offersSectionHtml(lc_code) + html.slice(lineStart);
+  }
+  if (html !== original) { fs.writeFileSync(filePath, html, 'utf8'); return true; }
+  return false;
+}
+
 function injectAccessCard(filePath, lc_code, { accounts, root }) {
   if (!fs.existsSync(filePath)) return false;
   const original = fs.readFileSync(filePath, 'utf8');
@@ -5823,13 +5940,17 @@ if (injectPremiumHead(path.join(PUBLIC, 'index.html'))) premiumHeadInjected++;
 console.log(`✅ ${premiumHeadInjected}/15 SPA homepages got the premium head (theme-color + Fraunces + premium-polish.css)`);
 
 // ── #access-card on ALL 14 SPA homes + root (ro): production box or V3 account box ──
-const ACCOUNTS_ON = parseFeatures(process.env.MP_FEATURES).has('accounts');
+const ACCOUNTS_ON = V3_PUBLIC;
 let accessCards = 0;
 for (const lc_code of Object.keys(LANG_CONFIGS)) {
   if (injectAccessCard(path.join(PUBLIC, lc_code, 'index.html'), lc_code, { accounts: ACCOUNTS_ON, root: false })) accessCards++;
 }
 if (injectAccessCard(path.join(PUBLIC, 'index.html'), 'ro', { accounts: ACCOUNTS_ON, root: true })) accessCards++;
 console.log(`✅ #access-card: ${ACCOUNTS_ON ? 'V3 account box (MP_FEATURES has accounts)' : 'production box (accounts switch off)'}; ${accessCards}/15 homepages rewritten`);
+let offerPages = 0;
+for (const lc_code of Object.keys(LANG_CONFIGS)) if (injectOffers(path.join(PUBLIC, lc_code, 'index.html'), lc_code, V3_PUBLIC)) offerPages++;
+if (injectOffers(path.join(PUBLIC, 'index.html'), 'ro', V3_PUBLIC)) offerPages++;
+console.log(`✅ homepage offers: ${V3_PUBLIC ? `Premium${PRO_OFFERED ? ' + Pro' : ''} section` : 'none (production)'}; ${offerPages}/15 homepages rewritten`);
 
 // Image-resolution summary. Not a build error — degraded UX, but pages still
 // render. Some of these are rescued at runtime by content.js's parallel IMG

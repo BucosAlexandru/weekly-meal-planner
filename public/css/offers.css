@@ -1,0 +1,108 @@
+/* V3 homepage offers: Premium and Pro in one compact section, under the
+   planner and before the account box. Loaded only by the section itself
+   (V3 builds, Preview today), so production pages never request it.
+   Same look as the homepage's Premium preview it replaces (premium-polish.css:
+   white cards, 18px radius, #b5891b eyebrow, #1a1a1a titles). */
+.hp-offers {
+  max-width: 1100px;
+  margin: 2.5rem auto 1.5rem;
+  padding: 0 1rem;
+}
+.app-section--shopping + .hp-offers,
+.export-section + .hp-offers { margin-top: 36px; }
+.hp-offers-head { text-align: center; margin-bottom: 1.25rem; }
+.hp-offers-title {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  margin: 0 0 0.5rem;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+.hp-offers-lead {
+  color: #555;
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.hp-offers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.hp-offers-grid--one { grid-template-columns: minmax(0, 560px); justify-content: center; }
+@media (max-width: 760px) {
+  .hp-offers-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.hp-offer {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  padding: 1.25rem 1.35rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hp-offer--premium { border-color: rgba(181, 137, 27, 0.45); background: linear-gradient(180deg, #fffdf6, #fff); }
+.hp-offer-kicker {
+  color: #b5891b;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 0.35rem;
+}
+.hp-offer--pro .hp-offer-kicker { color: #4a6b4a; }
+.hp-offer-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0 0 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+.hp-offer-price { font-size: 0.95rem; font-weight: 600; color: #5a4a1f; }
+.hp-offer-lead { color: #555; font-size: 0.95rem; line-height: 1.5; margin: 0 0 0.75rem; }
+.hp-offer-list { list-style: none; padding: 0; margin: 0 0 0.9rem; flex: 1; }
+.hp-offer-list li {
+  position: relative;
+  padding-block: 0.32rem;
+  padding-inline: 1.5rem 0;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: #2a2a2a;
+  overflow-wrap: anywhere;
+}
+.hp-offer-list li::before {
+  content: '✓';
+  position: absolute;
+  inset-inline-start: 0.1rem;
+  top: 0.32rem;
+  font-weight: 700;
+  color: #b5891b;
+}
+.hp-offer--pro .hp-offer-list li::before { color: #4a6b4a; }
+.hp-offer-note { font-size: 0.85rem; color: #6b6253; margin: 0 0 0.9rem; font-style: italic; }
+.hp-offer-cta {
+  align-self: flex-start;
+  display: inline-block;
+  background: #1d1812;
+  color: #faf5ea;
+  border-radius: 999px;
+  padding: 0.7rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  min-height: 44px;
+  line-height: 1.6;
+}
+.hp-offer-cta:hover,
+.hp-offer-cta:focus-visible { background: #a87a0c; color: #faf5ea; }
+.hp-offer-cta:focus-visible { outline: 2px solid #a87a0c; outline-offset: 2px; }
+.hp-offer-cta--pro { background: #2f4a2f; }
+@media (max-width: 760px) {
+  .hp-offer-cta { align-self: stretch; text-align: center; }
+}
+@media print { .hp-offers { display: none; } }

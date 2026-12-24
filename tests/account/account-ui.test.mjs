@@ -319,7 +319,10 @@ test('offline / rate limit / service down give clear messages and never unlock',
 // ── homepage switch (generator) ────────────────────────────────────────────
 test('homepage: switch off → the production box, byte for byte; account box only with the switch', () => {
   const GEN = read('scripts/generate-content.mjs');
-  assert.match(GEN, /parseFeatures\(process\.env\.MP_FEATURES\)\.has\('accounts'\)/);
+  // the accounts switch, read once (BUILD_FEATURES) and shared with the V3 offers
+  assert.match(GEN, /const BUILD_FEATURES = parseFeatures\(process\.env\.MP_FEATURES\);/);
+  assert.match(GEN, /const V3_PUBLIC = BUILD_FEATURES\.has\('accounts'\);/);
+  assert.match(GEN, /const ACCOUNTS_ON = V3_PUBLIC;/);
   assert.match(GEN, /import \{ boxSectionHtml as accountBoxHtml \} from '\.\.\/public\/js\/account\.js';/);
   const pages = [...LANGS.map(l => `public/${l}/index.html`), 'public/index.html'];
   for (const p of pages) {

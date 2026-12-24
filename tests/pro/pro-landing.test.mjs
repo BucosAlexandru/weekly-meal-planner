@@ -18,6 +18,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const LANGS = ['ro', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'zh', 'ja', 'hi', 'tr', 'it', 'ko'];
 const PRICING = { ro: 'premium', en: 'pricing', es: 'precios', fr: 'tarifs', de: 'preise', pt: 'precos', ru: 'tseny', ar: 'asaar', zh: 'jiage', ja: 'pricing', hi: 'pricing', tr: 'fiyatlar', it: 'prezzi', ko: 'pricing' };
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+// The committed pages come in two shapes: production (no V3 switch: pro-v3/p2,
+// main) and Preview (the preview-only commit, built with MP_FEATURES=accounts,…).
+// The account box marks a V3 build.
+const V3_BUILD = read('public/ro/index.html').includes('data-acct-root');
 
 // Every string leaf, with its key path, so shapes can be compared language to language.
 function shape(v, p = '') {
@@ -70,7 +74,7 @@ test('the rules the copy states match the code: 60-day grace, 30-day past-due ca
   }
 });
 
-test('the generated Pro pages: noindex until launch, canonical + 14 hreflang + x-default, no CTA without accounts', () => {
+test('the generated Pro pages: noindex until launch, canonical + 14 hreflang + x-default, CTA only in a V3 build', () => {
   assert.equal(PRO_LANDING_PUBLIC, false, 'flip only at launch, together with this test');
   for (const lc of LANGS) {
     const html = read(`public/${lc}/pro/index.html`);
@@ -78,9 +82,19 @@ test('the generated Pro pages: noindex until launch, canonical + 14 hreflang + x
     assert.match(html, new RegExp(`<link rel="canonical" href="https://meal-planner\\.ro/${lc}/pro/" />`));
     assert.equal((html.match(/rel="alternate" hreflang=/g) || []).length, 15, `${lc}: hreflang count`);
     assert.match(html, new RegExp(`<html lang="${lc}" dir="${lc === 'ar' ? 'rtl' : 'ltr'}">`));
-    assert.doesNotMatch(html, /#access-card/, `${lc}: CTA shown without the accounts switch`);
-    assert.ok(html.includes(PRO_COPY[lc].ctaSoon), `${lc}: not-open-yet note missing`);
-    assert.doesNotMatch(html, /application\/ld\+json/, `${lc}: no structured data (no price, no offer)`);
+    if (V3_BUILD) assert.match(html, new RegExp(`href="/${lc}/#access-card"`), `${lc}: V3 build without the CTA`);
+    else {
+      assert.doesNotMatch(html, /#access-card/, `${lc}: CTA shown without the accounts switch`);
+      assert.ok(html.includes(PRO_COPY[lc].ctaSoon), `${lc}: not-open-yet note missing`);
+    }
+    // Structured data: WebPage + BreadcrumbList + FAQPage, valid JSON, never an offer or a price.
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+    assert.equal(blocks.length, 1, `${lc}: one JSON-LD block`);
+    const ld = JSON.parse(blocks[0]);
+    assert.deepEqual(ld['@graph'].map(x => x['@type']), ['WebPage', 'BreadcrumbList', 'FAQPage'], lc);
+    assert.equal(ld['@graph'][0].inLanguage, lc);
+    assert.equal(ld['@graph'][2].mainEntity.length, PRO_COPY[lc].faq.length, `${lc}: FAQ schema = visible FAQ`);
+    assert.doesNotMatch(blocks[0], /"Offer"|"price"|"priceCurrency"/, `${lc}: no offer or price in structured data`);
     assert.ok(html.includes(PRO_COPY[lc].faq[0][0].replace(/&/g, '&amp;')), `${lc}: copy not rendered`);
   }
 });
@@ -91,18 +105,22 @@ test('the Pro pages are not in the sitemap, and the sitemap still lists every pr
   for (const lc of LANGS) assert.ok(sm.includes(`https://meal-planner.ro/${lc}/${PRICING[lc]}/`), `${lc}: pricing missing from sitemap`);
 });
 
-test('without the accounts switch the pricing pages carry no Pro card, and never a Pro price in JSON-LD', () => {
+test('the pricing pages offer Pro only in a V3 build, and never a Pro price in JSON-LD', () => {
   for (const lc of LANGS) {
     const html = read(`public/${lc}/${PRICING[lc]}/index.html`);
-    assert.doesNotMatch(html, /pricing-card--pro|href="\/[a-z]{2}\/pro\/"/, `${lc}: Pro offered without accounts`);
-    const ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []).join('');
-    assert.doesNotMatch(ld, /"name":\s*"[^"]*Pro\b/, `${lc}: Pro must not appear as a priced offer`);
+    if (V3_BUILD) assert.match(html, new RegExp(`class="pricing-card pricing-card--pro"[\\s\\S]*href="/${lc}/pro/"`), `${lc}: V3 build without the Pro card`);
+    else assert.doesNotMatch(html, /pricing-card--pro|href="\/[a-z]{2}\/pro\/"/, `${lc}: Pro offered without accounts`);
+    const offers = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).flatMap(b => b.offers || []);
+    assert.ok(offers.length >= 2, `${lc}: Free + Premium offers`);
+    for (const o of offers) assert.doesNotMatch(o.name, /\bPro\b/, `${lc}: Pro must not appear as a priced offer`);
   }
 });
 
 test('the generator offers Pro (card + CTA) only behind the accounts switch', () => {
   const gen = read('scripts/generate-content.mjs');
-  assert.match(gen, /const PRO_OFFERED = parseFeatures\(process\.env\.MP_FEATURES\)\.has\('accounts'\);/);
+  assert.match(gen, /const V3_PUBLIC = BUILD_FEATURES\.has\('accounts'\);/);
+  assert.match(gen, /const PRO_OFFERED = V3_PUBLIC && BUILD_FEATURES\.has\('pro'\);/);
   assert.match(gen, /\$\{PRO_OFFERED \? `[^`]*\$\{proPricingCard\(lc_code\)\}[^`]*` : ''\}/);
   assert.match(gen, /\$\{PRO_OFFERED\n\s+\? `[^`]*#access-card/);
   assert.equal((gen.match(/proPricingCard\(/g) || []).length, 2, 'proPricingCard defined once, called once');
