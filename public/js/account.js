@@ -458,7 +458,9 @@ export function createAccount({ lang = 'en', fetch: fetchFn, storage, now = () =
   function applyAccount(acc) {
     state.account = acc;
     state.view = 'in';
-    const active = !!(acc?.premium?.active || acc?.proAccess?.active);
+    // Premium only: a Pro subscription is a separate one and never opens the
+    // planner's Premium (owner 17.12.2026; the server decides the same way).
+    const active = !!acc?.premium?.active;
     if (hooks.onAccess) hooks.onAccess({ active, email: acc?.email || null });
   }
 
