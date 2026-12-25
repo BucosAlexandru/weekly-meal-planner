@@ -99,7 +99,7 @@ Fiecare pas trece prin lista de predare din §10.8 a planului. Nimic nu sare pes
 1. **Supabase, proiectul de TEST:** rulezi `docs/autonomous/reports/staged/V3-C1/01` → `02` → `03` (migrația conturilor și `tokens.tier`).
 2. **SMTP pe Supabase TEST** (OP-13): ca să primești codul pe e-mail.
 3. **Stripe, modul TEST:** creezi produsul „Meal Planner Pro”, preț lunar recurent (~10 €), și copiezi id-ul prețului (`price_…`).
-4. **Vercel, doar mediul Preview:** `STRIPE_PRICE_PRO=<id-ul de test>` și `MP_FEATURES=accounts,pro`. Producția rămâne neatinsă (fără aceste variabile).
+4. **Vercel, doar mediul Preview:** `STRIPE_PRICE_PRO=<id-ul de test>` și `MP_FEATURES=accounts,pro`. Producția rămâne neatinsă (fără aceste variabile). **Dacă schimbi vreodată prețul Pro:** pui id-ul vechi în `STRIPE_PRICE_PRO_PREVIOUS` (mai multe, separate prin virgulă) înainte de a schimba `STRIPE_PRICE_PRO`. Altfel, abonații rămași pe prețul vechi ar fi trecuți la Premium de următorul eveniment Stripe.
 5. Webhook-ul Stripe de test trebuie să trimită la Preview evenimentele deja folosite (`checkout.session.completed`, `customer.subscription.*`, `invoice.*`).
 6. Pentru verificarea unui Pro de test (până există panoul tău): în Supabase TEST, `professional_profiles.status = 'verified'` pentru contul de test.
 

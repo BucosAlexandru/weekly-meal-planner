@@ -8,9 +8,13 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 // V3 Pro price (env STRIPE_PRICE_PRO, set by the owner; unset = no Pro sales).
+// When that price changes, the OLD id must go into STRIPE_PRICE_PRO_PREVIOUS
+// (comma-separated): Stripe keeps existing subscribers on the old price, and
+// without it their next event would turn a Pro row into Premium.
 export function isProPrice(priceId, env = process.env) {
-  const pro = String(env.STRIPE_PRICE_PRO || '').trim();
-  return !!pro && priceId === pro;
+  if (!priceId || !String(env.STRIPE_PRICE_PRO || '').trim()) return false;
+  return [env.STRIPE_PRICE_PRO, ...String(env.STRIPE_PRICE_PRO_PREVIOUS || '').split(',')]
+    .some(p => String(p).trim() === priceId);
 }
 
 // Funnel analytics: pseudonymous, deterministic email id so subscription_active

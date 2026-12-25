@@ -28,7 +28,7 @@
 // No new table, no migration, no new secret.
 import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit } from './_lib/rateLimiter.js';
-import { accessFromRows } from './_lib/verifiedIdentity.js';
+import { accessFromRows, premiumRowsOnly } from './_lib/verifiedIdentity.js';
 import { featureOn } from './_lib/features.js';
 
 const NO_SESSION = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
@@ -69,9 +69,11 @@ function limited(res, key, max) {
   return true;
 }
 
-// No .single(): an email may have several rows (renewals).
+// No .single(): an email may have several rows (renewals, two tiers). '*': the
+// `tier` column exists only after V3-C1. The access answer is about Premium
+// only (premiumRowsOnly): a Pro row must never unlock it.
 async function tokenRows(email) {
-  return supabase.from('tokens').select('expires_at').eq('email', email).order('expires_at', { ascending: false });
+  return supabase.from('tokens').select('*').eq('email', email).order('expires_at', { ascending: false });
 }
 
 function sessionOut(session) {
@@ -99,7 +101,7 @@ export default async function handler(req, res) {
         console.error('[verify-access] lookup error:', dbError.message);
         return res.status(500).json({ error: 'database_error' });
       }
-      return res.status(200).json({ ...accessFromRows(rows), verified: true, session: sessionOut(data.session) });
+      return res.status(200).json({ ...accessFromRows(premiumRowsOnly(rows)), verified: true, session: sessionOut(data.session) });
     }
 
     const email = String(body.email || '').trim().toLowerCase();
@@ -140,7 +142,7 @@ export default async function handler(req, res) {
       console.error('[verify-access] lookup error:', dbError.message);
       return res.status(500).json({ error: 'database_error' });
     }
-    return res.status(200).json({ ...accessFromRows(rows), verified: true, session: sessionOut(auth.session) });
+    return res.status(200).json({ ...accessFromRows(premiumRowsOnly(rows)), verified: true, session: sessionOut(auth.session) });
   } catch (e) {
     console.error('[verify-access] handler error:', e?.message);
     return res.status(500).json({ error: 'internal_error' });

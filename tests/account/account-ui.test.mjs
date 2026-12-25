@@ -511,3 +511,16 @@ test('cancelled but not deleted: the user is told the subscription is already st
   await e.ctl.deleteSend(); await e.ctl.deleteConfirm('123456', true);
   assert.equal(e.ctl.getDialog().error, 'deleteCanceledRetry');
 });
+
+test('a Pro-only subscriber does not switch the planner to Premium; a Premium one does (separate subscriptions)', async () => {
+  const access = async (premium, proAccess) => {
+    const e = env({ storage: memoryStorage({ [ACCT_SESSION_KEY]: JSON.stringify(SESSION) }), answers: [
+      [200, ACC({ screen: 'dashboard-dietitian' }, { email: 'pro@example.org', premium, proAccess })],
+    ] });
+    await e.ctl.init();
+    return e.events.filter(x => x[0] === 'access').map(x => x[1].active);
+  };
+  assert.deepEqual(await access({ active: false, found: false }, { active: true, found: true }), [false]);
+  assert.deepEqual(await access({ active: true, found: true }, { active: false, found: false }), [true]);
+  assert.deepEqual(await access({ active: true, found: true }, { active: true, found: true }), [true]);
+});

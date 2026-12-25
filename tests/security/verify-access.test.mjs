@@ -292,3 +292,23 @@ test('privacy: no handler printed a plaintext email in any log line of this file
   const leaks = logged.filter(l => /@example\.com/i.test(l));
   assert.deepEqual(leaks, []);
 });
+
+test('a Pro subscription alone: neither confirm nor refresh reports Premium access (separate subscriptions, owner 17.12.2026)', async () => {
+  const email = fresh();
+  const row = { id: 9000, email, expires_at: Date.now() + 30 * DAY, tier: 'pro' };
+  db.tables.tokens.push(row);
+  const r = await verify(email);
+  assert.equal(r.body.verified, true, 'the sign-in itself works');
+  assert.deepEqual([r.body.active, r.body.found, r.body.until], [false, false, null], 'confirm: a Pro row is not Premium');
+  const f = await va({ step: 'refresh', refresh_token: r.body.session.refresh_token });
+  assert.equal(f.statusCode, 200);
+  assert.deepEqual([f.body.active, f.body.found, f.body.until], [false, false, null], 'refresh: same');
+  // the same answer as the two Premium gates
+  assert.equal((await access({}, bearer(f.body.session.access_token))).body.active, false);
+  assert.equal((await gate({}, bearer(f.body.session.access_token))).out, null);
+  // both subscriptions: the Premium row decides, with its own end date
+  const until = Date.now() + 5 * DAY;
+  buyer(email, until);
+  const both = await va({ step: 'refresh', refresh_token: f.body.session.refresh_token });
+  assert.deepEqual([both.body.active, both.body.until], [true, until]);
+});

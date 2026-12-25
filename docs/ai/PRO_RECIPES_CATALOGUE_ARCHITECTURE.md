@@ -35,7 +35,7 @@ Nu se adaugă câmpuri clinice (diete terapeutice, boli, medicamente). Acestea r
 - Build separat: `scripts/build-pro-recipes.mjs` (viitor) validează fișierele, verifică cele 14 limbi și nutriția, apoi scrie un pachet pentru API. Nu atinge `recipes.js`, pachetele `recipe-packs/` sau generatorul de pagini publice.
 - Acces numai prin API (`api/pro-*.js`), cu `requirePremium`-echivalentul Pro (profesionist verificat și abonament activ) sau ca client cu acord. Nu există pagini HTML publice pentru rețetele Pro, nu apar în sitemap și nu au JSON-LD.
 - Picker-ul de plan Pro (`scripts/plan-picker.mjs` / logica de plan Pro) primește o sursă suplimentară, cu filtrul `mealSlot`. Planificatorul public nu le vede.
-- Țintele kcal/proteine pentru clienți: pentru ocupațiile care nu au voie să stabilească ținte se folosesc doar descrierile, nu valorile. **Restricția trebuie impusă și pe server** (azi `pc_set_targets` verifică doar consimțământul; e o constatare deschisă).
+- Țintele kcal/proteine pentru clienți: pentru ocupațiile care nu au voie să stabilească ținte se folosesc doar descrierile, nu valorile. Restricția este impusă în baza de date: `pc_set_targets` trece prin `pc_has`, care (din V3-P2) cere și acordul clientului, și ca ocupația verificată să permită categoria (`pv_categories`). Orice API nou pentru rețetele Pro folosește aceeași verificare.
 
 ## 4. Plan de integrare (după aprobare)
 

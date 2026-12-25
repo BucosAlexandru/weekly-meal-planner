@@ -357,3 +357,14 @@ test('Pro checkout: missing or malformed STRIPE_PRICE_PRO → 503, Stripe never 
   }
   assert.equal(proPriceId({ STRIPE_PRICE_PRO: ` ${PRO} ` }), PRO);
 });
+
+test('webhook: a subscriber on an earlier Pro price stays Pro after the price changes (never turns into Premium)', async () => {
+  const OLD = 'price_pro_before_the_change';
+  const env = { STRIPE_PRICE_PRO: PRO, STRIPE_PRICE_PRO_PREVIOUS: ` ${OLD} , ,price_pro_older` };
+  assert.equal(isProPrice(OLD, env), true);
+  assert.equal(isProPrice('price_pro_older', env), true);
+  assert.equal(isProPrice(PRO, env), true);
+  assert.equal(isProPrice(PREMIUM, env), false);
+  for (const v of ['', undefined, null]) assert.equal(isProPrice(v, env), false);
+  assert.equal(proPriceId(env), PRO, 'only the current price is sold');
+});
