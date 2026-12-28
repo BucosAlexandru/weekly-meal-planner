@@ -1,0 +1,55 @@
+/* public/css/pro-catalog.css — the professional catalogue (/cont/pro/catalog/),
+   on top of dashboard.css and pro-dash.css. Logical properties (Arabic mirrors). */
+#cat-main:focus { outline: none; }
+#cat-main .pd-box > h3:not(:first-child), #cat-rest > h3 { margin-top: 16px; }
+#cat-rest > .pd-warn { margin-block: 10px; }
+.cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat-tabs .pd-wk { display: inline-flex; align-items: center; }
+.cat-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.cat-col { display: grid; gap: 14px; min-width: 0; }
+.cat-side { position: sticky; inset-block-start: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.cat-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+.cat-filter .wide { grid-column: 1 / -1; margin: 0; }
+.pd-root .pd-f select, .pd-root .pd-f textarea { font: inherit; font-size: 15px; border: 1px solid #d6dbe1; border-radius: 10px; padding: 8px 10px; min-height: 42px; width: 100%; background: #fff; }
+.cat-list, .cat-items, .cat-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cat-list > li { border: 1px solid #eef0f2; border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
+.cat-list b { overflow-wrap: anywhere; }
+.cat-list p { margin: 2px 0 0; font-size: 13px; color: var(--ink2); }
+.cat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.cat-tag { display: inline-flex; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; color: #374151; }
+.cat-tag.ok { background: var(--gs); color: var(--gd); }
+.cat-tag.warn { background: #fef3c7; color: #78350f; }
+.cat-tag.bad { background: #fee2e2; color: #7f1d1d; }
+.cat-tag.test { background: #ede9fe; color: #4c1d95; }
+.cat-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cat-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cat-table th, .cat-table td { text-align: start; padding: 7px 8px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+.cat-table th { font-weight: 600; }
+.cat-table small { display: block; color: #5b6470; overflow-wrap: anywhere; }
+.cat-items li { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto auto; gap: 8px; align-items: center; font-size: 14px; border-bottom: 1px dashed #eef0f2; padding-bottom: 8px; }
+.cat-items input { font: inherit; font-size: 15px; width: 100%; min-height: 40px; border: 1px solid #d6dbe1; border-radius: 10px; padding: 6px 8px; }
+.cat-src { font-size: 12.5px; color: var(--ink2); overflow-wrap: anywhere; }
+.cat-steps { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; font-size: 14px; }
+.cat-checks { border: 0; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.cat-checks label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; }
+.cat-checks input { width: 18px; height: 18px; accent-color: var(--g); }
+.cat-hist li { border: 1px solid #eef0f2; border-radius: 12px; padding: 8px 12px; font-size: 13.5px; display: grid; gap: 4px; }
+.cat-hist blockquote { margin: 0; padding: 4px 10px; border-inline-start: 3px solid #d7ead9; }
+.cat-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-pick .wide { grid-column: 1 / -1; margin: 0; }
+.cat-acts .cat-tag { align-self: center; }
+.cat-in-plan { grid-column: 1 / -1; font-size: 13px; color: var(--ink2); }
+.cat-in-plan summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; color: var(--gd); font-weight: 600; }
+.cat-in-plan > div { padding: 4px 0 6px; display: grid; gap: 8px; }
+.cat-in-plan h4 { margin: 6px 0 2px; font: 700 13.5px Inter, sans-serif; color: var(--ink); }
+.cat-in-plan ul { margin: 0; padding-inline-start: 1.2em; }
+.cat-off { background: #fee2e2; color: #7f1d1d; border-radius: 10px; padding: 8px 12px; margin: 4px 0; }
+.pd-root a.d-btn { text-decoration: none; }
+@media (max-width: 980px) { .cat-grid { grid-template-columns: minmax(0, 1fr); } .cat-side { position: static; max-height: none; } }
+@media (max-width: 640px) {
+  .cat-list > li { grid-template-columns: minmax(0, 1fr); }
+  .cat-acts { justify-content: flex-start; }
+  .cat-items li { grid-template-columns: minmax(0, 1fr) auto; }
+  .cat-items li > span:first-child { grid-column: 1 / -1; }
+  .cat-items li { grid-template-columns: 100px 1fr auto; }
+}

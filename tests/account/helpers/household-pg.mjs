@@ -33,7 +33,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 // argument types for named-notation calls (jsonb and arrays need a cast)
 // per-function casts where a name means different types (p_id: list item number vs import uuid)
 const FN_CASTS = { sync_undo_import: { p_id: 'uuid' }, pc_set_training: { p_days: 'int[]' }, pc_accept: { p_granted: 'text[]' } };
-const CASTS = { p_requested: 'text[]', p_diets: 'text[]', p_meals: 'jsonb', p_link: 'uuid', p_plan: 'jsonb', p_weeks: 'jsonb', p_since: 'bigint', p_import: 'boolean', p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid' };
+const CASTS = { p_requested: 'text[]', p_diets: 'text[]', p_meals: 'jsonb', p_link: 'uuid', p_plan: 'jsonb', p_weeks: 'jsonb', p_since: 'bigint', p_import: 'boolean', p_slots: 'jsonb', p_items: 'jsonb', p_candidates: 'text[]', p_labels: 'text[]', p_week: 'date', p_closes_at: 'timestamptz', p_user: 'uuid', p_invite: 'uuid', p_filter: 'jsonb', p_checks: 'jsonb', p: 'jsonb', p_version: 'integer', p_seq: 'bigint', p_rows: 'jsonb' };
 
 export async function householdDb() {
   const db = new PGlite();
@@ -63,14 +63,17 @@ export async function syncDb({ household = false } = {}) {
  * collaborations close instead of taking the client's data with them).
  * `paidBase`: also V3-P3C (the 60 days count from the end of the last PAID period).
  * `pastDueCap`: also V3-P3D (a Pro row with a payment outstanding gives access at most 30 days past its paid end).
+ * `catalog`: everything above + V3-CAT1 (the professional catalogue), switched on in a 'test' environment.
  */
-export async function proDb({ occupations = false, lapse = false, identity = false, paidBase = false, pastDueCap = false } = {}) {
+export async function proDb({ occupations = false, lapse = false, identity = false, paidBase = false, pastDueCap = false, catalog = false } = {}) {
+  pastDueCap = pastDueCap || catalog;
   paidBase = paidBase || pastDueCap;
   identity = identity || paidBase;
   const db = new PGlite();
   await db.exec(STUB);
   await db.exec(`create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);`);
-  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations || lapse || identity ? ['V3-P2'] : []), ...(lapse || identity ? ['V3-P3'] : []), ...(identity ? ['V3-P3B'] : []), ...(paidBase ? ['V3-P3C'] : []), ...(pastDueCap ? ['V3-P3D'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  for (const f of ['V3-C1', 'V3-F1', 'V3-F2', 'V3-F3', ...(occupations || lapse || identity ? ['V3-P2'] : []), ...(lapse || identity ? ['V3-P3'] : []), ...(identity ? ['V3-P3B'] : []), ...(paidBase ? ['V3-P3C'] : []), ...(pastDueCap ? ['V3-P3D'] : []), ...(catalog ? ['V3-CAT1'] : [])]) await db.exec(read(`docs/autonomous/reports/staged/${f}/02-migration.sql`));
+  if (catalog) await db.exec(`update public.pro_catalog_settings set environment = 'test', enabled = true`);
   return db;
 }
 

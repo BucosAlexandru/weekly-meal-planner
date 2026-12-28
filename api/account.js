@@ -210,7 +210,7 @@ async function loadAccount(db, user) {
       verified: n(o => o.status === 'verified' && Date.parse(o.reverify_by) > Date.now()), expiring: n(o => o.status === 'verified' && Date.parse(o.reverify_by) < soon) };
   }
   const next = accountRoute({ profile, pro, premium: access.premium, proAccess: access.pro, proEnabled, proAllows });
-  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, ...(occEnabled && pro ? { proAllows: proAllows || [], occSummary } : {}), features: { pro: proEnabled, ...(occEnabled ? { occupations: true } : {}), household: featureOn('household'), sync: featureOn('sync') }, next };
+  return { email: user.email, profile: profile || null, pro, premium: access.premium, proAccess: access.pro, ...(occEnabled && pro ? { proAllows: proAllows || [], occSummary } : {}), features: { pro: proEnabled, ...(occEnabled ? { occupations: true } : {}), ...(featureOn('catalog') ? { catalog: true } : {}), household: featureOn('household'), sync: featureOn('sync') }, next };
 }
 
 function fail(res, status, error) { return res.status(status).json({ error }); }
@@ -391,6 +391,9 @@ export default async function handler(req, res) {
         const pro = await db.rpc('pc_export');
         if (pro.error && !['PGRST202', '42883', '42P01', 'PGRST205'].includes(pro.error.code)) throw Object.assign(new Error('collaborations read failed'), { status: 503 });
         const collaborations = pro.error ? { as_client: [], as_professional: [] } : (pro.data || { as_client: [], as_professional: [] });
+        // V3-CAT1: what the professional catalogue holds about the caller (reviews, requests, observations)
+        const cat = await db.rpc('pc_cat_export');
+        if (cat.error && !['PGRST202', '42883', '42P01', 'PGRST205'].includes(cat.error.code)) throw Object.assign(new Error('catalogue read failed'), { status: 503 });
         const strip = o => { if (!o) return null; const { user_id, ...rest } = o; return rest; };
         // V3-P2 (missing tables = never installed, so nothing is held)
         const [occupations, occReviews, docAccess] = await Promise.all([
@@ -417,6 +420,7 @@ export default async function handler(req, res) {
           },
           // with a dietitian or trainer: as their client, and (for a professional) as the one who invited
           professional_collaborations: collaborations,
+          ...(cat.error || !cat.data ? {} : { professional_catalogue: cat.data }),
           note: 'Payment and invoice records are kept by Stripe; files of uploaded documents are not included (only their list).',
         });
       }

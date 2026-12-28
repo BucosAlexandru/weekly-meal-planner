@@ -14,10 +14,11 @@ import { acctLang } from './account-strings.js';
 import { wireProfileMenu } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
 import { occT } from './pro-occupations-strings.js';
+import { CATALOG_ENDPOINT, mealPartsHtml } from './pro-catalog-view.js';
 import { weekOf, addWeeks, inviteFromHash } from './household-core.js';
 import { recipeName, recipeHref } from './dashboard-core.js';
 import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
-import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, practiceLabel, fmtDate, relTime, weekdayNames, nutText, makeCaller, makeDraw } from './pro-dash.js';
+import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, practiceLabel, fmtDate, relTime, weekdayNames, nutText, dayUnknownHtml, makeCaller, makeDraw } from './pro-dash.js';
 
 export const PC_INVITE_KEY = 'mp:pc-invite';   // sessionStorage: this tab only
 const WEEKS_BACK = 4, WEEKS_AHEAD = 2;
@@ -136,11 +137,11 @@ function planBox(m, x) {
         ? btn(L, 'mark-open', 'swap', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="${mk.status}"` }) + btn(L, 'unmark', 'mClear', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}"`, disabled: !!m.ui?.busy })
         : btn(L, 'mark-open', 'mCooked', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="cooked"` }) + btn(L, 'mark-open', 'mSkipped', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="skipped"` });
       return `<li class="pd-meal"><span class="pd-ml">${esc(pdT(L, mealOf(slot)))}</span><span class="pd-mn" dir="auto">${nm.href ? `<a href="${esc(nm.href)}">${esc(nm.text)}</a>` : esc(nm.text)} ${done}</span>`
-        + `<span class="pd-nut">${esc(nutText(L, meal.kcal, meal.protein))}</span><span class="pd-ma">${actions}</span>${markForm(m, x, slot, mk)}</li>`;
+        + `<span class="pd-nut">${esc(nutText(L, meal.kcal, meal.protein))}</span><span class="pd-ma">${actions}</span>${mealPartsHtml(L, meal, m.cat?.[x.id], { client: true })}${markForm(m, x, slot, mk)}</li>`;
     }).join('');
     return `<li class="pd-day${type === 'T' ? ' tr' : ''}"><div class="pd-dh"><b>${esc(fmtDate(days[d - 1], L, { weekday: 'long', day: 'numeric', month: 'short' }))}</b>`
       + (type ? `<span class="pd-tag${type === 'R' ? ' rest' : ''}">${esc(pdT(L, type === 'T' ? 'dayTraining' : 'dayRest'))}</span>` : '')
-      + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count ? tot.kcal : NaN, tot.count ? tot.protein : NaN))}</span></p></li>`;
+      + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}</p></li>`;
   }).join('');
   return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}`
     + `<ol class="pd-days-list">${dayHtml}</ol><p class="pd-note">${esc(pdT(L, 'estimateNote'))}</p>`
@@ -227,6 +228,13 @@ export function mountClient({ win = window, doc = document } = {}) {
   let account = null;
   let corpus = null;
   let week = weekOf(new Date());
+  /** V3-CAT1: what the catalogue meals of the shown plans are made of ({ link id: { ref: … } }). */
+  async function loadCat(mine) {
+    if (account?.features?.catalog !== true) return null;
+    const xs = (mine?.pros || []).filter(x => Object.values(x.plan || {}).some(v => v.items));
+    const rs = await Promise.all(xs.map(x => call(`${CATALOG_ENDPOINT}?view=plan&id=${encodeURIComponent(x.id)}&week=${x.week}`)));
+    return Object.fromEntries(xs.map((x, i) => [x.id, rs[i].status === 200 ? rs[i].body : null]));
+  }
   const setDoc = () => { doc.documentElement.lang = L; doc.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; doc.title = `${pdT(L, 'titleClient')} · Meal-Planner`; };
   const draw0 = makeDraw({ root, doc, render: renderClient, keepAttr: 'data-pc-keep', actAttr: 'data-pc-act', after: mm => {
     if (mm.state === 'signedOut' || (mm.state === 'invite' && !mm.account && mm.preview?.status === 'ok')) {
@@ -260,12 +268,12 @@ export function mountClient({ win = window, doc = document } = {}) {
     }
     const state = clientPageState({ status: r.status, mine: r.body, token, preview });
     if (state === 'ok') await loadCorpus();
-    setModel({ state, mine: r.status === 200 ? r.body : null, preview, ui: {} });
+    setModel({ state, mine: r.status === 200 ? r.body : null, cat: state === 'ok' ? await loadCat(r.body) : null, preview, ui: {} });
     draw(focus);
   }
   async function refresh(focus = null) {
     const r = await call(`${PRO_ENDPOINT}?view=mine&week=${week}`);
-    if (r.status === 200) setModel({ mine: r.body });
+    if (r.status === 200) setModel({ mine: r.body, cat: await loadCat(r.body) });
     else if (r.status === 401) { await load(); return false; }
     draw(focus);
     return true;

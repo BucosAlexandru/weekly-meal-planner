@@ -4,8 +4,23 @@
     {
       "name": "meal-planner",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "public", "-p", "4321", "--no-clipboard"],
+      "runtimeArgs": [
+        "serve",
+        "public",
+        "-p",
+        "4321",
+        "--no-clipboard"
+      ],
       "port": 4321
+    },
+    {
+      "name": "pro-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev/pro-local-server.mjs",
+        "4390"
+      ],
+      "port": 4390
     }
   ]
 }
