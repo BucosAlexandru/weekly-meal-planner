@@ -120,6 +120,8 @@ const STATUS = {
   not_found: 404, invite_unknown: 404,
   invite_expired: 410, invite_used: 410,
   already_client: 409, link_closed: 409, too_many_clients: 409, too_many_pros: 409, plan_empty: 409, pro_unavailable: 409, too_early: 409, too_late: 409,
+  // V3-CAT1: catalogue meals in a plan
+  catalog_quantity: 400, catalog_off: 409, catalog_unknown: 409, catalog_old_version: 409, catalog_not_eligible: 409, catalog_refused: 409, catalog_diet: 409, catalog_not_approved: 409, synthetic_not_allowed: 409,
 };
 
 /** A PostgREST / database error → { status, error } safe to show. */

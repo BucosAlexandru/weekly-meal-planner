@@ -12,6 +12,7 @@
 import { HARD_DIETS } from './diet-filter.js';
 import { proPool, dayError, LIMITS } from './pro.js';
 import { isoDate } from './household-core.js';
+import { MAX_COMPONENTS, REF_RE } from './pro-catalog-core.js';
 
 export const CATEGORIES = Object.freeze(['targets', 'restrictions', 'training_days', 'feedback', 'adherence']);
 /** What an invitation asks by default (the professional may untick any). */
@@ -52,9 +53,14 @@ export function mealsPayloadValid(m) {
   for (const k of keys) {
     const v = m[k];
     if (!SLOT_RE.test(k) || !v || typeof v !== 'object' || Array.isArray(v)) return false;
-    if (Object.keys(v).some(x => !['ref', 'label', 'kcal', 'protein'].includes(x))) return false;
+    if (Object.keys(v).some(x => !['ref', 'label', 'kcal', 'protein', 'items'].includes(x))) return false;
     if (typeof v.ref !== 'string' || v.ref.length < 1 || v.ref.length > 64) return false;
     if (typeof v.label !== 'string' || v.label.length < 1 || v.label.length > 120 || /[<>]/.test(v.label)) return false;
+    // V3-CAT1: a catalogue meal lists its parts; a plain meal can never pass for one
+    if (v.items !== undefined) {
+      if (!Array.isArray(v.items) || !v.items.length || v.items.length > MAX_COMPONENTS) return false;
+      if (v.items.some(x => !x || typeof x !== 'object' || Object.keys(x).some(y => y !== 'ref' && y !== 'qty') || typeof x.ref !== 'string' || !REF_RE.test(x.ref) || typeof x.qty !== 'number' || !(x.qty >= 0.25 && x.qty <= 2000))) return false;
+    } else if (/^cat:|@v\d+$/.test(v.ref)) return false;
     for (const [f, max] of [['kcal', 3000], ['protein', 300]]) {
       if (v[f] === undefined || v[f] === null) continue;
       if (!Number.isInteger(v[f]) || v[f] < 0 || v[f] > max) return false;
@@ -119,7 +125,7 @@ export function meanDeviation(meals, targets, dayTypes) {
   for (let d = 1; d <= 7; d++) {
     const t = dayTotals(meals, d);
     const tg = targetFor(targets, dayTypes ? dayTypes[d - 1] : 'T');
-    if (t.count && tg) ds.push(deviation(t.kcal, tg.kcal));
+    if (t.count && !t.unknown && tg) ds.push(deviation(t.kcal, tg.kcal));
   }
   return ds.length ? Math.round(ds.reduce((a, b) => a + b, 0) / ds.length) : null;
 }

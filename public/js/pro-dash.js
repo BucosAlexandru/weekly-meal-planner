@@ -16,7 +16,9 @@ import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey }
 import { pdT } from './pro-dash-strings.js';
 import { occT, occHas } from './pro-occupations-strings.js';
 import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines, shownOccs } from './pro-occupations.js';
-import { weekOf, addWeeks } from './household-core.js';
+import { catT, catHas } from './pro-catalog-strings.js';
+import { CATALOG_ENDPOINT, catalogHref, mealPartsHtml } from './pro-catalog-view.js';
+import { weekOf, addWeeks, isMondayIso } from './household-core.js';
 import { recipeName } from './dashboard-core.js';
 import {
   CATEGORIES, TARGET_LIMITS, DIETS, SLOTS, trainerView, allowsCat, requestDefault, proInviteLink, dayOf, mealOf,
@@ -60,7 +62,10 @@ export const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 export const ltr = s => `\u2066${s}\u2069`;
 export const nutText = (L, kcal, protein) => ltr(`${approx(kcal, loc(L))} kcal · ${approx(protein, loc(L))} g`);
 /** A message of the page, or one about the occupations (V3-P2, keys 'e_…'). */
-const msgT = (L, key, vars) => (/^e_/.test(key) && occHas(key) ? occT(L, key, vars) : pdT(L, key, vars));
+const msgT = (L, key, vars) => (/^e_/.test(key) && occHas(key) ? occT(L, key, vars) : isCatKey(key) ? catT(L, key, vars) : pdT(L, key, vars));
+/** V3-CAT1: messages about catalogue meals. */
+const isCatKey = key => /^(catalog|synthetic)_/.test(key || '') && catHas(key);
+const catalogOn = m => m.account?.features?.catalog === true;
 /** What the person practises: the verified occupations, else the single profession. */
 export const practiceLabel = (L, p) => occTitles(L, p) || (Array.isArray(p?.occupations) && p.still_verified === false ? '' : professionLabel(L, p?.profession));
 /** The profession's name, the same words as the Pro sign-up (account strings). */
@@ -123,7 +128,8 @@ function hero(m, st) {
   return `<section class="d-band pd-band"><div class="d-band-in"><div><p class="d-eyebrow">${esc(practiceLabel(L, p) || pdT(L, 'titlePro'))}</p>`
     + `<h1>${esc(pdT(L, 'hello', { name: firstName(p.full_name) }))}</h1><p class="d-prof">${esc(line + tl)}</p></div>`
     + `<div class="d-acts"><a class="d-btn p" href="#pd-invite" data-pd-act="goto" data-to="pd-invite-email">＋ ${esc(pdT(L, trainer ? 'inviteAthlete' : 'inviteClient'))}</a>`
-    + `<a class="d-btn o" href="#pd-clients" data-pd-act="goto" data-to="pd-clients">${esc(pdT(L, 'newPlan'))}</a></div></div></section>`;
+    + `<a class="d-btn o" href="#pd-clients" data-pd-act="goto" data-to="pd-clients">${esc(pdT(L, 'newPlan'))}</a>`
+    + (catalogOn(m) ? `<a class="d-btn o" href="${catalogHref(L)}">${esc(catT(L, 'title'))}</a>` : '') + `</div></div></section>`;
 }
 
 function tiles(m, st) {
@@ -262,10 +268,14 @@ function mealRow(m, c, slot, dayTypes) {
   const actions = meal
     ? btn(L, 'swap', 'swap', { attrs: ` data-slot="${slot}" aria-label="${esc(`${pdT(L, 'swap')}: ${label}`)}"`, disabled: busy || !m.corpus }) + btn(L, 'remove', 'remove', { attrs: ` data-slot="${slot}" aria-label="${esc(`${pdT(L, 'remove')}: ${label}`)}"`, disabled: busy })
     : btn(L, 'swap', 'add', { attrs: ` data-slot="${slot}" aria-label="${esc(`${pdT(L, 'add')}: ${label}`)}"`, disabled: busy || !m.corpus });
+  const fromCat = catalogOn(m) ? `<a class="d-btn o" href="${esc(catalogHref(L, { client: c.id, week: c.week, slot }))}" aria-label="${esc(`${catT(L, meal?.items ? 'editMeal' : 'fromCatalog')}: ${label}`)}">${esc(catT(L, meal?.items ? 'editMeal' : 'fromCatalog'))}</a>` : '';
   return `<li class="pd-meal"><span class="pd-ml">${esc(label)}</span>`
     + (meal ? `<span class="pd-mn" dir="auto">${esc(meal.label)}</span><span class="pd-nut">${esc(nutText(L, meal.kcal, meal.protein))}</span>` : `<span class="pd-mn pd-muted">${esc(pdT(L, 'emptySlot'))}</span><span class="pd-nut"></span>`)
-    + `<span class="pd-ma">${actions}</span>${choices}</li>`;
+    + `<span class="pd-ma">${actions}${fromCat}</span>${choices}${mealPartsHtml(L, meal, m.cat)}</li>`;
 }
+
+/** V3-CAT1: a day with an unknown value has no exact total; say so instead of showing a smaller one. */
+export const dayUnknownHtml = (L, tot) => (tot.unknown ? `<span class="pd-warn" data-incomplete>${esc(catT(L, 'dayUnknown', { n: tot.unknown }))}</span>` : '');
 
 function planBox(m, c) {
   const L = m.L;
@@ -292,19 +302,19 @@ function planBox(m, c) {
     const tot = dayTotals(c.meals, d);
     const type = dayTypes ? dayTypes[d - 1] : null;
     const tg = targetFor(c.targets, type || 'T');
-    const dev = tot.count && tg ? deviation(tot.kcal, tg.kcal) : null;
+    const dev = tot.count && !tot.unknown && tg ? deviation(tot.kcal, tg.kcal) : null;
     return `<li class="pd-day${type === 'T' ? ' tr' : ''}"><div class="pd-dh"><b>${esc(fmtDate(days[d - 1], L, { weekday: 'long', day: 'numeric', month: 'short' }))}</b>`
       + (type ? `<span class="pd-tag${type === 'R' ? ' rest' : ''}">${esc(pdT(L, type === 'T' ? 'dayTraining' : 'dayRest'))}</span>` : '')
       + `</div><ul class="pd-meals">${['l', 'c'].map(x => mealRow(m, c, `d${d}${x}`, dayTypes)).join('')}</ul>`
-      + `<p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count ? tot.kcal : NaN, tot.count ? tot.protein : NaN))}</span>`
+      + `<p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}`
       + (tg ? `<span>${esc(pdT(L, 'target'))}: ${esc(ltr(`${tg.kcal} kcal · ${tg.protein} g`))}</span><span class="pd-dev${dev !== null && Math.abs(dev) > 10 ? ' off' : ''}">${esc(ltr(signedPct(dev)))}</span>` : '')
       + `</p></li>`;
   }).join('');
   const filled = Object.keys(c.meals || {}).length;
   const avg = filled ? (() => {
     let k = 0, p = 0, n = 0;
-    for (let d = 1; d <= 7; d++) { const t = dayTotals(c.meals, d); if (t.count) { k += t.kcal; p += t.protein; n++; } }
-    return { kcal: k / n, protein: p / n };
+    for (let d = 1; d <= 7; d++) { const t = dayTotals(c.meals, d); if (t.count && !t.unknown) { k += t.kcal; p += t.protein; n++; } }
+    return n ? { kcal: k / n, protein: p / n } : null;
   })() : null;
   const mdev = filled ? meanDeviation(c.meals, c.targets, dayTypes) : null;
   const gen = m.ui?.gen && m.ui.gen.id === c.id ? m.ui.gen : null;
@@ -552,7 +562,15 @@ export function mountPro({ win = window, doc = document } = {}) {
     if (state === 'pro_inactive') { const lp = await call(`${PRO_ENDPOINT}?view=lapse`); lapse = lp.status === 200 ? lp.body : null; }
     setModel({ state, lapse, home: state === 'ok' ? r.body : null, card: null, ui: {} });
     draw(focus);
+    if (state === 'ok') openFromHash();
     if (state === 'ok') loadCorpus().then(() => { setModel({}); draw(); });
+  }
+  /** Back from the catalogue (#client=…&week=…): that client's card, once. */
+  function openFromHash() {
+    const h = new URLSearchParams(win.location.hash.slice(1)), id = h.get('client'), week = h.get('week');
+    if (!id || !(model.home?.clients || []).some(c => c.id === id)) return;
+    try { win.history.replaceState(null, '', win.location.pathname + win.location.search); } catch (_) { /* old browser */ }
+    openCard(id, isMondayIso(week) ? week : thisWeek(), '#pd-box-plan');
   }
   async function reloadHome() {
     const r = await call(`${PRO_ENDPOINT}?view=home&week=${thisWeek()}`);
@@ -561,13 +579,14 @@ export function mountPro({ win = window, doc = document } = {}) {
     return true;
   }
   async function openCard(id, week = thisWeek(), focus = '#pd-card') {
-    const r = await call(`${PRO_ENDPOINT}?view=client&id=${encodeURIComponent(id)}&week=${week}`);
-    if (r.status === 200) { setModel({ card: r.body }); draw(focus); return; }
+    const [r, cat] = await Promise.all([call(`${PRO_ENDPOINT}?view=client&id=${encodeURIComponent(id)}&week=${week}`),
+      catalogOn({ account }) ? call(`${CATALOG_ENDPOINT}?view=plan&id=${encodeURIComponent(id)}&week=${week}`) : null]);
+    if (r.status === 200) { setModel({ card: r.body, cat: cat?.status === 200 ? cat.body : null }); draw(focus); return; }
     if (r.status === 401 || r.status === 403) { await load(); return; }
     setModel({ card: null, ui: { ...model.ui, msg: { kind: 'err', key: errKey(r) } } }); draw();
   }
 
-  const errKey = r => (r.body?.error === 'category_not_allowed' ? 'e_category_not_allowed' : r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : r.body?.error && pdT(L, r.body.error) !== r.body.error ? r.body.error : 'genericError');
+  const errKey = r => (r.body?.error === 'category_not_allowed' ? 'e_category_not_allowed' : r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : isCatKey(r.body?.error) ? r.body.error : r.body?.error && pdT(L, r.body.error) !== r.body.error ? r.body.error : 'genericError');
   async function act(body, { at = null, okKey = null, okVars, after, focus = null, refreshCard = true } = {}) {
     if (model.ui.busy) return null;
     setModel({ ui: { ...model.ui, busy: true, msg: null } }); draw();

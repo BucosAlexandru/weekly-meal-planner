@@ -21,7 +21,9 @@ export default defineConfig({
     pageLoadTimeout: 60000,
     video: false,
     screenshotOnRunFailure: true,
-    screenshotsFolder: `cypress/results/${target}/screenshots`,
+    screenshotsFolder: process.env.CY_SHOTS || `cypress/results/${target}/screenshots`,
+    // CY_SHOTS (run-catalog-e2e.mjs): several browsers at once, each with its own folder
+    ...(process.env.CY_SHOTS ? { downloadsFolder: `${process.env.CY_SHOTS}/downloads`, trashAssetsBeforeRuns: false, specPattern: "cypress/pro/*.cy.js" } : {}),
     // One retry in run mode absorbs network blips on the public site; a real
     // defect fails twice and is reported.
     // QA-007: CY_RETRIES (set by run-cypress.mjs --retries N) overrides it, so

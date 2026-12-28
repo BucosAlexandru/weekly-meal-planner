@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local test of the professional side, from end to end: public/ plus the REAL
-// /api handlers, against the staged migrations V3-C1 + F1 + F2 + F3 + P2 on an
+// /api handlers, against the staged migrations V3-C1 … P3D + CAT1 on an
 // in-memory PostgreSQL. No Supabase project, no Stripe, no secrets, no network;
 // everything disappears when it stops. Binds to 127.0.0.1 only.
 //
@@ -8,6 +8,9 @@
 //
 // Sign-in codes are never emailed: GET /__test/code?email=… returns the last
 // one. GET /__test/pay?email=… marks a synthetic account as paid (Pro).
+// GET /__test/catalog prepares the professional catalogue with FICTITIOUS records and
+// synthetic accounts (professional, client, review team) and returns their sessions;
+// /__test/catalog-off and -on are the owner's switch. All of it only here, in memory.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,19 +22,27 @@ const PORT = Number(process.argv[2] || 4390);
 const ORIGIN = `http://localhost:${PORT}`;
 const SUPA = `${ORIGIN}/__supa`;
 // set before any handler is imported; a real key in the shell is never used
-Object.assign(process.env, { SUPABASE_URL: SUPA, SUPABASE_SERVICE_ROLE_KEY: 'offline-test-placeholder', ANALYTICS_HASH_SALT: 'local', MP_FEATURES: 'accounts,pro,occupations', ADMIN_EMAILS: 'owner@example.org' });
+Object.assign(process.env, { SUPABASE_URL: SUPA, SUPABASE_SERVICE_ROLE_KEY: 'offline-test-placeholder', ANALYTICS_HASH_SALT: 'local', MP_FEATURES: 'accounts,pro,occupations,catalog', ADMIN_EMAILS: 'owner@example.org' });
 for (const k of Object.keys(process.env)) if (/^(STRIPE|OPENAI|RESEND|SMTP)/.test(k)) delete process.env[k];
 
 const imp = p => import(pathToFileURL(path.join(ROOT, p)));
 const { proDb } = await imp('tests/account/helpers/household-pg.mjs');
 const { supaLocal } = await imp('tests/account/helpers/supa-local.mjs');
 const { boxSectionHtml } = await imp('public/js/account.js');
-const db = await proDb({ occupations: true });
+const db = await proDb({ occupations: true, catalog: true });
 const local = supaLocal(db, { base: SUPA });
 globalThis.fetch = (url, init) => local.fetch(url, init);   // anything else is refused
 
-const API = ['verify-access', 'account', 'pro-occupations', 'pro-documents', 'admin-pro', 'pro-clients', 'check-access', 'delete-my-data'];
+const API = ['verify-access', 'account', 'pro-occupations', 'pro-documents', 'admin-pro', 'pro-clients', 'pro-catalog', 'check-access', 'delete-my-data'];
 const handlers = Object.fromEntries(await Promise.all(API.map(async n => [n, (await imp(`api/${n}.js`)).default])));
+let catalogReady = null;
+async function prepareCatalog() {
+  const { catalogTeam } = await imp('tests/account/helpers/catalog-team.mjs');
+  const { ids } = await catalogTeam(db);
+  const sessions = {};
+  for (const [k, v] of Object.entries(ids)) if (v.email) sessions[k] = await local.login(v.email);
+  return { sessions, link: ids.link };
+}
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 http.createServer(async (req, res) => {
@@ -42,6 +53,8 @@ http.createServer(async (req, res) => {
     const raw = Buffer.concat(chunks);
     if (u.pathname === '/__test/code') return json(200, { code: local.codes.get(String(u.searchParams.get('email')).toLowerCase()) ?? null });
     if (u.pathname === '/__test/pay') { await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, null, 'pro')`, [String(u.searchParams.get('email')).toLowerCase()]); return json(200, { ok: true }); }
+    if (u.pathname === '/__test/catalog') return json(200, await (catalogReady ??= prepareCatalog()));
+    if (/^\/__test\/catalog-(on|off)$/.test(u.pathname)) { await db.query('select public.pc_cat_switch($1)', [u.pathname.endsWith('on')]); return json(200, { ok: true }); }
     if (u.pathname.startsWith('/__supa/')) {                     // the browser's one-time upload and the owner's document link
       const r = await local.fetch(ORIGIN + req.url, { method: req.method, headers: req.headers, body: raw.length ? raw : undefined });
       res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(Buffer.from(await r.arrayBuffer()));
