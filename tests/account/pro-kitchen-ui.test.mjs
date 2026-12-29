@@ -8,7 +8,7 @@ import { CAT_LANGS, CAT_STRINGS, catT } from '../../public/js/pro-catalog-string
 import * as core from '../../public/js/pro-catalog-core.js';
 import { renderCatalog, tabsFor } from '../../public/js/pro-catalog.js';
 import { emptySave, saveBody, saveFrom, readOwn, parseValue } from '../../public/js/pro-catalog-kitchen.js';
-import { nutritionHtml, goalText } from '../../public/js/pro-catalog-view.js';
+import { nutritionHtml, goalText, tagsHtml } from '../../public/js/pro-catalog-view.js';
 import { renderPro } from '../../public/js/pro-dash.js';
 import { renderClient } from '../../public/js/pro-client.js';
 import { planRead, planAction, mapDbError } from '../../api/_lib/proCatalog.js';
@@ -112,6 +112,10 @@ test('day and week: sums by hand; an unknown part makes the total incomplete, ne
   assert.match(cells('fiber_g')[0], /incomplet.*nu se poate verifica/); assert.match(cells('fat_g')[0], /19.*peste maxim/); assert.match(cells('salt_g')[0], /în limite/); assert.match(cells('fat_g')[1], /^–/);
   assert.match(cells('energy_kcal')[2], /≈ 500/); assert.match(cells('fat_g')[8], /incomplet/); assert.match(html, /fără valoare: Sarmale/);
   assert.equal(nutritionHtml('ro', {}, info, { dayNames: [], id: 'x' }), '');
+});
+test('an own recipe is never shown as approved by a professional: only its ingredients are', () => {
+  for (const L of CAT_LANGS) { const h = tagsHtml(L, { mine: true, status: 'approved' }); assert.ok(h.includes(catT(L, 'st_parts')) && !h.includes(catT(L, 'st_approved')), L); }
+  assert.ok(tagsHtml('ro', { status: 'approved' }).includes(catT('ro', 'st_approved')));
 });
 test('limits: said only when certain', () => {
   const f = (lo, hi) => ({ lo, hi }), g = core.goalState;
