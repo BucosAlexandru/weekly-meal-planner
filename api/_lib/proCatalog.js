@@ -6,7 +6,8 @@
 // database (docs/autonomous/reports/staged/V3-CAT1), never here.
 import { Invalid, text } from './household.js';
 import { isMondayIso } from '../../public/js/household-core.js';
-import { KINDS, STATUSES, FILTER_NUTRIENTS, DECISION_KINDS, OUTCOMES, CHECKS, REVOKE_REASONS, MAX_COMPONENTS, ID_RE, REF_RE, norm } from '../../public/js/pro-catalog-core.js';
+import { KINDS, STATUSES, FILTER_NUTRIENTS, DECISION_KINDS, OUTCOMES, CHECKS, REVOKE_REASONS, MAX_COMPONENTS, ID_RE, REF_RE, GROUPS, FORMS, ALLERGENS, SOURCE_TYPES, MEASURES, KITCHEN_KINDS, NUTRIENTS, GOAL_NUTRIENTS, norm } from '../../public/js/pro-catalog-core.js';
+import { CAT_LANGS } from '../../public/js/pro-catalog-strings.js';
 import { mapDbError as mapProError } from './proClients.js';
 
 export { Invalid };
@@ -37,11 +38,17 @@ export function planRead(q = {}) {
         if (!/^\d{1,5}([.,]\d{1,3})?$/.test(String(q.value ?? ''))) bad();
         f.value = Number(String(q.value).replace(',', '.'));
       }
+      if (q.group) f.group = oneOf(q.group, GROUPS);
+      if (q.form) f.form = oneOf(q.form, FORMS);
+      if (q.own !== undefined) f.own = q.own === '1' ? true : bad();
       if (q.offset !== undefined) f.offset = /^\d{1,6}$/.test(q.offset) ? Number(q.offset) : bad();
       return { fn: 'pc_cat_search', args: { p_filter: f } };
     }
     case 'item': return { fn: 'pc_cat_item', args: { p_id: id(q.id), p_version: q.version === undefined ? null : posInt(Number(q.version)) } };
     case 'plan': return { fn: 'pc_cat_plan', args: { p_link: uuid(q.id), p_week: week(q.week) } };
+    case 'kitchen': return { fn: 'pc_cat_kitchen', args: { p_filter: q.kind ? { kind: oneOf(q.kind, KITCHEN_KINDS) } : {} } };
+    case 'history': return { fn: 'pc_cat_kitchen_history', args: { p_id: uuid(q.id) } };
+    case 'goals': return { fn: 'pc_cat_goals', args: { p_link: uuid(q.id) } };
     case 'queue': return { fn: 'pc_cat_queue', args: {} };
     case 'review': return { fn: 'pc_cat_review', args: { p_id: id(q.id) } };
     case 'people': return { fn: 'pc_cat_people', args: {} };
@@ -51,6 +58,13 @@ export function planRead(q = {}) {
 }
 
 const what = b => ({ p_id: id(b.id), p_version: posInt(b.version), p_hash: hash(b.hash) });
+const numOrNull = v => (v === null || v === undefined ? null : typeof v === 'number' && Number.isFinite(v) ? v : bad());
+const parts = list => {
+  if (!Array.isArray(list) || !list.length || list.length > MAX_COMPONENTS) bad();
+  return list.map(x => { if (!isObj(x)) bad(); only(x, ['ref', 'qty']); if (typeof x.ref !== 'string' || !REF_RE.test(x.ref) || typeof x.qty !== 'number' || !Number.isFinite(x.qty)) bad(); return { ref: x.ref, qty: x.qty }; });
+};
+const plain = (v, max, o) => { const t = text(v, max, o); if (/[<>]/.test(t ?? '')) bad(); return t; };
+const list = (v, known) => { if (v === undefined || v === null) return []; if (!Array.isArray(v) || v.some(x => !known.includes(x))) bad(); return [...new Set(v)]; };
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
 const ADMIN = {
   name_registrar: ['email'], remove_registrar: ['id', 'reason'], confirm: ['of'], suspend: ['id', 'past', 'reason'], bar: ['id', 'reason'],
@@ -65,9 +79,47 @@ export function planAction(b) {
       if (typeof b.slot !== 'string' || !/^d[1-7][lc]$/.test(b.slot)) bad();
       const label = text(b.label, 120, { required: true });
       if (/[<>]/.test(label)) bad();
-      if (!Array.isArray(b.items) || !b.items.length || b.items.length > MAX_COMPONENTS) bad();
-      const items = b.items.map(x => { if (!isObj(x)) bad(); only(x, ['ref', 'qty']); if (typeof x.ref !== 'string' || !REF_RE.test(x.ref) || typeof x.qty !== 'number' || !Number.isFinite(x.qty)) bad(); return { ref: x.ref, qty: x.qty }; });
+      const items = parts(b.items);
       return { fn: 'pc_cat_put', args: { p_link: uuid(b.id), p_week: week(b.week), p_slot: b.slot, p_label: label, p_items: items } };
+    }
+    case 'kitchen_save': {
+      only(b, ['action', 'id', 'base', 'kind', 'name', 'link', 'content']);
+      const kind = oneOf(b.kind, KITCHEN_KINDS), c = b.content;
+      if (!isObj(c)) bad();
+      only(c, ['items', 'servings', 'steps', 'note', 'lang']);
+      const content = { items: parts(c.items), lang: oneOf(c.lang, CAT_LANGS) };
+      if (kind === 'recipe') {
+        content.servings = Number.isInteger(c.servings) ? c.servings : bad('kitchen_servings');
+        if (c.steps !== undefined && (!Array.isArray(c.steps) || c.steps.length > 20)) bad();
+        content.steps = (c.steps || []).map(s => plain(s, 600, { required: true }));
+      }
+      if (c.note) content.note = plain(c.note, 600);
+      return { fn: 'pc_cat_kitchen_save', args: { p_id: b.id ? uuid(b.id) : null, p_base: b.id ? posInt(b.base) : null, p_kind: kind, p_name: plain(b.name, 120, { required: true }), p_link: b.link ? uuid(b.link) : null, p_content: content } };
+    }
+    case 'kitchen_archive': only(b, ['action', 'id', 'on']); return { fn: 'pc_cat_kitchen_archive', args: { p_id: uuid(b.id), p_on: typeof b.on === 'boolean' ? b.on : bad() } };
+    case 'own_archive': only(b, ['action', 'id', 'on']); return { fn: 'pc_cat_own_archive', args: { p_id: id(b.id), p_on: typeof b.on === 'boolean' ? b.on : bad() } };
+    case 'own_save': {
+      only(b, ['action', 'id', 'base', 'data']);
+      const d = b.data;
+      if (!isObj(d) || !isObj(d.facts) || !isObj(d.source) || !isObj(d.allergens ?? {})) bad();
+      only(d, ['name', 'lang', 'group', 'brand', 'category', 'form', 'facts', 'allergens', 'diets', 'measure', 'source']);
+      only(d.facts, NUTRIENTS); only(d.source, ['type', 'text', 'date', 'url']); only(d.allergens ?? {}, ['contains', 'to_confirm', 'may_contain']);
+      const name = plain(d.name, 120, { required: true }), brand = plain(d.brand, 80), a = d.allergens ?? {};
+      if (d.measure) { if (!isObj(d.measure)) bad(); only(d.measure, ['key', 'grams']); oneOf(d.measure.key, MEASURES); if (numOrNull(d.measure.grams) === null) bad(); }
+      return { fn: 'pc_cat_own_save', args: { p_id: b.id ? id(b.id) : null, p_base: b.id ? posInt(b.base) : null, p: {
+        name, lang: oneOf(d.lang, CAT_LANGS), group: oneOf(d.group, GROUPS), brand, form: oneOf(d.form, FORMS), category: /^[a-z_]{2,40}$/.test(d.category ?? '') ? d.category : bad(),
+        facts: Object.fromEntries(NUTRIENTS.map(k => [k, numOrNull(d.facts[k])])), diets: list(d.diets, ['vegan', 'vegetarian']), measure: d.measure ? { key: d.measure.key, grams: d.measure.grams } : null,
+        allergens: { contains: list(a.contains, ALLERGENS), to_confirm: list(a.to_confirm, ALLERGENS), may_contain: list(a.may_contain, ALLERGENS) },
+        source: { type: SOURCE_TYPES.includes(d.source.type) ? d.source.type : bad('own_source'), text: plain(d.source.text, 300) ?? '', date: String(d.source.date ?? '').slice(0, 10), url: plain(d.source.url, 300) ?? '' },
+        search: norm(`${name} ${brand ?? ''}`) } } };
+    }
+    case 'goals_set': {
+      only(b, ['action', 'id', 'goals', 'avoid']);
+      if (!isObj(b.goals)) bad();
+      only(b.goals, GOAL_NUTRIENTS);
+      const goals = {};
+      for (const [k, g] of Object.entries(b.goals)) { if (!isObj(g)) bad(); only(g, ['min', 'max']); goals[k] = { min: numOrNull(g.min), max: numOrNull(g.max) }; }
+      return { fn: 'pc_cat_goals_set', args: { p_link: uuid(b.id), p_goals: goals, p_avoid: list(b.avoid, ALLERGENS) } };
     }
     case 'request': only(b, ['action', 'id', 'version', 'hash', 'note']); return { fn: 'pc_cat_request', args: { ...what(b), p_note: text(b.note, 1000) } };
     case 'note': only(b, ['action', 'id', 'version', 'hash', 'body']); return { fn: 'pc_cat_note', args: { ...what(b), p_body: text(b.body, 1000, { required: true }) } };
@@ -104,6 +156,8 @@ export function planAction(b) {
 const STATUS = {
   verifier_required: 403, synthetic_mismatch: 403,
   reason_required: 400, checks_missing: 400, kitchen_weights: 400, missing_field: 400,
+  own_not_reviewed_by_author: 403, consent_renew: 409, kitchen_changed: 409, kitchen_full: 409,
+  kitchen_servings: 400, own_source: 400, own_values: 400, goals_range: 400,
   account_unknown: 404,
   catalog_changed: 409, catalog_not_validated: 409, languages_missing: 409, gates_missing: 409, already_requested: 409, catalog_version_conflict: 409,
 };

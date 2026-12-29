@@ -11,16 +11,17 @@ import { catT, catHas } from './pro-catalog-strings.js';
 import { weekOf, addWeeks } from './household-core.js';
 import { weekDays, approx } from './pro-dash-core.js';
 import { PRO_ENDPOINT, pdHeader, fmtDate, relTime, ltr, makeCaller, makeDraw } from './pro-dash.js';
-import { NUTRIENTS, FILTER_NUTRIENTS, STATUSES, DECISION_KINDS, OUTCOMES, ROLE_OF, CHECKS, REVOKE_REASONS, MAX_COMPONENTS, defaultQty, qtyValid, totals, planFigure, nameIn, show, unitOf, mealLabel } from './pro-catalog-core.js';
+import { NUTRIENTS, FILTER_NUTRIENTS, STATUSES, DECISION_KINDS, OUTCOMES, ROLE_OF, CHECKS, REVOKE_REASONS, MAX_COMPONENTS, MIN_GRAMS, FORMS, MEASURES, avoidCheck, defaultQty, qtyValid, totals, planFigure, nameIn, show, unitOf, mealLabel } from './pro-catalog-core.js';
 import { CATALOG_ENDPOINT, nameHtml, tagsHtml, figure, allergensHtml, factsTable, sourcesHtml, recipeHtml } from './pro-catalog-view.js';
+import { CATEGORIES, kitchenOn, recipeRef, kitchenHtml, readOwn, saveHtml, saveBody, saveFrom, emptySave } from './pro-catalog-kitchen.js';
 
-const CATEGORIES = ['vegetables', 'fruits', 'legumes', 'cereals_grains', 'nuts_seeds', 'fats_oils', 'dairy', 'eggs', 'fish_seafood', 'poultry', 'red_meat', 'plant_protein', 'plant_dairy_alternative', 'herbs_spices', 'water_salt', 'canned_ready', 'bread_bakery'];
 const say = (L, key, vars) => (catHas(key) ? catT(L, key, vars) : pdT(L, key, vars));
 const btn = (L, act, key, { cls = 'o', attrs = '', disabled = false, vars } = {}) => `<button type="button" class="d-btn ${cls}" data-cat-act="${act}"${attrs}${disabled ? ' disabled' : ''}>${esc(say(L, key, vars))}</button>`;
 const opt = (v, text, sel) => `<option value="${esc(v)}"${String(sel ?? '') === String(v) ? ' selected' : ''}>${esc(text)}</option>`;
 const isTeam = me => !!(me?.founder || me?.registrar);
 const isReviewer = me => (me?.roles || []).length > 0 || isTeam(me);
-export const tabsFor = m => ['food', 'recipe', ...(isReviewer(m.me) ? ['review'] : []), ...(isTeam(m.me) ? ['team'] : [])];
+// V3-CAT2: products apart from ingredients and the own library, only where the database has them
+export const tabsFor = m => ['food', ...(m.me?.kitchen ? ['product'] : []), 'recipe', ...(kitchenOn(m) ? ['kitchen'] : []), ...(isReviewer(m.me) ? ['review'] : []), ...(isTeam(m.me) ? ['team'] : [])];
 
 export function pageState({ status, error }) {
   if (status === 200) return 'ok';
@@ -32,32 +33,35 @@ export function pageState({ status, error }) {
 function flash(m, at = null) {
   const g = m.ui?.msg;
   if (!g || (g.at ?? null) !== at) return at ? '' : '<div class="pd-live"></div>';
-  const p = `<p class="pr-msg pr-msg--${g.kind}" role="${g.kind === 'ok' ? 'status' : 'alert'}">${esc(say(m.L, g.key, g.vars))}${g.href ? ` <a href="${esc(g.href)}">${esc(catT(m.L, 'openPlan'))}</a>` : ''}</p>`;
+  const p = `<p class="pr-msg pr-msg--${g.kind}" role="${g.kind === 'ok' ? 'status' : 'alert'}">${esc(say(m.L, g.key, g.vars))}${g.href ? ` <a href="${esc(g.href)}">${esc(catT(m.L, 'openPlan'))}</a>` : ''}${g.undo ? ` ${btn(m.L, g.undo.act, 'undo', { attrs: ` data-id="${esc(g.undo.id)}" data-on="1"` })}` : ''}${(g.notes || []).map(n => `<br>${esc(say(m.L, n))}`).join('')}</p>`;
   return at ? `<div class="pd-msg">${p}</div>` : `<div class="pd-live">${p}</div>`;
 }
 
 // ── list and filters ────────────────────────────────────────────────────────
 function filterForm(m) {
-  const L = m.L, f = m.filter, food = m.tab === 'food';
+  const L = m.L, f = m.filter, food = m.tab !== 'recipe', k2 = m.me.kitchen && food;
   return `<form class="pd-box cat-filter" data-cat-form="search" role="search"><label class="pd-f wide"><span>${esc(catT(L, 'search'))}</span><input type="search" id="cat-q" maxlength="100" value="${esc(f.q || '')}" data-cat-keep dir="auto"></label>`
     + (food ? `<label class="pd-f"><span>${esc(catT(L, 'category'))}</span><select id="cat-category" data-cat-keep>${opt('', catT(L, 'all'), f.category)}${CATEGORIES.map(c => opt(c, catT(L, `c_${c}`), f.category)).join('')}</select></label>` : '')
+    + (k2 ? `<label class="pd-f"><span>${esc(catT(L, 'form'))}</span><select id="cat-form" data-cat-keep>${opt('', catT(L, 'all'), f.form)}${FORMS.map(x => opt(x, catT(L, `fm_${x}`), f.form)).join('')}</select></label>` : '')
     + `<label class="pd-f"><span>${esc(catT(L, 'status'))}</span><select id="cat-status" data-cat-keep>${opt('', catT(L, 'all'), f.status)}${STATUSES.map(s => opt(s, catT(L, `st_${s}`), f.status)).join('')}</select></label>`
     + (m.me.values ? `<label class="pd-f"><span>${esc(catT(L, 'nutrient'))}</span><select id="cat-nutrient" data-cat-keep>${opt('', '—', f.nutrient)}${FILTER_NUTRIENTS.map(k => opt(k, `${catT(L, `n_${k}`)}${k === 'energy_kcal' ? '' : ` (${unitOf(k)})`}`, f.nutrient)).join('')}</select></label>`
       + `<label class="pd-f"><span class="pr-sr">${esc(`${catT(L, 'op_min')} / ${catT(L, 'op_max')}`)}</span><select id="cat-op" data-cat-keep>${['min', 'max'].map(o => opt(o, catT(L, `op_${o}`), f.op)).join('')}</select></label>`
       + `<label class="pd-f"><span>${esc(`${catT(L, 'amount')} (${catT(L, food ? 'per100' : 'perServing')})`)}</span><input type="text" inputmode="decimal" id="cat-value" maxlength="9" value="${esc(f.value || '')}" data-cat-keep dir="ltr"></label>` : '')
+    + (k2 && m.pro ? `<label class="cat-tick"><input type="checkbox" id="cat-mine" data-cat-keep${f.own ? ' checked' : ''}> ${esc(catT(L, 'ownOnly'))}</label>` : '')
     + `<button type="submit" class="d-btn p"${m.ui.busy ? ' disabled' : ''}>${esc(catT(L, 'apply'))}</button></form>`;
 }
+const maxParts = m => (m.me?.kitchen ? MAX_COMPONENTS : 10), minGrams = m => (m.me?.kitchen ? MIN_GRAMS : 1);
 const inBasket = (m, ref) => m.basket.some(x => x.ref === ref);
 function addButton(m, x, primary = false) {
   if (!m.pro) return '';
   const L = m.L, blocked = x.data_state === 'IMPORTED' || x.status === 'rejected' || x.status === 'withdrawn';
-  return inBasket(m, x.ref) ? `<span class="cat-tag ok">✓ ${esc(catT(L, 'inMeal'))}</span>` : btn(L, 'add', 'toMeal', { cls: primary ? 'p' : 'o', attrs: ` data-ref="${esc(x.ref)}" aria-label="${esc(`${catT(L, 'toMeal')}: ${nameIn(x.names, L).text}`)}"`, disabled: blocked || !!m.ui.busy || m.basket.length >= MAX_COMPONENTS });
+  return inBasket(m, x.ref) ? `<span class="cat-tag ok">✓ ${esc(catT(L, 'inMeal'))}</span>` : btn(L, 'add', 'toMeal', { cls: primary ? 'p' : 'o', attrs: ` data-ref="${esc(x.ref)}" aria-label="${esc(`${catT(L, 'toMeal')}: ${nameIn(x.names, L).text}`)}"`, disabled: blocked || !!m.ui.busy || m.basket.length >= maxParts(m) });
 }
 function listHtml(m) {
   const L = m.L, r = m.list;
   if (!r) return `<p class="pd-muted" role="status">${esc(pdT(L, 'loading'))}</p>`;
   const rows = r.items.map(x => `<li data-item="${esc(x.id)}"><div><b>${nameHtml(x.names, L)}</b>`
-    + `<p>${esc([x.category ? catT(L, `c_${x.category}`) : '', x.facts ? `${figure(L, 'energy_kcal', x.facts.energy_kcal)} · ${catT(L, 'n_protein_g')}: ${figure(L, 'protein_g', x.facts.protein_g)}${m.filter.nutrient && !['energy_kcal', 'protein_g'].includes(m.filter.nutrient) ? ` · ${catT(L, `n_${m.filter.nutrient}`)}: ${figure(L, m.filter.nutrient, x.facts[m.filter.nutrient])}` : ''} ${catT(L, x.kind === 'recipe' ? 'perServing' : 'per100')}` : ''].filter(Boolean).join(' · '))}</p>${tagsHtml(L, x)}</div>`
+    + `<p>${esc([x.brand, x.category ? catT(L, `c_${x.category}`) : '', x.form ? catT(L, `fm_${x.form}`) : '', x.facts ? `${figure(L, 'energy_kcal', x.facts.energy_kcal)} · ${catT(L, 'n_protein_g')}: ${figure(L, 'protein_g', x.facts.protein_g)}${m.filter.nutrient && !['energy_kcal', 'protein_g'].includes(m.filter.nutrient) ? ` · ${catT(L, `n_${m.filter.nutrient}`)}: ${figure(L, m.filter.nutrient, x.facts[m.filter.nutrient])}` : ''} ${catT(L, x.kind === 'recipe' ? 'perServing' : 'per100')}` : ''].filter(Boolean).join(' · '))}</p>${tagsHtml(L, x)}</div>`
     + `<div class="cat-acts">${btn(L, 'open', 'details', { attrs: ` data-ref="${esc(x.ref)}" aria-label="${esc(`${catT(L, 'details')}: ${nameIn(x.names, L).text}`)}"` })}${addButton(m, x)}</div></li>`).join('');
   return `<div class="pd-box" id="cat-results" tabindex="-1"><h3 role="status">${esc(catT(L, 'results', { n: r.total }))}</h3>${r.unknown ? `<p class="pd-note">${esc(catT(L, 'hiddenUnknown', { n: r.unknown }))}</p>` : ''}`
     + (r.items.length ? `<ul class="cat-list">${rows}</ul>` : `<p class="pd-muted">${esc(catT(L, 'none'))}</p>`)
@@ -69,10 +73,10 @@ function gatesHtml(L, gates) {
   return `<ul class="cat-plain">${DECISION_KINDS.filter(k => k in gates).map(k => `<li>${gates[k] ? '✓' : '○'} ${esc(catT(L, `g_${k}`))}: <b>${esc(catT(L, gates[k] ? 'done' : 'waiting'))}</b></li>`).join('')}</ul>`;
 }
 function itemHtml(m, r, { review = false } = {}) {
-  const L = m.L, i = r.item, tr = !i.names[L];
+  const L = m.L, i = r.item, tr = !i.names[L], mine = i.mine === true;
   const tag = { status: r.status, data_state: i.data_state, synthetic: i.synthetic };
   return `<section class="pd-box cat-item" id="cat-item" tabindex="-1" aria-labelledby="cat-item-h"><div class="cat-acts">${btn(L, 'close-item', 'close')}</div><h2 id="cat-item-h">${nameHtml(i.names, L)}</h2>${tagsHtml(L, tag)}${flash(m, 'item')}`
-    + `<p class="d-small">${esc([i.category ? catT(L, `c_${i.category}`) : '', catT(L, 'version', { n: i.version }), ...(i.diets || []).map(d => pdT(L, `diet_${d}`))].filter(Boolean).join(' · '))}</p>`
+    + `<p class="d-small">${esc([i.brand, i.form ? `${catT(L, 'form')}: ${catT(L, `fm_${i.form}`)}` : '', i.category ? catT(L, `c_${i.category}`) : '', catT(L, 'version', { n: i.version }), ...(i.diets || []).map(d => pdT(L, `diet_${d}`))].filter(Boolean).join(' · '))}</p>`
     + (tr ? `<p class="pd-muted">${esc(catT(L, 'notTranslated'))}</p>` : '') + (i.name_status === 'ai_proposed' ? `<p class="pd-note">${esc(catT(L, 'aiName'))}</p>` : '')
     + (i.data_state === 'IMPORTED' ? `<p class="pd-warn">${esc(catT(L, 'catalog_not_eligible'))}</p>` : r.status !== 'approved' ? `<p class="pd-warn">${esc(catT(L, ['rejected', 'withdrawn'].includes(r.status) ? 'catalog_refused' : 'draftOnly'))}</p>` : '')
     + (review ? '' : `<div class="pd-acts">${addButton(m, { ...tag, ref: r.ref, names: i.names }, true)}</div>`)
@@ -81,10 +85,10 @@ function itemHtml(m, r, { review = false } = {}) {
     + `<h3>${esc(catT(L, 'source'))}</h3>${sourcesHtml(L, i)}`
     + (review ? `<h3>${esc(catT(L, 'g_text_reading'))}</h3><ul class="cat-plain">${Object.entries(i.names).map(([l, t]) => `<li><b>${esc(l)}</b> <span lang="${esc(l)}" dir="auto">${esc(t)}</span></li>`).join('')}</ul>` : '')
     + (i.notes?.ro?.length ? `<details><summary>${esc(catT(L, 'notes'))}</summary><ul lang="ro">${i.notes.ro.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '')
-    + `<h3>${esc(catT(L, 'approvals'))}</h3>${gatesHtml(L, r.gates)}${r.approved_at ? `<p>${esc(`${catT(L, 'st_approved')}: ${fmtDate(r.approved_at, L)}`)}</p>` : ''}`
+    + (i.warnings || []).map(w => `<p class="pd-warn">${esc(catT(L, `wn_${w}`))}</p>`).join('') + (mine ? '' : `<h3>${esc(catT(L, 'approvals'))}</h3>${gatesHtml(L, r.gates)}`) + `${r.approved_at ? `<p>${esc(`${catT(L, 'st_approved')}: ${fmtDate(r.approved_at, L)}`)}</p>` : ''}`
     + (r.reasons || []).filter(x => x.note).map(x => `<p class="pd-warn"><b>${esc(catT(L, `g_${x.kind}`))}</b>: <span dir="auto">${esc(x.note)}</span></p>`).join('')
     + `<p class="pd-note">${esc(catT(L, 'aiNotApproval'))}</p>`
-    + (!review && m.pro && !['approved', 'requested'].includes(r.status) ? `<label class="pd-f wide"><span>${esc(catT(L, 'requestNote'))}</span><textarea id="cat-request-note" maxlength="1000" data-cat-keep dir="auto"></textarea></label>${btn(L, 'request', 'request', { disabled: !!m.ui.busy })}` : '')
+    + (!review && !mine && m.pro && !['approved', 'requested'].includes(r.status) ? `<label class="pd-f wide"><span>${esc(catT(L, 'requestNote'))}</span><textarea id="cat-request-note" maxlength="1000" data-cat-keep dir="auto"></textarea></label>${btn(L, 'request', 'request', { disabled: !!m.ui.busy })}` : '')
     + (review ? reviewPanel(m, r) : '') + `</section>`;
 }
 
@@ -93,18 +97,22 @@ function basketHtml(m) {
   const L = m.L, b = m.basket;
   if (!m.pro) return '';
   const head = `<section class="pd-box cat-side" id="cat-meal" tabindex="-1" aria-labelledby="cat-meal-h"><h3 id="cat-meal-h">${esc(catT(L, 'meal'))}</h3>${flash(m, 'meal')}`;
-  if (!b.length) return `${head}<p class="pd-muted">${esc(catT(L, 'mealEmpty'))}</p></section>`;
-  const items = `<ul class="cat-items">${b.map(x => `<li><span>${nameHtml(x.item.names, L)}</span><input type="text" inputmode="decimal" id="cat-qty-${esc(x.ref.replace(/[^a-z0-9]/g, '-'))}" data-cat-qty="${esc(x.ref)}" value="${esc(x.text)}" aria-label="${esc(`${catT(L, 'amount')}: ${nameIn(x.item.names, L).text}`)}"${x.qty === null ? ' aria-invalid="true"' : ''} dir="ltr"><span>${esc(x.item.kind === 'recipe' ? catT(L, 'unitServing') : 'g')}</span>${btn(L, 'drop', 'remove', { attrs: ` data-ref="${esc(x.ref)}" aria-label="${esc(`${pdT(L, 'remove')}: ${nameIn(x.item.names, L).text}`)}"` })}</li>`).join('')}</ul>`;
+  if (!b.length) return `${head}<p class="pd-muted">${esc(catT(L, 'mealEmpty'))}</p>${kitchenOn(m) ? flash(m, 'save') : ''}</section>`;
+  const items = `<ul class="cat-items">${b.map(x => `<li><span>${nameHtml(x.item.names, L)}</span><input type="text" inputmode="decimal" id="cat-qty-${esc(x.ref.replace(/[^a-z0-9]/g, '-'))}" data-cat-qty="${esc(x.ref)}" value="${esc(x.text)}" aria-label="${esc(`${catT(L, 'amount')}: ${nameIn(x.item.names, L).text}`)}"${x.qty === null ? ' aria-invalid="true"' : ''} dir="ltr"><span>${esc(x.item.kind === 'recipe' ? catT(L, 'unitServing') : 'g')}</span>${btn(L, 'drop', 'remove', { attrs: ` data-ref="${esc(x.ref)}" aria-label="${esc(`${pdT(L, 'remove')}: ${nameIn(x.item.names, L).text}`)}"` })}${measuresHtml(m, x)}</li>`).join('')}</ul>`;
   return `${head}${items}<div id="cat-rest">${restHtml(m)}</div></section>`;
 }
+const measuresHtml = (m, x) => { const ms = (x.item.measures || []).filter(y => MEASURES.includes(y.key)); return ms.length ? `<div class="cat-measures">${ms.map(y => btn(m.L, 'measure', 'addMeasure', { vars: { what: catT(m.L, `ms_${y.key}`), n: y.grams.toLocaleString(acctLang(m.L)) }, attrs: ` data-ref="${esc(x.ref)}" data-grams="${y.grams}"` })).join('')}</div>` : ''; };
+const partsName = m => mealLabel(m.basket.map(x => nameIn(x.item.names, m.L).text));
 /** Everything under the quantities: redrawn while they are typed, so that no click is lost. */
 function restHtml(m) {
   const L = m.L, b = m.basket, loc = acctLang(L);
   const ok = b.every(x => x.qty !== null), cl = m.home?.clients || [], t = m.target, days = weekDays(t.week), thisWeek = weekOf(new Date());
   let sums = '';
+  const grams = ok && b.every(x => x.item.kind === 'food') ? b.reduce((n, x) => n + x.qty, 0) : null;
+  const avoid = avoidCheck(b.map(x => x.item), m.avoid?.[t.client] || []), names = l => l.map(a => catT(L, `a_${a}`)).join(', ');
   if (ok && m.me.values && b.every(x => x.item.facts)) {
     const s = totals(b.map(x => ({ item: x.item, qty: x.qty }))), label = id => nameIn(b.find(x => x.item.id === id).item.names, L).text;
-    const row = k => { const f = s[k], v = k === 'energy_kcal' || k === 'protein_g' ? planFigure(f) : f.unknown.length ? null : f.lo;
+    const row = k => { const f = s[k], v = !f.unknown.length ? f.lo : k === 'energy_kcal' || k === 'protein_g' ? planFigure(f) : null;
       return `<tr data-total="${k}"><th scope="row">${esc(catT(L, `n_${k}`))}</th><td>${v !== null ? esc(ltr(`${show(k, v, loc)} ${unitOf(k)}`)) : `<b>${esc(catT(L, 'unknown'))}</b><small>${esc(catT(L, 'totalUnknown', { list: f.unknown.map(label).join(', ') }))}${f.hi !== null ? ` ${esc(catT(L, 'between', { a: ltr(show(k, f.lo, loc)), b: ltr(`${show(k, f.hi, loc)} ${unitOf(k)}`) }))}` : ''}</small>`}</td></tr>`; };
     sums = `<h3>${esc(catT(L, 'mealTotal'))}</h3><table class="cat-table"><tbody>${NUTRIENTS.filter(k => k !== 'energy_kj').map(row).join('')}</tbody></table>`;
   } else if (!m.me.values) sums = `<p class="pd-muted">${esc(catT(L, 'valuesHidden'))}</p>`;
@@ -113,9 +121,10 @@ function restHtml(m) {
     + `<label class="pd-f"><span>${esc(catT(L, 'day'))}</span><select id="cat-day" data-cat-target="day">${days.map((d, i) => opt(i + 1, fmtDate(d, L, { weekday: 'long', day: 'numeric' }), t.day)).join('')}</select></label>`
     + `<label class="pd-f"><span>${esc(catT(L, 'slot'))}</span><select id="cat-slot" data-cat-target="slot">${opt('l', pdT(L, 'lunch'), t.slot)}${opt('c', pdT(L, 'dinner'), t.slot)}</select></label>`
     + `<label class="pd-f wide"><span>${esc(catT(L, 'mealName'))}</span><input type="text" id="cat-label" maxlength="120" value="${esc(m.label ?? mealLabel(b.map(x => nameIn(x.item.names, L).text)))}" dir="auto"></label></div>`
-    + `<p>${btn(L, 'put', 'put', { cls: 'p', disabled: !ok || !!m.ui.busy })}</p>` : `<p class="pd-muted">${esc(catT(L, 'noClients'))}</p>`;
-  return `${ok ? '' : `<p class="pd-warn" role="alert">${esc(catT(L, 'catalog_quantity'))}</p>`}${sums}<h3>${esc(catT(L, 'allergens'))}</h3>${allergensHtml(L, b.map(x => x.item))}`
-    + (b.some(x => x.status !== 'approved') ? `<p class="pd-warn">${esc(catT(L, 'draftOnly'))}</p>` : '') + place;
+    + `<p>${btn(L, 'put', 'put', { cls: 'p', disabled: !ok || !!m.ui.busy || avoid.hit.length > 0 })}</p>` : `<p class="pd-muted">${esc(catT(L, 'noClients'))}</p>`;
+  return `${ok ? '' : `<p class="pd-warn" role="alert">${esc(catT(L, 'catalog_quantity'))}</p>`}${b.some(x => x.old) ? `<p class="pd-warn">${esc(catT(L, 'newerExists'))} ${btn(L, 'newer', 'useNewer', { disabled: !!m.ui.busy })}</p>` : ''}${sums}${grams !== null && m.me.kitchen ? `<p class="d-small" data-grams-total>${esc(catT(L, 'gramsTotal', { n: grams.toLocaleString(loc, { maximumFractionDigits: 1 }) }))}</p>` : ''}<h3>${esc(catT(L, 'allergens'))}</h3>${allergensHtml(L, b.map(x => x.item))}`
+    + (avoid.hit.length ? `<p class="cat-off" role="alert" data-avoid="hit">${esc(catT(L, 'avoidHit', { list: names(avoid.hit) }))}</p>` : '') + (avoid.maybe.length ? `<p class="pd-warn" data-avoid="maybe">${esc(catT(L, 'avoidMaybe', { list: names(avoid.maybe) }))}</p>` : '')
+    + (b.some(x => x.status !== 'approved') ? `<p class="pd-warn">${esc(catT(L, 'draftOnly'))}</p>` : '') + place + saveHtml(m, ok, partsName(m), flash);
 }
 
 // ── review ──────────────────────────────────────────────────────────────────
@@ -176,7 +185,7 @@ export function renderCatalog(m) {
   const tabs = `<nav class="cat-tabs" aria-label="${esc(catT(L, 'title'))}">${tabsFor(m).map(t => `<button type="button" class="pd-wk${t === m.tab ? ' on' : ''}" data-cat-act="tab" data-tab="${t}"${t === m.tab ? ' aria-current="page"' : ''}>${esc(catT(L, `tab_${t}`))}</button>`).join('')}</nav>`;
   const item = m.item ? itemHtml(m, m.item, { review: m.tab === 'review' }) : '';
   const body = m.tab === 'team' ? teamHtml(m) : m.tab === 'review' ? `<div class="cat-col">${item}${queueHtml(m)}</div>`
-    : `<div class="cat-grid"><div class="cat-col">${item}${filterForm(m)}${listHtml(m)}</div>${basketHtml(m)}</div>`;
+    : `<div class="cat-grid"><div class="cat-col">${item}${m.tab === 'kitchen' ? kitchenHtml(m, flash) : filterForm(m) + listHtml(m)}</div>${basketHtml(m)}</div>`;
   return `${h}<main id="cat-main" tabindex="-1"><section class="d-band pd-band"><div class="d-band-in"><div><h1>${esc(catT(L, 'title'))}</h1><p class="d-prof">${esc(catT(L, 'lead'))}</p></div><div class="d-acts">${m.pro ? back : ''}</div></div></section>${flash(m)}<div class="d-wrap pd-wrap">${tabs}${body}</div></main>`;
 }
 
@@ -191,12 +200,13 @@ export function mountCatalog({ win = window, doc = document } = {}) {
   const qLang = new URLSearchParams(win.location.search).get('lang');
   let L = acctLang(qLang || doc.documentElement.lang || 'en');
   const hash = new URLSearchParams(win.location.hash.slice(1));
-  let m = { L, state: 'loading', tab: 'food', filter: {}, basket: [], ui: {}, me: null, label: null, target: { client: null, week: weekOf(new Date()), day: 1, slot: 'l' } };
+  let m = { L, state: 'loading', tab: 'food', filter: {}, basket: [], ui: {}, me: null, label: null, edit: null, save: emptySave(), dirty: false, avoid: {}, target: { client: null, week: weekOf(new Date()), day: 1, slot: 'l' } };
   const draw0 = makeDraw({ root, doc, render: renderCatalog, keepAttr: 'data-cat-keep', actAttr: 'data-cat-act', after: mm => {
     if (mm.state === 'signedOut') mountAccount({ lang: L, doc, win, hooks: { onSignedIn: () => load() } });
   } });
   const set = (next, focus) => { m = { ...m, ...next, L, offline: win.navigator.onLine === false }; doc.documentElement.lang = L; doc.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; doc.title = `${catT(L, 'title')} · Meal-Planner`; draw0(m, focus ?? null); };
-  const get = q => call(`${CATALOG_ENDPOINT}?${new URLSearchParams(q)}`);
+  /** Reading twice changes nothing, so a dropped connection gets a second try. */
+  const get = async q => { const go = () => call(`${CATALOG_ENDPOINT}?${new URLSearchParams(q)}`), r = await go(); return r.status === 0 && win.navigator.onLine !== false ? go() : r; };
   const errKey = r => (r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : r.body?.error && (catHas(r.body.error) || pdT(L, r.body.error) !== r.body.error) ? r.body.error : 'genericError');
   const msg = (kind, key, at = null, more = {}) => ({ ...m.ui, busy: false, msg: { kind, key, at, ...more } });
   /** 401 or a switched-off catalogue: the whole page changes, not one message. */
@@ -214,6 +224,32 @@ export function mountCatalog({ win = window, doc = document } = {}) {
     const want = hash.get('tab'); if (tabsFor(m).includes(want)) m.tab = want;
     set({ state: 'ok' }, '#cat-main');
     await Promise.all([showTab(m.tab, null), openFromPlan()]);
+    loadAvoid();
+  }
+  /** Allergens to avoid at the chosen client: said here, enforced by the database. */
+  async function loadAvoid() {
+    const c = m.target.client;
+    if (!kitchenOn(m) || !c || m.avoid[c]) return;
+    const r = await get({ view: 'goals', id: c });
+    if (r.status !== 200) return;
+    m.avoid = { ...m.avoid, [c]: r.body.avoid };
+    if (r.body.avoid.length && m.basket.length) set({});   // nothing changes on screen otherwise: do not redraw under someone who is typing
+  }
+  async function loadKitchen(ui = m.ui, focus = null) {
+    const [k, o] = await Promise.all([get({ view: 'kitchen' }), get({ view: 'search', kind: 'food', own: '1' })]);
+    if (await gone(k)) return;
+    const bad = [k, o].find(r => r.status !== 200);   // what could not be loaded is said, never shown as "nothing saved"
+    set({ kitchen: k.status === 200 ? k.body : m.kitchen ?? { entries: [], info: {}, failed: true }, ownList: o.status === 200 ? o.body.items : m.ownList ?? [], ui: bad ? msg('err', bad.status === 0 ? 'offlineLoad' : errKey(bad), 'kitchen') : { ...ui, busy: false } }, focus);
+  }
+  /** Puts saved parts on the table. Anything unsaved is asked about first. */
+  const guard = go => { if (m.dirty && m.basket.length) { pending = go; set({ ui: { ...m.ui, msg: null, replace: true } }, '[data-cat-act="replace-yes"]'); } else go(); };
+  let pending = null;
+  function lay(e, content, info, { edit = false, focus = '#cat-meal' } = {}) {
+    const known = content.items.filter(x => info[x.ref]);
+    m.basket = known.map(x => ({ ref: x.ref, qty: x.qty, text: String(x.qty), item: info[x.ref].item, status: info[x.ref].status, old: info[x.ref].old }));
+    set({ edit: edit ? { id: e.id, kind: e.kind, version: e.version, name: e.name, lang: content.lang } : null, save: edit ? saveFrom({ ...e, content }) : emptySave(), label: e.name, dirty: false, history: null,
+      ui: known.length < content.items.length ? msg('err', 'catalog_unknown', 'meal') : {} }, focus);
+    if (edit && e.client && e.client !== m.target.client && (m.home.clients || []).some(c => c.id === e.client)) { m.target = { ...m.target, client: e.client }; set({}); loadAvoid(); }
   }
   /** Coming from a plan: that client, week and meal, with the parts it already has. */
   async function openFromPlan() {
@@ -232,6 +268,7 @@ export function mountCatalog({ win = window, doc = document } = {}) {
     m.tab = tab; m.item = null;
     if (tab === 'review') { set({ queue: null, ui: {} }, focus); const r = await get({ view: 'queue' }); if (await gone(r)) return; set(r.status === 200 ? { queue: r.body } : { queue: [], ui: msg('err', errKey(r)) }); return; }
     if (tab === 'team') { set({ team: null, ui: {} }, focus); await loadTeam(); return; }
+    if (tab === 'kitchen') { set({ kitchen: null, own: null, history: null, ui: {} }, focus); await loadKitchen({}); return; }
     m.filter = tab === 'recipe' ? { ...m.filter, category: '' } : m.filter;
     set({ list: null, ui: {} }, focus); await search();
   }
@@ -242,7 +279,8 @@ export function mountCatalog({ win = window, doc = document } = {}) {
   }
   let turn = 0;
   async function search({ more = false, focus = null } = {}) {
-    const my = ++turn, f = m.filter, q = { view: 'search', kind: m.tab };
+    const my = ++turn, f = m.filter, q = { view: 'search', kind: m.tab === 'recipe' ? 'recipe' : 'food' };
+    if (m.me.kitchen && m.tab !== 'recipe') { q.group = m.tab === 'product' ? 'product' : 'ingredient'; if (f.own) q.own = '1'; if (f.form) q.form = f.form; }
     for (const k of ['q', 'category', 'status']) if (f[k]) q[k] = f[k];
     if (f.nutrient && f.value) Object.assign(q, { nutrient: f.nutrient, op: f.op || 'min', value: f.value });
     if (more) q.offset = String(m.list.items.length);
@@ -270,16 +308,21 @@ export function mountCatalog({ win = window, doc = document } = {}) {
     const r = m.item?.ref === ref ? { status: 200, body: m.item } : await get({ view: 'item', ...split(ref) });
     if (await gone(r)) return;
     if (r.status !== 200) { set({ ui: msg('err', errKey(r)) }); return; }
-    if (!inBasket(m, ref)) { const q = qty ?? defaultQty(r.body.item.kind); m.basket = [...m.basket, { ref, qty: q, text: String(q), item: r.body.item, status: r.body.status }]; if (!quiet) m.label = null; }
+    if (!inBasket(m, ref)) { const q = qty ?? defaultQty(r.body.item.kind); m.basket = [...m.basket, { ref, qty: q, text: String(q), item: r.body.item, status: r.body.status, old: r.body.latest > r.body.item.version }]; if (!quiet) { m.dirty = true; if (!m.edit) m.label = null; } }
     if (!quiet) set({ ui: { ...m.ui, busy: false, msg: null } }, '#cat-meal');
+  }
+  /** A part has a newer version: the page offers it (the database refuses the old one in a plan). */
+  async function markOld() {
+    const xs = await Promise.all(m.basket.map(async x => { const r = await get({ view: 'item', id: split(x.ref).id }); return { ...x, old: r.status === 200 ? r.body.ref !== x.ref : x.old }; }));
+    set({ basket: xs });
   }
   async function post(body, at, okKey, after) {
     if (m.ui.busy) return;
     set({ ui: { ...m.ui, busy: true, msg: null } });
     const r = await call(CATALOG_ENDPOINT, { method: 'POST', body });
     if (await gone(r)) return;
-    if (r.status !== 200) { set({ ui: msg('err', errKey(r), at) }); return; }
-    await after(msg('ok', okKey, at));
+    if (r.status !== 200) { set({ ui: msg('err', errKey(r), at) }); if (r.body?.error === 'catalog_old_version') await markOld(); return; }
+    await after(msg('ok', okKey, at), r.body.result);
   }
   const val = id => doc.getElementById(id)?.value?.trim() || '';
   const clear = (...ids) => ids.forEach(id => { const e = doc.getElementById(id); if (e) { if (e.type === 'checkbox') e.checked = false; else e.value = ''; } });
@@ -290,19 +333,31 @@ export function mountCatalog({ win = window, doc = document } = {}) {
     return [...new Uint8Array(await win.crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  async function saveOwn() {
+    const d = readOwn(val, id => !!doc.getElementById(id)?.checked, m.own.item?.names && !m.own.item.names[L] ? Object.keys(m.own.item.names)[0] : L);
+    if (d.error) { set({ ui: msg('err', d.error, 'ownform') }, '#cat-own'); return; }
+    await post({ action: 'own_save', id: m.own.id, base: m.own.base, data: d.data }, 'ownform', 'ownSaved', async (ui, r) => {
+      m.own = null; m.basket = m.basket.map(x => (split(x.ref).id === r.id && split(x.ref).version !== String(r.version) ? { ...x, old: true } : x));
+      await loadKitchen({ ...ui, msg: { ...ui.msg, at: 'own', notes: (r.warnings || []).map(w => `wn_${w}`) } }, '#cat-own');
+    });
+  }
   root.addEventListener('submit', e => {
+    if (e.target.matches?.('[data-cat-form="own"]')) { e.preventDefault(); saveOwn(); return; }
     if (!e.target.matches?.('[data-cat-form="search"]')) return;
     e.preventDefault();
-    m.filter = { q: val('cat-q'), category: val('cat-category'), status: val('cat-status'), nutrient: val('cat-nutrient'), op: val('cat-op'), value: val('cat-value') };
+    m.filter = { q: val('cat-q'), category: val('cat-category'), status: val('cat-status'), form: val('cat-form'), own: !!doc.getElementById('cat-mine')?.checked, nutrient: val('cat-nutrient'), op: val('cat-op'), value: val('cat-value') };
     search({ focus: '#cat-results' });
   });
   root.addEventListener('input', e => {
     const t = e.target;
     if (t.id === 'cat-label') m.label = t.value;
+    const sk = t.getAttribute?.('data-cat-save');
+    if (sk && t.type !== 'checkbox' && t.tagName !== 'SELECT') { m.save = { ...m.save, [sk]: t.value }; if (sk !== 'name') m.dirty = true; }
     if (!t.matches?.('[data-cat-qty]')) return;
     const ref = t.getAttribute('data-cat-qty'), x = m.basket.find(y => y.ref === ref), q = parseQty(t.value);
     if (!x) return;
-    const qty = qtyValid(x.item.kind, q) ? q : null;
+    const qty = qtyValid(x.item.kind, q, minGrams(m)) ? q : null;
+    m.dirty = true;
     m.basket = m.basket.map(y => (y === x ? { ...x, text: t.value, qty } : y));
     t.toggleAttribute('aria-invalid', qty === null);
     if (qty === null) t.setAttribute('aria-invalid', 'true');
@@ -316,7 +371,8 @@ export function mountCatalog({ win = window, doc = document } = {}) {
       const u = new URL(win.location.href); u.searchParams.set('lang', L); try { win.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (_) { /* old browser */ }
       set({}, '[data-pd-lang]'); return;
     }
-    if (t.matches?.('[data-cat-target]')) { const k = t.getAttribute('data-cat-target'); m.target = { ...m.target, [k]: k === 'day' ? Number(t.value) : t.value }; set({}); }
+    if (t.matches?.('[data-cat-target]')) { const k = t.getAttribute('data-cat-target'); m.target = { ...m.target, [k]: k === 'day' ? Number(t.value) : t.value }; set({}); if (k === 'client') loadAvoid(); }
+    if (t.matches?.('[data-cat-save]') && (t.type === 'checkbox' || t.tagName === 'SELECT')) { m.save = { ...m.save, [t.getAttribute('data-cat-save')]: t.type === 'checkbox' ? t.checked : t.value }; set({}); }
   });
   root.addEventListener('click', async e => {
     const el = e.target.closest?.('[data-cat-act]');
@@ -328,7 +384,55 @@ export function mountCatalog({ win = window, doc = document } = {}) {
     else if (a === 'open') { clearDrafts(); openItem(ref); }
     else if (a === 'close-item') set({ item: null, ui: {} }, m.tab === 'review' ? '#cat-queue' : '#cat-results');
     else if (a === 'add') addRef(ref);
-    else if (a === 'drop') { m.basket = m.basket.filter(x => x.ref !== ref); m.label = null; set({}, '#cat-meal'); }
+    else if (a === 'drop') { m.basket = m.basket.filter(x => x.ref !== ref); if (!m.edit) m.label = null; m.dirty = m.basket.length > 0; set({}, '#cat-meal'); }
+    else if (a === 'measure') {
+      m.basket = m.basket.map(x => { if (x.ref !== ref) return x; const q = Math.round(((x.qty ?? 0) + Number(el.getAttribute('data-grams'))) * 10) / 10; return qtyValid('food', q, minGrams(m)) ? { ...x, qty: q, text: String(q) } : x; });
+      m.dirty = true; set({});
+    } else if (a === 'newer') {
+      const fresh = [];
+      for (const x of m.basket) {
+        const r = x.old ? await get({ view: 'item', id: split(x.ref).id }) : null;
+        if (r && r.status !== 200) { set({ ui: msg('err', errKey(r), 'meal') }); return; }
+        const y = r ? { ...x, ref: r.body.ref, item: r.body.item, status: r.body.status, old: false } : x;
+        if (!fresh.some(z => z.ref === y.ref)) fresh.push(y);
+      }
+      set({ basket: fresh, dirty: true, ui: {} }, '#cat-meal');
+    } else if (a === 'replace-yes') { const go = pending; pending = null; m.ui = { ...m.ui, replace: false }; m.dirty = false; go?.(); }
+    else if (a === 'replace-no') { pending = null; set({ ui: { ...m.ui, replace: false } }); }
+    else if (a === 'k-new') guard(() => set({ basket: [], edit: null, save: emptySave(), label: null, dirty: false, ui: {} }, '#cat-meal'));
+    else if (a === 'k-save') {
+      const b = saveBody(m, { copy: el.hasAttribute('data-copy'), defaultName: m.label ?? partsName(m) });
+      if (b.error) { set({ ui: msg('err', b.error, 'save') }, '#cat-save'); return; }
+      await post(b.body, 'save', 'savedLib', async (ui, r) => {
+        m.edit = { id: r.id, kind: b.body.kind, version: r.version, name: b.body.name, lang: b.body.content.lang }; m.save = { ...m.save, kind: b.body.kind, name: null }; m.label = b.body.name; m.dirty = false;
+        if (m.tab === 'kitchen') await loadKitchen(ui, '#cat-save'); else set({ ui }, '#cat-save');
+      });
+    } else if (/^k-(use|edit|copy|history|version|away)$/.test(a)) {
+      const id = el.getAttribute('data-id'), e2 = m.kitchen?.entries.find(x => x.id === id), info = m.kitchen?.info;
+      if (a === 'k-away') { const on = !el.hasAttribute('data-on'); await post({ action: 'kitchen_archive', id, on }, 'kitchen', on ? 'putAwayDone' : 'saved', ui => { if (on && m.edit?.id === id) m.edit = null; return loadKitchen({ ...ui, msg: { ...ui.msg, ...(on ? { undo: { act: 'k-away', id } } : {}) } }, '#cat-kitchen'); }); return; }
+      if (!e2) return;
+      if (a === 'k-use' && e2.kind === 'recipe') {
+        const r2 = recipeRef(e2), i = info[r2];
+        if (i && !inBasket(m, r2) && m.basket.length < maxParts(m)) m.basket = [...m.basket, { ref: r2, qty: 1, text: '1', item: i.item, status: i.status, old: false }];
+        if (!m.edit) m.label = null;
+        set({ dirty: true, ui: i ? {} : msg('err', 'catalog_unknown', 'kitchen') }, '#cat-meal');
+      } else if (a === 'k-use') guard(() => lay(e2, e2.content, info));
+      else if (a === 'k-edit') guard(() => lay(e2, e2.content, info, { edit: true, focus: '#cat-save' }));
+      else if (a === 'k-copy') await post({ action: 'kitchen_save', id: null, base: null, kind: e2.kind, name: catT(L, 'copyOf', { name: e2.name }).slice(0, 120), link: null, content: e2.content }, 'kitchen', 'savedLib', ui => loadKitchen(ui, '#cat-kitchen'));
+      else if (a === 'k-history') {
+        if (m.history?.id === id) { set({ history: null }); return; }
+        const r = await get({ view: 'history', id });
+        if (await gone(r)) return;
+        set(r.status === 200 ? { history: r.body, ui: {} } : { ui: msg('err', errKey(r), 'kitchen') });
+      } else if (a === 'k-version') { const v = m.history?.versions.find(x => x.version === Number(el.getAttribute('data-version'))), hi = m.history?.info; if (v) guard(() => { lay({ ...e2, name: v.name }, v.content, hi, { edit: true, focus: '#cat-save' }); m.dirty = true; }); }
+    } else if (a === 'own-new') { m.own = null; set({}); set({ own: { id: null, base: null, item: null }, ui: {} }, '#cat-own-name'); }
+    else if (a === 'own-close') set({ own: null, ui: {} }, '#cat-own');
+    else if (a === 'own-edit') {
+      const r = await get({ view: 'item', ...split(ref) });
+      if (await gone(r)) return;
+      if (r.status !== 200) { set({ ui: msg('err', errKey(r), 'own') }); return; }
+      m.own = null; set({}); set({ own: { id: r.body.item.id, base: r.body.item.version, item: r.body.item }, ui: {} }, '#cat-own-name');
+    } else if (a === 'own-away') { const id = el.getAttribute('data-id'), on = !el.hasAttribute('data-on'); await post({ action: 'own_archive', id, on }, 'own', on ? 'putAwayDone' : 'saved', ui => loadKitchen({ ...ui, msg: { ...ui.msg, ...(on ? { undo: { act: 'own-away', id } } : {}) } }, '#cat-own')); }
     else if (a === 'put') {
       const t = m.target, slot = `d${t.day}${t.slot}`;
       await post({ action: 'put', id: t.client, week: t.week, slot, label: val('cat-label'), items: m.basket.map(x => ({ ref: x.ref, qty: x.qty })) }, 'meal', 'putDone',

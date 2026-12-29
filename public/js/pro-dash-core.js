@@ -59,7 +59,7 @@ export function mealsPayloadValid(m) {
     // V3-CAT1: a catalogue meal lists its parts; a plain meal can never pass for one
     if (v.items !== undefined) {
       if (!Array.isArray(v.items) || !v.items.length || v.items.length > MAX_COMPONENTS) return false;
-      if (v.items.some(x => !x || typeof x !== 'object' || Object.keys(x).some(y => y !== 'ref' && y !== 'qty') || typeof x.ref !== 'string' || !REF_RE.test(x.ref) || typeof x.qty !== 'number' || !(x.qty >= 0.25 && x.qty <= 2000))) return false;
+      if (v.items.some(x => !x || typeof x !== 'object' || Object.keys(x).some(y => y !== 'ref' && y !== 'qty') || typeof x.ref !== 'string' || !REF_RE.test(x.ref) || typeof x.qty !== 'number' || !(x.qty >= 0.1 && x.qty <= 2000))) return false;
     } else if (/^cat:|@v\d+$/.test(v.ref)) return false;
     for (const [f, max] of [['kcal', 3000], ['protein', 300]]) {
       if (v[f] === undefined || v[f] === null) continue;

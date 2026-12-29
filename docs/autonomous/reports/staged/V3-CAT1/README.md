@@ -65,4 +65,4 @@
 - `tests/account/pro-catalog-ui.test.mjs`: API și pagini, 14 limbi.
 - `node scripts/dev/run-catalog-e2e.mjs`: tot fluxul în Chrome (desktop și lățime de telefon) și Edge, cu API-ul real și bază locală.
 - 3.500 de fișe (PGlite): căutarea sub 0,5 s.
-- Nedovedit local: două sesiuni simultane reale. PGlite are o singură conexiune, deci blocajele (`for update`, blocajul jurnalului) se verifică pe TEST.
+- Pe TEST (29.12.2026, baza reală + API-ul de pe Preview): două sesiuni simultane. Salvări în același moment, fără pierderi; publicare și retragere suprapuse de 4 ori, în ambele ordini; jurnal intact.

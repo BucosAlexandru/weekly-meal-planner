@@ -29,7 +29,7 @@ const imp = p => import(pathToFileURL(path.join(ROOT, p)));
 const { proDb } = await imp('tests/account/helpers/household-pg.mjs');
 const { supaLocal } = await imp('tests/account/helpers/supa-local.mjs');
 const { boxSectionHtml } = await imp('public/js/account.js');
-const db = await proDb({ occupations: true, catalog: true });
+const db = await proDb({ occupations: true, catalog: true, kitchen: true });
 const local = supaLocal(db, { base: SUPA });
 globalThis.fetch = (url, init) => local.fetch(url, init);   // anything else is refused
 
@@ -41,8 +41,19 @@ async function prepareCatalog() {
   const { ids } = await catalogTeam(db);
   const sessions = {};
   for (const [k, v] of Object.entries(ids)) if (v.email) sessions[k] = await local.login(v.email);
-  return { sessions, link: ids.link };
+  return { sessions, link: ids.link, ids };
 }
+/** The wider fictitious pantry (V3-CAT2), approved by the synthetic team except two records. */
+async function preparePantry() {
+  const { ids } = await (catalogReady ??= prepareCatalog());
+  const { importItems, approve } = await imp('tests/account/helpers/catalog-team.mjs');
+  const { syntheticPantry, PANTRY_UNAPPROVED } = await imp('scripts/dev/pro-catalog-synthetic.mjs');
+  const items = syntheticPantry();
+  await importItems(db, items);
+  for (const i of items) if (!PANTRY_UNAPPROVED.includes(i.id)) await approve(db, ids, i.id);
+  return { records: items.length };
+}
+let pantryReady = null;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 http.createServer(async (req, res) => {
@@ -54,6 +65,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/__test/code') return json(200, { code: local.codes.get(String(u.searchParams.get('email')).toLowerCase()) ?? null });
     if (u.pathname === '/__test/pay') { await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, null, 'pro')`, [String(u.searchParams.get('email')).toLowerCase()]); return json(200, { ok: true }); }
     if (u.pathname === '/__test/catalog') return json(200, await (catalogReady ??= prepareCatalog()));
+    if (u.pathname === '/__test/pantry') return json(200, await (pantryReady ??= preparePantry()));
     if (/^\/__test\/catalog-(on|off)$/.test(u.pathname)) { await db.query('select public.pc_cat_switch($1)', [u.pathname.endsWith('on')]); return json(200, { ok: true }); }
     if (u.pathname.startsWith('/__supa/')) {                     // the browser's one-time upload and the owner's document link
       const r = await local.fetch(ORIGIN + req.url, { method: req.method, headers: req.headers, body: raw.length ? raw : undefined });
@@ -76,4 +88,4 @@ http.createServer(async (req, res) => {
     }
     res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(res);
   } catch (e) { console.error(req.method, req.url, e); if (!res.headersSent) json(500, { error: 'local_server' }); else res.end(); }
-}).listen(PORT, '127.0.0.1', () => console.log(`pro-local: ${ORIGIN}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`pro-local: ${ORIGIN}`)).keepAliveTimeout = 65000;   // a reused connection is not closed under a request

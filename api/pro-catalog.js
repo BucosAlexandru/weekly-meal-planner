@@ -4,8 +4,9 @@
 // 404 { error: 'not_enabled' } and nothing is read or written; Premium, the rest
 // of Pro and the public recipes do not depend on it.
 //
-//   GET  ?view=me | search | item | plan | queue | review | people | journal
-//   POST { action: put | request | note | decide | revoke | admin, … }
+//   GET  ?view=me | search | item | plan | queue | review | people | journal | kitchen | history | goals
+//   POST { action: put | request | note | decide | revoke | admin | kitchen_save |
+//          kitchen_archive | own_save | own_archive | goals_set, … }   (the last ones: V3-CAT2)
 //
 // Needs `Authorization: Bearer <access_token>`. Every read and change is a
 // database function called WITH THE USER'S TOKEN: the database checks the

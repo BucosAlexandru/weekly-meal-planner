@@ -17,7 +17,8 @@ import { pdT } from './pro-dash-strings.js';
 import { occT, occHas } from './pro-occupations-strings.js';
 import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines, shownOccs } from './pro-occupations.js';
 import { catT, catHas } from './pro-catalog-strings.js';
-import { CATALOG_ENDPOINT, catalogHref, mealPartsHtml, planNoteHtml } from './pro-catalog-view.js';
+import { CATALOG_ENDPOINT, catalogHref, mealPartsHtml, planNoteHtml, nutritionHtml } from './pro-catalog-view.js';
+import { GOAL_NUTRIENTS, ALLERGENS, unitOf } from './pro-catalog-core.js';
 import { weekOf, addWeeks, isMondayIso } from './household-core.js';
 import { recipeName } from './dashboard-core.js';
 import {
@@ -250,6 +251,26 @@ function trainingForm(m, c) {
   return `<div class="pd-box" id="pd-box-training" tabindex="-1"><h3>${esc(pdT(L, 'trainingTitle'))}</h3>${flash(m, 'training')}${body}</div>`;
 }
 
+// V3-CAT2: limits and allergens for one client, set by the professional. The page compares
+// and signals; it recommends nothing. m.goals is null when the catalogue has no kitchen.
+function goalsForm(m, c) {
+  const L = m.L;
+  if (!m.goals || !allowsCat(m.home.pro, 'targets')) return '';
+  const g = m.goals.goals, inp = (k, e) => `<input type="text" inputmode="decimal" maxlength="8" id="pd-goal-${e}-${k}" value="${g[k]?.[e] ?? ''}" aria-label="${esc(`${catT(L, `n_${k}`)} (${unitOf(k)}): ${catT(L, e === 'min' ? 'goalMin' : 'goalMax')}`)}" dir="ltr" data-pd-keep>`;
+  const body = has(c, 'targets')
+    ? `<p class="pd-note">${esc(catT(L, 'goalsNote'))}</p><table class="cat-table cat-goals"><thead><tr><th scope="col">${esc(catT(L, 'nutrient'))}</th><th scope="col">${esc(catT(L, 'goalMin'))}</th><th scope="col">${esc(catT(L, 'goalMax'))}</th></tr></thead><tbody>${GOAL_NUTRIENTS.map(k => `<tr><th scope="row">${esc(catT(L, `n_${k}`))} (${unitOf(k)})</th><td>${inp(k, 'min')}</td><td>${inp(k, 'max')}</td></tr>`).join('')}</tbody></table><button type="button" class="d-btn p" data-pd-act="goals"${m.ui?.busy ? ' disabled' : ''}>${esc(catT(L, 'saveGoals'))}</button>`
+    : `<p class="pd-muted">${esc(pdT(L, 'needConsent', { name: c.label }))}</p>`;
+  return `<div class="pd-box" id="pd-box-goals" tabindex="-1"><h3>${esc(catT(L, 'goalsTitle'))}</h3>${flash(m, 'goals')}${body}</div>`;
+}
+function avoidForm(m, c) {
+  const L = m.L;
+  if (!m.goals || !asked(c, 'restrictions') || !allowsCat(m.home.pro, 'restrictions')) return '';
+  const body = has(c, 'restrictions')
+    ? `<p class="pd-note">${esc(catT(L, 'avoidNote'))}</p><fieldset class="pd-checks"><legend class="pr-sr">${esc(catT(L, 'avoidTitle'))}</legend>${ALLERGENS.map(a => `<label><input type="checkbox" data-pd-avoid="${a}"${m.goals.avoid.includes(a) ? ' checked' : ''}> ${esc(catT(L, `a_${a}`))}</label>`).join('')}</fieldset><button type="button" class="d-btn o" data-pd-act="avoid"${m.ui?.busy ? ' disabled' : ''}>${esc(catT(L, 'avoidSave'))}</button>`
+    : `<p class="pd-muted">${esc(pdT(L, 'needConsent', { name: c.label }))}</p>`;
+  return `<div class="pd-box" id="pd-box-avoid" tabindex="-1"><h3>${esc(catT(L, 'avoidTitle'))}</h3>${flash(m, 'avoid')}${body}</div>`;
+}
+
 /** The day types the plan uses (only when the client shares training days). */
 export const cardDayTypes = c => (has(c, 'training_days') ? dayTypesFrom(c.training_days) : null);
 
@@ -324,6 +345,7 @@ function planBox(m, c) {
     + (gen && gen.empty ? `<p class="pd-warn" role="status">${esc(pdT(L, 'shortage', { n: gen.pool, m: gen.empty }))}</p>` : '')
     + (avg ? `<p class="pd-avg"><span>${esc(pdT(L, 'avgPlan'))}: ${esc(nutText(L, avg.kcal, avg.protein))}</span>${mdev !== null ? `<span>${esc(pdT(L, 'avgDev'))}: ${esc(ltr(signedPct(mdev)))}</span>` : ''}</p>` : '')
     + `<ol class="pd-days-list">${dayHtml}</ol>`
+    + (m.goals ? nutritionHtml(L, c.meals, m.cat, { goals: m.goals.goals, dayNames: days.map(d => fmtDate(d, L, { weekday: 'short', day: 'numeric' })), id: 'pd-nut' }) : '')
     + `${planNoteHtml(L, c.meals, pdT(L, 'estimateNote'))}`
     + `<div class="pd-pub">${btn(L, 'publish', 'publish', { cls: 'p', vars: { name: c.label }, disabled: !filled || st === 'published' || !!m.ui?.busy })}<p class="d-small">${esc(pdT(L, 'noPublishNote', { name: c.label }))}</p></div></div>`;
 }
@@ -371,7 +393,7 @@ function cardHtml(m) {
   const L = m.L;
   return `<section class="d-sec pd-card" id="pd-card" tabindex="-1" aria-labelledby="pd-card-h"><div class="d-sh"><span class="ic" aria-hidden="true">📋</span><h2 id="pd-card-h" dir="auto">${esc(c.label)}</h2>`
     + `${btn(L, 'close', 'closeCard', { attrs: ` data-id="${esc(c.id)}"` })}</div><div class="pd-card-grid"><div class="pd-card-main">${planBox(m, c)}</div>`
-    + `<div class="pd-card-side">${sharedPanel(m, c)}${targetsForm(m, c)}${dietsForm(m, c)}${trainingForm(m, c)}${adherenceBox(m, c)}${feedbackBox(m, c)}${manageBox(m, c)}</div></div></section>`;
+    + `<div class="pd-card-side">${sharedPanel(m, c)}${targetsForm(m, c)}${goalsForm(m, c)}${dietsForm(m, c)}${avoidForm(m, c)}${trainingForm(m, c)}${adherenceBox(m, c)}${feedbackBox(m, c)}${manageBox(m, c)}</div></div></section>`;
 }
 
 // ── invitations and the profile ─────────────────────────────────────────────
@@ -509,7 +531,7 @@ export function makeDraw({ root, doc, render, keepAttr, actAttr, after }) {
     if (active) {
       activeKey = active.id ? `#${CSS.escape(active.id)}` : pmFocusKey(active);
       if (!activeKey && active.hasAttribute(actAttr)) {
-        activeKey = `[${actAttr}="${active.getAttribute(actAttr)}"]` + ['data-id', 'data-slot', 'data-ref', 'data-week', 'data-cat'].filter(a => active.hasAttribute(a)).map(a => `[${a}="${CSS.escape(active.getAttribute(a))}"]`).join('');
+        activeKey = `[${actAttr}="${active.getAttribute(actAttr)}"]` + ['data-id', 'data-slot', 'data-ref', 'data-week', 'data-cat', 'data-tab', 'data-version', 'data-copy'].filter(a => active.hasAttribute(a)).map(a => `[${a}="${CSS.escape(active.getAttribute(a))}"]`).join('');
       }
     }
     root.innerHTML = render(model);
@@ -579,18 +601,19 @@ export function mountPro({ win = window, doc = document } = {}) {
     return true;
   }
   async function openCard(id, week = thisWeek(), focus = '#pd-card') {
-    const [r, cat] = await Promise.all([call(`${PRO_ENDPOINT}?view=client&id=${encodeURIComponent(id)}&week=${week}`),
-      catalogOn({ account }) ? call(`${CATALOG_ENDPOINT}?view=plan&id=${encodeURIComponent(id)}&week=${week}`) : null]);
-    if (r.status === 200) { setModel({ card: r.body, cat: cat?.status === 200 ? cat.body : null }); draw(focus); return; }
+    const [r, cat, goals] = await Promise.all([call(`${PRO_ENDPOINT}?view=client&id=${encodeURIComponent(id)}&week=${week}`),
+      catalogOn({ account }) ? call(`${CATALOG_ENDPOINT}?view=plan&id=${encodeURIComponent(id)}&week=${week}`) : null,
+      catalogOn({ account }) ? call(`${CATALOG_ENDPOINT}?view=goals&id=${encodeURIComponent(id)}`) : null]);
+    if (r.status === 200) { setModel({ card: r.body, cat: cat?.status === 200 ? cat.body : null, goals: goals?.status === 200 ? goals.body : null }); draw(focus); return; }
     if (r.status === 401 || r.status === 403) { await load(); return; }
     setModel({ card: null, ui: { ...model.ui, msg: { kind: 'err', key: errKey(r) } } }); draw();
   }
 
   const errKey = r => (r.body?.error === 'category_not_allowed' ? 'e_category_not_allowed' : r.status === 0 ? 'offlineAct' : r.status === 429 ? 'rate_limited' : isCatKey(r.body?.error) ? r.body.error : r.body?.error && pdT(L, r.body.error) !== r.body.error ? r.body.error : 'genericError');
-  async function act(body, { at = null, okKey = null, okVars, after, focus = null, refreshCard = true } = {}) {
+  async function act(body, { url = PRO_ENDPOINT, at = null, okKey = null, okVars, after, focus = null, refreshCard = true } = {}) {
     if (model.ui.busy) return null;
     setModel({ ui: { ...model.ui, busy: true, msg: null } }); draw();
-    const r = await call(PRO_ENDPOINT, { method: 'POST', body });
+    const r = await call(url, { method: 'POST', body });
     const ui = { ...model.ui, busy: false, confirm: null, swap: null };
     if (r.status === 200) {
       ui.msg = okKey ? { kind: 'ok', key: okKey, vars: okVars, at } : null;
@@ -652,6 +675,16 @@ export function mountPro({ win = window, doc = document } = {}) {
       return;
     }
     if (a === 'diets') { await act({ action: 'diets', id: c.id, diets: [...root.querySelectorAll('[data-pd-diet]:checked')].map(x => x.getAttribute('data-pd-diet')) }, { at: 'diets', okKey: 'saved', focus: '#pd-box-diets' }); return; }
+    if (a === 'goals' || a === 'avoid') {
+      const read = id => { const t = (root.querySelector(`#${id}`)?.value || '').trim().replace(',', '.'); return t === '' ? null : /^\d{1,5}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN; };
+      let { goals, avoid } = model.goals;
+      if (a === 'goals') {
+        goals = Object.fromEntries(GOAL_NUTRIENTS.map(k => [k, { min: read(`pd-goal-min-${k}`), max: read(`pd-goal-max-${k}`) }]).filter(([, g]) => g.min !== null || g.max !== null));
+        if (Object.values(goals).some(g => Number.isNaN(g.min) || Number.isNaN(g.max))) { setModel({ ui: { ...model.ui, msg: { kind: 'err', key: 'goals_range', at: 'goals' } } }); draw('#pd-box-goals'); return; }
+      } else avoid = [...root.querySelectorAll('[data-pd-avoid]:checked')].map(x => x.getAttribute('data-pd-avoid'));
+      await act({ action: 'goals_set', id: c.id, goals, avoid }, { url: CATALOG_ENDPOINT, at: a, okKey: 'saved', focus: `#pd-box-${a}` });
+      return;
+    }
     if (a === 'training') { await act({ action: 'training', id: c.id, days: [...root.querySelectorAll('[data-pd-day]:checked')].map(x => Number(x.getAttribute('data-pd-day'))) }, { at: 'training', okKey: 'saved', focus: '#pd-box-training' }); return; }
     if (a === 'rename') { await act({ action: 'rename', id: c.id, label: root.querySelector('#pd-rename')?.value?.trim() || '' }, { at: 'manage', okKey: 'saved', focus: '#pd-box-manage' }); return; }
     if (a === 'end') {
