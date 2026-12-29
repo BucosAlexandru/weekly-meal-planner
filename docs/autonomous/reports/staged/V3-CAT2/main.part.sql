@@ -262,7 +262,7 @@ begin
   syn := public.pc_cat_is_test(auth.uid());
   if syn and (public.pc_cat_settings()).environment <> 'test' then perform public.pc_fail('synthetic_not_allowed'); end if;
   if char_length(nm) not between 2 and 120 or nm ~ '[<>]' or not coalesce(p->>'lang' = any(public.pc_cat_langs()), false) or not coalesce(p->>'group' in ('ingredient', 'product'), false)
-     or not coalesce(p->>'form' in ('raw', 'cooked', 'dried', 'frozen', 'canned_drained', 'canned_with_liquid', 'as_sold'), false) or not coalesce(p->>'category' ~ '^[a-z_]{2,40}$', false)
+     or not coalesce(p->>'form' in ('raw', 'cooked', 'dried', 'frozen', 'canned_drained', 'canned_with_liquid', 'processed', 'as_sold'), false) or not coalesce(p->>'category' ~ '^[a-z_]{2,40}$', false)
      or char_length(coalesce(p->>'brand', '')) > 80 or coalesce(p->>'brand', '') ~ '[<>]' or char_length(coalesce(p->>'search', '')) > 400 then perform public.pc_fail('invalid_field'); end if;
   -- no source, no record
   if not coalesce(src->>'type' in ('label', 'manufacturer', 'composition_table', 'laboratory'), false) or char_length(btrim(coalesce(src->>'text', ''))) not between 3 and 300 or src->>'text' ~ '[<>]'

@@ -351,6 +351,8 @@ const ROWS = {
   avoidSave: ['Salvează alergenii', 'Save the allergens', 'Guardar los alérgenos', 'Enregistrer les allergènes', 'Allergene speichern', 'Guardar os alergénios', 'Сохранить аллергены', 'احفظ مسببات الحساسية', '保存过敏原', 'アレルゲンを保存', 'एलर्जेन सहेजें', 'Alerjenleri kaydet', 'Salva gli allergeni', '알레르겐 저장'],
   // V3-CAT2: the professional's own library, ingredients, day totals, limits
   st_parts: ['Ingrediente aprobate · rețeta specialistului', 'Ingredients approved · the professional’s own recipe', 'Ingredientes aprobados · receta del profesional', 'Ingrédients approuvés · recette du professionnel', 'Zutaten freigegeben · eigenes Rezept der Fachperson', 'Ingredientes aprovados · receita do profissional', 'Ингредиенты одобрены · рецепт специалиста', 'المكونات معتمدة · وصفة الأخصائي', '食材已批准 · 专业人员自己的食谱', '材料は承認済み · 専門家自身のレシピ', 'सामग्री स्वीकृत · विशेषज्ञ की अपनी रेसिपी', 'Malzemeler onaylı · uzmanın kendi tarifi', 'Ingredienti approvati · ricetta del professionista', '재료 승인됨 · 전문가의 자체 레시피'],
+  // V3-CAT2: the professional's own library, ingredients, day totals, limits
+  fm_processed: ['procesat', 'processed', 'procesado', 'transformé', 'verarbeitet', 'processado', 'обработанный', 'معالَج', '加工', '加工済み', 'प्रसंस्कृत', 'işlenmiş', 'trasformato', '가공'],
 };
 
 export const CAT_STRINGS = Object.freeze(Object.fromEntries(CAT_LANGS.map((l, i) => [l, Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([k, v]) => [k, v[i]])))])));
