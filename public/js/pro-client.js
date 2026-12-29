@@ -14,7 +14,7 @@ import { acctLang } from './account-strings.js';
 import { wireProfileMenu } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
 import { occT } from './pro-occupations-strings.js';
-import { CATALOG_ENDPOINT, mealPartsHtml } from './pro-catalog-view.js';
+import { CATALOG_ENDPOINT, mealPartsHtml, planNoteHtml } from './pro-catalog-view.js';
 import { weekOf, addWeeks, inviteFromHash } from './household-core.js';
 import { recipeName, recipeHref } from './dashboard-core.js';
 import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
@@ -144,7 +144,7 @@ function planBox(m, x) {
       + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}</p></li>`;
   }).join('');
   return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}`
-    + `<ol class="pd-days-list">${dayHtml}</ol><p class="pd-note">${esc(pdT(L, 'estimateNote'))}</p>`
+    + `<ol class="pd-days-list">${dayHtml}</ol>${planNoteHtml(L, x.plan, pdT(L, 'estimateNote'))}`
     + (shares ? '' : `<p class="d-small">${esc(pdT(L, 'mShareNote', { name: proName(L, x) }))}</p>`) + `</div>`;
 }
 

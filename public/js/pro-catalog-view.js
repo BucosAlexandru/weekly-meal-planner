@@ -57,6 +57,12 @@ export function recipeHtml(L, item, servings = null) {
     + `<ul>${item.ingredients.map(i => `<li>${esc(iso(`${(i.grams * k).toLocaleString(loc, { maximumFractionDigits: 1 })} g`))} ${nameHtml(i.names, L)}${i.prep ? `, ${nameHtml(i.prep, L)}` : ''}</li>`).join('')}</ul>`
     + `<h4>${esc(catT(L, 'steps'))}</h4>${fallback ? `<p class="pd-muted">${esc(catT(L, 'notTranslated'))}</p>` : ''}<ol class="cat-steps">${item.steps.map(s => `<li>${step(s)}</li>`).join('')}</ol>`;
 }
+/** The note under a week: the "estimated, unverified" one is only about pilot recipes, never about catalogue meals. */
+export function planNoteHtml(L, meals, estimateNote) {
+  const xs = Object.values(meals || {}), cat = xs.filter(x => x?.items?.length).length;
+  return [...(cat < xs.length || !xs.length ? [estimateNote] : []), ...(cat ? [catT(L, 'planNote')] : [])].map(t => `<p class="pd-note">${esc(t)}</p>`).join('');
+}
+
 /** The parts of a catalogue meal inside a plan. `info` = the answer of ?view=plan (null while loading or off). */
 export function mealPartsHtml(L, meal, info, { client = false, open = false } = {}) {
   if (!meal?.items || !info) return '';

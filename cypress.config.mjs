@@ -8,7 +8,9 @@
 import { defineConfig } from 'cypress';
 
 const target = process.env.TARGET === 'prod' ? 'prod' : 'local';
-const baseUrl = target === 'prod' ? 'https://meal-planner.ro' : `http://127.0.0.1:${process.env.PORT || 4173}`;
+// CY_BASE_URL: a Preview deployment (run-catalog-e2e.mjs --preview); never production
+if (/(^|[/.])meal-planner\.ro/.test(process.env.CY_BASE_URL || '')) throw new Error('CY_BASE_URL is for Preview only');
+const baseUrl = process.env.CY_BASE_URL || (target === 'prod' ? 'https://meal-planner.ro' : `http://127.0.0.1:${process.env.PORT || 4173}`);
 
 export default defineConfig({
   e2e: {
