@@ -16,7 +16,7 @@ export function nameHtml(names, L, tag = 'span') {
 }
 const TONE = { approved: 'ok', rejected: 'bad', withdrawn: 'bad', changes: 'warn', requested: 'warn', unreviewed: 'warn' };
 export function tagsHtml(L, x) {
-  return `<span class="cat-tags"><span class="cat-tag ${TONE[x.status] || ''}">${esc(catT(L, `st_${x.status}`))}</span>`
+  return `<span class="cat-tags"><span class="cat-tag ${TONE[x.status] || ''}">${esc(catT(L, x.mine && x.status === 'approved' ? 'st_parts' : `st_${x.status}`))}</span>`
     + (x.data_state === 'IMPORTED' ? `<span class="cat-tag warn">${esc(catT(L, 'imported'))}</span>` : '')
     + (x.synthetic ? `<span class="cat-tag test">${esc(catT(L, 'testTag'))}</span>` : '') + (x.own ? `<span class="cat-tag">${esc(catT(L, 'ownTag'))}</span>` : '') + `</span>`;
 }
@@ -97,6 +97,6 @@ export function mealPartsHtml(L, meal, info, { client = false, open = false } = 
   const known = parts.filter(x => x.i.item.allergens);
   return (client && bad ? `<p class="cat-off cat-in-plan" role="status">${esc(catT(L, 'clientWithdrawn'))}</p>` : '')
     + `<details class="cat-in-plan"${open ? ' open' : ''}><summary>${esc(catT(L, 'madeOf'))}</summary><div>`
-    + parts.map(({ qty, i }) => `<div><b>${nameHtml(i.item.names, L)}</b> · ${esc(qtyText(L, i.item.kind, qty))}${tagsHtml(L, { status: i.status, synthetic: i.synthetic, data_state: i.item.data_state })}${recipeHtml(L, i.item, i.item.kind === 'recipe' ? qty : null)}${i.item.sources ? sourcesHtml(L, i.item) : ''}</div>`).join('')
+    + parts.map(({ qty, i }) => `<div><b>${nameHtml(i.item.names, L)}</b> · ${esc(qtyText(L, i.item.kind, qty))}${tagsHtml(L, { status: i.status, mine: i.item.mine, synthetic: i.synthetic, data_state: i.item.data_state })}${recipeHtml(L, i.item, i.item.kind === 'recipe' ? qty : null)}${i.item.sources ? sourcesHtml(L, i.item) : ''}</div>`).join('')
     + (known.length ? `<div><h4>${esc(catT(L, 'allergens'))}</h4>${allergensHtml(L, known.map(x => x.i.item))}</div>` : '') + `</div></details>`;
 }

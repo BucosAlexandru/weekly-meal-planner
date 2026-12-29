@@ -74,7 +74,7 @@ function gatesHtml(L, gates) {
 }
 function itemHtml(m, r, { review = false } = {}) {
   const L = m.L, i = r.item, tr = !i.names[L], mine = i.mine === true;
-  const tag = { status: r.status, data_state: i.data_state, synthetic: i.synthetic };
+  const tag = { mine, status: r.status, data_state: i.data_state, synthetic: i.synthetic };
   return `<section class="pd-box cat-item" id="cat-item" tabindex="-1" aria-labelledby="cat-item-h"><div class="cat-acts">${btn(L, 'close-item', 'close')}</div><h2 id="cat-item-h">${nameHtml(i.names, L)}</h2>${tagsHtml(L, tag)}${flash(m, 'item')}`
     + `<p class="d-small">${esc([i.brand, i.form ? `${catT(L, 'form')}: ${catT(L, `fm_${i.form}`)}` : '', i.category ? catT(L, `c_${i.category}`) : '', catT(L, 'version', { n: i.version }), ...(i.diets || []).map(d => pdT(L, `diet_${d}`))].filter(Boolean).join(' · '))}</p>`
     + (tr ? `<p class="pd-muted">${esc(catT(L, 'notTranslated'))}</p>` : '') + (i.name_status === 'ai_proposed' ? `<p class="pd-note">${esc(catT(L, 'aiName'))}</p>` : '')

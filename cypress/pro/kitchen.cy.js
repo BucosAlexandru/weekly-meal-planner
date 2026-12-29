@@ -144,6 +144,7 @@ describe('meal builder and library', { testIsolation: true, viewportWidth: W, vi
     as('client', '/cont/specialist/?lang=ro');
     cy.get('main').should('contain', 'TEST masa pui').and('contain', 'Limite pe zi stabilite de specialist').and('contain', 'Alergeni de evitat').and('contain', 'pește');
     cy.get('details.cat-in-plan summary').each(s => cy.wrap(s).click()); cy.get('main').should('contain', 'Pas unu TEST').and('contain', 'fictitious record');
+    cy.contains('details.cat-in-plan', 'Pas unu TEST').should('contain', 'rețeta specialistului').and('not.contain', 'Aprobat de un profesionist');   // nobody approved the recipe itself
     cy.get('[data-day-nutrient="protein_g"] td').first().should('contain', '69,2'); cy.get('[data-day-nutrient="salt_g"] td').first().should('contain', 'incomplet');
     cy.get('main').should('contain', 'alți nutrienți');
     noSideScroll(); cy.assertNoAppErrors(); shot('k5-client');
