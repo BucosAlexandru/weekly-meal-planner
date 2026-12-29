@@ -65,7 +65,7 @@
 
 /* the plan */
 .pd-weeks { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-.pd-wk { font: 600 13.5px Inter, sans-serif; border: 1px solid #cfe5d1; background: #fff; color: var(--gd); border-radius: 12px; padding: 6px 14px; min-height: 44px; display: grid; text-align: center; cursor: pointer; }
+.pd-wk { font: 600 13.5px Inter, sans-serif; border: 1px solid #cfe5d1; background: #fff; color: var(--gd); border-radius: 12px; padding: 6px 14px; min-height: 44px; display: grid; align-content: center; text-align: center; cursor: pointer; }
 .pd-wk small { font-weight: 500; color: var(--ink3); }
 .pd-wk.on { background: var(--g); color: #fff; border-color: var(--g); }
 .pd-wk.on small { color: #e8f5e9; }
@@ -184,3 +184,19 @@
 .pc-susp p { margin: 4px 0 0; }
 .pd-occ-alert ul { margin-block-end: 10px; }
 .pc-off { margin: 4px 0 8px; padding: 8px 12px; background: #fef3c7; color: #78350f; border-radius: 8px; }
+
+/* the finished menu (/cont/plan/), the client's day and the professional's five steps */
+.pc-doc { margin: 0 0 12px; }
+.pc-pic { display: flex; align-items: center; gap: 10px; }
+.pc-pic img { flex: none; width: 72px; height: 54px; border-radius: 8px; background: #eef2ef; }
+.pd-day.pc-today { border: 2px solid var(--g); }
+.pd-guide { list-style: none; counter-reset: g; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pd-card > .pd-guide { padding: 14px 18px 0; }
+.pd-guide li { counter-increment: g; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.pd-guide li::before { content: counter(g); display: grid; place-items: center; width: 26px; height: 26px; margin-block-end: 6px; border-radius: 50%; background: #eef2ef; font-weight: 700; font-size: 13px; }
+.pd-guide li.done::before { content: '✓'; background: var(--gs); color: var(--gd); }
+.pd-guide li.now { border: 2px solid var(--g); } .pd-guide li.now::before { background: var(--g); color: #fff; }
+.pd-guide p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink2); }
+.pd-guidebox > summary { cursor: pointer; padding: 14px 18px; font-weight: 700; min-height: 44px; }
+.pd-pub .d-btn { margin-inline-end: 8px; }
+@media (max-width: 980px) { .pd-guide { grid-template-columns: minmax(0, 1fr); } }

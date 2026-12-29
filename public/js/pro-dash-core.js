@@ -42,6 +42,8 @@ export const allowsCat = (pro, cat) => !Array.isArray(pro?.allows) || pro.allows
 /** What an invitation asks by default, never more than the tier allows. */
 export const requestDefault = pro => (!allowsCat(pro, 'targets') ? CATEGORIES : trainerView(pro) ? REQUEST_DEFAULT.trainer : REQUEST_DEFAULT.dietitian).filter(c => allowsCat(pro, c));
 export const proInviteLink = (origin, token, lang) => `${origin}/cont/specialist/?lang=${encodeURIComponent(lang)}#i=${token}`;
+/** The finished menu of one week, on screen and as PDF (/cont/plan/, pro-plan-doc.js). */
+export const planDocHref = (L, { id, week, pro = false }) => `/cont/plan/?lang=${encodeURIComponent(L)}&id=${encodeURIComponent(id)}&week=${encodeURIComponent(week)}${pro ? '&as=pro' : ''}`;
 export const dayOf = slot => Number(slot[1]);
 export const mealOf = slot => (slot[2] === 'l' ? 'lunch' : 'dinner');
 

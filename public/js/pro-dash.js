@@ -14,6 +14,7 @@ import { ACCT_SESSION_KEY, VERIFY_ENDPOINT, ACCOUNT_ENDPOINT, esc, boxSectionHtm
 import { acctLang, acctT, ACCT_LANGS } from './account-strings.js';
 import { profileMenuHtml, siteLinksHtml, menuOpen, wireProfileMenu, pmFocusKey } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
+import { docT } from './pro-plan-doc-strings.js';
 import { occT, occHas } from './pro-occupations-strings.js';
 import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines, shownOccs } from './pro-occupations.js';
 import { catT, catHas } from './pro-catalog-strings.js';
@@ -24,7 +25,7 @@ import { recipeName } from './dashboard-core.js';
 import {
   CATEGORIES, TARGET_LIMITS, DIETS, SLOTS, trainerView, allowsCat, requestDefault, proInviteLink, dayOf, mealOf,
   dayTotals, deviation, approx, signedPct, targetFor, dayTypesFrom, meanDeviation, generatePlan, swapChoices,
-  adherencePct, homeStats, weekDays, mealFromRecipe,
+  adherencePct, homeStats, weekDays, mealFromRecipe, planDocHref,
 } from './pro-dash-core.js';
 
 export const PRO_ENDPOINT = '/api/pro-clients';
@@ -62,6 +63,10 @@ export const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 // in Arabic "≈ 650 kcal · ≈ 55 g" and "≈ −25%" keep their order; no effect elsewhere.
 export const ltr = s => `\u2066${s}\u2069`;
 export const nutText = (L, kcal, protein) => ltr(`${approx(kcal, loc(L))} kcal · ${approx(protein, loc(L))} g`);
+/** The same with the word for protein, for the client (who may not know what "g" stands for). */
+export const nutTextLong = (L, kcal, protein) => (Number.isFinite(kcal) && Number.isFinite(protein) ? targetsText(L, approx(kcal, loc(L)), approx(protein, loc(L))) : nutText(L, kcal, protein));
+/** "780 kcal · 55 g protein"; in Arabic each half keeps its own direction, else the numbers change places. */
+export const targetsText = (L, kcal, p) => { const s = pdT(L, 'targetsShort', { kcal, p }); return acctLang(L) === 'ar' ? s.split(' · ').map(x => `\u2068${x}\u2069`).join(' · ') : s; };
 /** A message of the page, or one about the occupations (V3-P2, keys 'e_…'). */
 const msgT = (L, key, vars) => (/^e_/.test(key) && occHas(key) ? occT(L, key, vars) : isCatKey(key) ? catT(L, key, vars) : pdT(L, key, vars));
 /** V3-CAT1: messages about catalogue meals. */
@@ -347,7 +352,7 @@ function planBox(m, c) {
     + `<ol class="pd-days-list">${dayHtml}</ol>`
     + (m.goals ? nutritionHtml(L, c.meals, m.cat, { goals: m.goals.goals, dayNames: days.map(d => fmtDate(d, L, { weekday: 'short', day: 'numeric' })), id: 'pd-nut' }) : '')
     + `${planNoteHtml(L, c.meals, pdT(L, 'estimateNote'))}`
-    + `<div class="pd-pub">${btn(L, 'publish', 'publish', { cls: 'p', vars: { name: c.label }, disabled: !filled || st === 'published' || !!m.ui?.busy })}<p class="d-small">${esc(pdT(L, 'noPublishNote', { name: c.label }))}</p></div></div>`;
+    + `<div class="pd-pub">${btn(L, 'publish', 'publish', { cls: 'p', vars: { name: c.label }, disabled: !filled || st === 'published' || !!m.ui?.busy })}${filled ? `<a class="d-btn o" href="${esc(planDocHref(L, { id: c.id, week: c.week, pro: true }))}">📄 ${esc(docT(L, 'openPro'))}</a>` : ''}<p class="d-small">${esc(pdT(L, 'noPublishNote', { name: c.label }))}</p></div></div>`;
 }
 
 function adherenceBox(m, c) {
@@ -387,12 +392,25 @@ function manageBox(m, c) {
     + `${btn(L, 'rename', 'rename', { disabled: !!m.ui?.busy })}<div class="pd-end">${confirm}</div></div>`;
 }
 
+/** The five steps of working with one client: what is done and what comes next (pure). */
+export function clientSteps(c, pro) {
+  const free = !allowsCat(pro, 'targets'), filled = Object.keys(c.meals || {}).length, st = planStatus(c);
+  const done = [true, free || !has(c, 'targets') || Number.isFinite(c.targets?.kcal), filled > 0, st === 'published', false];
+  return { done, now: done.indexOf(false) };
+}
+const guideList = (L, s = null) => `<ol class="pd-guide">${[1, 2, 3, 4, 5].map((n, i) => {
+  const state = !s ? '' : s.done[i] ? 'done' : i === s.now ? 'now' : '';
+  return `<li${state ? ` class="${state}"` : ''}${state === 'now' ? ' aria-current="step"' : ''}><b>${esc(docT(L, `g${n}`))}</b>${state ? ` <span class="pd-tag">${esc(docT(L, state === 'done' ? 'stDone' : 'stNow'))}</span>` : ''}<p>${esc(docT(L, `g${n}d`))}</p></li>`;
+}).join('')}</ol>`;
+/** The short guide on the professional's page: open until the first client, then one click away. */
+const guideBox = m => `<details class="d-sec pd-sec pd-guidebox"${(m.home.clients || []).length ? '' : ' open'}><summary>${esc(docT(m.L, 'guide'))}</summary><div class="pd-in">${guideList(m.L)}</div></details>`;
+
 function cardHtml(m) {
   const c = m.card;
   if (!c) return '';
   const L = m.L;
   return `<section class="d-sec pd-card" id="pd-card" tabindex="-1" aria-labelledby="pd-card-h"><div class="d-sh"><span class="ic" aria-hidden="true">📋</span><h2 id="pd-card-h" dir="auto">${esc(c.label)}</h2>`
-    + `${btn(L, 'close', 'closeCard', { attrs: ` data-id="${esc(c.id)}"` })}</div><div class="pd-card-grid"><div class="pd-card-main">${planBox(m, c)}</div>`
+    + `${btn(L, 'close', 'closeCard', { attrs: ` data-id="${esc(c.id)}"` })}</div>${guideList(L, clientSteps(c, m.home.pro))}<div class="pd-card-grid"><div class="pd-card-main">${planBox(m, c)}</div>`
     + `<div class="pd-card-side">${sharedPanel(m, c)}${targetsForm(m, c)}${goalsForm(m, c)}${dietsForm(m, c)}${avoidForm(m, c)}${trainingForm(m, c)}${adherenceBox(m, c)}${feedbackBox(m, c)}${manageBox(m, c)}</div></div></section>`;
 }
 
@@ -482,7 +500,7 @@ export function renderPro(m) {
   if (s === 'pro_inactive' && m.lapse) return h + lapseScreen(m);
   if (s === 'pro_not_verified' || s === 'pro_inactive') return h + messageScreen(m, 'titlePro', s, `<a class="d-btn p" href="/${L}/?acct=edit#access-card">${esc(pdT(L, 'openAccount'))}</a>`);
   const st = homeStats(m.home, m.now || new Date());
-  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + occNotice(m) + (m.home.closed > 0 ? `<p class="pd-note" role="status">${esc(occT(L, 'lapseProClosed', { n: m.home.closed }))}</p>` : '') + tiles(m, st) + followUps(m, st)
+  return h + `<main id="pd-main" tabindex="-1">` + hero(m, st) + flash(m) + `<div class="d-wrap pd-wrap">` + occNotice(m) + (m.home.closed > 0 ? `<p class="pd-note" role="status">${esc(occT(L, 'lapseProClosed', { n: m.home.closed }))}</p>` : '') + tiles(m, st) + guideBox(m) + followUps(m, st)
     + clientsTable(m) + cardHtml(m)
     + `<div class="d-cols pd-cols"><div class="d-col">${inviteBox(m)}</div><div class="d-col">${profileBox(m)}</div></div>`
     + `</div></main>`;
