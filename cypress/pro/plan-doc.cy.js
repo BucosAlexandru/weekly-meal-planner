@@ -47,6 +47,7 @@ describe('finished weekly menu', { testIsolation: true, viewportWidth: W, viewpo
   it('the client: today is marked, the menu has every recipe, the button opens the print window', () => {
     as('client', '/cont/specialist/?lang=ro');
     cy.get('.pc-today').should('have.length', 1).and('contain', 'azi');
+    cy.get('.pd-mn').should('have.length', 14).each(e => expect(e[0].getBoundingClientRect().height, `the name is readable: ${e.text()}`).to.be.below(100));
     noSideScroll(); shot('d2-client');
     cy.get('.pc-doc a').click(); doc('ok');
     cy.get('.doc-meal').should('have.length', 14); cy.get('.doc-meal ol li').should('have.length.at.least', 80);

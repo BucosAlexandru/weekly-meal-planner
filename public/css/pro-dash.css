@@ -200,3 +200,9 @@
 .pd-guidebox > summary { cursor: pointer; padding: 14px 18px; font-weight: 700; min-height: 44px; }
 .pd-pub .d-btn { margin-inline-end: 8px; }
 @media (max-width: 980px) { .pd-guide { grid-template-columns: minmax(0, 1fr); } }
+/* two columns on a small laptop or tablet: the values go under the name, which keeps its width */
+@media (min-width: 641px) and (max-width: 1240px) {
+  .pd-meal { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .pd-nut { grid-column: 2; grid-row: 2; white-space: normal; }
+  .pd-ma { grid-column: 3; grid-row: 1 / span 2; }
+}
