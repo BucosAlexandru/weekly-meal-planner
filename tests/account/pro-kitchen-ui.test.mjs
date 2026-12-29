@@ -91,6 +91,8 @@ test('the API refuses what does not belong; reads and codes', () => {
     { action: 'own_save', id: null, base: null, data: { name: 'x', approved: true } }]) assert.throws(() => planAction(bad), JSON.stringify(bad).slice(0, 80));
   assert.deepEqual(planAction({ action: 'goals_set', id: U, goals: { salt_g: { max: 5 } }, avoid: ['milk'] }).args, { p_link: U, p_goals: { salt_g: { min: null, max: 5 } }, p_avoid: ['milk'] });
   assert.deepEqual(planRead({ view: 'search', kind: 'food', group: 'product', form: 'raw', own: '1' }).args.p_filter, { kind: 'food', group: 'product', form: 'raw', own: true });
+  const sql = fs.readFileSync(new URL('../../docs/autonomous/reports/staged/V3-CAT2/main.part.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.match(/p->>'form' in \(([^)]+)\)/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]), [...core.FORMS]); assert.ok(core.FORMS.includes('processed'));
   assert.throws(() => planRead({ view: 'search', group: 'x' })); assert.throws(() => planRead({ view: 'kitchen', kind: 'x' })); assert.throws(() => planRead({ view: 'history', id: '1' }));
   for (const [c, s] of [['catalog_allergen', 409], ['consent_renew', 409], ['kitchen_changed', 409], ['own_source', 400], ['own_values', 400], ['goals_range', 400], ['own_not_reviewed_by_author', 403]]) {
     assert.deepEqual(mapDbError({ message: `pc:${c}` }), { status: s, error: c }); assert.ok(c in CAT_STRINGS.ro, c);
