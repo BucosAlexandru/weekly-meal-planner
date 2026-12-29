@@ -64,6 +64,15 @@ http.createServer(async (req, res) => {
     const raw = Buffer.concat(chunks);
     if (u.pathname === '/__test/code') return json(200, { code: local.codes.get(String(u.searchParams.get('email')).toLowerCase()) ?? null });
     if (u.pathname === '/__test/pay') { await db.query(`insert into public.tokens (email, expires_at, tier) values ($1, null, 'pro')`, [String(u.searchParams.get('email')).toLowerCase()]); return json(200, { ok: true }); }
+    if (u.pathname === '/__test/demo') {   // a finished example: names that say they are fictitious, no organisation and no registration number
+      const t = await (catalogReady ??= prepareCatalog());
+      await db.transaction(async tx => {
+        await tx.query(`select set_config('request.jwt.claims', '{"role":"service_role"}', true)`);
+        await tx.query(`update public.professional_profiles set profession = 'nutritionist', full_name = 'Specialist Exemplu (fictiv)', organization = null, registration_no = null, practice_name = 'Cabinet Exemplu', city = null where user_id = $1`, [t.ids.pro.id]);
+        await tx.query(`insert into public.profiles (user_id, kind, display_name, onboarding_done) values ($1, 'premium', 'Client Exemplu (fictiv)', true) on conflict (user_id) do update set display_name = excluded.display_name`, [t.ids.client.id]);
+      });
+      return json(200, t);
+    }
     if (u.pathname === '/__test/catalog') return json(200, await (catalogReady ??= prepareCatalog()));
     if (u.pathname === '/__test/pantry') return json(200, await (pantryReady ??= preparePantry()));
     if (/^\/__test\/catalog-(on|off)$/.test(u.pathname)) { await db.query('select public.pc_cat_switch($1)', [u.pathname.endsWith('on')]); return json(200, { ok: true }); }

@@ -16,10 +16,12 @@ import { pdT } from './pro-dash-strings.js';
 import { occT } from './pro-occupations-strings.js';
 import { CATALOG_ENDPOINT, mealPartsHtml, planNoteHtml, nutritionHtml, goalText } from './pro-catalog-view.js';
 import { catT } from './pro-catalog-strings.js';
-import { weekOf, addWeeks, inviteFromHash } from './household-core.js';
+import { weekOf, addWeeks, inviteFromHash, isoDate } from './household-core.js';
+import { docT } from './pro-plan-doc-strings.js';
+import { recipeImageIndex } from './recipe-image-index.js';
 import { recipeName, recipeHref } from './dashboard-core.js';
-import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
-import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, practiceLabel, fmtDate, relTime, weekdayNames, nutText, dayUnknownHtml, makeCaller, makeDraw } from './pro-dash.js';
+import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable, planDocHref } from './pro-dash-core.js';
+import { PRO_ENDPOINT, pdHeader, flash, messageScreen, proCardHtml, practiceLabel, fmtDate, relTime, weekdayNames, nutTextLong, dayUnknownHtml, makeCaller, makeDraw } from './pro-dash.js';
 
 export const PC_INVITE_KEY = 'mp:pc-invite';   // sessionStorage: this tab only
 const WEEKS_BACK = 4, WEEKS_AHEAD = 2;
@@ -129,6 +131,7 @@ function planBox(m, x) {
   const marks = new Map((x.marks || []).map(k => [k.slot, k]));
   const dts = x.day_types;
   const days = weekDays(week);
+  const today = isoDate(now);
   const shares = has(x, 'feedback') || has(x, 'adherence');
   const dayHtml = [1, 2, 3, 4, 5, 6, 7].map(d => {
     const tot = dayTotals(x.plan, d);
@@ -144,14 +147,16 @@ function planBox(m, x) {
       const actions = !can ? '' : mk
         ? btn(L, 'mark-open', 'swap', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="${mk.status}"` }) + btn(L, 'unmark', 'mClear', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}"`, disabled: !!m.ui?.busy })
         : btn(L, 'mark-open', 'mCooked', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="cooked"` }) + btn(L, 'mark-open', 'mSkipped', { attrs: ` data-id="${esc(x.id)}" data-slot="${slot}" data-status="skipped"` });
-      return `<li class="pd-meal"><span class="pd-ml">${esc(pdT(L, mealOf(slot)))}</span><span class="pd-mn" dir="auto">${nm.href ? `<a href="${esc(nm.href)}">${esc(nm.text)}</a>` : esc(nm.text)} ${done}</span>`
-        + `<span class="pd-nut">${esc(nutText(L, meal.kcal, meal.protein))}</span><span class="pd-ma">${actions}</span>${mealPartsHtml(L, meal, m.cat?.[x.id], { client: true })}${markForm(m, x, slot, mk)}</li>`;
+      const img = !meal.items && nm.href ? recipeImageIndex[meal.ref] : null;
+      return `<li class="pd-meal"><span class="pd-ml">${esc(pdT(L, mealOf(slot)))}</span><span class="pd-mn${img ? ' pc-pic' : ''}" dir="auto">${img ? `<img src="${esc(img)}" alt="" width="72" height="54" loading="lazy" referrerpolicy="no-referrer">` : ''}<span>${nm.href ? `<a href="${esc(nm.href)}">${esc(nm.text)}</a>` : esc(nm.text)} ${done}</span></span>`
+        + `<span class="pd-nut">${esc(nutTextLong(L, meal.kcal, meal.protein))}</span><span class="pd-ma">${actions}</span>${mealPartsHtml(L, meal, m.cat?.[x.id], { client: true })}${markForm(m, x, slot, mk)}</li>`;
     }).join('');
-    return `<li class="pd-day${type === 'T' ? ' tr' : ''}"><div class="pd-dh"><b>${esc(fmtDate(days[d - 1], L, { weekday: 'long', day: 'numeric', month: 'short' }))}</b>`
+    const isToday = days[d - 1] === today;
+    return `<li class="pd-day${type === 'T' ? ' tr' : ''}${isToday ? ' pc-today' : ''}"${isToday ? ' aria-current="date"' : ''}><div class="pd-dh">${isToday ? `<span class="pd-tag">${esc(new Intl.RelativeTimeFormat(acctLang(L), { numeric: 'auto' }).format(0, 'day'))}</span>` : ''}<b>${esc(fmtDate(days[d - 1], L, { weekday: 'long', day: 'numeric', month: 'short' }))}</b>`
       + (type ? `<span class="pd-tag${type === 'R' ? ' rest' : ''}">${esc(pdT(L, type === 'T' ? 'dayTraining' : 'dayRest'))}</span>` : '')
-      + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}</p></li>`;
+      + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutTextLong(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}</p></li>`;
   }).join('');
-  return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}`
+  return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}<p class="pc-doc"><a class="d-btn p" href="${esc(planDocHref(L, { id: x.id, week }))}">📄 ${esc(docT(L, 'open'))}</a></p>`
     + `<ol class="pd-days-list">${dayHtml}</ol>${nutritionHtml(L, x.plan, m.cat?.[x.id], { goals: m.catGoals?.[x.id]?.goals, dayNames: days.map(d => fmtDate(d, L, { weekday: 'short', day: 'numeric' })), id: `pc-nut-${esc(x.id)}` })}${planNoteHtml(L, x.plan, pdT(L, 'estimateNote'))}`
     + (shares ? '' : `<p class="d-small">${esc(pdT(L, 'mShareNote', { name: proName(L, x) }))}</p>`) + `</div>`;
 }

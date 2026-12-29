@@ -32,7 +32,7 @@ describe('meal builder and library', { testIsolation: true, viewportWidth: W, vi
 
   it('library: ingredients apart from products; filter by state; household measures', () => {
     catalog('pro');
-    cy.get('#cat-form').select('dried'); cy.get('[data-cat-form="search"] [type="submit"]').click();
+    cy.get('#cat-q').type('test'); cy.get('#cat-form').select('dried'); cy.get('[data-cat-form="search"] [type="submit"]').click();
     cy.get('#cat-results li').should('have.length', 1).and('contain', 'uscat');
     tab('product'); cy.get('#cat-results').should('exist'); cy.get('#cat-form').select(''); cy.get('[data-cat-form="search"] [type="submit"]').click();
     cy.get('#cat-results li').should('have.length', 3).and('contain', 'TEST Brand');

@@ -1,0 +1,67 @@
+/* public/css/pro-plan-doc.css — the finished weekly menu (/cont/plan/): an A4 sheet on
+   screen, the same sheet as PDF. Logical properties (Arabic mirrors). */
+.doc-bar { position: sticky; inset-block-start: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e7dcc4; }
+.doc-bar p { margin: 0; font-size: 13px; color: var(--ink2); }
+.doc-sheet { max-width: 210mm; margin: 24px auto 60px; padding: 14mm; background: #fff; border-radius: 6px; box-shadow: 0 6px 30px rgba(0,0,0,.12); font-size: 13.5px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.doc-sheet h2 { font: 700 18px/1.25 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--gd); margin: 0; padding: 22px 0 8px; break-after: avoid; }
+[dir=rtl] .doc-sheet [dir=auto] { text-align: right; }
+.doc-draft { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #fef3c7; color: #78350f; font-weight: 600; }
+.doc-head { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--g); }
+.doc-head p { margin: 0; font-size: 12.5px; color: var(--ink2); }
+.doc-head .doc-pro { font-size: 20px; font-weight: 700; color: var(--ink); }
+.doc-head .doc-ver { color: var(--gd); }
+.doc-head .doc-brand { white-space: nowrap; font-weight: 700; font-size: 14px; }
+.doc-title h1 { font: 800 28px/1.15 Inter, 'Segoe UI', system-ui, sans-serif; margin: 16px 0 4px; }
+.doc-title p { margin: 0; font-size: 14.5px; }
+.doc-set { margin: 12px 0 0; padding: 10px 12px; background: var(--gl); border-radius: 8px; display: grid; gap: 4px; }
+.doc-set div { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-set dt { font-weight: 600; } .doc-set dt::after { content: ':'; }
+.doc-set dd { margin: 0; }
+.doc-week { width: 100%; border-collapse: collapse; }
+.doc-week th, .doc-week td { text-align: start; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid #e5e7eb; }
+.doc-week thead th { background: var(--g); color: #fff; font-size: 12.5px; } .doc-week thead td { background: var(--g); }
+.doc-week tbody th { white-space: nowrap; } .doc-week tr { break-inside: avoid; }
+.doc-week b { display: block; font-weight: 600; }
+.doc-week small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink3); }
+.doc-week .doc-tot { white-space: nowrap; }
+.doc-how { break-inside: avoid; } .doc-how ol { margin: 0; padding-inline-start: 1.3em; }
+.doc-day h3 { margin: 14px 0 6px; padding: 5px 10px; background: var(--gs); color: var(--gd); border-radius: 6px; font: 700 15px/1.3 Inter, 'Segoe UI', system-ui, sans-serif; break-after: avoid; }
+.doc-meal { padding: 4px 0 10px; }
+.doc-meal + .doc-meal { border-top: 1px dashed #d1d5db; padding-top: 10px; }
+.doc-mh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; break-after: avoid; }
+.doc-mh h4 { margin: 0; font: 700 15px/1.3 Inter, 'Segoe UI', system-ui, sans-serif; } .doc-mh a { text-decoration: none; }
+.doc-kind { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--gd); } .doc-kind.l { background: #9a4a06; }
+.doc-meta { font-size: 12.5px; color: var(--ink2); margin-inline-start: auto; }
+.doc-portion { margin: 3px 0 4px; font-size: 12px; color: var(--ink3); }
+.doc-recipe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px; font-size: 12.5px; }
+.doc-recipe h5 { margin: 0 0 3px; font-size: 12.5px; } .doc-recipe p { margin: 0; }
+.doc-recipe ul, .doc-recipe ol { margin: 0; padding-inline-start: 1.25em; } .doc-recipe li { margin-block-end: 2px; }
+.doc-note { margin: 0 0 8px; font-size: 12.5px; color: var(--ink2); }
+.doc-cols { columns: 2; column-gap: 24px; }
+.doc-group { margin-block-end: 12px; }
+.doc-group h3 { margin: 0 0 4px; font: 700 13.5px/1.3 Inter, 'Segoe UI', system-ui, sans-serif; border-bottom: 1.5px solid var(--g); padding-bottom: 2px; break-after: avoid; }
+.doc-group ul { list-style: none; margin: 0; padding: 0; }
+.doc-group li { display: flex; align-items: baseline; gap: 7px; padding: 1.5px 0; font-size: 12.5px; break-inside: avoid; }
+.doc-group li i { flex: none; width: 10px; height: 10px; border: 1.2px solid #6b7280; border-radius: 2px; }
+.doc-group li b { margin-inline-start: auto; font-weight: 600; white-space: nowrap; }
+.doc-sheet .cat-nut { min-width: 0; } .doc-sheet .cat-nut th, .doc-sheet .cat-nut td { font-size: 10.5px; padding: 4px 3px; }
+.doc-foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #d1d5db; font-size: 12px; color: var(--ink2); break-inside: avoid; } .doc-foot p { margin: 0 0 4px; }
+@media (max-width: 640px) {
+  .doc-sheet { margin: 0; padding: 18px 14px 40px; border-radius: 0; box-shadow: none; }
+  .doc-recipe { grid-template-columns: minmax(0, 1fr); } .doc-cols { columns: 1; } .doc-meta { margin-inline-start: 0; }
+  .doc-week, .doc-week tbody, .doc-week tr, .doc-week td, .doc-week tbody th { display: block; } .doc-week thead { display: none; }
+  .doc-week tr { padding: 8px 0; border-bottom: 1px solid #e5e7eb; } .doc-week th, .doc-week td { border: 0; padding: 2px 0; } .doc-week tbody th small { display: inline; margin-inline-start: 8px; }
+}
+@page { size: A4; margin: 13mm 12mm 14mm; }
+@media print {
+  .doc-bar { display: none; }
+  html, .doc-body, .doc-body #doc-root { width: auto !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: #fff; }   /* the site's print sheet is wider than this page */
+  .doc-sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; font-size: 10pt; }
+  .doc-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-days, .doc-shop { break-before: page; } .doc-days > h2, .doc-shop > h2 { padding-top: 0; }
+  .doc-meal { break-inside: avoid; }
+  .doc-day + .doc-day { break-before: page; }   /* one sheet per day: the client takes only today's to the kitchen */
+  .doc-day h3 { margin-top: 0; } .doc-recipe, .doc-recipe h5 { font-size: 9.4pt; line-height: 1.38; }
+  .doc-cols { columns: 3; column-gap: 18px; } .doc-group li { font-size: 9pt; } .doc-meal + .doc-meal { margin-top: 6px; padding-top: 12px; }
+  .doc-week th, .doc-week td { padding: 9px 8px; }
+}
