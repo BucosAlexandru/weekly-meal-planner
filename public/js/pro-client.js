@@ -14,7 +14,8 @@ import { acctLang } from './account-strings.js';
 import { wireProfileMenu } from './profile-menu.js';
 import { pdT } from './pro-dash-strings.js';
 import { occT } from './pro-occupations-strings.js';
-import { CATALOG_ENDPOINT, mealPartsHtml, planNoteHtml } from './pro-catalog-view.js';
+import { CATALOG_ENDPOINT, mealPartsHtml, planNoteHtml, nutritionHtml, goalText } from './pro-catalog-view.js';
+import { catT } from './pro-catalog-strings.js';
 import { weekOf, addWeeks, inviteFromHash } from './household-core.js';
 import { recipeName, recipeHref } from './dashboard-core.js';
 import { CATEGORIES, trainerView, dayOf, mealOf, dayTotals, weekDays, markable } from './pro-dash-core.js';
@@ -35,6 +36,9 @@ export function clientPageState({ status, mine, token, preview }) {
 const btn = (L, act, key, { cls = 'o', attrs = '', disabled = false, vars } = {}) =>
   `<button type="button" class="d-btn ${cls}" data-pc-act="${act}"${attrs}${disabled ? ' disabled' : ''}>${esc(pdT(L, key, vars))}</button>`;
 
+/** V3-CAT2: what two of the consents also cover while the professional catalogue is on. */
+const alsoCovers = (m, c) => { const k = m.account?.features?.catalog === true ? { targets: 'consentNutrients', restrictions: 'consentAllergens' }[c] : null; return k ? ` ${esc(catT(m.L, k))}` : ''; };
+
 function inviteScreen(m) {
   const L = m.L;
   const p = m.preview || { status: 'unknown' };
@@ -46,7 +50,7 @@ function inviteScreen(m) {
   const signedIn = !!m.account;
   const ticked = m.ui?.grant || [];
   const cats = (p.requested || []).filter(c => CATEGORIES.includes(c));
-  const list = `<ul class="pc-cons">${cats.map(c => `<li><label><input type="checkbox" data-pc-grant="${c}"${ticked.includes(c) ? ' checked' : ''}${signedIn ? '' : ' disabled'}><span><b>${esc(pdT(L, `cat_${c}`))}</b></span><p>${esc(pdT(L, `desc_${c}`))}</p></label></li>`).join('')}</ul>`;
+  const list = `<ul class="pc-cons">${cats.map(c => `<li><label><input type="checkbox" data-pc-grant="${c}"${ticked.includes(c) ? ' checked' : ''}${signedIn ? '' : ' disabled'}><span><b>${esc(pdT(L, `cat_${c}`))}</b></span><p>${esc(pdT(L, `desc_${c}`))}${alsoCovers(m, c)}</p></label></li>`).join('')}</ul>`;
   return `<main id="pc-main" tabindex="-1"><div class="d-wrap pd-wrap"><section class="d-sec pd-sec pc-inv" aria-labelledby="pc-inv-h"><div class="d-sh"><span class="ic" aria-hidden="true">✉️</span><h2 id="pc-inv-h" dir="auto">${esc(pdT(L, 'invTitle', { name: pro.full_name || '' }))}</h2></div><div class="pd-in">`
     + flash(m, 'invite')
     + proCardHtml(L, pro)
@@ -68,7 +72,7 @@ function consentsBox(m, x) {
       const on = has(x, c);
       // V3-P2: one occupation stopped while another still counts (the full stop has its own banner)
       const off = on && x.pro?.still_verified !== false && Array.isArray(x.pro?.allows) && !x.pro.allows.includes(c);
-      return `<li><b>${esc(pdT(L, `cat_${c}`))}: ${esc(pdT(L, on ? 'yes' : 'no'))}</b><p>${esc(pdT(L, `desc_${c}`))}</p>${off ? `<p class="pc-off">${esc(occT(L, 'catStopped'))}</p>` : ''}`
+      return `<li><b>${esc(pdT(L, `cat_${c}`))}: ${esc(pdT(L, on ? 'yes' : 'no'))}</b><p>${esc(pdT(L, `desc_${c}`))}${alsoCovers(m, c)}</p>${off ? `<p class="pc-off">${esc(occT(L, 'catStopped'))}</p>` : ''}`
         + (!on && x.state === 'closed' ? '' : btn(L, 'consent', on ? 'withdraw' : 'give', { cls: on ? 'o danger' : 'o', attrs: ` data-id="${esc(x.id)}" data-cat="${c}" data-on="${on ? 1 : 0}"`, disabled: !!m.ui?.busy })) + `</li>`;
     }).join('')
     + `<li><b>${esc(pdT(L, 'cat_weight'))}: ${esc(pdT(L, 'later'))}</b></li></ul></div>`;
@@ -85,6 +89,10 @@ function setBox(m, x) {
   }
   if ((x.diets || []).length) lines.push(pdT(L, 'dietsLine', { list: x.diets.map(d => pdT(L, `diet_${d}`)).join(', ') }));
   if ((x.training_days || []).length) lines.push(pdT(L, 'trainingDaysLine', { list: x.training_days.map(d => weekdayNames(L, 'long')[d - 1]).join(', ') }));
+  const cat = m.catGoals?.[x.id];
+  const limits = Object.entries(cat?.goals || {}).map(([k, g]) => goalText(L, k, g));
+  if (limits.length) lines.push(`${catT(L, 'clientGoals')} — ${limits.join('; ')}`);
+  if (cat?.avoid?.length) lines.push(`${catT(L, 'avoidTitle')}: ${cat.avoid.map(a => catT(L, `a_${a}`)).join(', ')}`);
   if (!lines.length) return '';
   return `<div class="pd-box"><h3>${esc(pdT(L, 'setForYou'))}</h3><ul class="pc-set">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
 }
@@ -144,7 +152,7 @@ function planBox(m, x) {
       + `</div><ul class="pd-meals">${rows}</ul><p class="pd-tot"><span>${esc(pdT(L, 'dayTotal'))}: ${esc(nutText(L, tot.count && !tot.unknown ? tot.kcal : NaN, tot.count && !tot.unknown ? tot.protein : NaN))}</span>${dayUnknownHtml(L, tot)}</p></li>`;
   }).join('');
   return `<div class="pd-box pd-plan" id="pc-plan-${esc(x.id)}" tabindex="-1"><h3>${esc(pdT(L, 'cPlanTitle'))}</h3>${nav}${flash(m, `plan-${x.id}`)}`
-    + `<ol class="pd-days-list">${dayHtml}</ol>${planNoteHtml(L, x.plan, pdT(L, 'estimateNote'))}`
+    + `<ol class="pd-days-list">${dayHtml}</ol>${nutritionHtml(L, x.plan, m.cat?.[x.id], { goals: m.catGoals?.[x.id]?.goals, dayNames: days.map(d => fmtDate(d, L, { weekday: 'short', day: 'numeric' })), id: `pc-nut-${esc(x.id)}` })}${planNoteHtml(L, x.plan, pdT(L, 'estimateNote'))}`
     + (shares ? '' : `<p class="d-small">${esc(pdT(L, 'mShareNote', { name: proName(L, x) }))}</p>`) + `</div>`;
 }
 
@@ -235,6 +243,12 @@ export function mountClient({ win = window, doc = document } = {}) {
     const rs = await Promise.all(xs.map(x => call(`${CATALOG_ENDPOINT}?view=plan&id=${encodeURIComponent(x.id)}&week=${x.week}`)));
     return Object.fromEntries(xs.map((x, i) => [x.id, rs[i].status === 200 ? rs[i].body : null]));
   }
+  /** V3-CAT2: limits and allergens to avoid, as the professional wrote them. */
+  async function loadGoals(mine) {
+    if (account?.features?.catalog !== true) return null;
+    const xs = mine?.pros || [], rs = await Promise.all(xs.map(x => call(`${CATALOG_ENDPOINT}?view=goals&id=${encodeURIComponent(x.id)}`)));
+    return Object.fromEntries(xs.map((x, i) => [x.id, rs[i].status === 200 ? rs[i].body : null]));
+  }
   const setDoc = () => { doc.documentElement.lang = L; doc.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; doc.title = `${pdT(L, 'titleClient')} · Meal-Planner`; };
   const draw0 = makeDraw({ root, doc, render: renderClient, keepAttr: 'data-pc-keep', actAttr: 'data-pc-act', after: mm => {
     if (mm.state === 'signedOut' || (mm.state === 'invite' && !mm.account && mm.preview?.status === 'ok')) {
@@ -268,12 +282,12 @@ export function mountClient({ win = window, doc = document } = {}) {
     }
     const state = clientPageState({ status: r.status, mine: r.body, token, preview });
     if (state === 'ok') await loadCorpus();
-    setModel({ state, mine: r.status === 200 ? r.body : null, cat: state === 'ok' ? await loadCat(r.body) : null, preview, ui: {} });
+    setModel({ state, mine: r.status === 200 ? r.body : null, cat: state === 'ok' ? await loadCat(r.body) : null, catGoals: state === 'ok' ? await loadGoals(r.body) : null, preview, ui: {} });
     draw(focus);
   }
   async function refresh(focus = null) {
     const r = await call(`${PRO_ENDPOINT}?view=mine&week=${week}`);
-    if (r.status === 200) setModel({ mine: r.body, cat: await loadCat(r.body) });
+    if (r.status === 200) setModel({ mine: r.body, cat: await loadCat(r.body), catGoals: await loadGoals(r.body) });
     else if (r.status === 401) { await load(); return false; }
     draw(focus);
     return true;

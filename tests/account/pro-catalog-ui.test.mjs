@@ -32,10 +32,10 @@ test('every text exists in all 14 languages with the same placeholders', () => {
 test('every key the pages build from data has its text', () => {
   const keys = [...core.NUTRIENTS.map(k => `n_${k}`), ...core.STATUSES.map(k => `st_${k}`), ...core.DECISION_KINDS.map(k => `g_${k}`), ...core.OUTCOMES.map(k => `o_${k}`), ...Object.values(core.ROLE_OF).map(k => `r_${k}`), ...Object.values(core.CHECKS).flat().map(k => `k_${k}`), ...core.REVOKE_REASONS.map(k => `w_${k}`),
     ...['gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soybeans', 'milk', 'nuts', 'celery', 'mustard', 'sesame', 'sulphites', 'lupin', 'molluscs'].map(k => `a_${k}`)];
-  const src = fs.readFileSync(new URL('../../public/js/pro-catalog.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../../public/js/pro-catalog-kitchen.js', import.meta.url), 'utf8');
   for (const c of src.match(/const CATEGORIES = \[([^\]]+)\]/)[1].match(/\w+/g)) keys.push(`c_${c}`);
   for (const k of keys) assert.ok(k in CAT_STRINGS.ro, k);
-  for (const f of ['pro-catalog.js', 'pro-catalog-view.js', 'pro-dash.js', 'pro-client.js']) for (const [, k] of fs.readFileSync(new URL(`../../public/js/${f}`, import.meta.url), 'utf8').matchAll(/catT\(\w+, '(\w+)'/g)) assert.ok(k in CAT_STRINGS.ro, `${f}: ${k}`);
+  for (const f of ['pro-catalog.js', 'pro-catalog-kitchen.js', 'pro-catalog-view.js', 'pro-dash.js', 'pro-client.js']) for (const [, k] of fs.readFileSync(new URL(`../../public/js/${f}`, import.meta.url), 'utf8').matchAll(/catT\(\w+, '(\w+)'/g)) assert.ok(k in CAT_STRINGS.ro, `${f}: ${k}`);
 });
 test('every screen renders in 14 languages without a missing text; no claim "free from"', () => {
   const team = { people: { verifiers: [{ seq: 2, id: 'x', role: 'reader', languages: 'ro', valid_until: '2027-01-01', active: true, current: true, confirmed: true, email: 'a@example.test', identity: { full_name: 'TEST' } }], registrars: [] }, journal: { ok: false, broken_at: 3, entries: 4, last: [{ seq: 1, event: 'decision', hash: 'b'.repeat(64), at: '2026-12-28T10:00:00Z' }] } };

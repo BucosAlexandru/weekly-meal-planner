@@ -3,7 +3,7 @@
 import { esc } from './account.js';
 import { acctLang } from './account-strings.js';
 import { catT, catHas } from './pro-catalog-strings.js';
-import { NUTRIENTS, nameIn, show, unitOf, allergensOf } from './pro-catalog-core.js';
+import { NUTRIENTS, FILTER_NUTRIENTS, nameIn, show, unitOf, allergensOf, weekNutrition, goalState } from './pro-catalog-core.js';
 
 export const CATALOG_ENDPOINT = '/api/pro-catalog';
 export const catalogHref = (L, { client, week, slot } = {}) => `/cont/pro/catalog/?lang=${L}${client ? `#client=${client}&week=${week}&slot=${slot}` : ''}`;
@@ -18,7 +18,7 @@ const TONE = { approved: 'ok', rejected: 'bad', withdrawn: 'bad', changes: 'warn
 export function tagsHtml(L, x) {
   return `<span class="cat-tags"><span class="cat-tag ${TONE[x.status] || ''}">${esc(catT(L, `st_${x.status}`))}</span>`
     + (x.data_state === 'IMPORTED' ? `<span class="cat-tag warn">${esc(catT(L, 'imported'))}</span>` : '')
-    + (x.synthetic ? `<span class="cat-tag test">${esc(catT(L, 'testTag'))}</span>` : '') + `</span>`;
+    + (x.synthetic ? `<span class="cat-tag test">${esc(catT(L, 'testTag'))}</span>` : '') + (x.own ? `<span class="cat-tag">${esc(catT(L, 'ownTag'))}</span>` : '') + `</span>`;
 }
 export const qtyText = (L, kind, qty) => { const n = qty.toLocaleString(acctLang(L), { maximumFractionDigits: 2 }); return iso(kind === 'recipe' ? `${n} ${catT(L, 'unitServing')}` : `${n} g`); };
 export const whyText = (L, why) => { const k = `why_${why}`; return catT(L, catHas(k) ? k : /energy/.test(why || '') ? 'why_energy_not_confirmed' : /trace/.test(why || '') ? 'why_traces' : /limit|upper/.test(why || '') ? 'why_below_limit' : 'why_missing_input'); };
@@ -46,7 +46,7 @@ export function factsTable(L, item) {
     }).join('') + `</tbody></table>`;
 }
 export function sourcesHtml(L, item) {
-  return `<ul class="cat-plain">${(item.sources || []).map(s => `<li class="cat-src"><span dir="auto">${esc(s.line)}</span><br>${esc(catT(L, 'sourceRecord', { id: s.record ?? '—', v: s.version ?? '' }))}${/^https:\/\//.test(s.url || '') ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace('https://', ''))}</a>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="cat-plain">${(item.sources || []).map(s => `<li class="cat-src"><span dir="auto">${esc(s.line)}</span><br>${esc(s.id === 'own' ? `${catT(L, `s_${s.type}`)} · ${s.accessed}` : catT(L, 'sourceRecord', { id: s.record ?? '—', v: s.version ?? '' }))}${/^https:\/\//.test(s.url || '') ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace('https://', ''))}</a>` : ''}</li>`).join('')}</ul>`;
 }
 export function recipeHtml(L, item, servings = null) {
   if (item.kind !== 'recipe' || !item.ingredients) return '';
@@ -56,6 +56,31 @@ export function recipeHtml(L, item, servings = null) {
   return `<h4>${esc(catT(L, 'ingredients'))} <small>(${esc(catT(L, 'forServings', { n: (servings ?? item.servings).toLocaleString(loc) }))})</small></h4>`
     + `<ul>${item.ingredients.map(i => `<li>${esc(iso(`${(i.grams * k).toLocaleString(loc, { maximumFractionDigits: 1 })} g`))} ${nameHtml(i.names, L)}${i.prep ? `, ${nameHtml(i.prep, L)}` : ''}</li>`).join('')}</ul>`
     + `<h4>${esc(catT(L, 'steps'))}</h4>${fallback ? `<p class="pd-muted">${esc(catT(L, 'notTranslated'))}</p>` : ''}<ol class="cat-steps">${item.steps.map(s => `<li>${step(s)}</li>`).join('')}</ol>`;
+}
+/** A limit set by the professional: "Salt: 1 – 5 g", "Fibre: at least…". */
+export function goalText(L, key, g) {
+  const loc = acctLang(L), f = v => show(key, v, loc), u = unitOf(key), has = v => v !== undefined && v !== null;
+  const t = [has(g.min) ? `${catT(L, 'goalMin')} ${iso(`${f(g.min)} ${u}`)}` : '', has(g.max) ? `${catT(L, 'goalMax')} ${iso(`${f(g.max)} ${u}`)}` : ''].filter(Boolean).join(' · ');
+  return `${catT(L, `n_${key}`)}: ${t}`;
+}
+/**
+ * Seven days × nutrients, the week's sum and the average of the planned days (V3-CAT2).
+ * An unknown value is never a smaller number: the cell says "incomplete", what is known,
+ * and the list under the table says what is missing. `dayNames`: seven short names.
+ */
+export function nutritionHtml(L, meals, info, { goals = {}, dayNames, id }) {
+  const w = weekNutrition(meals, info, i => nameIn(i.names, L).text), loc = acctLang(L);
+  if (!w.planned || !Object.values(info || {}).some(x => x.item?.facts)) return '';
+  const num = (k, v) => iso(`${w.est && ['energy_kcal', 'protein_g'].includes(k) ? '≈ ' : ''}${show(k, v, loc)}`);
+  const cell = (k, f, d) => {
+    if (d && !d.count) return '<td>–</td>';
+    const st = d ? goalState(f, goals[k], d.count === 2) : null;
+    return `<td>${f.unknown.length ? `<b>${esc(catT(L, 'incomplete'))}</b><small>${esc(catT(L, 'knownPart', { x: num(k, f.lo) }))}</small>` : esc(num(k, f.lo))}${st ? `<span class="cat-goal ${st}">${esc(catT(L, `gl_${st}`))}</span>` : ''}</td>`;
+  };
+  const row = k => `<tr data-day-nutrient="${k}"><th scope="row">${esc(catT(L, `n_${k}`))}${k === 'energy_kcal' ? '' : ` (${unitOf(k)})`}${goals[k] ? `<small>${esc(goalText(L, k, goals[k]).split(': ').slice(1).join(': '))}</small>` : ''}</th>${w.days.map(d => cell(k, d.n[k], d)).join('')}${cell(k, w.avg[k])}${cell(k, w.sum[k])}</tr>`;
+  const missing = FILTER_NUTRIENTS.filter(k => w.sum[k].unknown.length).map(k => `<li><b>${esc(catT(L, `n_${k}`))}</b>: <span dir="auto">${esc(catT(L, 'missingAt', { list: w.sum[k].unknown.join(', ') }))}</span></li>`).join('');
+  return `<section class="cat-nutbox" aria-labelledby="${id}-h"><h3 id="${id}-h">${esc(catT(L, 'nutTitle'))}</h3><p class="pd-note">${esc(catT(L, 'nutNote'))}</p><div class="pd-tw" tabindex="0" role="region" aria-labelledby="${id}-h"><table class="cat-table cat-nut"><thead><tr><th scope="col">${esc(catT(L, 'nutrient'))}</th>${dayNames.map(d => `<th scope="col">${esc(d)}</th>`).join('')}<th scope="col">${esc(catT(L, 'weekAvg'))}</th><th scope="col">${esc(catT(L, 'weekSum'))}</th></tr></thead><tbody>${FILTER_NUTRIENTS.map(row).join('')}</tbody></table></div>`
+    + (missing ? `<ul class="cat-plain cat-src">${missing}</ul>` : '') + `</section>`;
 }
 /** The note under a week: the "estimated, unverified" one is only about pilot recipes, never about catalogue meals. */
 export function planNoteHtml(L, meals, estimateNote) {
