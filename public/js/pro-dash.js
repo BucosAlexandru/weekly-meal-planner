@@ -17,7 +17,7 @@ import { pdT } from './pro-dash-strings.js';
 import { occT, occHas } from './pro-occupations-strings.js';
 import { verifiedOccsHtml, allowsHtml, occTitles, noticeLines, shownOccs } from './pro-occupations.js';
 import { catT, catHas } from './pro-catalog-strings.js';
-import { CATALOG_ENDPOINT, catalogHref, mealPartsHtml } from './pro-catalog-view.js';
+import { CATALOG_ENDPOINT, catalogHref, mealPartsHtml, planNoteHtml } from './pro-catalog-view.js';
 import { weekOf, addWeeks, isMondayIso } from './household-core.js';
 import { recipeName } from './dashboard-core.js';
 import {
@@ -324,7 +324,7 @@ function planBox(m, c) {
     + (gen && gen.empty ? `<p class="pd-warn" role="status">${esc(pdT(L, 'shortage', { n: gen.pool, m: gen.empty }))}</p>` : '')
     + (avg ? `<p class="pd-avg"><span>${esc(pdT(L, 'avgPlan'))}: ${esc(nutText(L, avg.kcal, avg.protein))}</span>${mdev !== null ? `<span>${esc(pdT(L, 'avgDev'))}: ${esc(ltr(signedPct(mdev)))}</span>` : ''}</p>` : '')
     + `<ol class="pd-days-list">${dayHtml}</ol>`
-    + `<p class="pd-note">${esc(pdT(L, 'estimateNote'))}</p>`
+    + `${planNoteHtml(L, c.meals, pdT(L, 'estimateNote'))}`
     + `<div class="pd-pub">${btn(L, 'publish', 'publish', { cls: 'p', vars: { name: c.label }, disabled: !filled || st === 'published' || !!m.ui?.busy })}<p class="d-small">${esc(pdT(L, 'noPublishNote', { name: c.label }))}</p></div></div>`;
 }
 

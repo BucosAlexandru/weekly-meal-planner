@@ -3,6 +3,8 @@
 // in-memory database). FICTITIOUS records, synthetic accounts. The steps depend on
 // each other, as the work does. Run with: node scripts/dev/run-catalog-e2e.mjs
 const W = Cypress.env('width') || 1280, H = Cypress.env('height') || 900;
+// On a Preview deployment (--preview) the sessions of the synthetic TEST accounts come from a local file.
+const REMOTE = Cypress.env('sessions');
 let team;
 let visit = 0;   // a new address each time: with only the #part changed the browser would not reload
 const as = (who, path) => cy.visit(path.replace('?lang=', `?v=${++visit}&lang=`), { onBeforeLoad: win => { win.localStorage.setItem('mp:acctSession', JSON.stringify(team.sessions[who])); } });
@@ -19,9 +21,12 @@ const decide = (kind, { grams } = {}) => {
   act('decide', `[data-kind="${kind}"][data-outcome="approved"]`).click();
 };
 
-describe('professional catalogue', { testIsolation: true, viewportWidth: W, viewportHeight: H, defaultCommandTimeout: 5000 }, () => {
-  before(() => cy.request('/__test/catalog').then(r => { team = r.body; }));
-  beforeEach(() => cy.intercept({ url: /\/api\// }, r => r.continue()));
+describe('professional catalogue', { testIsolation: true, viewportWidth: W, viewportHeight: H, defaultCommandTimeout: REMOTE ? 25000 : 5000 }, () => {
+  before(() => (REMOTE ? cy.readFile(REMOTE, { log: false }).then(t => { team = t; }) : cy.request('/__test/catalog').then(r => { team = r.body; })));
+  beforeEach(() => {
+    if (REMOTE) { for (const [k, v] of Object.entries(team.cookies)) cy.setCookie(k, v, { log: false }); cy.intercept({ url: `${Cypress.config('baseUrl')}/**` }, r => { r.headers['x-vercel-skip-toolbar'] = '1'; }); }
+    cy.intercept({ url: /\/api\// }, r => r.continue());
+  });
 
   it('from the dashboard: opens, searches by name, category and value, shows the source of every value', () => {
     as('pro', '/cont/pro/?lang=ro');
@@ -122,7 +127,7 @@ describe('professional catalogue', { testIsolation: true, viewportWidth: W, view
   it('published: the client sees the meals, parts, sources and allergens, and nothing else of the catalogue', () => {
     openPlan(); cy.get('[data-pd-act="publish"]').click(); cy.get('#pd-box-plan .pr-msg--ok').should('be.visible');
     as('client', '/cont/specialist/?lang=ro');
-    cy.get('main').should('contain', '200 kcal').and('contain', 'Alfa').and('contain', 'Gamma');
+    cy.get('main').should('contain', '200 kcal').and('contain', 'Alfa').and('contain', 'Gamma').and('contain', 'Mesele din catalogul profesional').and('not.contain', 'neverificate');
     cy.get('details.cat-in-plan summary').first().click(); cy.get('main').should('contain', 'fictitious record');
     noSideScroll(); cy.assertNoAppErrors(); shot('5-client');
     as('client', '/cont/pro/catalog/?lang=ro'); cy.get('#cat-main').should('be.visible'); cy.get('.cat-tabs').should('not.exist');
@@ -147,10 +152,12 @@ describe('professional catalogue', { testIsolation: true, viewportWidth: W, view
   });
 
   it('switched off: the catalogue closes, the rest of Pro works; other languages, also right to left', () => {
+    if (!REMOTE) {
     cy.request('/__test/catalog-off');
     as('pro', '/cont/pro/catalog/?lang=ro'); cy.get('#cat-main').should('be.visible').and('contain', 'Catalog'); cy.get('.cat-tabs').should('not.exist');
     openPlan(); cy.get('#pd-box-plan').should('contain', '200 kcal');
     cy.request('/__test/catalog-on');
+    }
     for (const [l, dir] of [['ar', 'rtl'], ['de', 'ltr'], ['ja', 'ltr']]) {
       as('pro', `/cont/pro/catalog/?lang=${l}`); cy.get('#cat-results li').should('have.length', 4); cy.get('html').should('have.attr', 'dir', dir); noSideScroll(); shot(`8-${l}`);
     }

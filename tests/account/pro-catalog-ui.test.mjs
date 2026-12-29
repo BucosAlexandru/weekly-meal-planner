@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { CAT_LANGS, CAT_STRINGS, catT } from '../../public/js/pro-catalog-strings.js';
 import * as core from '../../public/js/pro-catalog-core.js';
 import { renderCatalog, tabsFor, pageState, parseQty } from '../../public/js/pro-catalog.js';
-import { mealPartsHtml, allergensHtml, factsTable, catalogHref } from '../../public/js/pro-catalog-view.js';
+import { mealPartsHtml, planNoteHtml, allergensHtml, factsTable, catalogHref } from '../../public/js/pro-catalog-view.js';
 import { renderPro } from '../../public/js/pro-dash.js';
 import { renderClient } from '../../public/js/pro-client.js';
 import { mealsPayloadValid } from '../../public/js/pro-dash-core.js';
@@ -154,4 +154,13 @@ test('the page is not indexed, not in the sitemap, and no real record is in the 
   assert.match(html, /noindex,nofollow/);
   assert.ok(!fs.readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8').includes('/cont/pro/catalog'));
   for (const f of ['pro-catalog.js', 'pro-catalog-core.js', 'pro-catalog-view.js', 'pro-catalog-strings.js']) assert.doesNotMatch(fs.readFileSync(new URL(`../../public/js/${f}`, import.meta.url), 'utf8'), /ciqual|content_hash|data-pro-catalog/i, f);
+});
+
+test('the note under a week: "estimated, unverified" only about pilot recipes', () => {
+  const cat = { ref: 'cat:x', label: 'x', items: [{ ref: 'a@v1', qty: 1 }] }, old = { ref: '1', label: 'y' };
+  assert.match(planNoteHtml('ro', { d1l: old }, 'EST'), /^<p class="pd-note">EST<\/p>$/);
+  assert.match(planNoteHtml('ro', {}, 'EST'), /EST/);
+  assert.doesNotMatch(planNoteHtml('ro', { d1l: cat }, 'EST'), /EST/);
+  assert.match(planNoteHtml('ro', { d1l: cat }, 'EST'), /catalogul profesional/);
+  assert.match(planNoteHtml('ro', { d1l: cat, d1c: old }, 'EST'), /EST.*catalogul profesional/);
 });
